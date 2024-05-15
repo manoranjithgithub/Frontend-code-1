@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { DefaultLayoutComponent } from './layout';
-import { RegisterComponent } from './views/pages/register/register.component';
 
 export const routes: Routes = [
   {
@@ -83,6 +82,13 @@ export const routes: Routes = [
     loadComponent: () => import('./views/pages/register/register.component').then(m => m.RegisterComponent),
     data: {
       title: 'Register Page'
+    }
+  },
+  {
+    path: 'environment',
+    loadComponent: () => import('./environment/environment.component').then(m => m.EnvironmentComponent),
+    data: {
+      title: 'Environment Page'
     }
   },
   { path: '**', redirectTo: 'dashboard' }
