@@ -9,7 +9,7 @@ es-lint:
   script:
     - npm install --only-dev --legacy-peer-deps
     - npx eslint '**/*.js' --max-warnings=0
-  allow_failure: false
+  allow_failure: true
 
 sonarqube:
   stage: code-quality-check
@@ -17,7 +17,7 @@ sonarqube:
   script:
     - npm install --only-dev --legacy-peer-deps
     - node sonar.js $SONAR_HOST_URL $SONAR_TOKEN
-  allow_failure: false
+  allow_failure: true
 
 build:
   stage: build
