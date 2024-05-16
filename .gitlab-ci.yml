@@ -1,0 +1,43 @@
+stages:
+  - dependency-update
+  - code-quality-check
+  - build
+  - deploy
+
+npm-install:
+  stage: dependency-update
+  image: node:22.1.0
+  script:
+    - npm install
+  artifacts:
+    paths:
+      - node_modules/*
+    when: on_success
+    access: all
+    expire_in: "1 day"
+
+es-lint:
+  stage: code-quality-check
+  image: node:22.1.0
+  script:
+    - npx eslint '**/*.js' --max-warnings=0
+  allow_failure: false
+
+sonarqube:
+  stage: code-quality-check
+  image: node:22.1.0
+  script:
+    - node sonar.js $SONAR_HOST_URL $SONAR_TOKEN
+  allow_failure: false
+
+build:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - name: docker:20.10.16-dind
+      alias: docker
+  script:
+    - echo $CI_REGISTRY
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t gitlab.dilligentech.com/dt/test:latest .
+    - docker push gitlab.dilligentech.com/dt/test:latest
