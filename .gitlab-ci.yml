@@ -13,7 +13,6 @@ npm-install:
     paths:
       - node_modules/*
     when: on_success
-    access: all
     expire_in: "1 day"
 
 es-lint:
