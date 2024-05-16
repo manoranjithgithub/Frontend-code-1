@@ -25,6 +25,8 @@ build:
   services:
     - name: docker:20.10.16-dind
       alias: docker
+  variables:
+    DOCKER_HOST: tcp://localhost:2375
   script:
     - echo $CI_REGISTRY
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
