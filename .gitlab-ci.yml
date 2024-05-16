@@ -1,24 +1,13 @@
 stages:
-  - dependency-update
   - code-quality-check
   - build
   - deploy
-
-npm-install:
-  stage: dependency-update
-  image: node:22.1.0
-  script:
-    - npm install
-  artifacts:
-    paths:
-      - node_modules/*
-    when: on_success
-    expire_in: "1 day"
 
 es-lint:
   stage: code-quality-check
   image: node:22.1.0
   script:
+    - npm install --only-dev
     - npx eslint '**/*.js' --max-warnings=0
   allow_failure: false
 
@@ -26,6 +15,7 @@ sonarqube:
   stage: code-quality-check
   image: node:22.1.0
   script:
+    - npm install --only-dev
     - node sonar.js $SONAR_HOST_URL $SONAR_TOKEN
   allow_failure: false
 
