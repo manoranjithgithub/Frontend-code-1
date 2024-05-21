@@ -5,14 +5,14 @@
         <c-card-group>
           <c-card class="p-4">
             <c-card-body>
-              <form cForm>
+              <form cForm [formGroup]="loginForm">
                 <h1>Login</h1>
                 <p class="text-body-secondary">Sign In to your account</p>
                 <c-input-group class="mb-3">
                   <span cInputGroupText>
                     <svg cIcon name="cilUser"></svg>
                   </span>
-                  <input autoComplete="username" cFormControl placeholder="Username" type="text"/>
+                  <input autoComplete="username" cFormControl placeholder="Username" type="text" formControlName="userName"/>
                 </c-input-group>
                 <c-input-group class="mb-4">
                   <span cInputGroupText>
@@ -22,12 +22,13 @@
                     autoComplete="current-password"
                     cFormControl
                     placeholder="Password"
+                    formControlName="passWord"
                     type="password"
                   />
                 </c-input-group>
                 <c-row>
                   <c-col xs="6">
-                    <button cButton class="px-4" color="primary " routerLinkActive="active" routerLink="/environment">
+                    <button cButton class="px-4" color="primary " (click)="login()">
                       Login
                     </button>
                   </c-col>
