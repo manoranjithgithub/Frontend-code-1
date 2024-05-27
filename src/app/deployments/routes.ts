@@ -1,0 +1,12 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./deployments.component').then(m => m.DeploymentsComponent),
+    data: {
+      title: $localize`Deployment`
+    }
+  }
+];
+
