@@ -27,7 +27,7 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     this.loginForm = this.fb.group({
       userName:['',[Validators.required, Validators.email]],
-      passWord:['',[Validators.required, Validators.minLength(6)]]
+      passWord:['',[Validators.required, Validators.minLength(4)]]
       }
     );
   }
@@ -43,12 +43,12 @@ export class LoginComponent implements OnInit {
         password: passWord
       }).subscribe({
         next: (response) => {
-          // Handle successful response here
+  
           console.log('Login successful', response);
           this.router.navigate(['/environment']);
         },
         error: (error) => {
-          // Handle error response here
+
           console.error('Login failed', error);
           alert('Invalid username or password');
         }

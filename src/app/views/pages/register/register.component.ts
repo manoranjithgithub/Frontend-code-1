@@ -3,7 +3,7 @@ import { NgStyle, CommonModule } from '@angular/common';
 import { IconDirective } from '@coreui/icons-angular';
 import { ContainerComponent, RowComponent, ColComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, FormControlDirective, ButtonDirective } from '@coreui/angular';
 import { RouterLink, RouterOutlet,Router } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { EmailValidator, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 
 @Component({
@@ -27,9 +27,9 @@ export class RegisterComponent implements OnInit{
   ngOnInit(): void {
     this.registerForm = this.fb.group({
       userName:['',[Validators.required]],
-      email:['',[Validators.required]],
-      registerPassword:['',[Validators.required]],
-      confirmPassword:['',[Validators.required]]
+      email:['',[Validators.required,EmailValidator]],
+      registerPassword:['',[Validators.required,Validators.minLength(4)]],
+      confirmPassword:['',[Validators.required,Validators.minLength(4)]]
       },
       {
         validator: this.matchingPasswords('registerPassword', 'confirmPassword')
