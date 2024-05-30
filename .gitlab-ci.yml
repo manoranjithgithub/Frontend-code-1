@@ -44,5 +44,5 @@ deploy:
     - tar -xvzf helm-v3.15.0-linux-amd64.tar.gz
     - mv linux-amd64/helm /usr/bin/
     - rm -rf linux-amd64
-    - helm repo add --username HELM_REGISTRY_TOKEN --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/api/stable/charts
+    - helm repo add --username HELM_REGISTRY_TOKEN --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/stable
     - helm install my-release dt-charts/microservice --set namespace=test --set appName=test --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=latest
