@@ -2,4 +2,4 @@ FROM node:22.1.0
 WORKDIR /app
 COPY . /app
 RUN npm install --legacy-peer-deps
-ENTRYPOINT npm run start
+ENTRYPOINT ng serve --host 0.0.0.0 --port 80
