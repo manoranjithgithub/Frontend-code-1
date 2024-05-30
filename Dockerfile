@@ -1,5 +1,8 @@
-FROM node:22.1.0
+FROM node:22.1.0 as build
 WORKDIR /app
 COPY . /app
 RUN npm install --legacy-peer-deps
-ENTRYPOINT npm run start
+RUN npm run build
+
+FROM nginx:1.26
+COPY --from=build /app /usr/share/nginx/html
