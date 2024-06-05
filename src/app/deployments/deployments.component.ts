@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule,FormBuilder, FormGroup, Validators } from '@angular/forms';
 
+
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -33,7 +34,7 @@ export class DeploymentsComponent implements OnInit{
     if (this.deploymentForm.valid) {
       this.deployments.push(this.deploymentForm.value);
       this.deploymentForm.reset();
+      // ('#deploymentModal').modal('hide'); // Hide the modal after adding deployment
     }
   }
-
 }

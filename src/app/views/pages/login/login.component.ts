@@ -26,7 +26,7 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     this.loginForm = this.fb.group({
-      userName:['',[Validators.required, Validators.email]],
+      userName:['',[Validators.required]],
       passWord:['',[Validators.required, Validators.minLength(4)]]
       }
     );
@@ -38,17 +38,15 @@ export class LoginComponent implements OnInit {
       const userName = this.loginForm.get('userName')?.value;
       const passWord = this.loginForm.get('passWord')?.value;
 
-      this.http.post('http://localhost:8103/login', {
+      this.http.post('https://core.paas-dev.paas.dilligentech.com/login', {
         email: userName,
         password: passWord
       }).subscribe({
         next: (response) => {
-  
           console.log('Login successful', response);
-          this.router.navigate(['/environment']);
+          this.router.navigate(['/dashboard']);
         },
         error: (error) => {
-
           console.error('Login failed', error);
           alert('Invalid username or password');
         }

@@ -4,19 +4,13 @@
 			<h3 class="modal-container-title">
          Create your Environment 
 			</h3>
-			<button class="icon-button">
-				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-					<path fill="none" d="M0 0h24v24H0z" />
-					<path fill="currentColor" d="M12 10.586l4.95-4.95 1.414 1.414-4.95 4.95 4.95 4.95-1.414 1.414-4.95-4.95-4.95 4.95-1.414-1.414 4.95-4.95-4.95-4.95L7.05 5.636z" />
-				</svg>
-			</button>
 		</header>
 		<section class="modal-container-body rtf envmo">
-          <form>
+          <form [formGroup]="environmentForm">
             <label for="fname">Environment Name</label>
-            <input type="text" id="fname" name="fname">
+            <input type="text" id="fname" name="fname" formControlName="environmentName">
           </form>
 		</section>
-			<button class="btn btn-primary w-25 p-3 mx-auto envcreate" routerLinkActive="active" routerLink="/deployment"> Create </button>
+			<button class="btn btn-primary w-25 p-2 mx-auto envcreate" routerLinkActive="active" routerLink="/deployment" (click)="createEnvironment()"> Create </button>
 	</article>
 </div>
