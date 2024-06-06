@@ -32,8 +32,10 @@ build:
   script:
     - echo $CI_REGISTRY
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    - docker build -t registry.dilligentech.com/dt/paas/portal-fe:latest .
-    - docker push registry.dilligentech.com/dt/paas/portal-fe:latest
+    - docker build -t registry.dilligentech.com/dt/paas/portal-fe:dev .
+    - docker push registry.dilligentech.com/dt/paas/portal-fe:dev
+  only:
+    - dev
 
 deploy:
   stage: deploy
@@ -45,4 +47,6 @@ deploy:
     - mv linux-amd64/helm /usr/bin/
     - rm -rf linux-amd64
     - helm repo add --username $HELM_REGISTRY_USER --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/stable
-    - helm upgrade --install my-release dt-charts/microservice --set namespace=test --set appName=test --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=latest
+    - helm upgrade --install my-release dt-charts/microservice --set namespace=test --set appName=test --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=dev --set image.pullPolicy=Always
+  only:
+    - dev
