@@ -4,5 +4,5 @@ COPY . /app
 RUN npm install --legacy-peer-deps
 RUN npm run build
 
-FROM nginx:1.26
+FROM nginxinc/nginx-unprivileged:1.25
 COPY --from=build /app/dist/coreui-free-angular-admin-template/browser /usr/share/nginx/html
