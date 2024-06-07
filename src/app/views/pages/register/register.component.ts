@@ -36,6 +36,7 @@ export class RegisterComponent implements OnInit{
 
   createAccount(){
     if (this.registerForm.valid) {
+      console.log(this.registerForm.value);
       this.http.post('https://core.paas-dev.paas.dilligentech.com/signup', this.registerForm.value).subscribe({
         next: (response) => {
           console.log('Registration successful', response);

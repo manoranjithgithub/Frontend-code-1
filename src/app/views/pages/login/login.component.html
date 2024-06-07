@@ -12,7 +12,7 @@
                   <span cInputGroupText>
                     <svg cIcon name="cilUser"></svg>
                   </span>
-                  <input autoComplete="username" cFormControl placeholder="Username" type="text" formControlName="userName"
+                  <input autoComplete="username" cFormControl placeholder="Email" type="text" formControlName="userName"
                   [ngClass]="{ 'is-invalid': loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched }"
                   />
                   <div *ngIf="loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched" class="invalid-feedback">
