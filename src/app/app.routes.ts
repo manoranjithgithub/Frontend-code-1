@@ -19,6 +19,33 @@ export const routes: Routes = [
         loadChildren: () => import('./views/dashboard/routes').then((m) => m.routes)
       },
       {
+        path: 'deployment',
+        loadChildren: () => import('./deployments/routes').then((m) => m.routes)
+      },
+      {
+        path: 'endpoints',
+        loadChildren: () => import('./endpoints/routes').then((m) => m.routes)
+      },
+      {
+        path: 'datastores',
+        loadChildren: () => import('./datastores/routes').then((m) => m.routes)
+      },
+      
+      {
+        path: 'monitoring',
+        loadChildren: () => import('./monitoring/routes').then((m) => m.routes)
+      },
+      
+      {
+        path: 'logging',
+        loadChildren: () => import('./logging/routes').then((m) => m.routes)
+      },
+      
+      {
+        path: 'artifacts',
+        loadChildren: () => import('./artifacts/routes').then((m) => m.routes)
+      },
+      {
         path: 'theme',
         loadChildren: () => import('./views/theme/routes').then((m) => m.routes)
       },

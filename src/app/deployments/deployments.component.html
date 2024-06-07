@@ -1,0 +1,152 @@
+<div class="container mt-5">
+  <h2>Deployments</h2>
+
+  <!-- Button to open the modal -->
+  <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#deploymentModal">
+    Create Deployment
+  </button>
+
+  <!-- Modal -->
+  <div class="modal fade" id="deploymentModal" tabindex="-1" role="dialog" aria-labelledby="deploymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deploymentModalLabel">Create Deployment</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <!-- Form to add new deployment -->
+          <form [formGroup]="deploymentForm" (ngSubmit)="addDeployment()">
+            <div class="form-group">
+              <label for="name">Name</label>
+              <input type="text" id="name" class="form-control" formControlName="name" placeholder="Name" />
+            </div>
+            <div class="form-group">
+              <label for="status">Status</label>
+              <input type="text" id="status" class="form-control" formControlName="status" placeholder="Status" />
+            </div>
+            <div class="form-group">
+              <label for="instanceCount">Instance Count</label>
+              <input type="number" id="instanceCount" class="form-control" formControlName="instanceCount" placeholder="Instance Count" />
+            </div>
+            <div class="form-group">
+              <label for="ingressUrl">Ingress URL</label>
+              <input type="text" id="ingressUrl" class="form-control" formControlName="ingressUrl" placeholder="Ingress URL" />
+            </div>
+            <div class="form-group">
+              <label for="createdTime">Created Time</label>
+              <input type="datetime-local" id="createdTime" class="form-control" formControlName="createdTime" />
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table displaying deployments -->
+  <table class="table table-striped table-bordered shadow mt-3" aria-describedby="table-desc">
+    <thead class="table-primary">
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Instance count</th>
+        <th>Ingress url</th>
+        <th>Created time</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let deployment of deployments">
+        <td>{{ deployment.name }}</td>
+        <td>{{ deployment.status }}</td>
+        <td>{{ deployment.instanceCount }}</td>
+        <td>{{ deployment.ingressUrl }}</td>
+        <td>{{ deployment.createdTime | date: 'short' }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div id="table-desc" style="display: none">table description</div>
+</div>
+ 
+ 
+ 
+ 
+ <!-- <form [formGroup]="deploymentForm" (ngSubmit)="addDeployment()">
+    <div class="form-row">
+      <div class="form-group col-md-2">
+        <label for="name">Name</label>
+        <input
+          type="text"
+          id="name"
+          class="form-control"
+          formControlName="name"
+          placeholder="Name"
+        />
+      </div>
+      <div class="form-group col-md-2">
+        <label for="status">Status</label>
+        <input
+          type="text"
+          id="status"
+          class="form-control"
+          formControlName="status"
+          placeholder="Status"
+        />
+      </div>
+      <div class="form-group col-md-2">
+        <label for="instanceCount">Instance Count</label>
+        <input
+          type="number"
+          id="instanceCount"
+          class="form-control"
+          formControlName="instanceCount"
+          placeholder="Instance Count"
+        />
+      </div>
+      <div class="form-group col-md-3">
+        <label for="ingressUrl">Ingress URL</label>
+        <input
+          type="text"
+          id="ingressUrl"
+          class="form-control"
+          formControlName="ingressUrl"
+          placeholder="Ingress URL"
+        />
+      </div>
+      <div class="form-group col-md-3">
+        <label for="createdTime">Created Time</label>
+        <input
+          type="datetime-local"
+          id="createdTime"
+          class="form-control"
+          formControlName="createdTime"
+        />
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Create</button>
+  </form>
+
+  <table class="table table-striped table-bordered shadow mt-3" aria-describedby="table-desc">
+    <thead class="table-primary">
+      <tr>
+        <th>Name</th>
+        <th>Status</th>
+        <th>Instance count</th>
+        <th>Ingress url</th>
+        <th>Created time</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let deployment of deployments">
+        <td>{{ deployment.name }}</td>
+        <td>{{ deployment.status }}</td>
+        <td>{{ deployment.instanceCount }}</td>
+        <td>{{ deployment.ingressUrl }}</td>
+        <td>{{ deployment.createdTime | date:'short' }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div id="table-desc" style="display: none">table description</div> -->

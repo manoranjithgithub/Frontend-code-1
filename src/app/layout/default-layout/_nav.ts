@@ -3,26 +3,26 @@ import { INavData } from '@coreui/angular';
 export const navItems: INavData[] = [
   {
     name: 'Deployments',
-    url: '/dashboard',
+    url: '/deployment',
   },
   {
     name: 'Endpoints',
-    url: '/dashboard',
+    url: '/endpoints',
   },
   {
     name: 'Datastores',
-    url: '/dashboard',
+    url: '/datastores',
   },
   {
     name: 'Monitoring',
-    url: '/dashboard',
+    url: '/monitoring',
   },
   {
     name: 'Logging',
-    url: '/dashboard',
+    url: '/logging',
   },
   {
     name: 'Artifacts',
-    url: '/dashboard'
+    url: '/artifacts',
   },
 ];

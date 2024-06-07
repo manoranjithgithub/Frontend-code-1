@@ -5,14 +5,20 @@
         <c-card-group>
           <c-card class="p-4">
             <c-card-body>
-              <form cForm>
+              <form cForm [formGroup]="loginForm">
                 <h1>Login</h1>
                 <p class="text-body-secondary">Sign In to your account</p>
                 <c-input-group class="mb-3">
                   <span cInputGroupText>
                     <svg cIcon name="cilUser"></svg>
                   </span>
-                  <input autoComplete="username" cFormControl placeholder="Username" type="text"/>
+                  <input autoComplete="username" cFormControl placeholder="Email" type="text" formControlName="userName"
+                  [ngClass]="{ 'is-invalid': loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched }"
+                  />
+                  <div *ngIf="loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched" class="invalid-feedback">
+                    <div *ngIf="loginForm.get('userName')?.errors?.['required']">Username is required.</div>
+                    <div *ngIf="loginForm.get('userName')?.errors?.['email']">Invalid email format.</div>
+                  </div>
                 </c-input-group>
                 <c-input-group class="mb-4">
                   <span cInputGroupText>
@@ -22,12 +28,18 @@
                     autoComplete="current-password"
                     cFormControl
                     placeholder="Password"
+                    formControlName="passWord"
                     type="password"
+                    [ngClass]="{ 'is-invalid': loginForm.get('passWord')?.invalid && loginForm.get('passWord')?.touched }"
                   />
+                  <div *ngIf="loginForm.get('passWord')?.invalid && loginForm.get('passWord')?.touched" class="invalid-feedback">
+                    <div *ngIf="loginForm.get('passWord')?.errors?.['required']">Password is required.</div>
+                    <div *ngIf="loginForm.get('passWord')?.errors?.['minlength']">Password must be at least 6 characters long.</div>
+                  </div>
                 </c-input-group>
                 <c-row>
                   <c-col xs="6">
-                    <button cButton class="px-4" color="primary " routerLinkActive="active" routerLink="/environment">
+                    <button cButton class="px-4" color="primary " (click)="login()">
                       Login
                     </button>
                   </c-col>
@@ -45,8 +57,8 @@
               <div>
                 <h2>Sign up</h2>
                 <p>
-                  Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod
-                  tempor incididunt ut labore et dolore magna aliqua.
+                  Fill out the registration form with your username, email and password.
+                  Click register now and complete your registration.
                 </p>
                 <button [active]="true" cButton class="mt-3" color="primary" routerLinkActive="active" routerLink="/register">
                   Register Now!
