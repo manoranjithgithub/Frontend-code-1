@@ -38,13 +38,14 @@ export class LoginComponent implements OnInit {
       const userName = this.loginForm.get('userName')?.value;
       const passWord = this.loginForm.get('passWord')?.value;
 
-      this.http.post('https://core.paas-dev.paas.dilligentech.com/login', {
+      this.http.post('https://api-gateway.paas-dev.paas.dilligentech.com/core/login', {
         email: userName,
         password: passWord
       }).subscribe({
-        next: (response) => {
+        next: (response:any) => {
           console.log('Login successful', response);
-          this.router.navigate(['/dashboard']);
+          localStorage.setItem('accessToken', response.token)
+          this.router.navigate(['/deployment']);
         },
         error: (error) => {
           console.error('Login failed', error);

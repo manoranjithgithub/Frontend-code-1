@@ -22,3 +22,66 @@
 //  --scrollbar-thumb-transition: height ease-out 150ms, width ease-out 150ms;
 //  --scrollbar-track-transition: height ease-out 150ms, width ease-out 150ms;
 //}
+
+.logo-title{
+  color: #fff;
+    padding-left: 15px;
+    font-size: 25px;
+    vertical-align: middle;
+    letter-spacing: 5px;
+    font-weight: bold;
+}
+
+::ng-deep .ag-theme-alpine .ag-cell {
+  border-right: 1px solid #ddd !important;
+}
+
+::ng-deep .ag-theme-alpine .ag-header-cell {
+  border-right: 1px solid #ddd !important;
+}
+
+::ng-deep .ag-theme-alpine .ag-cell:last-child {
+  border-right: none !important;
+}
+
+::ng-deep .ag-theme-alpine .ag-header-cell:last-child {
+  border-right: none !important;
+}
+
+/* Spinner styles */
+::ng-deep .ag-overlay-loading-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+::ng-deep .ag-overlay-loading-center .spinner {
+  border: 5px solid #f3f3f3; 
+  border-top: 5px solid #3498db;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+::ng-deep .w-80 {
+  width: 80%;
+}
+::ng-deep .w-20 {
+  width: 20%;
+}
+
+.small {
+  font-size: 13px;
+}
+
+::ng-deep .text-right {
+  text-align: right;
+}
