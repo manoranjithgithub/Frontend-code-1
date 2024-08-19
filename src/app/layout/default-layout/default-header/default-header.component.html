@@ -16,7 +16,7 @@
           {{selectedEnvironment}}
         </button>
         <ul cDropdownMenu>
-          <li *ngFor="let list of listOfEnviroinments" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
+          <li *ngFor="let list of itemsArray" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
               cDropdownItem>{{list?.name}}</a></li>
         </ul>
       </c-dropdown>

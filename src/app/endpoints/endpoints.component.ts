@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef, GridOptions } from 'ag-grid-community';
+import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
   ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
@@ -12,6 +12,11 @@ import {
 } from '@coreui/angular';
 import { DeploymentsService } from '../services/deployments.service';
 import { ModalComponent } from '../shared/model/model.component';
+import { Observable, Subscription } from 'rxjs';
+import { IAthlete, ListItem } from '../shared/modal/list-item.model';
+import { Store, select } from '@ngrx/store';
+import { selectSelectedValue } from '../shared/store/dropdown.selectors';
+
 
 
 @Component({
@@ -27,13 +32,14 @@ import { ModalComponent } from '../shared/model/model.component';
 })
 export class EndpointsComponent implements OnInit {
   paginationPageSize = 20;
-  gridApi: any;
+  gridApi!: GridApi<IAthlete>;
   gridOptions: GridOptions = {
     overlayLoadingTemplate: `
       <div class="ag-overlay-loading-center">
         <div class="spinner"></div>
       </div>
-    `
+    `,
+    onGridReady: (params) => this.onGridReady(params),
   };
   columnDefs: ColDef[] = [
     { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
@@ -44,10 +50,21 @@ export class EndpointsComponent implements OnInit {
     {
       headerName: 'Actions',
       cellRenderer: (params: any) => {
-        return `
-          <button (click)="onView(${params.data.id})" class="btn btn"><i class="bi bi-eye"></i></button>
-          <button (click)="onEdit(${params.data.id})"><i class="bi bi-pencil"></i></button>
-        `;
+        const container = document.createElement('div');
+        container.className = 'action-buttons';
+
+        const editButton = document.createElement('button');
+        editButton.className = 'btn bi bi-pencil';
+        editButton.addEventListener('click', () => this.onEdit(params.data));
+
+        const viewButton = document.createElement('button');
+        viewButton.className = 'btn bi bi-eye text-info';
+        viewButton.addEventListener('click', () => this.onView(params.data));
+
+        container.appendChild(editButton);
+        container.appendChild(viewButton);
+
+        return container;
       },
       width: 150
     }
@@ -74,13 +91,19 @@ export class EndpointsComponent implements OnInit {
     },
   };
   domainValue = '3.15.124.155';
+  private subscriptions: Subscription = new Subscription();
+  selectedValue$: Observable<ListItem | null>;
+  envId: string = '';
+  serviceList = [];
 
-  constructor(private http: DeploymentsService, private fb: FormBuilder) { }
+  constructor(private http: DeploymentsService, private fb: FormBuilder, private store: Store) {
+    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+  }
 
   ngOnInit(): void {
     this.endpointForm = this.fb.group({
       name: ['', Validators.required],
-      host: ['https://<endpoint-name>.<environment-id>.paas-dev.paas.dilligentech.com ', Validators.required],
+      host: ['', Validators.required],
       rules: this.fb.array([this.createRule()]),
       showAuthentication: [false],
       authentication: this.fb.group({
@@ -89,12 +112,25 @@ export class EndpointsComponent implements OnInit {
       })
     });
     this.endpointForm.get('host')?.disable()
+
+    this.subscriptions.add(
+      this.endpointForm.get('name')?.valueChanges.subscribe(name => {
+        this.updateHostField(name, this.envId);
+      })
+    );
+    this.selectedValue$.subscribe(value => {
+      if (value) {
+        this.envId = value.id;
+        this.updateHostField(this.endpointForm.get('name')?.value, value.id);
+        this.getEnvironment();
+      }
+    });
   }
-  getEnvironment(env: any) {
-    console.log(env);
-    if (env) {
-      this.gridApi.showLoadingOverlay();
-      this.http.getEndPoints(env.id).subscribe((res: any) => {
+  getEnvironment() {
+    this.isShowForm = false;
+    if (this.envId) {
+      this.http.getEndPoints(this.envId).subscribe((res: any) => {
+        this.gridApi.showLoadingOverlay();
         console.log(res)
         setTimeout(() => {
           if (res.success) {
@@ -149,12 +185,15 @@ export class EndpointsComponent implements OnInit {
     this.gridApi = params.api;
   }
   onView(id: any) {
-
+    console.log(id)
   }
   onEdit(id: any) {
-
+    console.log(id)
   }
   addEnvironment() {
+    this.http.getServiceList(this.envId).subscribe(res => {
+      console.log(res)
+    })
     this.isShowForm = true;
   }
   onSubmit() {
@@ -167,7 +206,11 @@ export class EndpointsComponent implements OnInit {
     if (!this.showAuthentication) {
       delete formValue.authentication;
     }
-    console.log(formValue)
+    this.http.createEndPoints(this.envId, formValue).subscribe(res => {
+
+    }, (error) => {
+      // this.toastr.error(error, 'Error');
+    })
 
   }
 
@@ -206,6 +249,13 @@ export class EndpointsComponent implements OnInit {
     inputElement.select();
     document.execCommand('copy');
     inputElement.setSelectionRange(0, 0);
+  }
+  private updateHostField(name: string, id: string): void {
+    const updatedHost = `https://${name}.${id}.paas-dev.paas.dilligentech.com`;
+    this.endpointForm.get('host')?.setValue(updatedHost, { emitEvent: false });
+  }
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }
 
