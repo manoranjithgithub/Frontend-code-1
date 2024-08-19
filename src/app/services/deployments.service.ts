@@ -9,46 +9,82 @@ import {  ToastrService } from 'ngx-toastr';
 export class DeploymentsService {
   private apiUrl = 'https://api-gateway.paas-dev.paas.dilligentech.com/core/v1/environments';
 
-  constructor(public http: HttpClient, private toster: ToastrService) { }
+  constructor(public http: HttpClient, private toastr: ToastrService) { }
 
   getEnvironment() {
     return this.http.get(`${this.apiUrl}/`)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
       );
   }
 
   getDeployments(env:string){
     return this.http.get(`${this.apiUrl}/${env}/deployments`)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
       );
   }
   
   getEndPoints(env:string){
     return this.http.get(`${this.apiUrl}/${env}/endpoints`)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getEndPointsById(env:string, id:string){
+    return this.http.get(`${this.apiUrl}/${env}/endpoints/${id}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  updateEndPointsById(env:string, id:string, req:any){
+    return this.http.put(`${this.apiUrl}/${env}/endpoints/${id}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
       );
   }
   getServiceList(env:string){
     return this.http.get(`${this.apiUrl}/${env}/service`)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
       );
   }
 
   createEndPoints(env:string, req:any){
     return this.http.post(`${this.apiUrl}/${env}/endpoints`,req)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createSecret(env:string, req:any){
+    return this.http.post(`${this.apiUrl}/${env}/secrets`,req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  updateSecret(env:string,name:string, req:any){
+    return this.http.put(`${this.apiUrl}/${env}/secrets/${name}`,req)
+      .pipe(
+        catchError(this.handleError.bind(this))
       );
   }
 
   getSecretsList(env:string){
     return this.http.get(`${this.apiUrl}/${env}/secrets`)
       .pipe(
-        catchError(this.handleError)
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getSecretByName(env:string, name:string){
+    return this.http.get(`${this.apiUrl}/${env}/secrets/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getConfigList(env:string){
+    return this.http.get(`${this.apiUrl}/${env}/configs`)
+      .pipe(
+        catchError(this.handleError.bind(this))
       );
   }
 
@@ -56,12 +92,15 @@ export class DeploymentsService {
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
+      this.toastr.error(error.error?.error)
     } else {
-      console.error(
-        `Backend returned code ${error.status}, ` +
-        `body was: ${error.error}`);
+      // console.error(
+      //   `Backend returned code ${error.status}, ` +
+      //   `body was: ${JSON.stringify(error.error)}`);
+        const errorMessage = error.error?.error || 'Please try again later';
+        this.toastr.error(errorMessage, 'Error');
     }
-    this.toster.error(error.error)
+    
     return throwError('Something bad happened; please try again later.');
   }
 }
