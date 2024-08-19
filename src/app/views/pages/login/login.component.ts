@@ -5,6 +5,7 @@ import { ContainerComponent, RowComponent, ColComponent, CardGroupComponent, Tex
 import { RouterLink, RouterOutlet,Router } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
+import {  ToastrService } from 'ngx-toastr';
 
 
 @Component({
@@ -21,7 +22,8 @@ export class LoginComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private toaster:ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -43,13 +45,12 @@ export class LoginComponent implements OnInit {
         password: passWord
       }).subscribe({
         next: (response:any) => {
-          console.log('Login successful', response);
           localStorage.setItem('accessToken', response.token)
           this.router.navigate(['/deployment']);
         },
         error: (error) => {
           console.error('Login failed', error);
-          alert('Invalid username or password');
+          this.toaster.error('Invalid username or password')
         }
       });
     } else {

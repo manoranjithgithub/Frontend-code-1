@@ -4,25 +4,31 @@ export const navItems: INavData[] = [
   {
     name: 'Deployments',
     url: '/deployment',
+    icon: 'bi bi-cloud-upload'
+  },
+  {
+    name: 'Tools',
+    url: '/tools',
+    icon: 'bi bi-tools'
   },
   {
     name: 'Endpoints',
     url: '/endpoints',
+    icon: 'bi bi-diagram-3'
   },
   {
-    name: 'Datastores',
-    url: '/datastores',
+    name: 'Configs',
+    url: '/configs',
+    icon: 'bi bi-wrench'
   },
   {
-    name: 'Monitoring',
-    url: '/monitoring',
+    name: 'Secrets',
+    url: '/secrets',
+    icon: 'bi bi-lock'
   },
   {
-    name: 'Logging',
-    url: '/logging',
-  },
-  {
-    name: 'Artifacts',
-    url: '/artifacts',
-  },
+    name: 'Settings',
+    url: '/settings',
+    icon: 'bi bi-gear'
+  }
 ];

@@ -1,38 +1,34 @@
-<div class="wrapper d-flex flex-column min-vh-100">
-  <app-default-header [cShadowOnScroll]="'sm'" class="mb-4 d-print-none header header-sticky p-0 shadow-sm"
-    position="sticky" sidebarId="sidebar1" (selectedEnvironmentFn)="getEnvironment($event)" />
-
-  <div class="body flex-grow-1">
-    <c-container breakpoint="lg" class="h-auto px-4">
-      <div class="container mt-5">
-        <div class="d-flex">
-          <div class="w-80">
-            <h2>Deployments</h2>
-          </div>
-        </div>
-
-        <ag-grid-angular style="width: auto; height: 400px;" class="ag-theme-alpine" [rowData]="rowData"
-          [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
-          [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">
-        </ag-grid-angular>
-      </div>
-    </c-container>
+<div class="container mt-5">
+  <div class="d-flex">
+    <div class="w-80">
+      <h2>Deployments</h2>
+    </div>
   </div>
+
+  <ag-grid-angular style="width: auto; height: 400px;" class="ag-theme-alpine" [rowData]="rowData"
+    [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
+    [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">
+  </ag-grid-angular>
 </div>
 
-<app-model #createEnvironmentModel [modalConfig]="createEnvironmentConfig">
-   <div class="container">
+<app-modal #createEnvironmentModel [modalConfig]="createEnvironmentConfig">
+  <div class="container">
     <form [formGroup]="environmentForm" class="form-group">
       <label for="fname" class="label">Environment Name</label>
-      <input type="text" class="form-control mt-2" name="fname" formControlName="environmentName">
-      <div *ngIf="environmentForm.get('environmentName')?.invalid && environmentForm.get('environmentName')?.touched" class="text-danger small mt-1">
+      <input type="text" class="form-control mt-2" name="fname" formControlName="environmentName"
+        [ngClass]="{'is-invalid': environmentForm.get('environmentName')?.invalid && environmentForm.get('environmentName')?.touched}"
+        aria-label="Environment Name">
+      <div *ngIf="environmentForm.get('environmentName')?.invalid && environmentForm.get('environmentName')?.touched"
+        class="text-danger small mt-1">
         Environment Name is required.
       </div>
     </form>
-     <div class="mt-4 text-right">
-       <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()">Cancel</button>
-       <button class=" btn btn-primary mx-2 px-3 py-1" (click)="createEnvironment()">Create</button>
-     </div>
-   </div>
-   
- </app-model>
+    <div class="mt-4 text-right">
+      <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
+      <button class="btn btn-primary mx-2 px-3 py-1" (click)="createEnvironment()" [disabled]="environmentForm.invalid"
+        aria-label="Create Environment">
+        Create
+      </button>
+    </div>
+  </div>
+</app-modal>

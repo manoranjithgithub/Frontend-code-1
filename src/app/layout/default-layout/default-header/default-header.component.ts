@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, EventEmitter, inject, Input, Output } from '@angular/core';
+import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import {
   AvatarComponent,
   BadgeComponent,
@@ -25,32 +25,29 @@ import {
 import { NgForOf, NgIf, NgStyle, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
-import{DeploymentsService} from '../../../services/deployments.service';
+import { DeploymentsService } from '../../../services/deployments.service';
 import { AuthService } from 'src/app/services/auth.service';
-
-interface ListItem {
-  id: string;
-  name: string;
-  namespace: string | null;
-  clusterID: string;
-  userID: string;
-}
+import { Store, select } from '@ngrx/store';
+import { DropdownState } from 'src/app/shared/store/dropdown.reducer';
+import { Observable } from 'rxjs';
+import { loadItems, updateSelectedValue } from 'src/app/shared/store/dropdown.actions';
+import { ListItem } from 'src/app/shared/modal/list-item.model';
 
 @Component({
   selector: 'app-default-header',
   templateUrl: './default-header.component.html',
-  styleUrls:['./default-header.component.scss'],
+  styleUrls: ['./default-header.component.scss'],
   standalone: true,
-  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, 
+  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective,
     IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
-     RouterLinkActive, NgTemplateOutlet, BreadcrumbRouterComponent, ThemeDirective, 
-     DropdownComponent, DropdownToggleDirective, TextColorDirective, AvatarComponent, 
-     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
-      DropdownDividerDirective, ProgressBarDirective, ProgressComponent, NgStyle,NgForOf,NgIf
-    ],
-    providers:[DeploymentsService]
+    RouterLinkActive, NgTemplateOutlet, BreadcrumbRouterComponent, ThemeDirective,
+    DropdownComponent, DropdownToggleDirective, TextColorDirective, AvatarComponent,
+    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
+    DropdownDividerDirective, ProgressBarDirective, ProgressComponent, NgStyle, NgForOf, NgIf
+  ],
+  providers: [DeploymentsService]
 })
-export class DefaultHeaderComponent extends HeaderComponent {
+export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
 
   readonly #activatedRoute: ActivatedRoute = inject(ActivatedRoute);
   readonly #colorModeService = inject(ColorModeService);
@@ -65,33 +62,54 @@ export class DefaultHeaderComponent extends HeaderComponent {
 
   readonly icons = computed(() => {
     const currentMode = this.colorMode();
-    return this.colorModes.find(mode=> mode.name === currentMode)?.icon ?? 'cilSun';
+    return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
 
-  listOfEnviroinments : ListItem[] | undefined;
-  @Output() selectedEnvironmentFn = new EventEmitter<any>();
-  selectedEnvironment: string ='';
+  listOfEnviroinments!: Observable<ListItem[]>;
+  selectedEnvironment: string = '';
+  itemsArray: any = [];
 
-  constructor(private http: DeploymentsService, private authService:AuthService) {
+  constructor(private http: DeploymentsService, private authService: AuthService, private store: Store<{ dropdown: DropdownState }>) {
     super();
-      this.http.getEnvironment().subscribe({
-        next: (response:any) => {
-          this.listOfEnviroinments = response.data;
-          this.getSelectedEnv(response.data[0]);
+    this.listOfEnviroinments = this.store.pipe(select(state => state.dropdown.items));
+    if (this.listOfEnviroinments) {
+      this.listOfEnviroinments.subscribe({
+        next: (items: any) => {
+          this.itemsArray = items?.data;
+          if (items?.data) {
+            const storedValue = localStorage.getItem('selectedEnvironment');
+            if (storedValue) {
+              this.store.dispatch(updateSelectedValue({ selectedValue: JSON.parse(storedValue) }));
+              this.selectedEnvironment = JSON.parse(storedValue)?.name;
+            } else {
+              this.getSelectedEnv(items?.data[0])
+            }
+
+          }
+
         },
-        error: (error) => {
-          console.error(error);
+        error: err => {
+          console.error('Error fetching environments:', err);
         }
       });
+    }
+
+
   }
 
   @Input() sidebarId: string = 'sidebar1';
 
-  getSelectedEnv(env:any){
-    this.selectedEnvironmentFn.emit(env);
+  ngOnInit(): void {
+    this.store.dispatch(loadItems());
+  }
+
+
+  getSelectedEnv(env: any) {
+    localStorage.setItem('selectedEnvironment', JSON.stringify(env));
+    this.store.dispatch(updateSelectedValue({ selectedValue: env }));
     this.selectedEnvironment = env?.name;
   }
-  logout(){
+  logout() {
     this.authService.logout();
   }
 }

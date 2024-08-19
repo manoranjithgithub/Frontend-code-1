@@ -27,7 +27,19 @@ export const routes: Routes = [
       {
         path: 'endpoints',
         loadChildren: () => import('./endpoints/routes').then((m) => m.routes)
-      }
+      },
+      {
+        path: 'configs',
+        loadChildren: () => import('./configurations/routes').then((m) => m.routes)
+      },
+      {
+        path: 'secrets',
+        loadChildren: () => import('./secrets/routes').then((m) => m.routes)
+      },
+      {
+        path: 'tools',
+        loadChildren: () => import('./tools/routes').then((m) => m.routes)
+      },
     ]
   },
   {

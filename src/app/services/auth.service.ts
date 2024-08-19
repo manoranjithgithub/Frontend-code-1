@@ -21,6 +21,7 @@ export class AuthService {
 
   logout() {
     localStorage.removeItem('accessToken');
+    localStorage.clear()
     this.router.navigate(['/login']);
   }
 

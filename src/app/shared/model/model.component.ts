@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import {ModalConfig}  from './modal.config';
+import { ModalConfig } from './modal.config';
 
 @Component({
-  selector: 'app-model',
+  selector: 'app-modal',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './model.component.html',
-  styleUrl: './model.component.scss'
+  styleUrls: ['./model.component.scss']
 })
 export class ModalComponent implements OnInit {
   @Input() public modalConfig!: ModalConfig;
@@ -18,24 +18,28 @@ export class ModalComponent implements OnInit {
 
   constructor(public modalService: NgbModal) { }
 
-ngOnInit(): void {
-    
-}
-open() {
-  const ngbModalOptions: NgbModalOptions = {
-    backdrop: 'static',
-    keyboard: false,
-    windowClass: 'modal-centered',
-  };
-  this.modalRef = this.modalService.open(this.modalContent, ngbModalOptions,);
-  this.modalRef.result.then();
-}
+  ngOnInit(): void {
 
-public close() {
-  this.modalRef?.close();
-}
+  }
+  open(): void {
+    if (!this.modalContent) {
+      console.error('Modal content template is missing!');
+      return;
+    }
+    const ngbModalOptions: NgbModalOptions = {
+      backdrop: 'static',
+      keyboard: false,
+      windowClass: 'modal-centered',
+    };
+    this.modalRef = this.modalService.open(this.modalContent, ngbModalOptions,);
+    // this.modalRef.result.then();
+  }
 
-public dismiss() {
-  this.modalRef.dismiss();
-}
+  public close() {
+    this.modalRef?.close();
+  }
+
+  public dismiss() {
+    this.modalRef.dismiss();
+  }
 }
