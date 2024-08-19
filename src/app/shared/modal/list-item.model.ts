@@ -11,3 +11,16 @@ export interface ListItem {
     athlete: string;
     country: string;
   }
+
+  export interface Port {
+    name: string;
+    number: number;
+  }
+  
+  export interface ServiceObject {
+    id: string;
+    name: string;
+    namespace: string;
+    ports: Port[];
+  }
+  

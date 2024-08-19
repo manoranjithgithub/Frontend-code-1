@@ -4,7 +4,7 @@ import { ListItem } from '../shared/modal/list-item.model';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable } from 'rxjs';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
   ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
@@ -51,32 +51,14 @@ export class SecretsComponent implements OnInit {
     },
     {
       headerName: 'Actions',
-      cellRenderer: (params: any) => {
-        const container = document.createElement('div');
-        container.className = 'action-buttons';
-
-        const editButton = document.createElement('button');
-        editButton.innerText = 'Edit';
-        editButton.className = 'edit-btn';
-        editButton.addEventListener('click', () => this.onEdit(params.data));
-
-        const viewButton = document.createElement('button');
-        viewButton.innerText = 'Delete';
-        viewButton.className = 'delete-btn';
-        viewButton.addEventListener('click', () => this.onView(params.data));
-
-        container.appendChild(editButton);
-        container.appendChild(viewButton);
-
-        return container;
-      },
+      cellRenderer: (params:any) => this.createActionButtons(params.data),
       width: 150
     }
   ];
 
   rowData = [];
 
-  constructor(private http: DeploymentsService, private store: Store) {
+  constructor(private http: DeploymentsService, private store: Store, private router:Router) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
   }
 
@@ -88,7 +70,7 @@ export class SecretsComponent implements OnInit {
     });
 
   }
-  getAvailableSecrets(value:any) {
+  getAvailableSecrets(value: any) {
     this.envId = value.id
     if (this.envId) {
       this.http.getSecretsList(this.envId).subscribe((res: any) => {
@@ -108,17 +90,34 @@ export class SecretsComponent implements OnInit {
   onGridReady(params: any) {
     this.gridApi = params.api;
   }
-  onView(id: any) {
-    console.log(id)
-  }
-  onEdit(id: any) {
 
-  }
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const day = date.getDate().toString().padStart(2, '0');
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
+  }
+
+  createActionButtons(data: any): HTMLElement {
+    const container = document.createElement('div');
+    container.className = 'action-buttons';
+
+    const editButton = this.createButton('btn bi bi-pencil', () => this.router.navigate(['/create-secret'],{ queryParams: { id: data.name, view:false } }));
+    const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-secret'],{ queryParams: { id: data.name, view:true } }));
+
+    container.appendChild(editButton);
+    container.appendChild(viewButton);
+
+    return container;
+  }
+  createButton(className: string, onClick: () => void): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.className = className;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+  createSecret(){
+    this.router.navigate(['/create-secret']);
   }
 }
