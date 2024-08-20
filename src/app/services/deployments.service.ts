@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import {  ToastrService } from 'ngx-toastr';
+import { ToastrService } from 'ngx-toastr';
 @Injectable({
   providedIn: 'root'
 })
@@ -18,77 +18,94 @@ export class DeploymentsService {
       );
   }
 
-  getDeployments(env:string){
+  getDeployments(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  
-  getEndPoints(env:string){
+
+  getEndPoints(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/endpoints`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  getEndPointsById(env:string, id:string){
+  getEndPointsById(env: string, id: string) {
     return this.http.get(`${this.apiUrl}/${env}/endpoints/${id}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  updateEndPointsById(env:string, id:string, req:any){
+  updateEndPointsById(env: string, id: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/endpoints/${id}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  getServiceList(env:string){
+  getServiceList(env: any) {
     return this.http.get(`${this.apiUrl}/${env}/service`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  createEndPoints(env:string, req:any){
-    return this.http.post(`${this.apiUrl}/${env}/endpoints`,req)
+  createEndPoints(env: string, req: any) {
+    return this.http.post(`${this.apiUrl}/${env}/endpoints`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  createSecret(env:string, req:any){
-    return this.http.post(`${this.apiUrl}/${env}/secrets`,req)
+  createSecret(env: string, req: any) {
+    return this.http.post(`${this.apiUrl}/${env}/secrets`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  updateSecret(env:string,name:string, req:any){
-    return this.http.put(`${this.apiUrl}/${env}/secrets/${name}`,req)
+  updateSecret(env: string, name: string, req: any) {
+    return this.http.put(`${this.apiUrl}/${env}/secrets/${name}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createConfig(env: string, req: any) {
+    return this.http.post(`${this.apiUrl}/${env}/configs`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  updateConfig(env: string, name: string, req: any) {
+    return this.http.put(`${this.apiUrl}/${env}/configs/${name}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getSecretsList(env:string){
+  getSecretsList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/secrets`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  getSecretByName(env:string, name:string){
+  getSecretByName(env: string, name: string) {
     return this.http.get(`${this.apiUrl}/${env}/secrets/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  getConfigList(env:string){
+  getConfigList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/configs`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-
-  getToolsList(env:string){
+  getConfigByName(env: string, name: string) {
+    return this.http.get(`${this.apiUrl}/${env}/configs/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      )
+  }
+  getToolsList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/tools`)
       .pipe(
         catchError(this.handleError)
@@ -103,10 +120,10 @@ export class DeploymentsService {
       // console.error(
       //   `Backend returned code ${error.status}, ` +
       //   `body was: ${JSON.stringify(error.error)}`);
-        const errorMessage = error.error?.error || 'Please try again later';
-        this.toastr.error(errorMessage, 'Error');
+      const errorMessage = error.error?.error || 'Please try again later';
+      this.toastr.error(errorMessage, 'Error');
     }
-    
+
     return throwError('Something bad happened; please try again later.');
   }
 }

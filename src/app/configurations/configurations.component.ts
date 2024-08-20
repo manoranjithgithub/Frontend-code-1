@@ -86,6 +86,12 @@ export class ConfigurationsComponent implements OnInit{
       })
     }
   }
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
+  }
   onGridReady(params: any) {
     this.gridApi = params.api;
   }

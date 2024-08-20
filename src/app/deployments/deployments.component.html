@@ -4,7 +4,11 @@
       <h2>Deployments</h2>
     </div>
   </div>
-
+  <div class="quick-filter">
+    <span>Quick Filter:</span>
+    <input type="text" id="filter-text-box" placeholder="Filter..." (input)="onFilterTextBoxChanged()" 
+    class="form-control"/>
+  </div>
   <ag-grid-angular style="width: auto; height: 400px;" class="ag-theme-alpine" [rowData]="rowData"
     [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
     [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">

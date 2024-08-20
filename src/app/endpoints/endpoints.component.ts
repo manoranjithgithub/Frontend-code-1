@@ -4,10 +4,10 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
 import { DefaultHeaderComponent } from 'src/app/layout';
-import { 
-  ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective, 
-  FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, 
-  FormCheckLabelDirective, FormDirective, FormCheckComponent 
+import {
+  ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
+  FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,
+  FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
 import { DeploymentsService } from '../services/deployments.service';
 import { Observable } from 'rxjs';
@@ -20,10 +20,10 @@ import { ToastrService } from 'ngx-toastr';
   selector: 'app-endpoints',
   standalone: true,
   imports: [
-     CommonModule, RouterLink, RouterOutlet, AgGridModule,
+    CommonModule, RouterLink, RouterOutlet, AgGridModule,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent,  FormDirective, FormCheckComponent
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent
   ],
   templateUrl: './endpoints.component.html',
   styleUrls: ['./endpoints.component.scss'],
@@ -31,7 +31,7 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class EndpointsComponent implements OnInit {
   paginationPageSize = 20;
-  gridApi!: GridApi<any>; // Use a more specific type if available
+  gridApi!: GridApi;
   gridOptions: GridOptions = {
     overlayLoadingTemplate: `
       <div class="ag-overlay-loading-center">
@@ -55,17 +55,12 @@ export class EndpointsComponent implements OnInit {
     },
     {
       headerName: 'Actions',
-      cellRenderer: (params:any) => this.createActionButtons(params.data),
+      cellRenderer: (params: any) => this.createActionButtons(params.data),
       width: 150
     }
   ];
 
   rowData: any[] = [];
- 
-
-
- 
-
   selectedValue$: Observable<ListItem | null>;
   envId = '';
 
@@ -73,10 +68,10 @@ export class EndpointsComponent implements OnInit {
     private http: DeploymentsService,
     private store: Store,
     private toaster: ToastrService,
-    private router:Router
+    private router: Router
   ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-    
+
   }
 
   ngOnInit(): void {
@@ -86,17 +81,17 @@ export class EndpointsComponent implements OnInit {
         this.getEnvironment();
       }
     })
-    
+
   }
 
   getEnvironment(): void {
     if (this.envId) {
-      this.http.getEndPoints(this.envId).subscribe((res:any) => {
+      this.http.getEndPoints(this.envId).subscribe((res: any) => {
         this.gridApi.showLoadingOverlay();
         setTimeout(() => {
           if (res.success) {
             this.rowData = res.data;
-            
+
           }
           this.gridApi.hideOverlay();
         }, 2000);
@@ -107,7 +102,12 @@ export class EndpointsComponent implements OnInit {
     }
   }
 
-  
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
+  }
 
   onGridReady(params: any): void {
     this.gridApi = params.api;
@@ -117,8 +117,8 @@ export class EndpointsComponent implements OnInit {
     const container = document.createElement('div');
     container.className = 'action-buttons';
 
-    const editButton = this.createButton('btn bi bi-pencil', () => this.router.navigate(['/create-endpoint'],{ queryParams: { id: data.name, view:false } }));
-    const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-endpoint'],{ queryParams: { id: data.name, view:true } }));
+    const editButton = this.createButton('btn bi bi-pencil', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: false } }));
+    const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: true } }));
 
     container.appendChild(editButton);
     container.appendChild(viewButton);
@@ -142,12 +142,12 @@ export class EndpointsComponent implements OnInit {
 
     if (authentication) {
       style.color = 'darkgreen';
-    } else{
+    } else {
       style.color = 'red';
     }
 
     return style;
   }
- 
+
 
 }
