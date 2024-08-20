@@ -1,12 +1,107 @@
 import { Component } from '@angular/core';
+import{AgGridModule} from 'ag-grid-angular';
+import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
+import { IAthlete, ListItem } from '../shared/modal/list-item.model';
+import { DeploymentsService } from '../services/deployments.service';
+import { Store, select } from '@ngrx/store';
+import { selectSelectedValue } from '../shared/store/dropdown.selectors';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [],
+  imports: [AgGridModule],
+  providers: [DeploymentsService],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
 })
 export class ToolsComponent {
 
+  envId: string = '';
+  selectedValue$: Observable<ListItem | null>;
+  rowData = [];
+  paginationPageSize = 20;
+  gridOptions: GridOptions = {
+    overlayLoadingTemplate: `
+      <div class="ag-overlay-loading-center">
+        <div class="spinner"></div>
+      </div>
+    `,
+    onGridReady: (params) => this.onGridReady(params),
+  };
+
+
+  constructor(private http: DeploymentsService, private store: Store) {
+    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+  }
+
+  ngOnInit(): void {
+    this.selectedValue$.subscribe(value => {
+      if (value) {
+        this.getAvailableTools(value);
+      }
+    });
+
+  }
+  
+  private gridApi!: GridApi<IAthlete>;
+  onGridReady(params: any): void {
+    this.gridApi = params.api;
+  }
+
+    columnDefs: ColDef[] = [
+      {headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1},
+      {headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1},
+      {headerName: 'Action', field: 'action',
+        cellRenderer: (params: any) => {
+          const container = document.createElement('div');
+          container.className = 'action-buttons';
+  
+          const editButton = document.createElement('button');
+          editButton.innerText = 'Edit';
+          editButton.className = 'edit-btn';
+          editButton.addEventListener('click', () => this.onEdit(params.data));
+  
+          const viewButton = document.createElement('button');
+          viewButton.innerText = 'View';
+          viewButton.className = 'view-btn';
+          viewButton.addEventListener('click', () => this.onView(params.data));
+  
+          container.appendChild(editButton);
+          container.appendChild(viewButton);
+  
+          return container;
+        },
+        width: 150
+      }
+    ];
+
+  addTools(){
+
+  }
+
+  onView(id: any) {
+    console.log(id)
+  }
+  onEdit(id: any) {
+    console.log(id)
+  }
+
+  getAvailableTools(value:any) : void{
+    this.envId = value.id
+    if (this.envId) {
+      this.http.getToolsList(this.envId).subscribe((res: any) => {
+        this.gridApi?.showLoadingOverlay();
+        setTimeout(() => {
+          if (res.success) {
+            this.rowData = res.data;
+          }
+          this.gridApi.hideOverlay();
+        }, 2000);
+      }, error => {
+        this.gridApi.hideOverlay();
+        this.rowData = [];
+      })
+    }
+  }
 }

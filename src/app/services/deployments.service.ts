@@ -88,6 +88,12 @@ export class DeploymentsService {
       );
   }
 
+  getToolsList(env:string){
+    return this.http.get(`${this.apiUrl}/${env}/tools`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

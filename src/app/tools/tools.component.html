@@ -1,1 +1,19 @@
-<p>tools works!</p>
+<div class="container mt-5">
+    <div class="d-flex">
+        <div class="w-80">
+          <h2>Tools</h2>
+        </div>
+        <div class="w-20 text-right">
+          <button class="btn btn-primary"><i class="bi bi-plus"></i> Create 
+            Tool</button>
+        </div>
+      </div>
+      <ng-container >
+      
+        <ag-grid-angular style="width: auto; height: 400px;" class="ag-theme-alpine" [rowData]="rowData"
+          [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
+          [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">
+        </ag-grid-angular>
+        
+      </ng-container>
+  </div>
