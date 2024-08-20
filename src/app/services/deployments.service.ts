@@ -103,6 +103,12 @@ export class DeploymentsService {
     return this.http.get(`${this.apiUrl}/${env}/configs/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
+      )
+  }
+  getToolsList(env: string) {
+    return this.http.get(`${this.apiUrl}/${env}/tools`)
+      .pipe(
+        catchError(this.handleError)
       );
   }
 
