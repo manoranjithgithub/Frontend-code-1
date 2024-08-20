@@ -51,6 +51,17 @@ export class CreateEndpointsComponent implements OnInit {
   domainValue = '3.15.124.155';
   formId: string = '';
   isView: boolean = false;
+  pathTypes = [{
+    name: 'Prefix',
+    value: 'prefix'
+  }, {
+    name: 'Exact',
+    value: 'exact'
+  }, {
+    name: 'Implementation Specific',
+    value: 'implementationSpecific'
+  }
+  ]
 
   constructor(private router: Router, private fb: FormBuilder, private store: Store,
     private http: DeploymentsService, private activatedRoute: ActivatedRoute, private toaster: ToastrService) {
@@ -64,9 +75,14 @@ export class CreateEndpointsComponent implements OnInit {
     });
 
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+    this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
+
   }
 
   ngOnInit(): void {
+    this.http.getServiceList(this.envId).subscribe((service: any) => {
+      this.serviceOptions = service.data;
+    });
     this.setupSubscriptions();
 
   }
@@ -135,16 +151,19 @@ export class CreateEndpointsComponent implements OnInit {
         if (value) {
           this.envId = value.id;
           this.updateHostField(this.endpointForm.get('name')?.value, value.id);
-          this.http.getServiceList(this.envId).subscribe((service: any) => {
-            this.serviceOptions = service.data;
-          });
+
           if (this.formId) {
             this.http.getEndPointsById(value.id, this.formId).subscribe((res: any) => {
               if (res.data) {
+                const rulesArray = this.endpointForm.get('rules') as FormArray;
+                rulesArray.clear();
+                res.data.rules.forEach((rule: any) => {
+                  rulesArray.push(this.createRule());
+                });
                 this.endpointForm.patchValue(res.data);
                 const authControls = this.authentication.controls;
                 const showAuth = authControls['username'].value || authControls['password'].value;
-                this.endpointForm.patchValue({ showAuthentication: showAuth });
+                this.endpointForm.patchValue({ showAuthentication: showAuth ? true : false});
                 this.updateAvailablePorts(res.data.rules || []);
               }
             });
@@ -161,7 +180,7 @@ export class CreateEndpointsComponent implements OnInit {
 
   private updateAvailablePorts(rules: any[]): void {
     rules.forEach((rule, index) => {
-      const selectedService = this.serviceOptions.find(s => s.id === rule.service);
+      const selectedService = this.serviceOptions.find(s => s.name === rule.service);
       if (selectedService) {
         this.availablePorts[index] = selectedService.ports;
         this.rules.at(index).patchValue({
@@ -173,7 +192,7 @@ export class CreateEndpointsComponent implements OnInit {
 
   onServiceChange(index: number): void {
     const selectedServiceId = this.rules.at(index).get('service')?.value;
-    const selectedService = this.serviceOptions.find(s => s.id === selectedServiceId);
+    const selectedService = this.serviceOptions.find(s => s.name === selectedServiceId);
 
     if (selectedService) {
       this.availablePorts[index] = selectedService.ports;
@@ -200,14 +219,15 @@ export class CreateEndpointsComponent implements OnInit {
     if (this.endpointForm.invalid) return;
 
     const formValue = this.endpointForm.getRawValue();
+    if (!formValue.showAuthentication) delete formValue.authentication;
     delete formValue.showAuthentication;
-    if (!this.showAuthentication) delete formValue.authentication;
 
     if (this.formId) {
       this.http.updateEndPointsById(this.envId, this.formId, formValue).subscribe((res: any) => {
         if (res.success) {
           this.router.navigate(['/endpoints']);
         } else {
+          this.toaster.error(res.message)
         }
       }, error => {
       });
@@ -216,6 +236,7 @@ export class CreateEndpointsComponent implements OnInit {
         if (res.success) {
           this.router.navigate(['/endpoints']);
         } else {
+          this.toaster.error(res.message)
         }
       }, error => {
       });

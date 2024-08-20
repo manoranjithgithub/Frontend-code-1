@@ -120,4 +120,10 @@ export class SecretsComponent implements OnInit {
   createSecret(){
     this.router.navigate(['/create-secret']);
   }
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
+  }
 }

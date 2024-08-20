@@ -22,11 +22,26 @@
 // We use those styles to show code examples, you should remove them in your application.
 @import "examples";
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-.dropdown-menu.show{
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.dropdown-menu.show {
     max-height: 300px;
     overflow: auto;
 }
 
-  
+
+.quick-filter {
+    .form-control {
+        display: inline-block;
+        width: 300px;
+        margin: 10px;
+    }
+}

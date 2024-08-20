@@ -142,7 +142,12 @@ export class DeploymentsComponent implements OnInit {
   closeModal(): void {
     this.createEnvironmentModel.close();
   }
-
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
+  }
   onGridReady(params: any): void {
     this.gridApi = params.api;
   }
