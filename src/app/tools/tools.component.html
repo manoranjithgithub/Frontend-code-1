@@ -3,12 +3,16 @@
         <div class="w-80">
           <h2>Tools</h2>
         </div>
-        <div class="w-20 text-right">
-          <button class="btn btn-primary"><i class="bi bi-plus"></i> Create 
-            Tool</button>
+        <div class="w-20 text-right" *ngIf="!isShowForm && !loadDynamicForm">
+          <button class="btn btn-primary" (click)="addTools()"><i class="bi bi-plus"></i> Create 
+            Tools</button>
         </div>
+        <div class="w-20 text-right" *ngIf="isShowForm || loadDynamicForm">
+            <button class="btn btn-primary" (click)="getToolsByEnv()"><i class="bi bi-arrow-left"></i> Back
+             </button>
+          </div>
       </div>
-      <ng-container >
+      <ng-container *ngIf="!isShowForm && !loadDynamicForm">
       
         <ag-grid-angular style="width: auto; height: 400px;" class="ag-theme-alpine" [rowData]="rowData"
           [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
@@ -16,4 +20,24 @@
         </ag-grid-angular>
         
       </ng-container>
+      <ng-container *ngIf="isShowForm && !loadDynamicForm">
+        <c-card-group>
+          <c-card>
+            <c-card-body>
+                <div class="image-container">
+                     <img *ngFor="let image of imgList" [src]="image.imageSrc" (click)="onImageClick()" style="cursor: pointer" height="100" width="100"> 
+                  </div>
+            </c-card-body>
+        </c-card>
+    </c-card-group>
+</ng-container>
+<ng-container *ngIf="loadDynamicForm && !isShowForm">
+    <c-card-group>
+      <c-card>
+        <c-card-body>
+           
+        </c-card-body>
+    </c-card>
+</c-card-group>
+</ng-container>
   </div>

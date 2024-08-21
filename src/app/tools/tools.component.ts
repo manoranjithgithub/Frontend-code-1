@@ -6,11 +6,13 @@ import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable } from 'rxjs';
+import {CardGroupComponent, CardComponent, CardBodyComponent} from '@coreui/angular';
+import {NgIf, NgForOf} from '@angular/common';
 
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [AgGridModule],
+  imports: [NgIf,NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
@@ -20,7 +22,10 @@ export class ToolsComponent {
   envId: string = '';
   selectedValue$: Observable<ListItem | null>;
   rowData = [];
+  isShowForm = false;
   paginationPageSize = 20;
+  imgList : any = [];
+  loadDynamicForm = false;
   gridOptions: GridOptions = {
     overlayLoadingTemplate: `
       <div class="ag-overlay-loading-center">
@@ -38,7 +43,8 @@ export class ToolsComponent {
   ngOnInit(): void {
     this.selectedValue$.subscribe(value => {
       if (value) {
-        this.getAvailableTools(value);
+        this.envId = value.id;
+        this.getToolsByEnv();
       }
     });
 
@@ -77,7 +83,19 @@ export class ToolsComponent {
     ];
 
   addTools(){
-
+    //call available tools api to load all tools
+    this.http.getAvailableToolsList().subscribe((res:any) => {
+     
+          if (res.success) {
+            
+            this.imgList = res.data;
+            console.log(this.imgList);
+            this.isShowForm = true;
+          }
+          else
+          this.isShowForm = false;
+   
+    })
   }
 
   onView(id: any) {
@@ -87,8 +105,7 @@ export class ToolsComponent {
     console.log(id)
   }
 
-  getAvailableTools(value:any) : void{
-    this.envId = value.id
+  getToolsByEnv() : void{
     if (this.envId) {
       this.http.getToolsList(this.envId).subscribe((res: any) => {
         this.gridApi?.showLoadingOverlay();
@@ -97,11 +114,18 @@ export class ToolsComponent {
             this.rowData = res.data;
           }
           this.gridApi.hideOverlay();
+          this.isShowForm = false;
+          this.loadDynamicForm = false;
         }, 2000);
       }, error => {
         this.gridApi.hideOverlay();
         this.rowData = [];
       })
     }
+  }
+
+  onImageClick():void{
+    this.isShowForm = false;
+    this.loadDynamicForm = true;
   }
 }
