@@ -1,11 +1,11 @@
-import { Component } from '@angular/core';
-import{AgGridModule} from 'ag-grid-angular';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
 import { IAthlete, ListItem } from '../shared/modal/list-item.model';
 import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-tools',
@@ -15,7 +15,7 @@ import { Observable } from 'rxjs';
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
 })
-export class ToolsComponent {
+export class ToolsComponent implements OnInit, OnDestroy{
 
   envId: string = '';
   selectedValue$: Observable<ListItem | null>;
@@ -29,54 +29,55 @@ export class ToolsComponent {
     `,
     onGridReady: (params) => this.onGridReady(params),
   };
-
+  private subscription: Subscription | undefined;
 
   constructor(private http: DeploymentsService, private store: Store) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
   }
 
   ngOnInit(): void {
-    this.selectedValue$.subscribe(value => {
+    this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.getAvailableTools(value);
       }
     });
 
   }
-  
+
   private gridApi!: GridApi<IAthlete>;
   onGridReady(params: any): void {
     this.gridApi = params.api;
   }
 
-    columnDefs: ColDef[] = [
-      {headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1},
-      {headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1},
-      {headerName: 'Action', field: 'action',
-        cellRenderer: (params: any) => {
-          const container = document.createElement('div');
-          container.className = 'action-buttons';
-  
-          const editButton = document.createElement('button');
-          editButton.innerText = 'Edit';
-          editButton.className = 'edit-btn';
-          editButton.addEventListener('click', () => this.onEdit(params.data));
-  
-          const viewButton = document.createElement('button');
-          viewButton.innerText = 'View';
-          viewButton.className = 'view-btn';
-          viewButton.addEventListener('click', () => this.onView(params.data));
-  
-          container.appendChild(editButton);
-          container.appendChild(viewButton);
-  
-          return container;
-        },
-        width: 150
-      }
-    ];
+  columnDefs: ColDef[] = [
+    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
+    { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
+    {
+      headerName: 'Action', field: 'action',
+      cellRenderer: (params: any) => {
+        const container = document.createElement('div');
+        container.className = 'action-buttons';
 
-  addTools(){
+        const editButton = document.createElement('button');
+        editButton.innerText = 'Edit';
+        editButton.className = 'edit-btn';
+        editButton.addEventListener('click', () => this.onEdit(params.data));
+
+        const viewButton = document.createElement('button');
+        viewButton.innerText = 'View';
+        viewButton.className = 'view-btn';
+        viewButton.addEventListener('click', () => this.onView(params.data));
+
+        container.appendChild(editButton);
+        container.appendChild(viewButton);
+
+        return container;
+      },
+      width: 150
+    }
+  ];
+
+  addTools() {
 
   }
 
@@ -87,7 +88,7 @@ export class ToolsComponent {
     console.log(id)
   }
 
-  getAvailableTools(value:any) : void{
+  getAvailableTools(value: any): void {
     this.envId = value.id
     if (this.envId) {
       this.http.getToolsList(this.envId).subscribe((res: any) => {
@@ -102,6 +103,11 @@ export class ToolsComponent {
         this.gridApi.hideOverlay();
         this.rowData = [];
       })
+    }
+  }
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
     }
   }
 }

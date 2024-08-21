@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { DeploymentsService } from '../services/deployments.service';
 import { ListItem } from '../shared/modal/list-item.model';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
@@ -23,7 +23,7 @@ import { ColDef, GridOptions } from 'ag-grid-community';
   styleUrl: './secrets.component.scss',
   providers: [DeploymentsService]
 })
-export class SecretsComponent implements OnInit {
+export class SecretsComponent implements OnInit, OnDestroy {
 
 
   selectedValue$: Observable<ListItem | null>;
@@ -57,13 +57,14 @@ export class SecretsComponent implements OnInit {
   ];
 
   rowData = [];
+  private subscription: Subscription | undefined;
 
   constructor(private http: DeploymentsService, private store: Store, private router:Router) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
   }
 
   ngOnInit(): void {
-    this.selectedValue$.subscribe(value => {
+    this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.getAvailableSecrets(value);
       }
@@ -80,7 +81,7 @@ export class SecretsComponent implements OnInit {
             this.rowData = res.data;
           }
           this.gridApi.hideOverlay();
-        }, 2000);
+        }, 100);
       }, error => {
         this.gridApi.hideOverlay();
         this.rowData = [];
@@ -103,7 +104,7 @@ export class SecretsComponent implements OnInit {
     const container = document.createElement('div');
     container.className = 'action-buttons';
 
-    const editButton = this.createButton('btn bi bi-pencil', () => this.router.navigate(['/create-secret'],{ queryParams: { id: data.name, view:false } }));
+    const editButton = this.createButton('btn bi bi-pencil text-dark', () => this.router.navigate(['/create-secret'],{ queryParams: { id: data.name, view:false } }));
     const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-secret'],{ queryParams: { id: data.name, view:true } }));
 
     container.appendChild(editButton);
@@ -125,5 +126,10 @@ export class SecretsComponent implements OnInit {
       "quickFilterText",
       (document.getElementById("filter-text-box") as HTMLInputElement).value,
     );
+  }
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 }

@@ -1,28 +1,28 @@
-<!DOCTYPE html>
-<!--
-* CoreUI - Angular 17.3 Free Admin Template
-* @version v5.0.2
-* @link https://coreui.io/angular/
-* Copyright (c) 2017-2024 creativeLabs Łukasz Holeczek
-* License: MIT
--->
+
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <base href="./">
   <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport" />
-  <meta content="CoreUI Free Angular Admin Template" name="description" />
-  <meta content="Łukasz Holeczek" name="author" />
   <meta
-    content="CoreUI,Bootstrap,Admin,Template,Free,Angular,Dashboard,Typescript"
+    content="PAAS,Typescript"
     name="keyword"
   />
   <link href="assets/images/pass-logo.png" rel="icon" type="image/x-icon">
-  <title> PAAAS </title>
+  <title> PAAS </title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const savedTheme = localStorage.getItem('selectedTheme') || 'light';
+        document.documentElement.setAttribute('data-coreui-theme', savedTheme.slice(1, -1));
+    });
+
+</script>
+
 </head>
 <body class="mat-typography">
 <noscript>You need to enable JavaScript to run this app.</noscript>
