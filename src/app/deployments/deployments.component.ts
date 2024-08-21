@@ -188,8 +188,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     return `${day}/${month}/${year}`;
   }
   ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+      this.subscription?.unsubscribe();
   }
 }

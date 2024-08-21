@@ -24,3 +24,13 @@ export interface ListItem {
     ports: Port[];
   }
   
+  export interface FormField {
+    key: string;
+    help: string;
+    type: string; 
+    label: string;
+    children: any; 
+    depends_on: string | null;
+    default_value: any;
+  }
+  

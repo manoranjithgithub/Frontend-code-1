@@ -1,31 +1,30 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
+import { ColDef, GridOptions, GridApi, CellClickedEvent } from 'ag-grid-community';
 import { IAthlete, ListItem } from '../shared/modal/list-item.model';
 import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable, Subscription } from 'rxjs';
 import { NgForOf, NgIf } from '@angular/common';
-import { CardGroupComponent, CardComponent, CardBodyComponent
+import {
+  CardGroupComponent, CardComponent, CardBodyComponent
 } from '@coreui/angular';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [NgIf,NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent],
+  imports: [NgIf, NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
 })
-export class ToolsComponent implements OnInit, OnDestroy{
-
+export class ToolsComponent implements OnInit, OnDestroy {
+  isShowTable: boolean = true;
   envId: string = '';
   selectedValue$: Observable<ListItem | null>;
   rowData = [];
-  isShowForm = false;
   paginationPageSize = 20;
-  imgList : any = [];
-  loadDynamicForm = false;
   gridOptions: GridOptions = {
     overlayLoadingTemplate: `
       <div class="ag-overlay-loading-center">
@@ -36,7 +35,9 @@ export class ToolsComponent implements OnInit, OnDestroy{
   };
   private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private store: Store) {
+  constructor(private http: DeploymentsService, private store: Store,
+    private router: Router
+  ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
   }
 
@@ -44,10 +45,10 @@ export class ToolsComponent implements OnInit, OnDestroy{
     this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.envId = value.id;
-        // this.getToolsByEnv();
+        this.getAvailableTools(value.id);
       }
     });
-
+   
   }
 
   private gridApi!: GridApi<IAthlete>;
@@ -56,57 +57,34 @@ export class ToolsComponent implements OnInit, OnDestroy{
   }
 
   columnDefs: ColDef[] = [
-    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
-    { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
     {
-      headerName: 'Action', field: 'action',
-      cellRenderer: (params: any) => {
-        const container = document.createElement('div');
-        container.className = 'action-buttons';
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
+    },
+    { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
 
-        const editButton = document.createElement('button');
-        editButton.innerText = 'Edit';
-        editButton.className = 'edit-btn';
-        editButton.addEventListener('click', () => this.onEdit(params.data));
-
-        const viewButton = document.createElement('button');
-        viewButton.innerText = 'View';
-        viewButton.className = 'view-btn';
-        viewButton.addEventListener('click', () => this.onView(params.data));
-
-        container.appendChild(editButton);
-        container.appendChild(viewButton);
-
-        return container;
-      },
-      width: 150
-    }
   ];
 
   addTools() {
-
+    this.router.navigate(['/create-tool'])
   }
-
-  onView(id: any) {
-    console.log(id)
+  gotoAction(params: any) {
+    // this.router.navigate(['/create-tool'], { queryParams: { id: params.name } })
   }
-  onEdit(id: any) {
-    console.log(id)
-  }
-
+ 
   getAvailableTools(value: any): void {
-    this.envId = value.id
-    if (this.envId) {
-      this.http.getToolsList(this.envId).subscribe((res: any) => {
+    this.envId = value
+    if (value) {
+      this.http.getToolsList(value).subscribe((res: any) => {
         this.gridApi?.showLoadingOverlay();
         setTimeout(() => {
           if (res.success) {
             this.rowData = res.data;
           }
           this.gridApi.hideOverlay();
-          this.isShowForm = false;
-          this.loadDynamicForm = false;
-        }, 2000);
+        }, 100);
       }, error => {
         this.gridApi.hideOverlay();
         this.rowData = [];
@@ -114,8 +92,13 @@ export class ToolsComponent implements OnInit, OnDestroy{
     }
   }
   ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+    this.subscription?.unsubscribe();
+  }
+ 
+  getToolsByEnv() {
+
+  }
+  showToolsTable() {
+    this.isShowTable = true;
   }
 }

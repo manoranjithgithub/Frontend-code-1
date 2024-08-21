@@ -1,0 +1,40 @@
+<span class="cursor" (click)="showToolsTable()" *ngIf="!isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+<span class="cursor" (click)="isShowForm = false" *ngIf="isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+
+<div class="container mt-5">
+    <div class="d-flex">
+        <div class="w-80">
+            <h2>Tools</h2>
+        </div>
+    </div>
+
+    <c-card-group>
+        <c-card class="p-4">
+            <c-card-body>
+                <ng-container *ngIf="!isShowForm">
+                    <div class="image-container">
+                        <img *ngFor="let image of imgList" [src]="image.imageSrc" (click)="onImageClick(image)">
+                    </div>
+                </ng-container>
+                <form [formGroup]="form" *ngIf="isShowForm">
+                    <div *ngFor="let field of formStructure">
+                        <label class="label text-capitalize my-2" [for]="field.key">{{ field.label }} <span
+                                *ngIf="field.help" title="{{field.help}}" class="cursor">
+                                <i class="bi bi-info-circle"></i></span></label>
+                        <ng-container [ngSwitch]="field.type">
+                            <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key"
+                                [id]="field.key" type="text" [value]="field.default_value">
+                            <input class="form-control" *ngSwitchCase="'password'" [formControlName]="field.key"
+                                [id]="field.key" type="password" [value]="field.default_value">
+                        </ng-container>
+                        <div *ngIf="submitted || (form.get(field.key)?.invalid && form.get(field.key)?.touched)">
+                            <small class="text-danger">This field is required.</small>
+                        </div>
+                    </div>
+                    <div class="text-right my-4">
+                        <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
+                    </div>
+                </form>
+            </c-card-body>
+        </c-card>
+    </c-card-group>
