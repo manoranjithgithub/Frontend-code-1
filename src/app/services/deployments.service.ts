@@ -113,13 +113,24 @@ export class DeploymentsService {
       );
   }
 
-  getAvailableToolsList(){
+  getAvailableToolsList() {
     return this.http.get(`${this.legacyUrl}/tools`)
       .pipe(
         catchError(this.handleError)
       );
   }
-
+  getFormDetailsByTool(id: any) {
+    return this.http.get(`${this.legacyUrl}/tools/${id}`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+  createTools(env: string, req: any) {
+    return this.http.post(`${this.apiUrl}/${env}/tools`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);

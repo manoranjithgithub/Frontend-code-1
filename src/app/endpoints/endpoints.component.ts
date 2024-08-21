@@ -159,8 +159,6 @@ export class EndpointsComponent implements OnInit {
     this.router.navigate(['/create-endpoint'], { queryParams: { id: params.name } })
   }
   ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+      this.subscription?.unsubscribe();
   }
 }

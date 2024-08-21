@@ -127,8 +127,6 @@ export class ConfigurationsComponent implements OnInit, OnDestroy{
     this.router.navigate(['/create-config']);
   }
   ngOnDestroy(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
+      this.subscription?.unsubscribe();
     }
-  }
 }
