@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class DeploymentsService {
   private apiUrl = 'https://api-gateway.paas-dev.paas.dilligentech.com/core/v1/environments';
+  private legacyUrl = 'https://api-gateway.paas-dev.paas.dilligentech.com/core/v1';
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -107,6 +108,13 @@ export class DeploymentsService {
   }
   getToolsList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/tools`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  getAvailableToolsList(){
+    return this.http.get(`${this.legacyUrl}/tools`)
       .pipe(
         catchError(this.handleError)
       );

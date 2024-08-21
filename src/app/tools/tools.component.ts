@@ -6,11 +6,13 @@ import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable, Subscription } from 'rxjs';
-
+import { NgForOf, NgIf } from '@angular/common';
+import { CardGroupComponent, CardComponent, CardBodyComponent
+} from '@coreui/angular';
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [AgGridModule],
+  imports: [NgIf,NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
@@ -20,7 +22,10 @@ export class ToolsComponent implements OnInit, OnDestroy{
   envId: string = '';
   selectedValue$: Observable<ListItem | null>;
   rowData = [];
+  isShowForm = false;
   paginationPageSize = 20;
+  imgList : any = [];
+  loadDynamicForm = false;
   gridOptions: GridOptions = {
     overlayLoadingTemplate: `
       <div class="ag-overlay-loading-center">
@@ -38,7 +43,8 @@ export class ToolsComponent implements OnInit, OnDestroy{
   ngOnInit(): void {
     this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
-        this.getAvailableTools(value);
+        this.envId = value.id;
+        // this.getToolsByEnv();
       }
     });
 
@@ -98,6 +104,8 @@ export class ToolsComponent implements OnInit, OnDestroy{
             this.rowData = res.data;
           }
           this.gridApi.hideOverlay();
+          this.isShowForm = false;
+          this.loadDynamicForm = false;
         }, 2000);
       }, error => {
         this.gridApi.hideOverlay();
