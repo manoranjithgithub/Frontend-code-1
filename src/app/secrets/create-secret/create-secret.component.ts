@@ -122,7 +122,7 @@ export class CreateSecretComponent implements OnInit {
     if (this.formId) {
       this.http.updateSecret(this.env, this.formId, req).subscribe((res: any) => {
         if (res.success) {
-          this.toaster.success('Created Successfully');
+          this.toaster.success('Updated Successfully');
           this.router.navigate(['/secrets'])
           console.log(res);
         } else {

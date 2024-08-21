@@ -68,12 +68,7 @@ export class CreateEndpointsComponent implements OnInit {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
-      this.isView = params['view'] === 'true';
-      if (params['view'] === 'true') {
-        this.endpointForm.disable();
-      }
     });
-
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
     this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
 
@@ -84,7 +79,6 @@ export class CreateEndpointsComponent implements OnInit {
       this.serviceOptions = service.data;
     });
     this.setupSubscriptions();
-
   }
 
   initializeForm(): void {
@@ -163,9 +157,11 @@ export class CreateEndpointsComponent implements OnInit {
                 this.endpointForm.patchValue(res.data);
                 const authControls = this.authentication.controls;
                 const showAuth = authControls['username'].value || authControls['password'].value;
-                this.endpointForm.patchValue({ showAuthentication: showAuth ? true : false});
+                this.endpointForm.patchValue({ showAuthentication: showAuth ? true : false });
                 this.updateAvailablePorts(res.data.rules || []);
               }
+              this.toggleForm(this.endpointForm, true)
+
             });
           }
         }
@@ -225,6 +221,7 @@ export class CreateEndpointsComponent implements OnInit {
     if (this.formId) {
       this.http.updateEndPointsById(this.envId, this.formId, formValue).subscribe((res: any) => {
         if (res.success) {
+          this.toaster.success('Updated Successfully');
           this.router.navigate(['/endpoints']);
         } else {
           this.toaster.error(res.message)
@@ -234,6 +231,7 @@ export class CreateEndpointsComponent implements OnInit {
     } else {
       this.http.createEndPoints(this.envId, formValue).subscribe((res: any) => {
         if (res.success) {
+          this.toaster.success('Created Successfully');
           this.router.navigate(['/endpoints']);
         } else {
           this.toaster.error(res.message)
@@ -277,4 +275,26 @@ export class CreateEndpointsComponent implements OnInit {
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
   }
+  toggleForm(form: FormGroup, disable: boolean) {
+    if (disable) {
+      form.disable();
+    } else {
+      form.enable();
+    }
+    this.isView = disable;
+    Object.keys(form.controls).forEach(key => {
+      const control = form.get(key);
+      if (control instanceof FormArray) {
+        control.controls.forEach(group => {
+          if (disable) {
+            group.disable();
+          } else {
+            group.enable();
+          }
+        });
+      }
+    });
+    this.endpointForm.get('host')?.disable()
+  }
+
 }

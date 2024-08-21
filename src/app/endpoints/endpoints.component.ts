@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
+import { ColDef, GridOptions, GridApi, CellClickedEvent } from 'ag-grid-community';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
   ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
@@ -10,7 +10,7 @@ import {
   FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
 import { DeploymentsService } from '../services/deployments.service';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { ListItem } from '../shared/modal/list-item.model';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
@@ -41,7 +41,12 @@ export class EndpointsComponent implements OnInit {
     onGridReady: params => this.onGridReady(params),
   };
   columnDefs: ColDef[] = [
-    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle:{cursor:'pointer'},
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
+    },
     { headerName: 'Endpoint', field: 'host', sortable: true, flex: 1 },
     {
       headerName: 'Authentication',
@@ -53,16 +58,18 @@ export class EndpointsComponent implements OnInit {
       },
       cellStyle: (params: any) => this.statusCellStyle(params)
     },
-    {
-      headerName: 'Actions',
-      cellRenderer: (params: any) => this.createActionButtons(params.data),
-      width: 150
-    }
+    // {
+    //   headerName: 'Actions',
+    //   cellRenderer: (params: any) => this.createActionButtons(params.data),
+    //   width: 150
+    // }
   ];
 
   rowData: any[] = [];
   selectedValue$: Observable<ListItem | null>;
   envId = '';
+
+  private subscription: Subscription | undefined;
 
   constructor(
     private http: DeploymentsService,
@@ -75,7 +82,7 @@ export class EndpointsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.selectedValue$.subscribe(value => {
+    this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.envId = value.id;
         this.getEnvironment();
@@ -94,7 +101,7 @@ export class EndpointsComponent implements OnInit {
 
           }
           this.gridApi.hideOverlay();
-        }, 2000);
+        }, 100);
       }, () => {
         this.gridApi.hideOverlay();
         this.rowData = [];
@@ -113,25 +120,25 @@ export class EndpointsComponent implements OnInit {
     this.gridApi = params.api;
   }
 
-  createActionButtons(data: any): HTMLElement {
-    const container = document.createElement('div');
-    container.className = 'action-buttons';
+  // createActionButtons(data: any): HTMLElement {
+  //   const container = document.createElement('div');
+  //   container.className = 'action-buttons';
 
-    const editButton = this.createButton('btn bi bi-pencil', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: false } }));
-    const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: true } }));
+  //   const editButton = this.createButton('btn bi bi-pencil text-dark', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: false } }));
+  //   const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: true } }));
 
-    container.appendChild(editButton);
-    container.appendChild(viewButton);
+  //   container.appendChild(editButton);
+  //   container.appendChild(viewButton);
 
-    return container;
-  }
+  //   return container;
+  // }
 
-  createButton(className: string, onClick: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.className = className;
-    button.addEventListener('click', onClick);
-    return button;
-  }
+  // createButton(className: string, onClick: () => void): HTMLButtonElement {
+  //   const button = document.createElement('button');
+  //   button.className = className;
+  //   button.addEventListener('click', onClick);
+  //   return button;
+  // }
 
   addEnvironment(): void {
     this.router.navigate(['/create-endpoint'])
@@ -148,6 +155,12 @@ export class EndpointsComponent implements OnInit {
 
     return style;
   }
-
-
+  gotoAction(params: any) {
+    this.router.navigate(['/create-endpoint'], { queryParams: { id: params.name } })
+  }
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+  }
 }

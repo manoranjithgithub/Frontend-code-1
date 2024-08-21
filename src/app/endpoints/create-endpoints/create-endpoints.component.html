@@ -1,12 +1,13 @@
+<span class="cursor" (click)="goToEndpoints()"><i class="bi bi-arrow-left"></i>  Back</span>
 <div class="container mt-5">
     <div class="d-flex">
         <div class="w-80">
+           
             <h2>Endpoints</h2>
         </div>
-        <div class="w-20 text-right">
-            <button class="btn btn-primary" (click)="goToEndpoints()"><i class="bi bi-arrow-left"></i> Back</button>
-
-        </div>
+        <div class="w-20 text-right"  *ngIf="isView">
+            <button class="btn btn-primary" (click)="toggleForm(endpointForm, false)">Edit</button>
+       </div>
     </div>
     <c-card-group>
         <c-card class="p-4">
@@ -25,13 +26,13 @@
                         <div class="flex-fill custom-form-group">
                             <c-form-check>
                                 <input cFormCheckInput id="checkOne" type="checkbox" [checked]="!isHostDisabled"
-                                    (change)="toggleHost($event)" />
+                                    (change)="toggleHost($event)" [disabled]="isView"/>
                                 <label cFormCheckLabel for="checkOne">Enable custom DNS</label>
                             </c-form-check>
                         </div>
                         <div class="flex-fill">
                             <label for="host">Host</label>
-                            <input id="host" formControlName="host" class="form-control" />
+                            <input id="host" formControlName="host" class="form-control"/>
                             <div *ngIf="isInvalid('host') || submitted" class="text-danger">
                                 <div *ngIf="endpointForm.get('host')?.errors?.['required']" class="small">Host is
                                     required.
@@ -140,6 +141,7 @@
                         </div>
                     </div>
                     <div class="text-right" *ngIf="!isView">
+                        <button class="btn btn-secondary w-20 mx-2" (click)="toggleForm(endpointForm, true)">Cancel</button>
                         <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
                     </div>
                 </form>

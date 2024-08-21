@@ -74,7 +74,7 @@
     </button>
     <div cDropdownMenu>
       @for (mode of colorModes; track mode.name) {
-      <button (click)="colorMode.set(mode.name)" [active]="colorMode()===mode.name" [routerLink]="[]" cDropdownItem
+      <button (click)="setTheme(mode.name)" [active]="colorMode()===mode.name" [routerLink]="[]" cDropdownItem
         class="d-flex align-items-center">
         <svg cIcon class="me-2" [name]="mode.icon" size="lg"></svg>
         {{ mode.text }}
