@@ -39,7 +39,7 @@
                 </c-input-group>
                 <c-row>
                   <c-col xs="6">
-                    <button [active]="true" cButton  color="primary" (click)="login()">
+                    <button [active]="true" cButton  color="primary" type="submit" (click)="login()">
                       Login
                     </button>
                   </c-col>
@@ -52,20 +52,6 @@
               </form>
             </c-card-body>
           </c-card>
-          <!-- <c-card [ngStyle]="{'minWidth.%': 44}" class="text-white bg-primary py-5">
-            <c-card-body class="text-center">
-              <div>
-                <h2>Sign up</h2>
-                <p>
-                  Fill out the registration form with your username, email and password.
-                  Click register now and complete your registration.
-                </p>
-                <button [active]="true" cButton class="mt-3" color="primary" routerLinkActive="active" routerLink="/register">
-                  Register Now!
-                </button>
-              </div>
-            </c-card-body>
-          </c-card> -->
         </c-card-group>
       </c-col>
     </c-row>

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -8,7 +8,7 @@ import { DefaultHeaderComponent } from 'src/app/layout';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { IAthlete, ListItem } from '../shared/modal/list-item.model';
@@ -21,10 +21,10 @@ import { IAthlete, ListItem } from '../shared/modal/list-item.model';
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent
   ],
   templateUrl: './deployments.component.html',
-  styleUrls: ['./deployments.component.scss'], // Corrected `styleUrls`
+  styleUrls: ['./deployments.component.scss'], 
   providers: [DeploymentsService]
 })
-export class DeploymentsComponent implements OnInit {
+export class DeploymentsComponent implements OnInit, OnDestroy {
   @ViewChild('createEnvironmentModel') private createEnvironmentModel!: ModalComponent;
   deploymentForm!: FormGroup;
   deployments: any[] = [];
@@ -76,6 +76,7 @@ export class DeploymentsComponent implements OnInit {
   private gridApi!: GridApi<IAthlete>;
 
   selectedValue$: Observable<ListItem | null>;
+  private subscription: Subscription | undefined;
 
   constructor(
     private fb: FormBuilder,
@@ -83,17 +84,13 @@ export class DeploymentsComponent implements OnInit {
     private store: Store
   ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-    // setTimeout(() => {
-    //   if (localStorage.getItem('selectedEnvironment') == null) {
-    //     this.createEnvironmentModel.open();
-    //   };
-    // }, 100)
+    
   }
 
   ngOnInit(): void {
 
     this.initializeForms();
-    this.selectedValue$.subscribe(value => {
+    this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.getEnvironment(value);
       }
@@ -125,7 +122,7 @@ export class DeploymentsComponent implements OnInit {
             this.rowData = res.data;
           }
           this.gridApi.hideOverlay();
-        }, 2000);
+        }, 100);
       });
     } else {
       this.createEnvironmentModel.open();
@@ -142,7 +139,12 @@ export class DeploymentsComponent implements OnInit {
   closeModal(): void {
     this.createEnvironmentModel.close();
   }
-
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
+  }
   onGridReady(params: any): void {
     this.gridApi = params.api;
   }
@@ -184,5 +186,10 @@ export class DeploymentsComponent implements OnInit {
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const year = date.getFullYear();
     return `${day}/${month}/${year}`;
+  }
+  ngOnDestroy(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
   }
 }

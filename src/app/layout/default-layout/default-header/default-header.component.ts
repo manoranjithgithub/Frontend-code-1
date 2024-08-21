@@ -25,7 +25,6 @@ import {
 import { NgForOf, NgIf, NgStyle, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
-import { DeploymentsService } from '../../../services/deployments.service';
 import { AuthService } from 'src/app/services/auth.service';
 import { Store, select } from '@ngrx/store';
 import { DropdownState } from 'src/app/shared/store/dropdown.reducer';
@@ -45,7 +44,6 @@ import { ListItem } from 'src/app/shared/modal/list-item.model';
     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
     DropdownDividerDirective, ProgressBarDirective, ProgressComponent, NgStyle, NgForOf, NgIf
   ],
-  providers: [DeploymentsService]
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
 
@@ -69,7 +67,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
   selectedEnvironment: string = '';
   itemsArray: any = [];
 
-  constructor(private http: DeploymentsService, private authService: AuthService, private store: Store<{ dropdown: DropdownState }>) {
+  constructor(private authService: AuthService, private store: Store<{ dropdown: DropdownState }>) {
     super();
     this.listOfEnviroinments = this.store.pipe(select(state => state.dropdown.items));
     if (this.listOfEnviroinments) {
@@ -103,7 +101,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
     this.store.dispatch(loadItems());
   }
 
-
+  setTheme(color:any){
+    this.colorMode.set(color);
+    this.#colorModeService.setStoredTheme('selectedTheme', this.colorModes.find(mode => mode.name === color)?.name ?? 'light')
+  }
   getSelectedEnv(env: any) {
     localStorage.setItem('selectedEnvironment', JSON.stringify(env));
     this.store.dispatch(updateSelectedValue({ selectedValue: env }));
