@@ -4,11 +4,11 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
-
+import { ToastrService } from 'ngx-toastr';
 @Injectable()
 export class AuthInterceptor implements HttpInterceptor {
 
-  constructor(private router: Router, private authService: AuthService) {}
+  constructor(private router: Router, private authService: AuthService, private toastr:ToastrService) {}
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     const token = localStorage.getItem('accessToken'); 
@@ -23,6 +23,7 @@ export class AuthInterceptor implements HttpInterceptor {
           if (error.status === 401) {
             if (token && this.authService.isTokenExpired(token)) {
               this.authService.logout();
+              this.toastr.error('Your session has expired. Please log in again to continue.')
               this.router.navigate(['/login']);
             }
           }

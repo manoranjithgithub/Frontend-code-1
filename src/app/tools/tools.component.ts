@@ -6,15 +6,18 @@ import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable, Subscription } from 'rxjs';
-import { NgForOf, NgIf } from '@angular/common';
+import { CommonModule, NgForOf, NgIf } from '@angular/common';
 import {
   CardGroupComponent, CardComponent, CardBodyComponent
 } from '@coreui/angular';
 import { Router } from '@angular/router';
+import { SharedService } from '../services/shared.service';
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [NgIf, NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent],
+  imports: [NgIf, NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent,
+    CommonModule
+  ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss'
@@ -34,11 +37,13 @@ export class ToolsComponent implements OnInit, OnDestroy {
     onGridReady: (params) => this.onGridReady(params),
   };
   private subscription: Subscription | undefined;
+  tableTheme = 'ag-theme-alpine';
 
   constructor(private http: DeploymentsService, private store: Store,
-    private router: Router
+    private router: Router, private sharedService: SharedService
   ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
 
   ngOnInit(): void {
@@ -48,7 +53,9 @@ export class ToolsComponent implements OnInit, OnDestroy {
         this.getAvailableTools(value.id);
       }
     });
-   
+    this.sharedService.valueChange$.subscribe(value => {
+      this.tableTheme = value;
+    });
   }
 
   private gridApi!: GridApi<IAthlete>;
@@ -59,7 +66,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { cursor: 'pointer' },
+      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
@@ -71,9 +78,13 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/create-tool'])
   }
   gotoAction(params: any) {
+    console.log(params)
+    this.http.getToolDetailsById(params.name).subscribe(res => {
+      console.log(res)
+    })
     // this.router.navigate(['/create-tool'], { queryParams: { id: params.name } })
   }
- 
+
   getAvailableTools(value: any): void {
     this.envId = value
     if (value) {
@@ -94,7 +105,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }
- 
+
   getToolsByEnv() {
 
   }

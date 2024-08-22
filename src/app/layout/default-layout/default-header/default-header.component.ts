@@ -22,7 +22,7 @@ import {
   TextColorDirective,
   ThemeDirective
 } from '@coreui/angular';
-import { NgForOf, NgIf, NgStyle, NgTemplateOutlet } from '@angular/common';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 import { AuthService } from 'src/app/services/auth.service';
@@ -31,6 +31,7 @@ import { DropdownState } from 'src/app/shared/store/dropdown.reducer';
 import { Observable } from 'rxjs';
 import { loadItems, updateSelectedValue } from 'src/app/shared/store/dropdown.actions';
 import { ListItem } from 'src/app/shared/modal/list-item.model';
+import {SharedService} from '../../../services/shared.service';
 
 @Component({
   selector: 'app-default-header',
@@ -42,7 +43,7 @@ import { ListItem } from 'src/app/shared/modal/list-item.model';
     RouterLinkActive, NgTemplateOutlet, BreadcrumbRouterComponent, ThemeDirective,
     DropdownComponent, DropdownToggleDirective, TextColorDirective, AvatarComponent,
     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
-    DropdownDividerDirective, ProgressBarDirective, ProgressComponent, NgStyle, NgForOf, NgIf
+    DropdownDividerDirective, ProgressBarDirective, ProgressComponent, CommonModule
   ],
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
@@ -67,7 +68,9 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
   selectedEnvironment: string = '';
   itemsArray: any = [];
 
-  constructor(private authService: AuthService, private store: Store<{ dropdown: DropdownState }>) {
+  constructor(private authService: AuthService, private store: Store<{ dropdown: DropdownState }>,
+    private sharedService: SharedService
+  ) {
     super();
     this.listOfEnviroinments = this.store.pipe(select(state => state.dropdown.items));
     if (this.listOfEnviroinments) {
@@ -103,7 +106,8 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
 
   setTheme(color:any){
     this.colorMode.set(color);
-    this.#colorModeService.setStoredTheme('selectedTheme', this.colorModes.find(mode => mode.name === color)?.name ?? 'light')
+    this.sharedService.emitValueChange(color);
+    this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
   getSelectedEnv(env: any) {
     localStorage.setItem('selectedEnvironment', JSON.stringify(env));

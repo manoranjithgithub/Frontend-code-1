@@ -13,12 +13,15 @@ import {
 } from '@coreui/angular';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions } from 'ag-grid-community';
+import { SharedService } from '../services/shared.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-configurations',
   standalone: true,
   imports: [RouterLink, DefaultHeaderComponent, AgGridModule,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent],
+    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, 
+    CardComponent, CardBodyComponent,CommonModule],
   templateUrl: './configurations.component.html',
   styleUrl: './configurations.component.scss',
   providers: [DeploymentsService]
@@ -37,9 +40,12 @@ export class ConfigurationsComponent implements OnInit, OnDestroy{
     onGridReady: (params) => this.onGridReady(params),
   };
   envId: string = '';
+  tableTheme = 'ag-theme-alpine';
 
   columnDefs: ColDef[] = [
-    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
+    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' }
+     },
     {
       headerName: 'Created At',
       field: 'createdAt',
@@ -58,8 +64,11 @@ export class ConfigurationsComponent implements OnInit, OnDestroy{
   rowData = [];
   private subscription: Subscription | undefined;
   
-  constructor(private http: DeploymentsService, private store: Store, private router:Router) {
+  constructor(private http: DeploymentsService, private store: Store, private router:Router,
+    private sharedService:SharedService
+  ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
 
   ngOnInit(): void {
@@ -68,7 +77,9 @@ export class ConfigurationsComponent implements OnInit, OnDestroy{
         this.getAvailableSecrets(value);
       }
     });
-
+    this.sharedService.valueChange$.subscribe(value => {
+      this.tableTheme = value;
+    });
   }
   getAvailableSecrets(value: any) {
     this.envId = value.id

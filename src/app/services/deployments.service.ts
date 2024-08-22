@@ -131,6 +131,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  getToolDetailsById(id: any) {
+    return this.http.get(`${this.apiUrl}/tools/${id}/resources`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
