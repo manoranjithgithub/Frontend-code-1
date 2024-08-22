@@ -97,6 +97,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
+  showIconList(){
+    this.isShowForm = false;
+    this.formStructure = [];
+  }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }
