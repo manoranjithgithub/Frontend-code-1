@@ -12,6 +12,7 @@ import { Observable, Subscription } from 'rxjs';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { IAthlete, ListItem } from '../shared/modal/list-item.model';
+import { SharedService } from '../services/shared.service';
 
 @Component({
   selector: 'app-deployments',
@@ -21,7 +22,7 @@ import { IAthlete, ListItem } from '../shared/modal/list-item.model';
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent
   ],
   templateUrl: './deployments.component.html',
-  styleUrls: ['./deployments.component.scss'], 
+  styleUrls: ['./deployments.component.scss'],
   providers: [DeploymentsService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
@@ -31,7 +32,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   paginationPageSize = 20;
 
   columnDefs: ColDef[] = [
-    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1 },
+    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' }
+     },
     {
       headerName: 'Status',
       field: 'availableReplicas',
@@ -39,9 +42,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       filter: false,
       flex: 1,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
-      cellStyle: (params: any) => this.statusCellStyle(params)
+      cellStyle: { textAlign: 'center' }
     },
-    { headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
+    { headerName: 'Replicas', field: 'replicas', sort: 'desc', sortable: true, filter: false, flex: 1 },
     {
       headerName: 'Created At',
       field: 'createdAt',
@@ -78,13 +81,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   selectedValue$: Observable<ListItem | null>;
   private subscription: Subscription | undefined;
 
+  tableTheme = 'ag-theme-alpine';
+
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
-    private store: Store
+    private store: Store, private sharedService: SharedService
   ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-    
+    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
 
   ngOnInit(): void {
@@ -94,6 +99,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       if (value) {
         this.getEnvironment(value);
       }
+    });
+    this.sharedService.valueChange$.subscribe(value => {
+      this.tableTheme = value;
     });
   }
 
@@ -150,35 +158,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   statusCellRenderer(params: any): string {
-    const availableReplicas = params.data.availableReplicas;
-    const replicas = params.data.replicas;
+    const { availableReplicas, replicas } = params.data;
+    const status = availableReplicas === replicas
+      ? { text: 'Running', class: 'badge-success' }
+      : availableReplicas > 0
+        ? { text: 'Degraded', class: 'badge-warning' }
+        : { text: 'Down', class: 'badge-danger' };
 
-    if (availableReplicas === replicas) {
-      return `Running`;
-    } else if (availableReplicas !== replicas && availableReplicas > 0) {
-      return `Degraded`;
-    } else if (availableReplicas === null) {
-      return 'Down';
-    } else {
-      return 'Unknown';
-    }
+    return `<span class="badge ${status.class}">${status.text}</span>`;
   }
 
-  statusCellStyle(params: any): { backgroundColor?: string; color?: string } {
-    const availableReplicas = params.data.availableReplicas;
-    const replicas = params.data.replicas;
-    const style: { backgroundColor?: string; color?: string } = {};
 
-    if (availableReplicas === replicas) {
-      style.color = 'darkgreen';
-    } else if (availableReplicas !== replicas && availableReplicas > 0) {
-      style.color = 'darkred';
-    } else if (availableReplicas === null) {
-      style.color = 'red';
-    }
-
-    return style;
-  }
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
@@ -188,6 +178,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     return `${day}/${month}/${year}`;
   }
   ngOnDestroy(): void {
-      this.subscription?.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 }

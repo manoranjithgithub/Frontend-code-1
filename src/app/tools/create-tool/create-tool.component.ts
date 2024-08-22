@@ -66,8 +66,21 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         this.formStructure.push(field);
       }
     }
-
     this.form = this.fb.group(group);
+  }
+
+  addNameField(schema: FormField): any {
+    return {
+      name: {
+        key: 'name',
+        type: 'text',
+        label: 'Name',
+        children: {},
+        depends_on: null,
+        default_value: ''
+      },
+      ...schema
+    };
   }
 
   onSubmit(): void {
@@ -78,7 +91,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         repository: this.toolDetails.repository,
         values: this.form.value
       }
-      console.log(req);
       this.http.createTools(this.env, req).subscribe(res => {
         console.log(res)
       })
@@ -91,13 +103,14 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.isShowForm = true;
     this.http.getFormDetailsByTool(value.id).subscribe((res: any) => {
       this.toolDetails = res.data;
-      this.createForm(res.data?.schema);
+      const modifiedSchema = this.addNameField(res.data?.schema);
+      this.createForm(modifiedSchema);
     })
   }
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
-  showIconList(){
+  showIconList() {
     this.isShowForm = false;
     this.formStructure = [];
   }

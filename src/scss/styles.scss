@@ -48,3 +48,28 @@ body {
 .cursor{
     cursor: pointer;
 }
+.badge {
+    padding: 5px;
+    font-size: 12px;
+    border-radius: 4px;
+    display: inline-block;
+    min-width: 65px;
+    margin: 8px auto;
+    // font-weight: 600;
+  }
+  
+  .badge-success {
+    background-color: #c3fed0;
+    color: #28a745;
+  }
+  
+  .badge-warning {
+    background-color: #ffe187;
+    color: #a37c07;
+  }
+  
+  .badge-danger {
+    background-color: #ffcdd2;
+    color: #dc3545;
+  }
+  

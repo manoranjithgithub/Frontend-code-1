@@ -15,6 +15,7 @@ import { ListItem } from '../shared/modal/list-item.model';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { ToastrService } from 'ngx-toastr';
+import { SharedService } from '../services/shared.service';
 
 @Component({
   selector: 'app-endpoints',
@@ -23,7 +24,7 @@ import { ToastrService } from 'ngx-toastr';
     CommonModule, RouterLink, RouterOutlet, AgGridModule,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, CommonModule
   ],
   templateUrl: './endpoints.component.html',
   styleUrls: ['./endpoints.component.scss'],
@@ -43,31 +44,37 @@ export class EndpointsComponent implements OnInit {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle:{cursor:'pointer'},
+      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
-    { headerName: 'Endpoint', field: 'host', sortable: true, flex: 1 },
+    {
+      headerName: 'Endpoint', field: 'host', sortable: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.openHost(event.data)
+    },
     {
       headerName: 'Authentication',
       field: 'authentication',
       sortable: true,
       flex: 1,
-      valueFormatter: params => {
-        return params.value ? 'Authenticated' : 'Not Authenticated';
+      cellRenderer: (params: any) => {
+        const status = params.value
+          ? { text: 'Authenticated', class: 'badge-success' }
+          : { text: 'Not Authenticated', class: 'badge-danger' };
+
+        return `<span class="badge ${status.class}">${status.text}</span>`;
       },
-      cellStyle: (params: any) => this.statusCellStyle(params)
+      cellStyle: { textAlign: 'left' }
     },
-    // {
-    //   headerName: 'Actions',
-    //   cellRenderer: (params: any) => this.createActionButtons(params.data),
-    //   width: 150
-    // }
+
   ];
 
   rowData: any[] = [];
   selectedValue$: Observable<ListItem | null>;
   envId = '';
+  tableTheme = 'ag-theme-alpine';
 
   private subscription: Subscription | undefined;
 
@@ -75,20 +82,24 @@ export class EndpointsComponent implements OnInit {
     private http: DeploymentsService,
     private store: Store,
     private toaster: ToastrService,
-    private router: Router
+    private router: Router,
+    private sharedService: SharedService
   ) {
     this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-
+    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
 
   ngOnInit(): void {
+
     this.subscription = this.selectedValue$.subscribe(value => {
       if (value) {
         this.envId = value.id;
         this.getEnvironment();
       }
     })
-
+    this.sharedService.valueChange$.subscribe(value => {
+      this.tableTheme = value;
+    });
   }
 
   getEnvironment(): void {
@@ -120,26 +131,6 @@ export class EndpointsComponent implements OnInit {
     this.gridApi = params.api;
   }
 
-  // createActionButtons(data: any): HTMLElement {
-  //   const container = document.createElement('div');
-  //   container.className = 'action-buttons';
-
-  //   const editButton = this.createButton('btn bi bi-pencil text-dark', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: false } }));
-  //   const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-endpoint'], { queryParams: { id: data.name, view: true } }));
-
-  //   container.appendChild(editButton);
-  //   container.appendChild(viewButton);
-
-  //   return container;
-  // }
-
-  // createButton(className: string, onClick: () => void): HTMLButtonElement {
-  //   const button = document.createElement('button');
-  //   button.className = className;
-  //   button.addEventListener('click', onClick);
-  //   return button;
-  // }
-
   addEnvironment(): void {
     this.router.navigate(['/create-endpoint'])
   }
@@ -158,7 +149,10 @@ export class EndpointsComponent implements OnInit {
   gotoAction(params: any) {
     this.router.navigate(['/create-endpoint'], { queryParams: { id: params.name } })
   }
+  openHost(params: any) {
+    window.open(`https://${params?.host}`, '_blank');
+  }
   ngOnDestroy(): void {
-      this.subscription?.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 }
