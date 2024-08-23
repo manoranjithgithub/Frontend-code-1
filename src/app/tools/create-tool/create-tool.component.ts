@@ -1,9 +1,6 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DeploymentsService } from 'src/app/services/deployments.service';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../../shared/store/dropdown.selectors';
-import { Observable, Subscription } from 'rxjs';
-import { FormField, ListItem } from 'src/app/shared/modal/list-item.model';
+import { FormField, } from 'src/app/shared/modal/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -19,10 +16,7 @@ import { ToastrService } from 'ngx-toastr';
   styleUrl: './create-tool.component.scss',
   providers: [DeploymentsService]
 })
-export class CreateToolComponent implements OnInit, OnDestroy {
-
-  selectedValue$: Observable<ListItem | null>;
-  private subscription: Subscription | undefined;
+export class CreateToolComponent implements OnInit {
 
   form: FormGroup = this.fb.group({});
   formStructure: FormField[] = [];
@@ -32,21 +26,19 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   env: string = '';
   toolDetails: any;
 
-  constructor(private http: DeploymentsService, private store: Store, private ac: ActivatedRoute,
-    private route: Router, private fb: FormBuilder, private toastr:ToastrService
+  constructor(private http: DeploymentsService, private ac: ActivatedRoute,
+    private route: Router, private fb: FormBuilder, private toastr: ToastrService
   ) {
     // this.ac.queryParams.subscribe(params => {
 
     // });
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if (storedValue) {
+      this.env = JSON.parse(storedValue).id;
+    }
   }
 
   ngOnInit(): void {
-    this.subscription = this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.env = value?.id;
-      }
-    });
     this.http.getAvailableToolsList().subscribe((res: any) => {
       this.imgList = res.data
     })
@@ -94,8 +86,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         repository: this.toolDetails.repository,
         values: formValues
       }
-      this.http.createTools(this.env, req).subscribe((res:any) => {
-        if(res.success){
+      this.http.createTools(this.env, req).subscribe((res: any) => {
+        if (res.success) {
           this.toastr.success('Created successfully');
           this.route.navigate(['/tools'])
         }
@@ -120,7 +112,5 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.isShowForm = false;
     this.formStructure = [];
   }
-  ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
-  }
+  
 }

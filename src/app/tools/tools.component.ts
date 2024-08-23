@@ -1,11 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions, GridApi, CellClickedEvent } from 'ag-grid-community';
-import { IAthlete, ListItem } from '../shared/modal/list-item.model';
+import { IAthlete } from '../shared/modal/list-item.model';
 import { DeploymentsService } from '../services/deployments.service';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { Observable, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import {
   CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent
@@ -16,12 +13,13 @@ import { DeploymentTableComponent } from '../deployments/deployment-table/deploy
 import { ConfigTableComponent } from '../configurations/config-table/config-table.component';
 import { SecretsTableComponent } from '../secrets/secrets-table/secrets-table.component';
 import { EndpointTableComponent } from '../endpoints/endpoint-table/endpoint-table.component';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-tools',
   standalone: true,
   imports: [AgGridModule, CardGroupComponent, CardComponent,
-    CardBodyComponent, CommonModule, DeploymentTableComponent,ConfigTableComponent,
-    SecretsTableComponent, EndpointTableComponent,  NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent
+    CardBodyComponent, CommonModule, DeploymentTableComponent, ConfigTableComponent,
+    SecretsTableComponent, EndpointTableComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, TabPaneComponent
   ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
@@ -30,7 +28,6 @@ import { EndpointTableComponent } from '../endpoints/endpoint-table/endpoint-tab
 export class ToolsComponent implements OnInit, OnDestroy {
   isShowTable: boolean = true;
   envId: string = '';
-  selectedValue$: Observable<ListItem | null>;
   rowData = [];
   paginationPageSize = 20;
   gridOptions: GridOptions = {
@@ -41,27 +38,27 @@ export class ToolsComponent implements OnInit, OnDestroy {
     `,
     onGridReady: (params) => this.onGridReady(params),
   };
-  private subscription: Subscription | undefined;
   tableTheme = 'ag-theme-alpine';
   deploymentData = [];
   configData = [];
   secretData = [];
   enpointsData = [];
   isShowToolDetails: boolean = false;
+  private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private store: Store,
+  constructor(private http: DeploymentsService,
     private router: Router, private sharedService: SharedService
   ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
     this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if (storedValue) {
+      this.getAvailableTools(JSON.parse(storedValue).id);
+    }
   }
 
   ngOnInit(): void {
-    this.subscription = this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.envId = value.id;
-        this.getAvailableTools(value.id);
-      }
+    this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
+      this.getAvailableTools(value.id);
     });
     this.sharedService.valueChange$.subscribe(value => {
       this.tableTheme = value;
@@ -117,10 +114,10 @@ export class ToolsComponent implements OnInit, OnDestroy {
       })
     }
   }
-  ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
-  }
   showToolsTable() {
     this.isShowTable = true;
+  }
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 }

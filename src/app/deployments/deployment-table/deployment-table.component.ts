@@ -31,13 +31,14 @@ export class DeploymentTableComponent implements OnInit {
       cellRenderer: (params: any) => this.statusCellRenderer(params),
       cellStyle: { textAlign: 'center' }
     },
-    { headerName: 'Replicas', field: 'replicas', sort: 'desc', sortable: true, filter: false, flex: 1 },
+    { headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {
       headerName: 'Created At',
       field: 'createdAt',
       sortable: true,
       filter: false,
       flex: 1,
+      sort: 'desc',
       valueFormatter: (params: any) => this.formatDate(params.value)
     }
   ];

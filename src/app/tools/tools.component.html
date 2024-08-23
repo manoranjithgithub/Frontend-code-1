@@ -35,12 +35,12 @@
           </a>
         </c-nav-item>
         <c-nav-item>
-          <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink [disabled]="tabContent1.activeTabPaneIdx < 1">
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink>
             Configurations
           </a>
         </c-nav-item>
         <c-nav-item>
-          <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink [disabled]="tabContent1.activeTabPaneIdx < 1">
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink>
             Secrets
           </a>
         </c-nav-item>
@@ -55,11 +55,9 @@
         <c-tab-pane class="p-3 preview" role="tabpanel">
           <app-config-table [rowData]="configData"></app-config-table>
         </c-tab-pane>
-        @if (tabContent1.activeTabPaneIdx > 0) {
         <c-tab-pane class="p-3 preview" role="tabpanel">
           <app-secrets-table [rowData]="secretData"></app-secrets-table>
         </c-tab-pane>
-        }
       </c-tab-content>
     </div>
   </ng-container>

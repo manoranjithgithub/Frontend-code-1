@@ -1,9 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component,  OnDestroy,  OnInit } from '@angular/core';
 import { DeploymentsService } from '../services/deployments.service';
-import { ListItem } from '../shared/modal/list-item.model';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { Observable, Subscription } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
@@ -12,6 +8,7 @@ import {
 import { SharedService } from '../services/shared.service';
 import { CommonModule } from '@angular/common';
 import {SecretsTableComponent} from './secrets-table/secrets-table.component';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-secrets',
@@ -24,33 +21,29 @@ import {SecretsTableComponent} from './secrets-table/secrets-table.component';
   providers: [DeploymentsService]
 })
 export class SecretsComponent implements OnInit, OnDestroy {
-
-
-  selectedValue$: Observable<ListItem | null>;
   
   envId: string = '';
 
-  ;
-  private subscription: Subscription | undefined;
   tableData =[];
+  private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private store: Store, private router: Router,
+  constructor(private http: DeploymentsService, private router: Router,
     private sharedService: SharedService
   ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-   
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if (storedValue) {
+      this.getAvailableSecrets(JSON.parse(storedValue).id);
+    }
   }
 
   ngOnInit(): void {
-    this.subscription = this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.getAvailableSecrets(value);
-      }
+    this.subscription = this.sharedService.envValueChange$.subscribe((value:any) => {
+      this.getAvailableSecrets(value.id);
     });
    
   }
   getAvailableSecrets(value: any) {
-    this.envId = value.id
+    this.envId = value
     if (this.envId) {
       this.http.getSecretsList(this.envId).subscribe((res: any) => {
         if (res.success) {
@@ -65,8 +58,8 @@ export class SecretsComponent implements OnInit, OnDestroy {
   createSecret() {
     this.router.navigate(['/create-secret']);
   }
-  
+
   ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
+      this.subscription?.unsubscribe();
   }
 }

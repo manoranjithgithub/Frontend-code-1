@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {  Component,  OnDestroy,  OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -7,13 +7,9 @@ import { DefaultHeaderComponent } from 'src/app/layout';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
-import { Observable, Subscription } from 'rxjs';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { ListItem } from '../shared/modal/list-item.model';
 import { SharedService } from '../services/shared.service';
-import {DeploymentTableComponent} from './deployment-table/deployment-table.component';
-
+import { DeploymentTableComponent } from './deployment-table/deployment-table.component';
+import {Subscription} from 'rxjs';
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -30,10 +26,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   @ViewChild('createEnvironmentModel') private createEnvironmentModel!: ModalComponent;
   deployments: any[] = [];
 
-
-
-
-
   public createEnvironmentConfig: any = {
     modalTitle: 'Create Environment',
     width: '500px',
@@ -44,35 +36,29 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   environmentForm!: FormGroup;
   submitted = false;
 
-
-
-  selectedValue$: Observable<ListItem | null>;
+  tableData = [];
   private subscription: Subscription | undefined;
-
-  tableData = []
 
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
-    private store: Store, private sharedService: SharedService
+    private sharedService: SharedService
   ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if(storedValue){
+      this.getEnvironment(JSON.parse(storedValue));
+    }
+   
   }
 
   ngOnInit(): void {
 
     this.initializeForms();
-    this.subscription = this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.getEnvironment(value);
-      }
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.getEnvironment(value);
     });
 
   }
-
-
-
   initializeForms(): void {
     this.environmentForm = this.fb.group({
       environmentName: ['', Validators.required]
@@ -101,8 +87,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   closeModal(): void {
     this.createEnvironmentModel.close();
   }
-
   ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
+      this.subscription?.unsubscribe();
   }
+
 }
