@@ -4,11 +4,12 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions, GridApi } from 'ag-grid-community';
 import { SharedService } from 'src/app/services/shared.service';
 import { IAthlete } from 'src/app/shared/modal/list-item.model';
+import {LoaderComponent} from '../../loader/loader.component';
 
 @Component({
   selector: 'app-deployment-table',
   standalone: true,
-  imports: [CommonModule,AgGridModule],
+  imports: [CommonModule,AgGridModule,LoaderComponent],
   templateUrl: './deployment-table.component.html',
   styleUrl: './deployment-table.component.scss'
 })
@@ -45,17 +46,12 @@ export class DeploymentTableComponent implements OnInit {
 
   @Input() rowData:any;
   gridOptions: GridOptions = {
-    overlayLoadingTemplate: `
-      <div class="ag-overlay-loading-center">
-        <div class="spinner"></div>
-      </div>
-    `,
     onGridReady: (params) => this.onGridReady(params),
   };
   private gridApi!: GridApi<IAthlete>;
 
   constructor(private sharedService: SharedService) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
+    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`);
   }
   ngOnInit(): void {
     this.sharedService.valueChange$.subscribe(value => {

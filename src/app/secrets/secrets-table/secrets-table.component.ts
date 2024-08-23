@@ -5,11 +5,12 @@ import { ColDef, GridOptions } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
 import { SharedService } from 'src/app/services/shared.service';
 import { Router } from '@angular/router';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 @Component({
   selector: 'app-secrets-table',
   standalone: true,
-  imports: [CommonModule,AgGridModule],
+  imports: [CommonModule,AgGridModule, LoaderComponent],
   templateUrl: './secrets-table.component.html',
   styleUrl: './secrets-table.component.scss'
 })
@@ -17,11 +18,7 @@ export class SecretsTableComponent implements OnInit{
   paginationPageSize = 20;
   gridApi: any;
   gridOptions: GridOptions = {
-    overlayLoadingTemplate: `
-      <div class="ag-overlay-loading-center">
-        <div class="spinner"></div>
-      </div>
-    `,
+    
     onGridReady: (params) => this.onGridReady(params),
   };
   columnDefs: ColDef[] = [

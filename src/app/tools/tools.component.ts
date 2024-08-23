@@ -14,12 +14,14 @@ import { ConfigTableComponent } from '../configurations/config-table/config-tabl
 import { SecretsTableComponent } from '../secrets/secrets-table/secrets-table.component';
 import { EndpointTableComponent } from '../endpoints/endpoint-table/endpoint-table.component';
 import { Subscription } from 'rxjs';
+import { LoaderComponent } from '../loader/loader.component';
 @Component({
   selector: 'app-tools',
   standalone: true,
   imports: [AgGridModule, CardGroupComponent, CardComponent,
     CardBodyComponent, CommonModule, DeploymentTableComponent, ConfigTableComponent,
-    SecretsTableComponent, EndpointTableComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, TabPaneComponent
+    SecretsTableComponent, EndpointTableComponent, NavComponent, NavItemComponent, NavLinkDirective,
+     TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent
   ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
@@ -31,11 +33,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   rowData = [];
   paginationPageSize = 20;
   gridOptions: GridOptions = {
-    overlayLoadingTemplate: `
-      <div class="ag-overlay-loading-center">
-        <div class="spinner"></div>
-      </div>
-    `,
+   
     onGridReady: (params) => this.onGridReady(params),
   };
   tableTheme = 'ag-theme-alpine';
@@ -101,15 +99,10 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.envId = value
     if (value) {
       this.http.getToolsList(value).subscribe((res: any) => {
-        this.gridApi?.showLoadingOverlay();
-        setTimeout(() => {
-          if (res.success) {
-            this.rowData = res.data;
-          }
-          this.gridApi.hideOverlay();
-        }, 100);
+        if (res.success) {
+          this.rowData = res.data;
+        }
       }, error => {
-        this.gridApi.hideOverlay();
         this.rowData = [];
       })
     }
