@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import {
   ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective,
 } from '@coreui/angular';
-
+import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-create-tool',
   standalone: true,
@@ -33,7 +33,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toolDetails: any;
 
   constructor(private http: DeploymentsService, private store: Store, private ac: ActivatedRoute,
-    private route: Router, private fb: FormBuilder
+    private route: Router, private fb: FormBuilder, private toastr:ToastrService
   ) {
     // this.ac.queryParams.subscribe(params => {
 
@@ -84,15 +84,21 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    const { name, ...formValues } = this.form.getRawValue();
+
     if (this.form.valid) {
       const req = {
+        name: name,
         chart: this.toolDetails.chart,
         version: this.toolDetails.version,
         repository: this.toolDetails.repository,
-        values: this.form.value
+        values: formValues
       }
-      this.http.createTools(this.env, req).subscribe(res => {
-        console.log(res)
+      this.http.createTools(this.env, req).subscribe((res:any) => {
+        if(res.success){
+          this.toastr.success('Created successfully');
+          this.route.navigate(['/tools'])
+        }
       })
     } else {
       this.submitted = true;
