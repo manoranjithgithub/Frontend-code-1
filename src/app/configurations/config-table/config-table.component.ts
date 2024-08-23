@@ -3,12 +3,13 @@ import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions } from 'ag-grid-community';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 import { SharedService } from 'src/app/services/shared.service';
 
 @Component({
   selector: 'app-config-table',
   standalone: true,
-  imports: [AgGridModule, CommonModule],
+  imports: [AgGridModule, CommonModule, LoaderComponent],
   templateUrl: './config-table.component.html',
   styleUrl: './config-table.component.scss'
 })
@@ -16,11 +17,6 @@ export class ConfigTableComponent implements OnInit{
   paginationPageSize = 20;
   gridApi: any;
   gridOptions: GridOptions = {
-    overlayLoadingTemplate: `
-      <div class="ag-overlay-loading-center">
-        <div class="spinner"></div>
-      </div>
-    `,
     onGridReady: (params) => this.onGridReady(params),
   };
   tableTheme = 'ag-theme-alpine';

@@ -39,6 +39,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   tableData = [];
   private subscription: Subscription | undefined;
 
+  isLoading$ = this.sharedService.isLoading$;
+
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,

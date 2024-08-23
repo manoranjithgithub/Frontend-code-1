@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, GridOptions, GridApi, CellClickedEvent } from 'ag-grid-community';
 import { SharedService } from 'src/app/services/shared.service';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 @Component({
   selector: 'app-endpoint-table',
   standalone: true,
-  imports: [CommonModule, AgGridModule],
+  imports: [CommonModule, AgGridModule,LoaderComponent],
   templateUrl: './endpoint-table.component.html',
   styleUrl: './endpoint-table.component.scss'
 })
@@ -17,11 +18,7 @@ export class EndpointTableComponent implements OnInit {
   paginationPageSize = 20;
   gridApi!: GridApi;
   gridOptions: GridOptions = {
-    overlayLoadingTemplate: `
-      <div class="ag-overlay-loading-center">
-        <div class="spinner"></div>
-      </div>
-    `,
+   
     onGridReady: params => this.onGridReady(params),
   };
   columnDefs: ColDef[] = [
