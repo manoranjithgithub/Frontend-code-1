@@ -1,18 +1,67 @@
+
+<span class="cursor" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i> Back</span>
+
 <div class="container mt-5">
-  <div class="d-flex">
-    <div class="w-80">
-      <h2>Tools</h2>
+  <ng-container *ngIf="!isShowToolDetails">
+    <div class="d-flex">
+      <div class="w-80">
+        <h2>Tools</h2>
+      </div>
+      <div class="w-20 text-right">
+        <button class="btn btn-primary" (click)="addTools()"><i class="bi bi-plus"></i> Create
+          Tools</button>
+      </div>
     </div>
-    <div class="w-20 text-right">
-      <button class="btn btn-primary" (click)="addTools()"><i class="bi bi-plus"></i> Create
-        Tools</button>
-    </div>
-  </div>
-  <ng-container>
-    <ag-grid-angular style="width: auto; height: 400px;" [ngClass]="tableTheme == 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
+
+    <ag-grid-angular style="width: auto; height: 400px;"
+      [ngClass]="tableTheme == 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
       [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
       [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">
     </ag-grid-angular>
 
   </ng-container>
+
+  <ng-container *ngIf="isShowToolDetails">
+    <div class="tools">
+      <c-nav variant="underline-border">
+        <c-nav-item>
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink>
+            Deployments
+          </a>
+        </c-nav-item>
+        <c-nav-item>
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink>
+            Enpoints
+          </a>
+        </c-nav-item>
+        <c-nav-item>
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink [disabled]="tabContent1.activeTabPaneIdx < 1">
+            Configurations
+          </a>
+        </c-nav-item>
+        <c-nav-item>
+          <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink [disabled]="tabContent1.activeTabPaneIdx < 1">
+            Secrets
+          </a>
+        </c-nav-item>
+      </c-nav>
+      <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+          <app-deployment-table [rowData]="deploymentData"></app-deployment-table>
+        </c-tab-pane>
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+          <app-endpoint-table [rowData]="enpointsData"></app-endpoint-table>
+        </c-tab-pane>
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+          <app-config-table [rowData]="configData"></app-config-table>
+        </c-tab-pane>
+        @if (tabContent1.activeTabPaneIdx > 0) {
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+          <app-secrets-table [rowData]="secretData"></app-secrets-table>
+        </c-tab-pane>
+        }
+      </c-tab-content>
+    </div>
+  </ng-container>
+
 </div>

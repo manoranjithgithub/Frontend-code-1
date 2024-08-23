@@ -132,8 +132,8 @@ export class DeploymentsService {
       );
   }
 
-  getToolDetailsById(id: any) {
-    return this.http.get(`${this.apiUrl}/tools/${id}/resources`)
+  getToolDetailsById(env:string, id: any) {
+    return this.http.get(`${this.apiUrl}/${env}/tools/${id}/resources`)
       .pipe(
         catchError(this.handleError)
       );

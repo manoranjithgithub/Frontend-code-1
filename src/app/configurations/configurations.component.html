@@ -7,16 +7,5 @@
         <button class="btn btn-primary" (click)="createConfig()"><i class="bi bi-plus"></i> Add Configuration</button>
       </div>
     </div>
-    <ng-container >
-      <div class="quick-filter">
-        <span>Quick Filter:</span>
-        <input type="text" id="filter-text-box" placeholder="Filter..." (input)="onFilterTextBoxChanged()" 
-        class="form-control"/>
-      </div>
-      <ag-grid-angular style="width: auto; height: 400px;" [ngClass]="tableTheme == 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
-        [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
-        [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions">
-      </ag-grid-angular>
-      
-    </ng-container>
+    <app-config-table [rowData]="tableData"></app-config-table>
   </div>

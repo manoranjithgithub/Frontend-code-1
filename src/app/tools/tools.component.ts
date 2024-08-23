@@ -6,17 +6,22 @@ import { DeploymentsService } from '../services/deployments.service';
 import { Store, select } from '@ngrx/store';
 import { selectSelectedValue } from '../shared/store/dropdown.selectors';
 import { Observable, Subscription } from 'rxjs';
-import { CommonModule, NgForOf, NgIf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import {
-  CardGroupComponent, CardComponent, CardBodyComponent
+  CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent
 } from '@coreui/angular';
 import { Router } from '@angular/router';
 import { SharedService } from '../services/shared.service';
+import { DeploymentTableComponent } from '../deployments/deployment-table/deployment-table.component';
+import { ConfigTableComponent } from '../configurations/config-table/config-table.component';
+import { SecretsTableComponent } from '../secrets/secrets-table/secrets-table.component';
+import { EndpointTableComponent } from '../endpoints/endpoint-table/endpoint-table.component';
 @Component({
   selector: 'app-tools',
   standalone: true,
-  imports: [NgIf, NgForOf, AgGridModule, CardGroupComponent, CardComponent, CardBodyComponent,
-    CommonModule
+  imports: [AgGridModule, CardGroupComponent, CardComponent,
+    CardBodyComponent, CommonModule, DeploymentTableComponent,ConfigTableComponent,
+    SecretsTableComponent, EndpointTableComponent,  NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent
   ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
@@ -38,6 +43,11 @@ export class ToolsComponent implements OnInit, OnDestroy {
   };
   private subscription: Subscription | undefined;
   tableTheme = 'ag-theme-alpine';
+  deploymentData = [];
+  configData = [];
+  secretData = [];
+  enpointsData = [];
+  isShowToolDetails: boolean = false;
 
   constructor(private http: DeploymentsService, private store: Store,
     private router: Router, private sharedService: SharedService
@@ -66,7 +76,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' },
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
@@ -79,7 +89,12 @@ export class ToolsComponent implements OnInit, OnDestroy {
   }
   gotoAction(params: any) {
     console.log(params)
-    this.http.getToolDetailsById(params.name).subscribe(res => {
+    this.http.getToolDetailsById(this.envId, params.name).subscribe((res: any) => {
+      this.isShowToolDetails = true;
+      this.deploymentData = res.data?.deployments;
+      this.enpointsData = res.data?.endpoints;
+      this.configData = res.data?.configmaps;
+      this.secretData = res.data?.secrets;
       console.log(res)
     })
     // this.router.navigate(['/create-tool'], { queryParams: { id: params.name } })
@@ -104,10 +119,6 @@ export class ToolsComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
-  }
-
-  getToolsByEnv() {
-
   }
   showToolsTable() {
     this.isShowTable = true;
