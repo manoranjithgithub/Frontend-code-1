@@ -10,11 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
-import { ListItem } from 'src/app/shared/modal/list-item.model';
-import { Observable } from 'rxjs';
 
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../../shared/store/dropdown.selectors';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -37,14 +33,12 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 export class CreateConfigComponent {
   form!: FormGroup;
   formId: string = '';
-  selectedValue$: Observable<ListItem | null>;
   env: any;
   isView: boolean = false;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, private store: Store,
+    private toaster: ToastrService, private http: DeploymentsService
   ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
@@ -53,26 +47,25 @@ export class CreateConfigComponent {
         this.form.disable();
       }
     });
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if (storedValue) {
+      this.env = JSON.parse(storedValue).id;
+    }
   }
   ngOnInit(): void {
-    this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.env = value.id
-        if (this.formId) {
-          this.http.getConfigByName(this.env, this.formId).subscribe((res: any) => {
-            console.log(res.data)
-            this.populateForm(res.data);
-            if (this.isView) {
-              const dataArray = this.form.get('data') as FormArray;
-              dataArray.controls.forEach(group => {
-                (group as FormGroup).disable();
-              });
-            }
-
-          })
+    if (this.formId) {
+      this.http.getConfigByName(this.env, this.formId).subscribe((res: any) => {
+        console.log(res.data)
+        this.populateForm(res.data);
+        if (this.isView) {
+          const dataArray = this.form.get('data') as FormArray;
+          dataArray.controls.forEach(group => {
+            (group as FormGroup).disable();
+          });
         }
-      }
-    });
+
+      })
+    }
   }
 
   initializeForm(): void {

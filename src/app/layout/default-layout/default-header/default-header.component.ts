@@ -26,12 +26,10 @@ import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 import { AuthService } from 'src/app/services/auth.service';
-import { Store, select } from '@ngrx/store';
-import { DropdownState } from 'src/app/shared/store/dropdown.reducer';
-import { Observable } from 'rxjs';
-import { loadItems, updateSelectedValue } from 'src/app/shared/store/dropdown.actions';
+
 import { ListItem } from 'src/app/shared/modal/list-item.model';
-import {SharedService} from '../../../services/shared.service';
+import { SharedService } from '../../../services/shared.service';
+import { DeploymentsService } from 'src/app/services/deployments.service';
 
 @Component({
   selector: 'app-default-header',
@@ -45,8 +43,9 @@ import {SharedService} from '../../../services/shared.service';
     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
     DropdownDividerDirective, ProgressBarDirective, ProgressComponent, CommonModule
   ],
+  providers: [DeploymentsService]
 })
-export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
+export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   readonly #activatedRoute: ActivatedRoute = inject(ActivatedRoute);
   readonly #colorModeService = inject(ColorModeService);
@@ -64,54 +63,39 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit{
     return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
 
-  listOfEnviroinments!: Observable<ListItem[]>;
+  listOfEnviroinments:ListItem[] = [];
   selectedEnvironment: string = '';
-  itemsArray: any = [];
 
-  constructor(private authService: AuthService, private store: Store<{ dropdown: DropdownState }>,
-    private sharedService: SharedService
+  constructor(private authService: AuthService,
+    private sharedService: SharedService, private http: DeploymentsService
   ) {
     super();
-    this.listOfEnviroinments = this.store.pipe(select(state => state.dropdown.items));
-    if (this.listOfEnviroinments) {
-      this.listOfEnviroinments.subscribe({
-        next: (items: any) => {
-          this.itemsArray = items?.data;
-          if (items?.data) {
-            const storedValue = localStorage.getItem('selectedEnvironment');
-            if (storedValue) {
-              this.store.dispatch(updateSelectedValue({ selectedValue: JSON.parse(storedValue) }));
-              this.selectedEnvironment = JSON.parse(storedValue)?.name;
-            } else {
-              this.getSelectedEnv(items?.data[0])
-            }
-
-          }
-
-        },
-        error: err => {
-          console.error('Error fetching environments:', err);
-        }
-      });
-    }
-
-
+    
   }
 
   @Input() sidebarId: string = 'sidebar1';
 
   ngOnInit(): void {
-    this.store.dispatch(loadItems());
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    
+    this.http.getEnvironment().subscribe((res: any) => {
+      this.listOfEnviroinments = res?.data;
+      if (storedValue) {
+        this.selectedEnvironment = JSON.parse(storedValue)?.name;
+      }else{
+        this.getSelectedEnv(res?.data[0])
+      }
+    })
   }
 
-  setTheme(color:any){
+  setTheme(color: any) {
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
   getSelectedEnv(env: any) {
     localStorage.setItem('selectedEnvironment', JSON.stringify(env));
-    this.store.dispatch(updateSelectedValue({ selectedValue: env }));
+    this.sharedService.emitEnvValueChange(env)
     this.selectedEnvironment = env?.name;
   }
   logout() {

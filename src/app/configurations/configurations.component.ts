@@ -1,9 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { DeploymentsService } from '../services/deployments.service';
-import { ListItem } from '../shared/modal/list-item.model';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../shared/store/dropdown.selectors';
-import { Observable, Subscription } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
@@ -14,7 +10,7 @@ import {
 import { SharedService } from '../services/shared.service';
 import { CommonModule } from '@angular/common';
 import { ConfigTableComponent } from './config-table/config-table.component';
-
+import {  Subscription } from 'rxjs';
 @Component({
   selector: 'app-configurations',
   standalone: true,
@@ -25,35 +21,27 @@ import { ConfigTableComponent } from './config-table/config-table.component';
   styleUrl: './configurations.component.scss',
   providers: [DeploymentsService]
 })
-export class ConfigurationsComponent implements OnInit, OnDestroy {
-
-  selectedValue$: Observable<ListItem | null>;
-
-  envId: string = '';
-
-  private subscription: Subscription | undefined;
+export class ConfigurationsComponent implements OnInit {
 
   tableData = [];
+  private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private store: Store, private router: Router,
-    private sharedService: SharedService
-  ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
-
+  constructor(private http: DeploymentsService, private router: Router, private sharedService: SharedService) {
+    const storedValue = localStorage.getItem('selectedEnvironment');
+    if (storedValue) {
+      this.getAvailableConfigs(JSON.parse(storedValue));
+    }
   }
 
   ngOnInit(): void {
-    this.subscription = this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.getAvailableSecrets(value);
-      }
-    });
 
+   this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.getAvailableConfigs(value);
+    });
   }
-  getAvailableSecrets(value: any) {
-    this.envId = value.id
-    if (this.envId) {
-      this.http.getConfigList(this.envId).subscribe((res: any) => {
+  getAvailableConfigs(value: any) {
+    if (value.id) {
+      this.http.getConfigList(value.id).subscribe((res: any) => {
         if (res.success) {
           this.tableData = res.data;
         }

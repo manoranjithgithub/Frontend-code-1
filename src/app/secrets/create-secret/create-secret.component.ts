@@ -10,11 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
-import { ListItem } from 'src/app/shared/modal/list-item.model';
-import { Observable } from 'rxjs';
 
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../../shared/store/dropdown.selectors';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -37,14 +33,12 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 export class CreateSecretComponent implements OnInit {
   secretForm!: FormGroup;
   formId: string = '';
-  selectedValue$: Observable<ListItem | null>;
-  env: any;
+  envId: any;
   isView: boolean = false;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, private store: Store,
+    private toaster: ToastrService, private http: DeploymentsService, 
   ) {
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
@@ -53,26 +47,22 @@ export class CreateSecretComponent implements OnInit {
         this.secretForm.disable();
       }
     });
+    this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
   }
   ngOnInit(): void {
-    this.selectedValue$.subscribe(value => {
-      if (value) {
-        this.env = value.id
-        if (this.formId) {
-          this.http.getSecretByName(this.env, this.formId).subscribe((res: any) => {
-            console.log(res.data)
-            this.populateForm(res.data);
-            if (this.isView) {
-              const dataArray = this.secretForm.get('data') as FormArray;
-              dataArray.controls.forEach(group => {
-                (group as FormGroup).disable();
-              });
-            }
-
-          })
+    if (this.formId) {
+      this.http.getSecretByName(this.envId, this.formId).subscribe((res: any) => {
+        console.log(res.data)
+        this.populateForm(res.data);
+        if (this.isView) {
+          const dataArray = this.secretForm.get('data') as FormArray;
+          dataArray.controls.forEach(group => {
+            (group as FormGroup).disable();
+          });
         }
-      }
-    });
+
+      })
+    }
   }
 
   initializeForm(): void {
@@ -120,7 +110,7 @@ export class CreateSecretComponent implements OnInit {
       data: transformedData
     };
     if (this.formId) {
-      this.http.updateSecret(this.env, this.formId, req).subscribe((res: any) => {
+      this.http.updateSecret(this.envId, this.formId, req).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Updated Successfully');
           this.router.navigate(['/secrets'])
@@ -130,7 +120,7 @@ export class CreateSecretComponent implements OnInit {
         }
       })
     } else {
-      this.http.createSecret(this.env, req).subscribe((res: any) => {
+      this.http.createSecret(this.envId, req).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Created Successfully');
           this.router.navigate(['/secrets'])

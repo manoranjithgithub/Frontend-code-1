@@ -1,10 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { ListItem, Port, ServiceObject } from 'src/app/shared/modal/list-item.model';
-import { Store, select } from '@ngrx/store';
-import { selectSelectedValue } from '../../shared/store/dropdown.selectors';
-import { Observable, Subscription } from 'rxjs';
+import { Port, ServiceObject } from 'src/app/shared/modal/list-item.model';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import {
   ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
@@ -15,8 +12,7 @@ import { CommonModule } from '@angular/common';
 import { ModalComponent } from '../../shared/model/model.component';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
-
-
+import { SharedService } from 'src/app/services/shared.service';
 @Component({
   selector: 'app-create-endpoints',
   standalone: true,
@@ -29,9 +25,7 @@ import { ToastrService } from 'ngx-toastr';
   providers: [DeploymentsService]
 })
 export class CreateEndpointsComponent implements OnInit {
-  private subscriptions = new Subscription();
   endpointForm!: FormGroup;
-  selectedValue$: Observable<ListItem | null>;
   envId = '';
   serviceOptions: ServiceObject[] = [];
   availablePorts: Port[][] = [];
@@ -63,13 +57,13 @@ export class CreateEndpointsComponent implements OnInit {
   }
   ]
 
-  constructor(private router: Router, private fb: FormBuilder, private store: Store,
-    private http: DeploymentsService, private activatedRoute: ActivatedRoute, private toaster: ToastrService) {
+  constructor(private router: Router, private fb: FormBuilder,
+    private http: DeploymentsService, private activatedRoute: ActivatedRoute,
+    private toaster: ToastrService, private sharedService: SharedService) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
     });
-    this.selectedValue$ = this.store.pipe(select(selectSelectedValue));
     this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
 
   }
@@ -134,39 +128,29 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   setupSubscriptions(): void {
-    this.subscriptions.add(
-      this.endpointForm.get('name')?.valueChanges.subscribe(name => {
-        this.updateHostField(name, this.envId);
-      })
-    );
+    this.endpointForm.get('name')?.valueChanges.subscribe(name => {
+      this.updateHostField(name, this.envId);
+    });
+    this.updateHostField(this.endpointForm.get('name')?.value, this.envId);
 
-    this.subscriptions.add(
-      this.selectedValue$.subscribe(value => {
-        if (value) {
-          this.envId = value.id;
-          this.updateHostField(this.endpointForm.get('name')?.value, value.id);
-
-          if (this.formId) {
-            this.http.getEndPointsById(value.id, this.formId).subscribe((res: any) => {
-              if (res.data) {
-                const rulesArray = this.endpointForm.get('rules') as FormArray;
-                rulesArray.clear();
-                res.data.rules.forEach((rule: any) => {
-                  rulesArray.push(this.createRule());
-                });
-                this.endpointForm.patchValue(res.data);
-                const authControls = this.authentication.controls;
-                const showAuth = authControls['username'].value || authControls['password'].value;
-                this.endpointForm.patchValue({ showAuthentication: showAuth ? true : false });
-                this.updateAvailablePorts(res.data.rules || []);
-              }
-              this.toggleForm(this.endpointForm, true)
-
-            });
-          }
+    if (this.formId) {
+      this.http.getEndPointsById(this.envId, this.formId).subscribe((res: any) => {
+        if (res.data) {
+          const rulesArray = this.endpointForm.get('rules') as FormArray;
+          rulesArray.clear();
+          res.data.rules.forEach((rule: any) => {
+            rulesArray.push(this.createRule());
+          });
+          this.endpointForm.patchValue(res.data);
+          const authControls = this.authentication.controls;
+          const showAuth = authControls['username'].value || authControls['password'].value;
+          this.endpointForm.patchValue({ showAuthentication: showAuth ? true : false });
+          this.updateAvailablePorts(res.data.rules || []);
         }
-      })
-    );
+        this.toggleForm(this.endpointForm, true)
+
+      });
+    }
   }
 
   private updateHostField(name: string, id: string): void {
@@ -272,9 +256,6 @@ export class CreateEndpointsComponent implements OnInit {
     inputElement.setSelectionRange(0, 0);
   }
 
-  ngOnDestroy(): void {
-    this.subscriptions.unsubscribe();
-  }
   toggleForm(form: FormGroup, disable: boolean) {
     if (disable) {
       form.disable();
