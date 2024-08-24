@@ -38,15 +38,16 @@ export class CreateSecretComponent implements OnInit {
   hide = true;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, 
+    private toaster: ToastrService, private http: DeploymentsService,
   ) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
-      this.isView = params['view'] === 'true';
-      if (params['view'] === 'true') {
+      if (params['id']) {
+        this.isView = true;
         this.secretForm.disable();
       }
+
     });
     this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
   }
@@ -169,5 +170,9 @@ export class CreateSecretComponent implements OnInit {
 
   toggleVisibility(): void {
     this.hide = !this.hide;
+  }
+  enableForm(){
+    this.isView = false;
+    this.secretForm.enable();
   }
 }

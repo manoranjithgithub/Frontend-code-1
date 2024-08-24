@@ -42,8 +42,8 @@ export class CreateConfigComponent {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
-      this.isView = params['view'] === 'true';
-      if (params['view'] === 'true') {
+      if(params['id']){
+        this.isView = true;
         this.form.disable();
       }
     });
@@ -116,7 +116,7 @@ export class CreateConfigComponent {
     if (this.formId) {
       this.http.updateConfig(this.env, this.formId, req).subscribe((res: any) => {
         if (res.success) {
-          this.toaster.success('Created Successfully');
+          this.toaster.success('Updated Successfully');
           this.router.navigate(['/configs'])
           console.log(res);
         } else {
@@ -168,5 +168,9 @@ export class CreateConfigComponent {
 
       dataArray.push(formGroup);
     })
+  }
+  enableForm(){
+    this.form.enable();
+    this.isView = false;
   }
 }
