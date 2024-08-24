@@ -32,7 +32,8 @@ export class SecretsTableComponent implements OnInit{
       sortable: true,
       filter: false,
       flex: 1,
-      valueFormatter: (params: any) => this.formatDate(params.value)
+      valueFormatter: (params: any) => this.formatDate(params.value),
+      sort:'desc'
     },
     {
       headerName: 'Actions',

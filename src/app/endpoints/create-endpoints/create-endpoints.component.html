@@ -3,7 +3,7 @@
     <div class="d-flex">
         <div class="w-80">
            
-            <h2>Endpoints</h2>
+            
         </div>
         <div class="w-20 text-right"  *ngIf="isView">
             <button class="btn btn-primary" (click)="toggleForm(endpointForm, false)">Edit</button>
@@ -132,7 +132,10 @@
 
                         <div class="mb-3 flex-fill">
                             <label for="password">Password</label>
-                            <input id="password" formControlName="password" type="password" class="form-control" />
+                        <div class="input-group">   
+                            <input id="password" formControlName="password" [type]="hide ? 'password' : 'text'" class="form-control" />
+                            <span class="input-group-addon"><i class="glyphicon bi" style="position:absolute;top:35%; right:3%" [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}" (click)="toggleVisibility()"></i></span>
+                        </div>
                             <div *ngIf="isInvalid('authentication.password') || submitted" class="text-danger">
                                 <div *ngIf="authentication.get('password')?.errors?.['required']" class="small">Password
                                     is

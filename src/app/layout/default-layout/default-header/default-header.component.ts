@@ -22,14 +22,15 @@ import {
   TextColorDirective,
   ThemeDirective
 } from '@coreui/angular';
-import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
+import { CommonModule, NgTemplateOutlet,NgForOf, NgIf, NgStyle } from '@angular/common';
+import { ActivatedRoute, RouterLink, RouterLinkActive, NavigationEnd, Router } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 import { AuthService } from 'src/app/services/auth.service';
 
 import { ListItem } from 'src/app/shared/modal/list-item.model';
 import { SharedService } from '../../../services/shared.service';
 import { DeploymentsService } from 'src/app/services/deployments.service';
+import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-default-header',
@@ -65,9 +66,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   listOfEnviroinments:ListItem[] = [];
   selectedEnvironment: string = '';
+  routeName= localStorage.getItem('routeName') === "Login Page" ? 'Deployments' : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
-    private sharedService: SharedService, private http: DeploymentsService
+    private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router
   ) {
     super();
     
@@ -86,7 +88,23 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
         this.getSelectedEnv(res?.data[0])
       }
     })
+
+    this.route.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.routeName = this.getRouteName(this.activatedRout.root);
+      localStorage.setItem('routeName',this.getRouteName(this.activatedRout.root));
+    });
+    
   }
+
+  private getRouteName(route: ActivatedRoute): string {
+    if (route.firstChild) {
+      return this.getRouteName(route.firstChild);
+    }
+    return route.snapshot.data['title'];
+  }
+
 
   setTheme(color: any) {
     this.colorMode.set(color);
