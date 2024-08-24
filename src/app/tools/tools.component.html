@@ -1,18 +1,22 @@
+<span class="cursor" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i>
+  Back</span>
 
-<span class="cursor" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i> Back</span>
-
-<div class="container mt-5">
+<div class="container mt-2">
   <ng-container *ngIf="!isShowToolDetails">
-    <div class="d-flex">
+    <div class="d-flex align-items-center">
       <div class="w-80">
-        
+        <div class="quick-filter">
+          <span>Quick Filter:</span>
+          <input type="text" id="filter-text-box" placeholder="Filter..." (input)="onFilterTextBoxChanged()"
+            class="form-control" />
+        </div>
       </div>
       <div class="w-20 text-right">
-        <button class="btn btn-primary" (click)="addTools()"><i class="bi bi-plus"></i> Create
+        <button class="btn btn-primary px-4" (click)="addTools()"><i class="bi bi-plus"></i> Create
           Tools</button>
       </div>
     </div>
-
+    
     <ag-grid-angular style="width: auto; height: 400px;"
       [ngClass]="tableTheme == 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
       [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
