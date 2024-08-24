@@ -10,7 +10,7 @@ import { LoaderComponent } from 'src/app/loader/loader.component';
 @Component({
   selector: 'app-endpoint-table',
   standalone: true,
-  imports: [CommonModule, AgGridModule,LoaderComponent],
+  imports: [CommonModule, AgGridModule, LoaderComponent],
   templateUrl: './endpoint-table.component.html',
   styleUrl: './endpoint-table.component.scss'
 })
@@ -18,7 +18,7 @@ export class EndpointTableComponent implements OnInit {
   paginationPageSize = 20;
   gridApi!: GridApi;
   gridOptions: GridOptions = {
-   
+
     onGridReady: params => this.onGridReady(params),
   };
   columnDefs: ColDef[] = [
@@ -30,9 +30,33 @@ export class EndpointTableComponent implements OnInit {
     },
     {
       headerName: 'Endpoint', field: 'host', sortable: true, flex: 1,
-      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
-      onCellClicked: (event: CellClickedEvent) =>
-        this.openHost(event.data)
+      cellRenderer: (params: any) => {
+        const container = document.createElement('span');
+        container.style.cssText = 'color:#39f; text-decoration:underline; cursor:pointer;';
+
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-clipboard';
+        icon.style.cssText = 'margin-right:10px; cursor:pointer;color:#000';
+        icon.title = 'Copy to clipboard';
+
+        container.innerHTML = `${params.value} `;
+        container.prepend(icon);
+
+        container.addEventListener('click', () => {
+          this.openHost(params.data);
+        });
+
+        icon.addEventListener('click', (event) => {
+          event.stopPropagation();
+          this.copyDomainValue(params.data);
+          icon.title = 'Copied!';
+          setTimeout(() => {
+            icon.title = 'Copy to clipboard';
+          }, 2000);
+        });
+
+        return container;
+      }
     },
     {
       headerName: 'Authentication',
@@ -50,8 +74,8 @@ export class EndpointTableComponent implements OnInit {
     },
     {
       headerName: 'Created At',
-      sortable:true,
-      sort:'desc',
+      sortable: true,
+      sort: 'desc',
       width: 150
     }
 
@@ -60,7 +84,7 @@ export class EndpointTableComponent implements OnInit {
   @Input() rowData: any[] = [];
   tableTheme = 'ag-theme-alpine';
 
-  constructor(private sharedService: SharedService, private router:Router) {
+  constructor(private sharedService: SharedService, private router: Router) {
     this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
 
@@ -96,5 +120,18 @@ export class EndpointTableComponent implements OnInit {
   }
   openHost(params: any) {
     window.open(`https://${params?.host}`, '_blank');
+  }
+
+  copyDomainValue(value: any): void {
+    navigator.clipboard.writeText(value.host)
+      .then(() => {
+        const notification = document.createElement('span');
+        notification.textContent = 'Text copied to clipboard!';
+        document.body.appendChild(notification);
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 2000);
+      })
+
   }
 }

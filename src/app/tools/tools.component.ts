@@ -21,7 +21,7 @@ import { LoaderComponent } from '../loader/loader.component';
   imports: [AgGridModule, CardGroupComponent, CardComponent,
     CardBodyComponent, CommonModule, DeploymentTableComponent, ConfigTableComponent,
     SecretsTableComponent, EndpointTableComponent, NavComponent, NavItemComponent, NavLinkDirective,
-     TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent
+    TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent
   ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
@@ -33,7 +33,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   rowData = [];
   paginationPageSize = 20;
   gridOptions: GridOptions = {
-   
+
     onGridReady: (params) => this.onGridReady(params),
   };
   tableTheme = 'ag-theme-alpine';
@@ -92,7 +92,6 @@ export class ToolsComponent implements OnInit, OnDestroy {
       this.secretData = res.data?.secrets;
       console.log(res)
     })
-    // this.router.navigate(['/create-tool'], { queryParams: { id: params.name } })
   }
 
   getAvailableTools(value: any): void {
@@ -109,6 +108,13 @@ export class ToolsComponent implements OnInit, OnDestroy {
   }
   showToolsTable() {
     this.isShowTable = true;
+  }
+
+  onFilterTextBoxChanged() {
+    this.gridApi.setGridOption(
+      "quickFilterText",
+      (document.getElementById("filter-text-box") as HTMLInputElement).value,
+    );
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();

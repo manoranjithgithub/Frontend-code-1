@@ -1,12 +1,7 @@
-<div class="container mt-5">
-  <div class="d-flex">
-    <div class="w-80">
-      
-    </div>
-    <div class="w-20 text-right">
-      <button class="btn btn-primary" (click)="addEnvironment()"><i class="bi bi-plus"></i> Create
-        Endpoint</button>
-    </div>
+<div class="container mt-2">
+  <div class="d-flex justify-content-end align-items-center">
+    <button class="btn btn-primary top-align" (click)="addEnvironment()"><i class="bi bi-plus"></i> Create
+      Endpoint</button>
   </div>
   <app-endpoint-table [rowData]="rowData"></app-endpoint-table>
 </div>

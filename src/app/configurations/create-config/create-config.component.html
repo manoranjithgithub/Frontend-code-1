@@ -1,13 +1,10 @@
 
 <span class="cursor" (click)="goToBack()"><i class="bi bi-arrow-left"></i>  Back</span>
 
-<div class="container mt-5">
-    <div class="d-flex">
-        <div class="w-80">
-            
-        </div>
-        <div class="w-20 text-right" *ngIf="isView">
-            <button class="btn btn-primary" (click)="enableForm()"><i class="bi bi-pencil"></i> Edit</button>
+<div class="container mt-2">
+    <div class="d-flex justify-content-end">
+        <div class="my-2" *ngIf="isView">
+            <button class="btn btn-primary px-4" (click)="enableForm()"><i class="bi bi-pencil"></i> Edit</button>
         </div>
     </div>
     <c-card-group>
