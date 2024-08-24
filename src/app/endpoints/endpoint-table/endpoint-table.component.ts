@@ -48,6 +48,12 @@ export class EndpointTableComponent implements OnInit {
       },
       cellStyle: { textAlign: 'left' }
     },
+    {
+      headerName: 'Created At',
+      sortable:true,
+      sort:'desc',
+      width: 150
+    }
 
   ];
 

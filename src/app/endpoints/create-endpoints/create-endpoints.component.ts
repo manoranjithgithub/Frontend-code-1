@@ -30,6 +30,7 @@ export class CreateEndpointsComponent implements OnInit {
   serviceOptions: ServiceObject[] = [];
   availablePorts: Port[][] = [];
   isHostDisabled = true;
+  hide = true;
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -278,4 +279,7 @@ export class CreateEndpointsComponent implements OnInit {
     this.endpointForm.get('host')?.disable()
   }
 
+  toggleVisibility(): void {
+    this.hide = !this.hide;
+  }
 }

@@ -35,6 +35,7 @@ export class CreateSecretComponent implements OnInit {
   formId: string = '';
   envId: any;
   isView: boolean = false;
+  hide = true;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
     private toaster: ToastrService, private http: DeploymentsService,
@@ -165,6 +166,10 @@ export class CreateSecretComponent implements OnInit {
 
       dataArray.push(formGroup);
     })
+  }
+
+  toggleVisibility(): void {
+    this.hide = !this.hide;
   }
   enableForm(){
     this.isView = false;
