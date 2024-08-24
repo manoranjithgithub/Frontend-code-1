@@ -21,7 +21,6 @@ export class DeploymentTableComponent implements OnInit {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' }
     },
     {
       headerName: 'Status',

@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef, GridOptions } from 'ag-grid-community';
+import { CellClickedEvent, ColDef, GridOptions } from 'ag-grid-community';
 import { LoaderComponent } from 'src/app/loader/loader.component';
 import { SharedService } from 'src/app/services/shared.service';
 
@@ -13,7 +13,7 @@ import { SharedService } from 'src/app/services/shared.service';
   templateUrl: './config-table.component.html',
   styleUrl: './config-table.component.scss'
 })
-export class ConfigTableComponent implements OnInit{
+export class ConfigTableComponent implements OnInit {
   paginationPageSize = 20;
   gridApi: any;
   gridOptions: GridOptions = {
@@ -22,27 +22,27 @@ export class ConfigTableComponent implements OnInit{
   tableTheme = 'ag-theme-alpine';
 
   columnDefs: ColDef[] = [
-    { headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { cursor: 'pointer',textDecoration: 'underline', color: '#39f' }
-     },
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
+    },
     {
       headerName: 'Created At',
       field: 'createdAt',
       sortable: true,
       filter: false,
       flex: 1,
+      sort: 'desc',
       valueFormatter: (params: any) => this.formatDate(params.value)
     },
-    {
-      headerName: 'Actions',
-      cellRenderer: (params:any) => this.createActionButtons(params.data),
-      width: 150
-    }
+
   ];
 
-  @Input() rowData:any;
+  @Input() rowData: any;
 
-  constructor(private sharedService:SharedService, private router:Router){
+  constructor(private sharedService: SharedService, private router: Router) {
     this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
   }
   ngOnInit(): void {
@@ -69,22 +69,7 @@ export class ConfigTableComponent implements OnInit{
     return `${day}/${month}/${year}`;
   }
 
-  createActionButtons(data: any): HTMLElement {
-    const container = document.createElement('div');
-    container.className = 'action-buttons';
-
-    const editButton = this.createButton('btn bi bi-pencil text-dark', () => this.router.navigate(['/create-config'],{ queryParams: { id: data.name, view:false } }));
-    const viewButton = this.createButton('btn bi bi-eye text-info', () => this.router.navigate(['/create-config'],{ queryParams: { id: data.name, view:true } }));
-
-    container.appendChild(editButton);
-    container.appendChild(viewButton);
-
-    return container;
-  }
-  createButton(className: string, onClick: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.className = className;
-    button.addEventListener('click', onClick);
-    return button;
+  gotoAction(value:any){
+    this.router.navigate(['/create-config'],{ queryParams: { id: value.name} })
   }
 }
