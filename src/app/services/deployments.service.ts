@@ -3,12 +3,14 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
+import {environment} from '../../environments/environment'; 
+
 @Injectable({
   providedIn: 'root'
 })
 export class DeploymentsService {
-  private apiUrl = 'https://api-gateway.paas-dev.paas.dilligentech.com/core/v1/environments';
-  private legacyUrl = 'https://api-gateway.paas-dev.paas.dilligentech.com/core/v1';
+  private apiUrl = environment.apiUrl;
+  private legacyUrl = environment.legacyUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
