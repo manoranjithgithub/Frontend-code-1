@@ -43,7 +43,7 @@ export class ConfigTableComponent implements OnInit {
   @Input() rowData: any;
 
   constructor(private sharedService: SharedService, private router: Router) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
+    this.tableTheme = this.sharedService.getCookie('theme')
   }
   ngOnInit(): void {
     this.sharedService.valueChange$.subscribe(value => {

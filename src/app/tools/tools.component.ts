@@ -47,8 +47,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
   constructor(private http: DeploymentsService,
     private router: Router, private sharedService: SharedService
   ) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    this.tableTheme = this.sharedService.getCookie('theme')
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.getAvailableTools(JSON.parse(storedValue).id);
     }
