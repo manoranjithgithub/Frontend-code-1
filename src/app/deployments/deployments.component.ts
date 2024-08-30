@@ -8,15 +8,16 @@ import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
 import { SharedService } from '../services/shared.service';
-import { DeploymentTableComponent } from './deployment-table/deployment-table.component';
 import {Subscription} from 'rxjs';
+import { ColDef } from 'ag-grid-community';
+import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    DeploymentTableComponent
+    AgGridTableComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -93,4 +94,39 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.subscription?.unsubscribe();
   }
 
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+    },
+    {
+      headerName: 'Status',
+      field: 'availableReplicas',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
+      cellStyle: { textAlign: 'center' }
+    },
+    { headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      sort: 'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    }
+  ];
+
+  statusCellRenderer(params: any): string {
+    const { availableReplicas, replicas } = params.data;
+    const status = availableReplicas === replicas
+      ? { text: 'Running', class: 'badge-success' }
+      : availableReplicas > 0
+        ? { text: 'Degraded', class: 'badge-warning' }
+        : { text: 'Down', class: 'badge-danger' };
+
+    return `<span class="badge ${status.class}">${status.text}</span>`;
+  }
 }

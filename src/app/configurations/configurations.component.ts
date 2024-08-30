@@ -9,14 +9,15 @@ import {
 
 import { SharedService } from '../services/shared.service';
 import { CommonModule } from '@angular/common';
-import { ConfigTableComponent } from './config-table/config-table.component';
 import {  Subscription } from 'rxjs';
+import { CellClickedEvent, ColDef } from 'ag-grid-community';
+import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
 @Component({
   selector: 'app-configurations',
   standalone: true,
   imports: [RouterLink, DefaultHeaderComponent,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
-    CardComponent, CardBodyComponent, CommonModule, ConfigTableComponent],
+    CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent],
   templateUrl: './configurations.component.html',
   styleUrl: './configurations.component.scss',
   providers: [DeploymentsService]
@@ -56,5 +57,28 @@ export class ConfigurationsComponent implements OnInit {
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
+  }
+
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
+    },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      sort: 'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+
+  ];
+
+  gotoAction(value:any){
+    this.router.navigate(['/create-config'],{ queryParams: { id: value.name} })
   }
 }

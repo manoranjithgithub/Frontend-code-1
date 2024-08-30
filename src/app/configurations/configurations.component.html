@@ -7,5 +7,5 @@
         <button class="btn btn-primary" (click)="createConfig()"><i class="bi bi-plus"></i> Add Configuration</button>
       </div>
     </div>
-    <app-config-table [rowData]="tableData"></app-config-table>
+    <app-ag-grid-table [columnDefs]="columnDefs" [rowData]="tableData"></app-ag-grid-table>
   </div>

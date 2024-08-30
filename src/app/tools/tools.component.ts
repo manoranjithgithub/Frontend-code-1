@@ -9,19 +9,15 @@ import {
 } from '@coreui/angular';
 import { Router } from '@angular/router';
 import { SharedService } from '../services/shared.service';
-import { DeploymentTableComponent } from '../deployments/deployment-table/deployment-table.component';
-import { ConfigTableComponent } from '../configurations/config-table/config-table.component';
-import { SecretsTableComponent } from '../secrets/secrets-table/secrets-table.component';
-import { EndpointTableComponent } from '../endpoints/endpoint-table/endpoint-table.component';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../loader/loader.component';
+import {AgGridTableComponent} from '../shared/ag-grid-table/ag-grid-table.component'
 @Component({
   selector: 'app-tools',
   standalone: true,
   imports: [AgGridModule, CardGroupComponent, CardComponent,
-    CardBodyComponent, CommonModule, DeploymentTableComponent, ConfigTableComponent,
-    SecretsTableComponent, EndpointTableComponent, NavComponent, NavItemComponent, NavLinkDirective,
-     TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent
+    CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,
+     TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent,AgGridTableComponent
   ],
   providers: [DeploymentsService],
   templateUrl: './tools.component.html',
@@ -31,23 +27,17 @@ export class ToolsComponent implements OnInit, OnDestroy {
   isShowTable: boolean = true;
   envId: string = '';
   rowData = [];
-  paginationPageSize = 20;
-  gridOptions: GridOptions = {
-   
-    onGridReady: (params) => this.onGridReady(params),
-  };
-  tableTheme = 'ag-theme-alpine';
+ 
   deploymentData = [];
   configData = [];
   secretData = [];
-  enpointsData = [];
+  endpointsData = [];
   isShowToolDetails: boolean = false;
   private subscription: Subscription | undefined;
 
   constructor(private http: DeploymentsService,
     private router: Router, private sharedService: SharedService
   ) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
     const storedValue = localStorage.getItem('selectedEnvironment');
     if (storedValue) {
       this.getAvailableTools(JSON.parse(storedValue).id);
@@ -58,14 +48,6 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.getAvailableTools(value.id);
     });
-    this.sharedService.valueChange$.subscribe(value => {
-      this.tableTheme = value;
-    });
-  }
-
-  private gridApi!: GridApi<IAthlete>;
-  onGridReady(params: any): void {
-    this.gridApi = params.api;
   }
 
   columnDefs: ColDef[] = [
@@ -87,7 +69,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.http.getToolDetailsById(this.envId, params.name).subscribe((res: any) => {
       this.isShowToolDetails = true;
       this.deploymentData = res.data?.deployments;
-      this.enpointsData = res.data?.endpoints;
+      this.endpointsData = res.data?.endpoints;
       this.configData = res.data?.configmaps;
       this.secretData = res.data?.secrets;
       console.log(res)
@@ -113,4 +95,135 @@ export class ToolsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }
+
+  //deployments column def
+  deploymentsColDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+    },
+    {
+      headerName: 'Status',
+      field: 'availableReplicas',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
+      cellStyle: { textAlign: 'center' }
+    },
+    { headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      sort: 'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    }
+  ];
+
+  statusCellRenderer(params: any): string {
+    const { availableReplicas, replicas } = params.data;
+    const status = availableReplicas === replicas
+      ? { text: 'Running', class: 'badge-success' }
+      : availableReplicas > 0
+        ? { text: 'Degraded', class: 'badge-warning' }
+        : { text: 'Down', class: 'badge-danger' };
+
+    return `<span class="badge ${status.class}">${status.text}</span>`;
+  }
+
+  //Endpoints column def
+  endpointsColDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoEndpointAction(event.data)
+    },
+    {
+      headerName: 'Endpoint', field: 'host', sortable: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.openHost(event.data)
+    },
+    {
+      headerName: 'Authentication',
+      field: 'authentication',
+      sortable: true,
+      flex: 1,
+      cellRenderer: (params: any) => {
+        const status = params.value
+          ? { text: 'Authenticated', class: 'badge-success' }
+          : { text: 'Not Authenticated', class: 'badge-danger' };
+
+        return `<span class="badge ${status.class}">${status.text}</span>`;
+      },
+      cellStyle: { textAlign: 'left' }
+    },
+    {
+      headerName: 'Created At',
+      sortable:true,
+      sort:'desc',
+      width: 150,
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    }
+
+  ];
+
+  gotoEndpointAction(params: any) {
+    this.router.navigate(['/create-endpoint'], { queryParams: { id: params.name } })
+  }
+
+  openHost(params: any) {
+    window.open(`https://${params?.host}`, '_blank');
+  }
+
+  //Configurations column def
+  configurationsColDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoConfigAction(event.data)
+    },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      sort: 'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+
+  ];
+
+  gotoConfigAction(value:any){
+    this.router.navigate(['/create-config'],{ queryParams: { id: value.name} })
+  }
+
+  //Secrets column Def
+  secretsColDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoSecretsAction(event.data)
+    },
+    {
+      headerName: 'Created At',
+      field: 'createdAt',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      sort:'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+  ];
+
+  gotoSecretsAction(value:any){
+    this.router.navigate(['/create-secret'],{ queryParams: { id: value.name} })
+  }
+
 }

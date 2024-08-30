@@ -3,13 +3,16 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class HttpService {
 
-
+  private loginUrl = environment.loginUrl;
+  
   constructor(private http: HttpClient) { }
 
   get(apiUrl:string): Observable<any> {
@@ -19,8 +22,8 @@ export class HttpService {
       );
   }
 
-  post(apiUrl: string, data:any): Observable<any> {
-    return this.http.post<any>(apiUrl, data)
+  post(data:any): Observable<any> {
+    return this.http.post<any>(`${this.loginUrl}`, data)
       .pipe(
         catchError(this.handleError)
       );
