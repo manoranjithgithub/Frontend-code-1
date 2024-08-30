@@ -48,13 +48,13 @@ export class CreateEndpointsComponent implements OnInit {
   isView: boolean = false;
   pathTypes = [{
     name: 'Prefix',
-    value: 'prefix'
+    value: 'Prefix'
   }, {
     name: 'Exact',
-    value: 'exact'
+    value: 'Exact'
   }, {
     name: 'Implementation Specific',
-    value: 'implementationSpecific'
+    value: 'ImplementationSpecific'
   }
   ]
 
@@ -66,13 +66,13 @@ export class CreateEndpointsComponent implements OnInit {
       this.formId = params['id'];
     });
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
-
-  }
-
-  ngOnInit(): void {
     this.http.getServiceList(this.envId).subscribe((service: any) => {
       this.serviceOptions = service.data;
     });
+  }
+
+  ngOnInit(): void {
+    
     this.setupSubscriptions();
   }
 
@@ -97,8 +97,8 @@ export class CreateEndpointsComponent implements OnInit {
     return this.fb.group({
       path: ['', Validators.required],
       path_type: ['', Validators.required],
-      service: ['', Validators.required],
-      service_port: ['', [Validators.required, Validators.pattern('^[0-9]+$')]]
+      service: [''],
+      service_port: ['']
     });
   }
 
@@ -155,7 +155,7 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   private updateHostField(name: string, id: string): void {
-    const updatedHost = `https://${name}.${id}.paas-dev.paas.dilligentech.com`;
+    const updatedHost = `${name}.${id}.paas-dev.paas.dilligentech.com`;
     this.endpointForm.get('host')?.setValue(updatedHost, { emitEvent: false });
   }
 
@@ -165,7 +165,7 @@ export class CreateEndpointsComponent implements OnInit {
       if (selectedService) {
         this.availablePorts[index] = selectedService.ports;
         this.rules.at(index).patchValue({
-          service_port: this.availablePorts[index].find(port => port.number === rule.service_port)?.number || ''
+          service_port: this.availablePorts[index].find(port => port.number === rule.service_port)?.number ||''
         });
       }
     });
