@@ -8,6 +8,7 @@ import {
   ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective,
 } from '@coreui/angular';
 import { ToastrService } from 'ngx-toastr';
+import { SharedService } from 'src/app/services/shared.service';
 @Component({
   selector: 'app-create-tool',
   standalone: true,
@@ -27,12 +28,12 @@ export class CreateToolComponent implements OnInit {
   toolDetails: any;
 
   constructor(private http: DeploymentsService, private ac: ActivatedRoute,
-    private route: Router, private fb: FormBuilder, private toastr: ToastrService
+    private route: Router, private fb: FormBuilder, private toastr: ToastrService, private sharedService:SharedService
   ) {
     // this.ac.queryParams.subscribe(params => {
 
     // });
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
     }

@@ -50,7 +50,7 @@ export class DeploymentTableComponent implements OnInit {
   private gridApi!: GridApi<IAthlete>;
 
   constructor(private sharedService: SharedService) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`);
+    this.tableTheme = this.sharedService.getCookie('theme');
   }
   ngOnInit(): void {
     this.sharedService.valueChange$.subscribe(value => {

@@ -65,7 +65,7 @@ export class CreateEndpointsComponent implements OnInit {
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
     });
-    this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
+    this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
 
   }
 

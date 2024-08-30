@@ -38,7 +38,7 @@ export class EndpointsComponent implements OnInit, OnDestroy {
     private router: Router,
     private sharedService: SharedService
   ) {
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.getEnvironment(JSON.parse(storedValue));
     }

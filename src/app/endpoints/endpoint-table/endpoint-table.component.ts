@@ -85,7 +85,7 @@ export class EndpointTableComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
 
   constructor(private sharedService: SharedService, private router: Router) {
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
+    this.tableTheme = this.sharedService.getCookie('theme')
   }
 
   ngOnInit(): void {

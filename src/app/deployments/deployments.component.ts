@@ -46,7 +46,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private deploymentsService: DeploymentsService,
     private sharedService: SharedService
   ) {
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const storedValue = this.sharedService.getCookie('environment');
     if(storedValue){
       this.getEnvironment(JSON.parse(storedValue));
     }
@@ -57,6 +57,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
     this.initializeForms();
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      console.log(value)
       this.getEnvironment(value);
     });
 
