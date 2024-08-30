@@ -38,7 +38,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
   constructor(private http: DeploymentsService,
     private router: Router, private sharedService: SharedService
   ) {
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    //this.tableTheme = this.sharedService.getCookie('theme')
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.getAvailableTools(JSON.parse(storedValue).id);
     }
@@ -74,7 +75,6 @@ export class ToolsComponent implements OnInit, OnDestroy {
       this.secretData = res.data?.secrets;
       console.log(res)
     })
-    // this.router.navigate(['/create-tool'], { queryParams: { id: params.name } })
   }
 
   getAvailableTools(value: any): void {
@@ -92,6 +92,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
   showToolsTable() {
     this.isShowTable = true;
   }
+
+ 
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }

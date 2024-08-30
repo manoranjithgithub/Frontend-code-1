@@ -42,10 +42,8 @@ import { filter } from 'rxjs';
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
-  readonly #activatedRoute: ActivatedRoute = inject(ActivatedRoute);
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
-  readonly #destroyRef: DestroyRef = inject(DestroyRef);
 
   readonly colorModes = [
     { name: 'light', text: 'Light', icon: 'cilSun' },
@@ -72,12 +70,12 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   @Input() sidebarId: string = 'sidebar1';
 
   ngOnInit(): void {
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const environment = this.sharedService.getCookie('environment')
     
     this.http.getEnvironment().subscribe((res: any) => {
       this.listOfEnviroinments = res?.data;
-      if (storedValue) {
-        this.selectedEnvironment = JSON.parse(storedValue)?.name;
+      if (environment) {
+        this.selectedEnvironment = JSON.parse(environment)?.name;
       }else{
         this.getSelectedEnv(res?.data[0])
       }
@@ -101,12 +99,13 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
 
   setTheme(color: any) {
+    this.sharedService.setCookie('theme', color,10)
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
   getSelectedEnv(env: any) {
-    localStorage.setItem('selectedEnvironment', JSON.stringify(env));
+    this.sharedService.setCookie('environment', JSON.stringify(env),10)
     this.sharedService.emitEnvValueChange(env)
     this.selectedEnvironment = env?.name;
   }

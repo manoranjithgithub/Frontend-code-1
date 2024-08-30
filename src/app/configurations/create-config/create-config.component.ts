@@ -10,6 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
+import { SharedService } from 'src/app/services/shared.service';
 
 
 interface DataFormGroup {
@@ -37,7 +38,7 @@ export class CreateConfigComponent {
   isView: boolean = false;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService
+    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService
   ) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
@@ -47,7 +48,7 @@ export class CreateConfigComponent {
         this.form.disable();
       }
     });
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
     }

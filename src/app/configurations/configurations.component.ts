@@ -28,7 +28,7 @@ export class ConfigurationsComponent implements OnInit {
   private subscription: Subscription | undefined;
 
   constructor(private http: DeploymentsService, private router: Router, private sharedService: SharedService) {
-    const storedValue = localStorage.getItem('selectedEnvironment');
+    const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.getAvailableConfigs(JSON.parse(storedValue));
     }

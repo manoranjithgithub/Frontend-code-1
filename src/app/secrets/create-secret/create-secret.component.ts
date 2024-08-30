@@ -10,6 +10,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
+import { SharedService } from 'src/app/services/shared.service';
 
 
 interface DataFormGroup {
@@ -38,7 +39,7 @@ export class CreateSecretComponent implements OnInit {
   hide = true;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService,
+    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService
   ) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
@@ -49,7 +50,7 @@ export class CreateSecretComponent implements OnInit {
       }
 
     });
-    this.envId = JSON.parse(`${localStorage.getItem('selectedEnvironment')}`).id;
+    this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
   }
   ngOnInit(): void {
     if (this.formId) {
