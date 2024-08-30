@@ -1,8 +1,6 @@
 import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import {
   AvatarComponent,
-  BadgeComponent,
-  BreadcrumbRouterComponent,
   ColorModeService,
   ContainerComponent,
   DropdownComponent,
@@ -16,8 +14,6 @@ import {
   HeaderTogglerDirective,
   NavItemComponent,
   NavLinkDirective,
-  ProgressBarDirective,
-  ProgressComponent,
   SidebarToggleDirective,
   TextColorDirective,
   ThemeDirective
@@ -37,13 +33,11 @@ import { filter } from 'rxjs';
   templateUrl: './default-header.component.html',
   styleUrls: ['./default-header.component.scss'],
   standalone: true,
-  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective,
+  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
     IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
-    RouterLinkActive, NgTemplateOutlet, BreadcrumbRouterComponent, ThemeDirective,
-    DropdownComponent, DropdownToggleDirective, TextColorDirective, AvatarComponent,
-    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, BadgeComponent,
-    DropdownDividerDirective, ProgressBarDirective, ProgressComponent, CommonModule
-  ],
+    RouterLinkActive, NgTemplateOutlet, ThemeDirective,
+    DropdownComponent, DropdownToggleDirective, TextColorDirective,
+    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective,DropdownDividerDirective, CommonModule],
   providers: [DeploymentsService]
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit {

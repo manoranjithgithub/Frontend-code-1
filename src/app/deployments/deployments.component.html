@@ -1,6 +1,6 @@
 <div class="container mt-2">
   
-  <app-deployment-table [rowData]="tableData"></app-deployment-table>
+  <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs"></app-ag-grid-table>
 </div>
 
 <app-modal #createEnvironmentModel [modalConfig]="createEnvironmentConfig">

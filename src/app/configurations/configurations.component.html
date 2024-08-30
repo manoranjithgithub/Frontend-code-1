@@ -2,5 +2,5 @@
     <div class="d-flex justify-content-end align-items-center">
       <button class="btn btn-primary top-align" (click)="createConfig()"><i class="bi bi-plus"></i> Add Configuration</button>
     </div>
-    <app-config-table [rowData]="tableData"></app-config-table>
+    <app-ag-grid-table [columnDefs]="columnDefs" [rowData]="tableData"></app-ag-grid-table>
   </div>

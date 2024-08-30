@@ -3,5 +3,5 @@
     <button class="btn btn-primary top-align" (click)="addEnvironment()"><i class="bi bi-plus"></i> Create
       Endpoint</button>
   </div>
-  <app-endpoint-table [rowData]="rowData"></app-endpoint-table>
+  <app-ag-grid-table [rowData]="rowData" [columnDefs]="columnDefs"></app-ag-grid-table>
 </div>

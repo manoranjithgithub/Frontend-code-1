@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SecretsTableComponent } from './secrets-table.component';
+import { AgGridTableComponent } from './ag-grid-table.component';
 
-describe('SecretsTableComponent', () => {
-  let component: SecretsTableComponent;
-  let fixture: ComponentFixture<SecretsTableComponent>;
+describe('AgGridTableComponent', () => {
+  let component: AgGridTableComponent;
+  let fixture: ComponentFixture<AgGridTableComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SecretsTableComponent]
+      imports: [AgGridTableComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(SecretsTableComponent);
+    fixture = TestBed.createComponent(AgGridTableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
