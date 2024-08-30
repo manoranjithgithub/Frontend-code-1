@@ -31,7 +31,7 @@ export class AgGridTableComponent {
   };
 
   constructor(private sharedService:SharedService){
-    this.tableTheme = JSON.parse(`${localStorage.getItem('selectedTheme')}`)
+    this.tableTheme = this.sharedService.getCookie('theme');
   }
 
   ngOnInit(): void {
