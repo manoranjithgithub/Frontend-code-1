@@ -28,7 +28,10 @@
 
                                 <div class="flex-fill">
                                     <label>Value:</label>
-                                    <input formControlName="value"  class="form-control"/>
+                                    <div class="input-group">   
+                                     <input [attr.type]="getInputType(item)" formControlName="value"  class="form-control"/>
+                                     <span class="input-group-addon"><i class="glyphicon bi" style="position:absolute;top:35%; right:3%" [ngClass]="getClass(item)" (click)="toggleVisibility(item)" *ngIf="!isView"></i></span>
+                                    </div>
                                 </div>
 
                                 <button type="button" class="btn text-danger" (click)="removeData(i)" *ngIf="!isView"><i class="bi bi-trash"></i></button>
