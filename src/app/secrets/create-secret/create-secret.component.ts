@@ -136,7 +136,8 @@ export class CreateSecretComponent implements OnInit {
   }
 
   goToBack(): void {
-    this.router.navigate(['/secrets']);
+    //this.router.navigate(['/secrets']);
+    window.history.back();
   }
   private transformData(dataArray: any[]): { [key: string]: string } {
     const result: { [key: string]: string } = {};

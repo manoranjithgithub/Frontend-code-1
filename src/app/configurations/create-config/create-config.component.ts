@@ -138,7 +138,8 @@ export class CreateConfigComponent {
   }
 
   goToBack(): void {
-    this.router.navigate(['/configs']);
+    //this.router.navigate(['/configs']);
+    window.history.back();
   }
   private transformData(dataArray: any[]): { [key: string]: string } {
     const result: { [key: string]: string } = {};
@@ -173,5 +174,20 @@ export class CreateConfigComponent {
   enableForm(){
     this.form.enable();
     this.isView = false;
+  }
+
+  getClass(item: any) {
+    return {
+      'bi-eye': !item.visible,
+      'bi-eye-slash': item.visible
+    };
+  }
+
+  getInputType(item:any): string{
+    return item.visible ? 'text' : 'password';
+  }
+
+  toggleVisibility(item:any): void {
+   item.visible = !item.visible;
   }
 }

@@ -90,7 +90,8 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   goToEndpoints() {
-    this.router.navigate(['/endpoints']);
+    //this.router.navigate(['/endpoints']);
+    window.history.back();
   }
 
   createRule(): FormGroup {
