@@ -1,6 +1,6 @@
 import {  Component,  OnDestroy,  OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router,RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -9,7 +9,7 @@ import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
 import { SharedService } from '../services/shared.service';
 import {Subscription} from 'rxjs';
-import { ColDef } from 'ag-grid-community';
+import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
 @Component({
   selector: 'app-deployments',
@@ -45,7 +45,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
-    private sharedService: SharedService
+    private sharedService: SharedService,
+    private router:Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if(storedValue){
@@ -98,6 +99,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
     },
     {
       headerName: 'Status',
@@ -130,4 +134,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
     return `<span class="badge ${status.class}">${status.text}</span>`;
   }
+
+  gotoAction(params: any) {
+    this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
+  }
+
 }
