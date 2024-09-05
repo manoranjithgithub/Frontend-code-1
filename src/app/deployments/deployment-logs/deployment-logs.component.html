@@ -4,7 +4,7 @@
         <div class="my-2 gap-controls">
             <label for="checkbox">
                 Previous Logs</label>
-            <input class="custom-checkbox" type="checkbox" (change)="onCheckboxChange($event)" />
+            <input class="custom-checkbox" type="checkbox" (change)="onPreviousLogsChange($event)" />
         </div>
         <div class="my-2">
             <label class="gap">
@@ -12,7 +12,7 @@
             </label>
         </div>
         <div class="toggle-switch">
-            <input type="checkbox" id="toggle" [checked]="isToggled" (change)="toggle()" />
+            <input type="checkbox" id="toggle" [checked]="isAutoRefresh" (change)="toggleAutoRefresh()" />
             <label for="toggle"></label>
         </div>
     </div>

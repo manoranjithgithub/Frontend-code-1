@@ -102,6 +102,9 @@ export class ToolsComponent implements OnInit, OnDestroy {
   deploymentsColDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoDeploymentAction(event.data)
     },
     {
       headerName: 'Status',
@@ -133,6 +136,10 @@ export class ToolsComponent implements OnInit, OnDestroy {
         : { text: 'Down', class: 'badge-danger' };
 
     return `<span class="badge ${status.class}">${status.text}</span>`;
+  }
+
+  gotoDeploymentAction(params: any) {
+    this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
 
   //Endpoints column def

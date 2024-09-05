@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
@@ -26,6 +26,15 @@ export class DeploymentsService {
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  getDeploymentLogs(env: string, name:string, req:any){
+    let params = new HttpParams()
+      .set('previous_logs', req);
+    return this.http.get(`${this.apiUrl}/${env}/deployments/${name}/logs`, {params})
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   getEndPoints(env: string) {
