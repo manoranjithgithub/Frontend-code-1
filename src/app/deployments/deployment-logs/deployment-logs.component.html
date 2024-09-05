@@ -1,0 +1,31 @@
+<span class="cursor" (click)="goToDeployments()"><i class="bi bi-arrow-left"></i> Back</span>
+<div class="container">
+    <div class="d-flex justify-content-end">
+        <div class="my-2 gap-controls">
+            <label for="checkbox">
+                Previous Logs</label>
+            <input class="custom-checkbox" type="checkbox" (change)="onPreviousLogsChange($event)" />
+        </div>
+        <div class="my-2">
+            <label class="gap">
+                Auto Refresh
+            </label>
+        </div>
+        <div class="toggle-switch">
+            <input type="checkbox" id="toggle" [checked]="isAutoRefresh" (change)="toggleAutoRefresh()" />
+            <label for="toggle"></label>
+        </div>
+    </div>
+    <c-card-group>
+        <c-card class="p-4">
+            <c-card-body>
+            </c-card-body>
+            <div class="card">
+                <div class="card-content">
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+                        tempor incididund ut labore et dolore magna aliqua.</p>
+                </div>
+            </div>
+        </c-card>
+    </c-card-group>
+</div>

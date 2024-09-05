@@ -25,6 +25,10 @@ export const routes: Routes = [
         loadChildren: () => import('./deployments/routes').then((m) => m.routes)
       },
       {
+        path: 'deployment-logs',
+        loadChildren: () => import('./deployments/deployment-logs/routes').then((m) => m.routes)
+      },
+      {
         path: 'endpoints',
         loadChildren: () => import('./endpoints/routes').then((m) => m.routes)
       },
