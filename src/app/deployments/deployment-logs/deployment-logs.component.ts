@@ -21,6 +21,7 @@ export class DeploymentLogsComponent {
   isAutoRefresh: boolean = false;
   envId:string = '';
   deploymentId:string = '';
+  deploymentLogs:string = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididund ut labore et dolore magna aliqua.";
   
   constructor(private router:Router,
      private http:DeploymentsService,
@@ -37,9 +38,9 @@ export class DeploymentLogsComponent {
 
     onPreviousLogsChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
-    console.log('Previous Logs:', checkbox.checked);
     this.http.getDeploymentLogs(this.envId, this.deploymentId,checkbox.checked ).subscribe(
       data => {
+        //Todo : Get logs from backend and assign(this.deploymentLogs)
         console.log('Data:', data);
       },
       error => {
@@ -51,9 +52,7 @@ export class DeploymentLogsComponent {
     window.history.back();
   }
 
-  // Toggle the switch state
   toggleAutoRefresh() {
     this.isAutoRefresh = !this.isAutoRefresh;
-    console.log('Toggle state:', this.isAutoRefresh);
   }
 }
