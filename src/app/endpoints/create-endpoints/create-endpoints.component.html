@@ -130,7 +130,7 @@
                             <label for="password">Password</label>
                         <div class="input-group">   
                             <input id="password" formControlName="password" [type]="hide ? 'password' : 'text'" class="form-control" />
-                            <span class="input-group-addon"><i class="glyphicon bi" style="position:absolute;top:35%; right:3%" [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}" (click)="toggleVisibility()"></i></span>
+                            <span class="input-group-addon"><i class="positioning glyphicon bi" [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}" (click)="toggleVisibility()"></i></span>
                         </div>
                             <div *ngIf="isInvalid('authentication.password') || submitted" class="text-danger">
                                 <div *ngIf="authentication.get('password')?.errors?.['required']" class="small">Password

@@ -30,7 +30,7 @@
                                     <label>Value:</label>
                                     <div class="input-group">   
                                      <input [attr.type]="getInputType(item)" formControlName="value"  class="form-control"/>
-                                     <span class="input-group-addon"><i class="glyphicon bi" style="position:absolute;top:35%; right:3%" [ngClass]="getClass(item)" (click)="toggleVisibility(item)" *ngIf="!isView"></i></span>
+                                     <span class="input-group-addon"><i class="positioning glyphicon bi" [ngClass]="getClass(item)" (click)="toggleVisibility(item)" *ngIf="!isView"></i></span>
                                     </div>
                                 </div>
 
