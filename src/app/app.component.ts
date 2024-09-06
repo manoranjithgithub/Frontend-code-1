@@ -13,7 +13,7 @@ import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
   imports: [RouterOutlet,HttpClientModule]
 })
 export class AppComponent implements OnInit {
-  title = 'PAAS';
+  title = 'NIMBUZ';
 
   constructor(
     private router: Router,

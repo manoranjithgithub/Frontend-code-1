@@ -66,19 +66,20 @@ export class CreateEndpointsComponent implements OnInit {
       this.formId = params['id'];
     });
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
-    this.http.getServiceList(this.envId).subscribe((service: any) => {
-      this.serviceOptions = service.data;
-    });
+    
   }
 
   ngOnInit(): void {
-    
+    this.http.getServiceList(this.envId).subscribe((service: any) => {
+      this.serviceOptions = service.data;
+    });
     this.setupSubscriptions();
   }
 
   initializeForm(): void {
     this.endpointForm = this.fb.group({
       name: ['', Validators.required],
+      customDns:[false],
       host: [{ value: '', disabled: true }, Validators.required],
       rules: this.fb.array([this.createRule()]),
       showAuthentication: [false],
@@ -96,8 +97,8 @@ export class CreateEndpointsComponent implements OnInit {
 
   createRule(): FormGroup {
     return this.fb.group({
-      path: ['', Validators.required],
-      path_type: ['', Validators.required],
+      path: ['/', Validators.required],
+      path_type: ['Prefix', Validators.required],
       service: [''],
       service_port: ['']
     });
@@ -130,11 +131,6 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   setupSubscriptions(): void {
-    this.endpointForm.get('name')?.valueChanges.subscribe(name => {
-      this.updateHostField(name, this.envId);
-    });
-    this.updateHostField(this.endpointForm.get('name')?.value, this.envId);
-
     if (this.formId) {
       this.http.getEndPointsById(this.envId, this.formId).subscribe((res: any) => {
         if (res.data) {
@@ -152,11 +148,16 @@ export class CreateEndpointsComponent implements OnInit {
         this.toggleForm(this.endpointForm, true)
 
       });
+    }else{
+      this.endpointForm.get('name')?.valueChanges.subscribe(name => {
+        this.updateHostField(name, this.envId);
+      });
+      this.updateHostField(this.endpointForm.get('name')?.value, this.envId);
     }
   }
 
   private updateHostField(name: string, id: string): void {
-    const updatedHost = `${name}.${id}.paas-dev.paas.dilligentech.com`;
+    const updatedHost = `${name}.${id}.paas-dev-lb.dilligentech.com`;
     this.endpointForm.get('host')?.setValue(updatedHost, { emitEvent: false });
   }
 

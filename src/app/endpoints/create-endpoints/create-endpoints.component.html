@@ -25,7 +25,7 @@
                         <div class="flex-fill custom-form-group">
                             <c-form-check>
                                 <input cFormCheckInput id="checkOne" type="checkbox" [checked]="!isHostDisabled"
-                                    (change)="toggleHost($event)" [disabled]="isView" />
+                                    (change)="toggleHost($event)" [disabled]="isView" formControlName="customDns" />
                                 <label cFormCheckLabel for="checkOne">Enable custom DNS</label>
                             </c-form-check>
                         </div>

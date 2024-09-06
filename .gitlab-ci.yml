@@ -47,6 +47,6 @@ deploy:
     - mv linux-amd64/helm /usr/bin/
     - rm -rf linux-amd64
     - helm repo add --username $HELM_REGISTRY_USER --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/stable
-    - helm upgrade --install my-release dt-charts/microservice --set namespace=paas-dev --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=dev --set image.pullPolicy=Always --set service.targetPort=8080
+    - helm upgrade --install my-release dt-charts/microservice --set namespace=paas-dev --set env=dev --set subDomain=app --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=dev --set image.pullPolicy=Always --set service.targetPort=8080
   only:
     - dev
