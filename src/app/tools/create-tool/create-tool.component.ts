@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit  } from '@angular/core';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { FormField, } from 'src/app/shared/modal/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -9,10 +9,13 @@ import {
 } from '@coreui/angular';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
+import {MarkdownModule} from 'ngx-markdown';
+
+
 @Component({
   selector: 'app-create-tool',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent],
+  imports: [ CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent,MarkdownModule],
   templateUrl: './create-tool.component.html',
   styleUrl: './create-tool.component.scss',
   providers: [DeploymentsService]
@@ -26,13 +29,12 @@ export class CreateToolComponent implements OnInit {
   imgList: any = [];
   env: string = '';
   toolDetails: any;
+  isInstall: boolean = false;
 
   constructor(private http: DeploymentsService, private ac: ActivatedRoute,
-    private route: Router, private fb: FormBuilder, private toastr: ToastrService, private sharedService:SharedService
+    private route: Router, private fb: FormBuilder, private toastr: ToastrService, 
+    private sharedService:SharedService
   ) {
-    // this.ac.queryParams.subscribe(params => {
-
-    // });
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
@@ -98,14 +100,23 @@ export class CreateToolComponent implements OnInit {
       return
     }
   }
+
+
   onImageClick(value: any) {
-    this.isShowForm = true;
+    this.isInstall = true;
+    this.isShowForm = false;
     this.http.getFormDetailsByTool(value.id).subscribe((res: any) => {
       this.toolDetails = res.data;
-      const modifiedSchema = this.addNameField(res.data?.schema);
-      this.createForm(modifiedSchema);
-    })
+    });
   }
+
+  install(){
+    this.isInstall = false;
+    this.isShowForm = true;
+    const modifiedSchema = this.addNameField(this.toolDetails.schema);
+    this.createForm(modifiedSchema);
+  }
+
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
@@ -113,5 +124,5 @@ export class CreateToolComponent implements OnInit {
     this.isShowForm = false;
     this.formStructure = [];
   }
-  
-}
+  }
+

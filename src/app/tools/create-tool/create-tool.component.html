@@ -1,22 +1,36 @@
-<span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
-<span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
 
 <div class="container mt-5">
-    <div class="d-flex">
-        <div class="w-80">
-            
+    <div class="d-flex justify-content-space-between">
+        <span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+
+        <div class=" d-flex justify-content-end right-control">
+            <div class="my-2" *ngIf="isInstall">
+                <button class="btn btn-primary px-4" (click)="install()">Install</button>
+            </div>
         </div>
     </div>
 
     <c-card-group>
         <c-card class="p-4">
             <c-card-body>
-                <ng-container *ngIf="!isShowForm">
+                <ng-container *ngIf="!isShowForm && !isInstall">
                     <div class="image-container">
                         <img *ngFor="let image of imgList" [src]="image.imageSrc" (click)="onImageClick(image)">
                     </div>
                 </ng-container>
-                <form [formGroup]="form" *ngIf="isShowForm">
+                <ng-container *ngIf="isInstall">
+                    <c-card-body>
+                        <div class="card-content card-left">
+                             <markdown [data]="toolDetails.description"></markdown> 
+                        </div>
+        
+                        <div class="card-content card-right image-container-install">
+                            <img [src]="toolDetails.imageSrc">
+                        </div>
+                    </c-card-body>
+                </ng-container>
+                <form [formGroup]="form" *ngIf="isShowForm && !isInstall">
                     <div class="row">
                         <div *ngFor="let field of formStructure" class="col-md-6">
                             <label class="label text-capitalize my-2" [for]="field.key">
@@ -40,6 +54,7 @@
                         <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
                     </div>
                 </form>
+           
             </c-card-body>
         </c-card>
     </c-card-group>
