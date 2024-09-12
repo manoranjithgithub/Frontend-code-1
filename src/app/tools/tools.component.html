@@ -1,7 +1,7 @@
-<span class="cursor arrow-alignment" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i>
-  Back</span>
-
-<div class="container mt-2">
+<div class="container">
+  <span class="cursor arrow-alignment" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i>
+    Back</span>
+  
   <ng-container *ngIf="!isShowToolDetails">
     <div class="d-flex justify-content-end align-items-center">
       <button class="btn btn-primary px-4 btn-align" (click)="addTools()"><i class="bi bi-plus"></i> Create </button>
