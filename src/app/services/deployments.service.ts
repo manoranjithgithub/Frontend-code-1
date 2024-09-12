@@ -136,6 +136,14 @@ export class DeploymentsService {
         catchError(this.handleError)
       );
   }
+
+  getToolsValuesToUpdate(env: string, name: string){
+    return this.http.get(`${this.apiUrl}/${env}/tools/${name}/values`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
   createTools(env: string, req: any) {
     return this.http.post(`${this.apiUrl}/${env}/tools`, req)
       .pipe(
@@ -147,6 +155,13 @@ export class DeploymentsService {
     return this.http.get(`${this.apiUrl}/${env}/tools/${id}/resources`)
       .pipe(
         catchError(this.handleError)
+      );
+  }
+
+  updateTools(env:string,name: string, req: any){
+    return this.http.put(`${this.apiUrl}/${env}/tools/${name}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
       );
   }
 

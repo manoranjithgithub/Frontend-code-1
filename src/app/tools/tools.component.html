@@ -1,7 +1,4 @@
-<span class="cursor arrow-alignment" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i>
-  Back</span>
-
-<div class="container mt-2">
+<div class="container">
   <ng-container *ngIf="!isShowToolDetails">
     <div class="d-flex justify-content-end align-items-center">
       <button class="btn btn-primary px-4 btn-align" (click)="addTools()"><i class="bi bi-plus"></i> Create </button>
@@ -12,6 +9,13 @@
   </ng-container>
 
   <ng-container *ngIf="isShowToolDetails">
+    <div class="d-flex justify-content-space-between align-items-center">
+      <span class="cursor arrow-alignment" (click)="isShowToolDetails = false" *ngIf="isShowToolDetails"><i class="bi bi-arrow-left"></i>
+        Back</span>
+        <div class="d-flex justify-content-end right-control">
+            <button class="btn btn-primary px-4" (click)="editTools()"><i class="bi bi-pencil"></i> Edit </button>
+        </div>
+      </div>
     <div class="tools">
       <c-nav variant="underline-border">
         <c-nav-item>
