@@ -33,6 +33,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   endpointsData = [];
   isShowToolDetails: boolean = false;
   private subscription: Subscription | undefined;
+  toolName:string = '';
 
   constructor(private http: DeploymentsService,
     private router: Router, private sharedService: SharedService
@@ -64,9 +65,15 @@ export class ToolsComponent implements OnInit, OnDestroy {
   addTools() {
     this.router.navigate(['/create-tool'])
   }
+
+  editTools(){
+    this.router.navigate(['/create-tool'],{queryParams:{name:this.toolName}})
+  }
+
   gotoAction(params: any) {
     console.log(params)
-    this.http.getToolDetailsById(this.envId, params.name).subscribe((res: any) => {
+    this.toolName = params.name;
+    this.http.getToolDetailsById(this.envId, this.toolName).subscribe((res: any) => {
       this.isShowToolDetails = true;
       this.deploymentData = res.data?.deployments;
       this.endpointsData = res.data?.endpoints;

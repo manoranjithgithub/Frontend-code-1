@@ -32,5 +32,6 @@ export interface ListItem {
     children: any; 
     depends_on: string | null;
     default_value: any;
+    value: string;
   }
   
