@@ -31,7 +31,6 @@ export class CreateToolComponent implements OnInit {
   toolDetails: any;
   isInstall: boolean = false;
   toolName:string = '';
-  populateData:any = [];
 
   constructor(private http: DeploymentsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService, 
@@ -48,18 +47,16 @@ export class CreateToolComponent implements OnInit {
 }
 
   ngOnInit(): void {
+    this.http.getAvailableToolsList().subscribe((res: any) => {
+      this.imgList = res.data
+    })
     //edit
     if(this.toolName){
       this.http.getToolsValuesToUpdate(this.env,this.toolName).subscribe((res:any)=>{
-        this.populateData = res.data;
+        this.toolDetails = res.data;
         this.isShowForm = true;
-        const modifiedSchema = this.addNameField(this.populateData.schema);
+        const modifiedSchema = this.addNameField(this.toolDetails.schema)
         this.populateForm(modifiedSchema);
-      })
-    }
-    else{
-      this.http.getAvailableToolsList().subscribe((res: any) => {
-        this.imgList = res.data
       })
     }
   }
@@ -90,7 +87,7 @@ export class CreateToolComponent implements OnInit {
         children: {},
         depends_on: null,
         default_value: '',
-        value:''
+        value:this.toolDetails.name
       },
       ...schema
     };
@@ -102,10 +99,13 @@ export class CreateToolComponent implements OnInit {
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
         const field = fields[key];
+       
         const control = new FormControl(
           field.value || '',
           Validators.required
         );
+        if(key == 'name') 
+          control.disable();
         group[field.key] = control;
         this.formStructure.push(field);
       }
@@ -126,6 +126,7 @@ export class CreateToolComponent implements OnInit {
         values: formValues
       }
     if(this.toolName){
+      req.name = this.toolDetails.name;
       this.http.updateTools(this.env,this.toolName,req).subscribe((res:any) => {
         if (res.success) {
           this.toastr.success('Updated successfully');
