@@ -47,8 +47,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   readonly colorModes = [
     { name: 'light', text: 'Light', icon: 'cilSun' },
-    { name: 'dark', text: 'Dark', icon: 'cilMoon' },
-    { name: 'auto', text: 'Auto', icon: 'cilContrast' }
+    { name: 'dark', text: 'Dark', icon: 'cilMoon' }
   ];
 
   readonly icons = computed(() => {
@@ -111,5 +110,8 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   }
   logout() {
     this.authService.logout();
+  }
+  isSelected(item: any): boolean {
+    return this.selectedEnvironment === item.name;
   }
 }

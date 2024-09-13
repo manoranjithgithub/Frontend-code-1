@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef, GridOptions, GridApi, CellClickedEvent } from 'ag-grid-community';
-import { IAthlete } from '../shared/modal/list-item.model';
+import { ColDef, CellClickedEvent } from 'ag-grid-community';
 import { DeploymentsService } from '../services/deployments.service';
 import { CommonModule } from '@angular/common';
 import {
