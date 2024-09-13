@@ -46,7 +46,7 @@ export class LoginComponent implements OnInit {
       this.httpService.post({ email: userName,password: passWord}).subscribe({
         next: (response:any) => {
           localStorage.setItem('accessToken', response.token)
-          this.router.navigate(['/deployment']);
+          this.router.navigate(['/dashboard']);
         },
         error: (error) => {
           console.error('Login failed', error);

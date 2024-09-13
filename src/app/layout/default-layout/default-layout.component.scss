@@ -26,7 +26,7 @@
 .logo-title{
   color: #fff;
     padding-left: 15px;
-    font-size: 25px;
+    font-size: 20px;
     vertical-align: middle;
     letter-spacing: 5px;
     font-weight: bold;
@@ -84,4 +84,9 @@
 
 ::ng-deep .text-right {
   text-align: right;
+}
+::ng-deep .nav-item{
+  font-size: 13px;
+    letter-spacing: .5;
+    font-weight: 500;
 }

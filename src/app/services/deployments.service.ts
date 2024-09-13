@@ -150,6 +150,20 @@ export class DeploymentsService {
       );
   }
 
+  getUsageCount(env:string) {
+    return this.http.get(`${this.apiUrl}/${env}/usage/monthly`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+  getUsageByFilter(env:string, type:string) {
+    return this.http.get(`${this.apiUrl}/${env}/usage/${type}`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
