@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
-import {environment} from '../../environments/environment'; 
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -28,13 +28,13 @@ export class DeploymentsService {
       );
   }
 
-  getDeploymentLogs(env: string, name:string, req:any){
+  getDeploymentLogs(env: string, name: string, req: any) {
     let params = new HttpParams()
       .set('previous_logs', req);
-    return this.http.get(`${this.apiUrl}/${env}/deployments/${name}/logs`, {params})
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+    return this.http.get(`${this.apiUrl}/${env}/deployments/${name}/logs`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   getEndPoints(env: string) {
@@ -137,7 +137,7 @@ export class DeploymentsService {
       );
   }
 
-  getToolsValuesToUpdate(env: string, name: string){
+  getToolsValuesToUpdate(env: string, name: string) {
     return this.http.get(`${this.apiUrl}/${env}/tools/${name}/values`)
       .pipe(
         catchError(this.handleError)
@@ -151,19 +151,33 @@ export class DeploymentsService {
       );
   }
 
-  getToolDetailsById(env:string, id: any) {
+  getToolDetailsById(env: string, id: any) {
     return this.http.get(`${this.apiUrl}/${env}/tools/${id}/resources`)
       .pipe(
         catchError(this.handleError)
       );
   }
 
-  updateTools(env:string,name: string, req: any){
+  updateTools(env: string, name: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/tools/${name}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
+
+  getUsageCount(env: string) {
+    return this.http.get(`${this.apiUrl}/${env}/usage/monthly`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+  getUsageByFilter(env: string, type: string) {
+    return this.http.get(`${this.apiUrl}/${env}/usage/${type}`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

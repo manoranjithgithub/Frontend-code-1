@@ -13,11 +13,12 @@
 
     <c-header-nav class="d-none d-md-flex ms-auto">
       <c-dropdown>
-        <button cButton cDropdownToggle class="btn btn-secondary small" *ngIf="!!selectedEnvironment">
-          {{selectedEnvironment}}
+        <button cButton cDropdownToggle class="env-button small text-capitalize" 
+        *ngIf="!!selectedEnvironment" [style.background]="colorMode() == 'dark' ? '#212631' : '#dee2e6'">
+          {{selectedEnvironment}} 
         </button>
         <ul cDropdownMenu>
-          <li *ngFor="let list of listOfEnviroinments" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
+          <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelected(list)" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
               cDropdownItem>{{list?.name}}</a></li>
         </ul>
       </c-dropdown>
@@ -43,7 +44,7 @@
 <ng-template #userDropdown>
   <c-dropdown [popperOptions]="{ placement: 'bottom-start' }" variant="nav-item">
     <button [caret]="false" cDropdownToggle class="py-0 pe-0">
-      <c-avatar shape="rounded-1" [size]="'md'" src="./assets/images/avatars/avatar.jpg" 
+      <c-avatar shape="rounded-1" [size]="'s'" src="./assets/images/avatars/avatar.jpg" 
         textColor="primary" />
     </button>
     <ul cDropdownMenu class="pt-0 w-auto">
