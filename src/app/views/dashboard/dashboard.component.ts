@@ -39,7 +39,7 @@ Chart.register(...registerables);
 export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private chart: Chart | undefined;
 
-  activeFilter: string = 'day';
+  activeFilter: string = 'daily';
   filters = [
     { type: 'hour', value: 'hourly' },
     { type: 'day', value: 'daily' },
@@ -66,14 +66,14 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: [],
-          backgroundColor: 'rgba(34, 139, 34, 0.5)',
+          backgroundColor: 'rgb(34, 139, 34,)',
           borderColor: 'rgba(0, 100, 0, 0.5)',
           borderWidth: 1
         },
         {
           label: 'Storage Cost',
           data: [],
-          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          backgroundColor: 'rgb(54, 162, 235)',
           borderColor: 'rgba(54, 162, 235, 1)',
           borderWidth: 1
         }
@@ -91,7 +91,9 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
+      this.selectedEnv = value.id;
       this.fetchCounts(value.id);
+      this.fetchData(this.activeFilter)
     });
   }
 
@@ -131,7 +133,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onFilterChange(filter: any): void {
-    this.activeFilter = filter.type;
+    this.activeFilter = filter.value;
     this.fetchData(filter.value);
   }
 
@@ -154,14 +156,14 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: memoryCosts,
-          backgroundColor: 'rgba(50, 205, 50, 0.2)',
+          backgroundColor: 'rgb(50, 205, 50)',
           borderColor: 'rgba(50, 205, 50, 1)',
           borderWidth: 1
         },
         {
           label: 'Storage Cost',
           data: storageCosts,
-          backgroundColor: 'rgba(54, 162, 235, 0.2)',
+          backgroundColor: 'rgb(54, 162, 235)',
           borderColor: 'rgba(54, 162, 235, 1)',
           borderWidth: 1
         }
