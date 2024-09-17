@@ -57,7 +57,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     month: this.createDataSet()
   };
 
-  averageMemoryCost:number = 0;
+  averageMemoryCost: number = 0;
 
   private createDataSet() {
     return {
@@ -66,8 +66,8 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: [],
-          backgroundColor: 'rgb(34, 139, 34,)',
-          borderColor: 'rgba(0, 100, 0, 0.5)',
+          backgroundColor: '#007844',
+          borderColor: '#007844',
           borderWidth: 1
         },
         {
@@ -128,8 +128,8 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private fetchCounts(id: string): void {
     this.selectedEnv = id;
-    this.http.getUsageCount(id).subscribe((res:any) => this.usageCount = res[0]);
-    this.http.getDeployments(id).subscribe((res:any) => this.deploymentCount = res.data?.length);
+    this.http.getUsageCount(id).subscribe((res: any) => this.usageCount = res[0]);
+    this.http.getDeployments(id).subscribe((res: any) => this.deploymentCount = res.data?.length);
   }
 
   onFilterChange(filter: any): void {
@@ -138,17 +138,24 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private fetchData(filter: any): void {
-    this.http.getUsageByFilter(this.selectedEnv, filter).subscribe((response:any) => {
+    this.http.getUsageByFilter(this.selectedEnv, filter).subscribe((response: any) => {
       this.processData(response);
     });
   }
 
   private processData(response: any[]): void {
-    const labels = response.map(item => this.formatLabel(item));
-    const memoryCosts = response.map(item => parseFloat(item.memory_cost));
-    const storageCosts = response.map(item => parseFloat(item.storage_cost));
-    const cumulativeMemoryCost = memoryCosts.reduce((accumulator, currentValue) => accumulator + currentValue, 0);
-    this.averageMemoryCost = parseFloat((cumulativeMemoryCost / response.length).toFixed(2))
+    const sortedResponse = [...response].sort((a, b) => {
+      const aValue = this.formatValue(a);
+      const bValue = this.formatValue(b);
+      return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+    });
+
+    const labels = sortedResponse.map(this.formatLabel.bind(this));
+    const memoryCosts = sortedResponse.map(item => parseFloat(item.memory_cost));
+    const storageCosts = sortedResponse.map(item => parseFloat(item.storage_cost));
+    const cumulativeMemoryCost = memoryCosts.reduce((sum, cost) => sum + cost, 0);
+    this.averageMemoryCost = parseFloat((cumulativeMemoryCost / response.length).toFixed(2));
+
 
     this.updateChartData({
       labels,
@@ -156,29 +163,30 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: memoryCosts,
-          backgroundColor: 'rgb(50, 205, 50)',
-          borderColor: 'rgba(50, 205, 50, 1)',
-          borderWidth: 1
+          backgroundColor: '#006A67',
+          borderColor: '#006A67',
+          borderWidth: 1,
         },
         {
           label: 'Storage Cost',
           data: storageCosts,
           backgroundColor: 'rgb(54, 162, 235)',
           borderColor: 'rgba(54, 162, 235, 1)',
-          borderWidth: 1
-        }
-      ]
+          borderWidth: 1,
+        },
+      ],
     });
   }
 
   private formatLabel(item: any): string {
+    const date = this.getDate(item);
     switch (this.activeFilter) {
-      case 'hour':
-        return new Date(item.hour).toLocaleTimeString();
-      case 'day':
-        return new Date(item.date).toLocaleDateString();
-      case 'month':
-        return new Date(item.month).toLocaleString('default', { month: 'long', year: 'numeric' });
+      case 'hourly':
+        return date.toLocaleTimeString();
+      case 'daily':
+        return date.toLocaleDateString();
+      case 'monthly':
+        return date.toLocaleString('default', { month: 'long', year: 'numeric' });
       default:
         return '';
     }
@@ -189,5 +197,20 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       this.chart.data = newData;
       this.chart.update();
     }
+  }
+  private formatValue(item: any): number {
+    const date = this.getDate(item);
+    return date.getTime();
+  }
+  
+  private getDate(item: any): Date {
+    if (this.activeFilter === 'hourly' && item.hour) {
+      return new Date(item.hour);
+    } else if (this.activeFilter === 'daily' && item.date) {
+      return new Date(item.date);
+    } else if (this.activeFilter === 'monthly' && item.month) {
+      return new Date(item.month);
+    }
+    return new Date(); // default to now
   }
 }
