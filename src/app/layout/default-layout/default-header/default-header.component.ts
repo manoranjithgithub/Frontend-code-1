@@ -107,6 +107,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     this.sharedService.setCookie('environment', JSON.stringify(env),10)
     this.sharedService.emitEnvValueChange(env)
     this.selectedEnvironment = env?.name;
+    // this.route.navigate(['/dashboard']);
   }
   logout() {
     this.authService.logout();
