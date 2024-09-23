@@ -66,7 +66,7 @@ deploy:
     - mv linux-amd64/helm /usr/bin/
     - rm -rf linux-amd64
     - helm repo add --username $HELM_REGISTRY_USER --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/stable
-    - helm upgrade --install my-release dt-charts/microservice --set namespace=paas-dev --set env=dev --set subDomain=app --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=dev --set image.pullPolicy=Always --set service.targetPort=8080 --namespace paas-dev
+    - helm upgrade --install portal dt-charts/microservice --set namespace=paas-dev --set env=dev --set subDomain=app --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=dev --set image.pullPolicy=Always --set service.targetPort=8080 --namespace paas-dev
   only:
     - dev
 
@@ -81,6 +81,6 @@ deploy-prod:
     - mv linux-amd64/helm /usr/bin/
     - rm -rf linux-amd64
     - helm repo add --username $HELM_REGISTRY_USER --password $HELM_REGISTRY_TOKEN dt-charts ${CI_API_V4_URL}/projects/34/packages/helm/stable
-    - helm upgrade --install my-release dt-charts/microservice --set namespace=nimbuz --set env=prod --set subDomain=app --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=$(jq .version package.json -r) --set image.pullPolicy=Always --set service.targetPort=8080 --namespace nimbuz
+    - helm upgrade --install portal dt-charts/microservice --set namespace=nimbuz --set env=prod --set subDomain=app --set appName=portal --set image.repository=registry.dilligentech.com/dt/paas/portal-fe --set image.tag=$(jq .version package.json -r) --set image.pullPolicy=Always --set service.targetPort=8080 --namespace nimbuz
   only:
     - main
