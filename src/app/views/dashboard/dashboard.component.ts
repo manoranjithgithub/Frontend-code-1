@@ -49,6 +49,8 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private subscription: Subscription | undefined;
   usageCount: any;
   deploymentCount: number = 0;
+  cumulativeMemoryCost: number = 0;
+  cumulativeStorageCost: number = 0;
 
   selectedEnv: string = '';
   public dataSets: Record<string, any> = {
@@ -149,12 +151,19 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       const bValue = this.formatValue(b);
       return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
     });
-
     const labels = sortedResponse.map(this.formatLabel.bind(this));
+    
     const memoryCosts = sortedResponse.map(item => parseFloat(item.memory_cost));
     const storageCosts = sortedResponse.map(item => parseFloat(item.storage_cost));
+    const totalCost = sortedResponse.map(item => parseFloat(item.total_cost));
     const cumulativeMemoryCost = memoryCosts.reduce((sum, cost) => sum + cost, 0);
-    this.averageMemoryCost = parseFloat((cumulativeMemoryCost / response.length).toFixed(2));
+    const cumulativeStorageCost = storageCosts.reduce((sum, cost) => sum + cost, 0);
+    const cumulativeTotalCost = totalCost.reduce((sum, cost) => sum + cost, 0);
+
+    const responseCount = response.length;
+    this.averageMemoryCost = parseFloat((cumulativeTotalCost / responseCount).toFixed(2));
+    this.cumulativeMemoryCost = parseFloat((cumulativeMemoryCost / responseCount).toFixed(2));
+    this.cumulativeStorageCost = parseFloat((cumulativeStorageCost / responseCount).toFixed(2));
 
 
     this.updateChartData({
@@ -202,7 +211,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     const date = this.getDate(item);
     return date.getTime();
   }
-  
+
   private getDate(item: any): Date {
     if (this.activeFilter === 'hourly' && item.hour) {
       return new Date(item.hour);
