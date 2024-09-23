@@ -60,6 +60,10 @@ export const routes: Routes = [
         path: 'create-tool',
         loadChildren: () => import('./tools/create-tool/routes').then((m) => m.routes)
       },
+      {
+        path: 'settings',
+        loadChildren: () => import('./settings/routes').then((m) => m.routes)
+      },
     ]
   },
   {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import {Router, ActivatedRoute} from '@angular/router';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
@@ -16,13 +16,13 @@ import {
   templateUrl: './deployment-logs.component.html',
   styleUrl: './deployment-logs.component.scss'
 })
-export class DeploymentLogsComponent {
+export class DeploymentLogsComponent implements OnInit {
 
   isAutoRefresh: boolean = false;
   envId:string = '';
   deploymentId:string = '';
-  deploymentLogs:string = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididund ut labore et dolore magna aliqua.";
-  
+  deploymentLogs:any = '';
+
   constructor(private router:Router,
      private http:DeploymentsService,
       private sharedService:SharedService,
@@ -34,14 +34,26 @@ export class DeploymentLogsComponent {
       this.deploymentId = params['id'];
       });
     }
+
+    ngOnInit(): void {
+      this.http.getDeploymentLogs(this.envId, this.deploymentId,false ).subscribe(
+        (data: any) => {
+          this.deploymentLogs = data.logs;
+         },
+        error => {
+          console.error('Error:', error);
+        });
+    }
   
 
     onPreviousLogsChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     this.http.getDeploymentLogs(this.envId, this.deploymentId,checkbox.checked ).subscribe(
-      data => {
-        //Todo : Get logs from backend and assign(this.deploymentLogs)
-        console.log('Data:', data);
+      (res: any) => {
+        if(checkbox.checked)
+          this.deploymentLogs = res.previousLogs;
+        else
+          this.deploymentLogs = res.logs + res.previousLogs;
       },
       error => {
         console.error('Error:', error);
