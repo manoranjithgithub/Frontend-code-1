@@ -180,6 +180,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       headerName: 'Created At',
       sortable:true,
       sort:'desc',
+      field: 'createdAt',
       width: 150,
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     }

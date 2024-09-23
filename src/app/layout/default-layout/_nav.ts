@@ -30,5 +30,10 @@ export const navItems: INavData[] = [
     name: 'Secrets',
     url: '/secrets',
     icon: 'bi bi-lock'
+  },
+  {
+    name: 'Settings',
+    url: '/settings',
+    icon: 'bi bi-gear'
   }
 ]
