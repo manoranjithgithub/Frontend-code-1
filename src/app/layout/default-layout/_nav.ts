@@ -3,26 +3,32 @@ import { INavData } from '@coreui/angular';
 export const navItems: INavData[] = [
   {
     name: 'Deployments',
+    url: '/deployment',
+    icon: 'bi bi-cloud-upload'
+  },
+  {
+    name: 'Dashboard',
     url: '/dashboard',
+    icon: 'bi bi-speedometer'
+  },
+  {
+    name: 'Tools',
+    url: '/tools',
+    icon: 'bi bi-tools'
   },
   {
     name: 'Endpoints',
-    url: '/dashboard',
+    url: '/endpoints',
+    icon: 'bi bi-diagram-3'
   },
   {
-    name: 'Datastores',
-    url: '/dashboard',
+    name: 'Configs',
+    url: '/configs',
+    icon: 'bi bi-wrench'
   },
   {
-    name: 'Monitoring',
-    url: '/dashboard',
-  },
-  {
-    name: 'Logging',
-    url: '/dashboard',
-  },
-  {
-    name: 'Artifacts',
-    url: '/dashboard'
-  },
-];
+    name: 'Secrets',
+    url: '/secrets',
+    icon: 'bi bi-lock'
+  }
+]

@@ -17,6 +17,7 @@ import {
 
 import { DefaultFooterComponent, DefaultHeaderComponent } from './';
 import { navItems } from './_nav';
+import { NgIf } from '@angular/common';
 
 function isOverflown(element: HTMLElement) {
   return (
@@ -45,15 +46,14 @@ function isOverflown(element: HTMLElement) {
     ShadowOnScrollDirective,
     ContainerComponent,
     RouterOutlet,
-    DefaultFooterComponent
+    DefaultFooterComponent,NgIf
   ]
 })
 export class DefaultLayoutComponent {
   public navItems = navItems;
 
   onScrollbarUpdate($event: any) {
-    // if ($event.verticalUsed) {
-    // console.log('verticalUsed', $event.verticalUsed);
-    // }
+    console.log($event.verticalUsed)
+    
   }
 }

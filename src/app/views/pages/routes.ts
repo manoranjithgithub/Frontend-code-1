@@ -24,7 +24,6 @@ export const routes: Routes = [
   },
   {
     path: 'register',
-    pathMatch: 'full',
     loadComponent: () => import('./register/register.component').then(m => m.RegisterComponent),
     data: {
       title: 'Register Page'

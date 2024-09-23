@@ -1,0 +1,32 @@
+<div class="container">
+    <div class="d-flex justify-content-space-between">
+        <span class="cursor arrow-alignment my-2" (click)="goToDeployments()"><i class="bi bi-arrow-left"></i> Back</span>
+
+        <div class="d-flex my-2 right-control justify-content-end">
+            <div class="gap-controls">
+                <label for="checkbox">Previous Logs</label>
+                <input class="custom-checkbox" type="checkbox" (change)="onPreviousLogsChange($event)" />
+            </div>
+            <div class="gap">
+                <label for="toggle"> Auto Refresh</label>
+            </div>
+            <div class="toggle-bar">
+                <div class="form-check form-switch">
+                    <input id="toggle" type="checkbox" [checked]="isAutoRefresh" class="form-check-input"
+                        (change)="toggleAutoRefresh()" />
+                </div>
+            </div>
+        </div>
+    </div>
+    <c-card-group>
+        <c-card class="p-4">
+            <c-card-body>
+            </c-card-body>
+            <div class="card">
+                <div class="card-content">
+                    <p>{{deploymentLogs}}</p>
+                </div>
+            </div>
+        </c-card>
+    </c-card-group>
+</div>
