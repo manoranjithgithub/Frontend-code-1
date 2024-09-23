@@ -4,33 +4,46 @@
       <c-col lg="7" md="9" xl="6">
         <c-card class="mx-4">
           <c-card-body class="p-4">
-            <form cForm>
+
+            <form cForm [formGroup]="registerForm">
               <h1>Register</h1>
               <p class="text-body-secondary">Create your account</p>
               <c-input-group class="mb-3">
                 <span cInputGroupText>
                   <svg cIcon name="cilUser"></svg>
                 </span>
-                <input autoComplete="name" cFormControl placeholder="Username" type="text" />
+                <input autoComplete="name" cFormControl placeholder="Username" type="text" formControlName="username"
+                [ngClass]="{ 'is-invalid': registerForm.get('username')?.invalid && registerForm.get('username')?.touched }"
+                />
+                <div *ngIf="registerForm.get('username')?.invalid && registerForm.get('username')?.touched" class="invalid-feedback">
+                  <div *ngIf="registerForm.get('username')?.errors?.['required']">Username is required.</div>
+                  <div *ngIf="registerForm.get('username')?.errors?.['email']">Invalid email format.</div>
+                </div>
               </c-input-group>
               <c-input-group class="mb-3">
                 <span cInputGroupText>&#64;</span>
-                <input type="text" autoComplete="email" cFormControl placeholder="Email" />
+                <input type="text" autoComplete="email" cFormControl placeholder="Email" formControlName="email"
+                [ngClass]="{ 'is-invalid': registerForm.get('email')?.invalid && registerForm.get('email')?.touched }" 
+                />
+                <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="invalid-feedback">
+                  <div *ngIf="registerForm.get('email')?.errors?.['required']">Email is required.</div>
+                  <div *ngIf="registerForm.get('email')?.errors?.['email']">Invalid email format.</div>
+                </div>
               </c-input-group>
               <c-input-group class="mb-3">
                 <span cInputGroupText>
                   <svg cIcon name="cilLockLocked"></svg>
                 </span>
-                <input autoComplete="new-password" cFormControl placeholder="Password" type="password" />
-              </c-input-group>
-              <c-input-group class="mb-4">
-                <span cInputGroupText>
-                  <svg cIcon name="cilLockLocked"></svg>
-                </span>
-                <input autoComplete="new-password" cFormControl placeholder="Repeat password" type="password" />
+                <input autoComplete="new-password" cFormControl placeholder="Password" type="password" formControlName="password"
+                [ngClass]="{ 'is-invalid': registerForm.get('password')?.invalid && registerForm.get('password')?.touched }"
+                />
+                <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="invalid-feedback">
+                  <div *ngIf="registerForm.get('password')?.errors?.['required']">PassWord is required.</div>
+                  <div *ngIf="registerForm.get('PassWord')?.errors?.['minlength']">PassWord must be at least 6 characters long.</div>
+                </div>
               </c-input-group>
               <div class="d-grid">
-                <button cButton color="success">Create Account</button>
+                <button cButton color="success" (click)="createAccount()">Create Account</button>
               </div>
             </form>
           </c-card-body>

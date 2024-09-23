@@ -1,0 +1,60 @@
+
+<div class="container">
+    <div class="d-flex justify-content-space-between">
+        <span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+
+        <div class=" d-flex justify-content-end right-control">
+            <div class="my-2" *ngIf="isInstall">
+                <button class="btn btn-primary px-4" (click)="install()">Install</button>
+            </div>
+        </div>
+    </div>
+
+    <c-card-group>
+        <c-card class="p-4">
+            <c-card-body>
+                <ng-container *ngIf="!isShowForm && !isInstall">
+                    <div class="image-container">
+                        <img *ngFor="let image of imgList" [src]="image.imageSrc" (click)="onImageClick(image)">
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="isInstall">
+                    <c-card-body>
+                        <div class="card-content card-left">
+                             <markdown [data]="toolDetails.description"></markdown> 
+                        </div>
+        
+                        <div class="card-content card-right image-container-install">
+                            <img [src]="toolDetails.imageSrc">
+                        </div>
+                    </c-card-body>
+                </ng-container>
+                <form [formGroup]="form" *ngIf="isShowForm && !isInstall">
+                    <div class="row">
+                        <div *ngFor="let field of formStructure" class="col-md-6">
+                            <label class="label text-capitalize my-2" [for]="field.key">
+                                {{ field.label }}
+                                <span *ngIf="field.help" title="{{ field.help }}" class="cursor">
+                                    <i class="bi bi-info-circle"></i>
+                                </span>
+                            </label>
+                            <ng-container [ngSwitch]="field.type">
+                                <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key"
+                                    [id]="field.key" type="text" [value]="field.default_value">
+                                <input class="form-control" *ngSwitchCase="'password'" [formControlName]="field.key"
+                                    [id]="field.key" type="password" [value]="field.default_value">
+                            </ng-container>
+                            <div *ngIf="submitted || (form.get(field.key)?.invalid && form.get(field.key)?.touched)">
+                                <small class="text-danger">This field is required.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right my-4">
+                        <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
+                    </div>
+                </form>
+           
+            </c-card-body>
+        </c-card>
+    </c-card-group>
