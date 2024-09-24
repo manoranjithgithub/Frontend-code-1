@@ -1,20 +1,13 @@
  /* card.component.css */
 .card {
-  width: 890px; 
-  height: 400px; 
+  width: 100%; 
+  height: 450px; 
   border: 1px solid #ddd;
   border-radius: 8px;
-  overflow: hidden; 
+  overflow-x: hidden; 
   display: flex;
   flex-direction: column;
-}
-
-
-.card-content {
   flex: 1; 
-  padding: 16px;
-  overflow-y: scroll; 
-  overflow-x: hidden;
 }
 
 .gap{
@@ -33,4 +26,8 @@
   display: inline-block;
   width: 40px;
   height: 20px;
+}
+
+pre {
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
 }

@@ -59,7 +59,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     month: this.createDataSet()
   };
 
-  averageMemoryCost: number = 0;
+  averageTotalCost: number = 0;
 
   private createDataSet() {
     return {
@@ -156,14 +156,12 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     const memoryCosts = sortedResponse.map(item => parseFloat(item.memory_cost));
     const storageCosts = sortedResponse.map(item => parseFloat(item.storage_cost));
     const totalCost = sortedResponse.map(item => parseFloat(item.total_cost));
-    const cumulativeMemoryCost = memoryCosts.reduce((sum, cost) => sum + cost, 0);
-    const cumulativeStorageCost = storageCosts.reduce((sum, cost) => sum + cost, 0);
+    this.cumulativeMemoryCost = memoryCosts.reduce((sum, cost) => sum + cost, 0);
+    this.cumulativeStorageCost = storageCosts.reduce((sum, cost) => sum + cost, 0);
     const cumulativeTotalCost = totalCost.reduce((sum, cost) => sum + cost, 0);
 
     const responseCount = response.length;
-    this.averageMemoryCost = parseFloat((cumulativeTotalCost / responseCount).toFixed(2));
-    this.cumulativeMemoryCost = parseFloat((cumulativeMemoryCost / responseCount).toFixed(2));
-    this.cumulativeStorageCost = parseFloat((cumulativeStorageCost / responseCount).toFixed(2));
+    this.averageTotalCost = parseFloat((cumulativeTotalCost / responseCount).toFixed(2));
 
 
     this.updateChartData({
