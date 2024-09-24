@@ -30,6 +30,7 @@ export class CreateToolComponent implements OnInit {
   env: string = '';
   toolDetails: any;
   isInstall: boolean = false;
+  isEdit:boolean = false;
   toolName:string = '';
 
   constructor(private http: DeploymentsService, private ac: ActivatedRoute,
@@ -47,16 +48,19 @@ export class CreateToolComponent implements OnInit {
 }
 
   ngOnInit(): void {
-    this.http.getAvailableToolsList().subscribe((res: any) => {
-      this.imgList = res.data
-    })
     //edit
     if(this.toolName){
       this.http.getToolsValuesToUpdate(this.env,this.toolName).subscribe((res:any)=>{
         this.toolDetails = res.data;
         this.isShowForm = true;
+        this.isEdit = true;
         const modifiedSchema = this.addNameField(this.toolDetails.schema)
         this.populateForm(modifiedSchema);
+      })
+    }
+    else{
+      this.http.getAvailableToolsList().subscribe((res: any) => {
+        this.imgList = res.data
       })
     }
   }
@@ -168,6 +172,9 @@ export class CreateToolComponent implements OnInit {
     this.route.navigate(['/tools'])
   }
   showIconList() {
+    if(this.isEdit){
+      window.history.back();
+    }
     this.isShowForm = false;
     this.formStructure = [];
   }
