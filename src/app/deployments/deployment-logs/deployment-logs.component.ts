@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {Router, ActivatedRoute} from '@angular/router';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
@@ -7,6 +7,7 @@ import {
   FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-deployment-logs',
@@ -16,12 +17,13 @@ import {
   templateUrl: './deployment-logs.component.html',
   styleUrl: './deployment-logs.component.scss'
 })
-export class DeploymentLogsComponent implements OnInit {
+export class DeploymentLogsComponent implements OnInit , OnDestroy{
 
   isAutoRefresh: boolean = false;
   envId:string = '';
   deploymentId:string = '';
   deploymentLogs:any = '';
+  private subscription: Subscription = new Subscription();
 
   constructor(private router:Router,
      private http:DeploymentsService,
@@ -66,5 +68,26 @@ export class DeploymentLogsComponent implements OnInit {
 
   toggleAutoRefresh() {
     this.isAutoRefresh = !this.isAutoRefresh;
+    if(this.isAutoRefresh){
+      //refreshes logs every 10secs
+      setInterval(() =>  {
+        this.subscription = this.http.getDeploymentLogs(this.envId, this.deploymentId,false ).subscribe(
+          (data: any) => {
+            this.deploymentLogs = data.logs;
+           
+           },
+          error => {
+            console.error('Error:', error);
+          });
+      }, 10000);
+    }
   }
+
+     ngOnDestroy(): void {
+     
+       if (this.subscription) {
+         this.subscription.unsubscribe();
+       }
+    }
+  
 }
