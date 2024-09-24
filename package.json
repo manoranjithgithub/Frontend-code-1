@@ -15,7 +15,7 @@
     "start": "ng serve --host 0.0.0.0 --port 80",
     "build": "ng build",
     "build-dev": "ng build",
-    "build-prod": "ng build --prod=true",
+    "build-prod": "ng build -c production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
