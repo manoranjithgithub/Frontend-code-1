@@ -18,11 +18,7 @@
             </div>
         </div>
     </div>
-    <c-card-group>
-        <c-card class="p-2">
-                <div class="card">
-                      <pre>{{deploymentLogs}}</pre>
-                </div>
-        </c-card>
-    </c-card-group>
+    <div class="card p-2" [ngClass]="tableTheme == 'dark' ? 'background-grey' : 'background-lightgrey'">
+      <pre id="logContainer">{{deploymentLogs}}</pre>
+    </div>
 </div>
