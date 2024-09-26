@@ -1,0 +1,28 @@
+<b>Service quota</b>
+<div class="d-flex gap-3 mb-4 mt-4">
+  <label for="deployments" class="label">Deployments </label>
+  <input id="deployments" type="range" [min]="0" [max]="100" [(ngModel)]="deploymentsCount"
+    (input)="updateDeploymentsSlider($event)" />
+  <span>{{ deploymentsCount }}</span>
+</div>
+<div class="d-flex gap-3 mb-4 ">
+  <label for="secrets" class="label">Secrets</label>
+  <input id="secrets" type="range" [min]="0" [max]="100" [(ngModel)]="secretsCount"
+    (input)="updateSecretsSlider($event)" />
+  <span>{{ secretsCount }}</span>
+</div>
+<div class="d-flex gap-3 mb-4 ">
+  <label for="configMaps" class="label">Configmaps</label>
+  <input id="configMaps" type="range" [min]="0" [max]="100" [(ngModel)]="configMapsCount"
+    (input)="updateConfigmapsSlider($event)" />
+  <span>{{ configMapsCount }}</span>
+</div>
+<div class="d-flex gap-3 mb-4 ">
+  <label for="endpoints" class="label">Endpoints</label>
+  <input id="endpoints" type="range" [min]="0" [max]="100" [(ngModel)]="endpointsCount"
+    (input)="updateEndpointsSlider($event)" />
+  <span>{{ endpointsCount }}</span>
+</div>
+<div class="d-flex justify-content-end">
+  <button type="submit" class="btn btn-primary w-20">Submit</button>
+</div>
