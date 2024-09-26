@@ -189,7 +189,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     const date = this.getDate(item);
     switch (this.activeFilter) {
       case 'hourly':
-        return date.toLocaleTimeString('default', { month: 'short', day: 'numeric' });
+        return date.toLocaleTimeString('default', { month: 'short', day: 'numeric', hour: '2-digit' });
       case 'daily':
         return date.toLocaleDateString('default', { month: 'short', day: 'numeric' });
       case 'monthly':
