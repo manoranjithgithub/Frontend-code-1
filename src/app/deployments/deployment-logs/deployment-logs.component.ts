@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
   selector: 'app-deployment-logs',
   standalone: true,
   imports: [CardGroupComponent, CardComponent, CardBodyComponent,CommonModule],
-  providers: [DeploymentsService, SharedService],
+  providers: [DeploymentsService],
   templateUrl: './deployment-logs.component.html',
   styleUrl: './deployment-logs.component.scss'
 })
@@ -34,7 +34,8 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
     
     this.activateRoute.queryParams.subscribe(params => {
-      this.deploymentId = params['id'];
+      if(params['id'] != undefined)
+        this.deploymentId = params['id'];
       });
 
       this.tableTheme = this.sharedService.getCookie('theme');
@@ -45,9 +46,8 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
         this.sharedService.valueChange$.subscribe(value => {
           this.tableTheme = value;
         });
-  
     }
-  
+
     ngAfterViewChecked () {
       this.scrollToBottom();
     }
