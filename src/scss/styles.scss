@@ -126,3 +126,20 @@ body {
     margin-left: auto;
   }
   
+  .input-select{
+    width: 300px;
+    margin-left:50px
+}
+
+.label{
+    text-align: center;
+    width: 250px;
+    display: block; 
+    padding-left: 50px;
+}
+
+
+input[type="range"] {
+  width: 30%;
+}
+
