@@ -1,8 +1,6 @@
 <div class="container">
   <div class="d-flex justify-content-space-between">
     <span class="cursor arrow-alignment my-2" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</span>
-
-
   </div>
   <div>
     <c-nav variant="underline-border">
@@ -28,67 +26,10 @@
           <c-card-group>
             <c-card-body>
               <c-card>
-                <div class="card">
-                  <div class="card-content">
-                    <b>Resource Quota</b>
-                    <form cForm [formGroup]="settingsForm">
-                      <div class="d-flex gap-3 mb-4 mt-4">
-                        <label for="maxRAM" class="label" style="padding-left: 50px;">Max RAM </label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                         <span>{{ minValue }}GB</span> 
-                      </div>
-                      <div class="d-flex gap-3 mb-4 ">
-                        <label for="maxCPU" class="label" style="padding-left: 50px;">Max CPU</label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex gap-3 mb-4 ">
-                        <label for="maxStorage" class="label" style="padding-left: 50px;">Max Storage</label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary w-20">Submit</button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="card-content">
-                    <b>Service quota</b>
-                    <form cForm [formGroup]="settingsForm">
-                      <div class="d-flex gap-3 mb-4 mt-4">
-                        <label for="deployments" class="label" style="padding-left: 50px;">Deployments </label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex gap-3 mb-4 ">
-                        <label for="secrets" class="label" style="padding-left: 50px;">Secrets</label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex gap-3 mb-4 ">
-                        <label for="configMaps" class="label" style="padding-left: 50px;">Configmaps</label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex gap-3 mb-4 ">
-                        <label for="endpoints" class="label" style="padding-left: 50px;">Endpoints</label>
-                        <input id="min" type="range" formControlName="min" [max]="maxValue"
-                          (input)="updateSliderLimits()" />
-                        <!-- <span>{{ minValue }}</span> -->
-                      </div>
-                      <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary w-20">Submit</button>
-                      </div>
-                    </form>
-                  </div>
+                <div class="card-content">
+                    <app-resource-quota></app-resource-quota>
+                <div class="p-2"></div>
+                    <app-service-quota></app-service-quota>
                 </div>
               </c-card>
             </c-card-body>
@@ -100,33 +41,16 @@
           <c-card-group>
             <c-card-body>
               <c-card>
-                <div class="card">
                   <div class="card-content">
-                    <div style="width: 250px; padding-left:20px;"><b>Logging</b></div>
-                    <div class="d-flex gap-3 mb-4 mt-4">
-                      <label for="forwardLogs" style="text-align: center;width: 250px; padding-left:20px; "> Select ElasticSearch domain to forward logs</label>
-                      <select id="options" formControlName="option" style="width: 250px;margin-left:50px">
-                        <option *ngFor="let option of options" [value]="option">{{ option }}</option>
-                      </select>
-                    </div>
-                    <div class="d-flex gap-3 mb-4 mt-5">
-                      <label for="loggingIndex" style="text-align: center;width: 250px; padding-left:20px; ">Logging Index</label>
-                      <input type="text" for="loggingIndex" style="width: 250px;margin-left:50px">
-                    </div>
-                    <div class="d-flex justify-content-center mt-5">
-                      <button type="submit" class="btn btn-primary w-20">Submit</button>
-                    </div>
+                    <app-observability-logging></app-observability-logging>
                   </div>
-                </div>
-                </c-card>
-              </c-card-body>
-            </c-card-group>
-          </ng-container>
+              </c-card>
+            </c-card-body>
+          </c-card-group>
+        </ng-container>
       </c-tab-pane>
       <c-tab-pane class="p-3 preview" role="tabpanel">
-
       </c-tab-pane>
     </c-tab-content>
   </div>
-
 </div>
