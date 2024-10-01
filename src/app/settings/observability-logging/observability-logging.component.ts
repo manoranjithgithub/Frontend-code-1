@@ -4,13 +4,14 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
 import { FormBuilder, FormGroup, ReactiveFormsModule, } from '@angular/forms';
+import { NgForOf } from '@angular/common';
 
 
 @Component({
   selector: 'app-observability-logging',
   standalone: true,
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,NgForOf,
     FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,
     ],
   templateUrl: './observability-logging.component.html',
