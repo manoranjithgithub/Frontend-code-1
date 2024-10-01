@@ -1,22 +1,15 @@
- /* card.component.css */
- .card {
-    width: 100%; 
-    height: 550px; 
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    overflow: hidden; 
-    display: flex;
-    flex-direction: column;
+   
+  .card-left {
+    width:50%;
+    float:left;
+   
+    
   }
   
-  
-  .card-content {
-    width: 100%;
-    border: 1px solid lightgray;
-    border-radius: 10px;
-    flex: 1; 
-    padding: 16px;
-    overflow-y: hidden; 
-    overflow-x: hidden;
+ 
+
+  .card-right {
+    width:50%;
+    float:right;  
   }
-  
+
