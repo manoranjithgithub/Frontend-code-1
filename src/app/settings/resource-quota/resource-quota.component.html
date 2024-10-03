@@ -1,21 +1,24 @@
+<form cForm [formGroup]="resourceQuotaForm" (ngSubmit)="onSubmit()">
 <div class="d-flex gap-3 mb-4 mt-4 label"><b>Resource Quota</b></div>
 <div class="d-flex gap-3 mb-4 mt-4">
-  <label for="maxRAM" class="label">Max RAM </label>
-  <input id="maxRAM" type="range" [min]="resourceQuota.minRAM" [max]="resourceQuota.maxRAM" [(ngModel)]="resourceQuota.currentRAM" (input)="updateRAM($event)" />
+  <label for="currentRAM" class="label">Max RAM </label>
+  <input id="currentRAM" type="range" [min]="resourceQuota.minRAM" [max]="resourceQuota.maxRAM" [(ngModel)]="resourceQuota.currentRAM" (input)="updateRAM($event)" 
+  formControlName="currentRAM"/>
   <span>{{ resourceQuota.currentRAM }} Gb</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
-  <label for="maxCPU" class="label">Max CPU</label>
-  <input id="maxCPU" type="range" [min]="resourceQuota.minCPU" [max]="resourceQuota.maxCPU" steps="1" [(ngModel)]="resourceQuota.currentCPU"
-    (input)=" updateCPU($event)" />
+  <label for="currentCPU" class="label">Max CPU</label>
+  <input id="currentCPU" type="range" [min]="resourceQuota.minCPU" [max]="resourceQuota.maxCPU" steps="1" [(ngModel)]="resourceQuota.currentCPU"
+    (input)=" updateCPU($event)" formControlName="currentCPU"/>
   <span>{{ resourceQuota.currentCPU }} C</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
-  <label for="maxStorage" class="label">Max Storage</label>
-  <input id="maxStorage" type="range" [min]="resourceQuota.minStorage" [max]="resourceQuota.maxStorage" steps="1" [(ngModel)]="resourceQuota.currentStorage"
-    (input)="updateStorage($event)" />
+  <label for="currentStorage" class="label">Max Storage</label>
+  <input id="currentStorage" type="range" [min]="resourceQuota.minStorage" [max]="resourceQuota.maxStorage" steps="1" [(ngModel)]="resourceQuota.currentStorage"
+    (input)="updateStorage($event)" formControlName="currentStorage"/>
   <span>{{resourceQuota.currentStorage}} Gb</span>
 </div>
 <div class="d-flex justify-content-end">
   <button type="submit" class="btn btn-primary w-20 custom-margin">Save</button>
 </div>
+</form>

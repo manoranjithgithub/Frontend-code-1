@@ -3,7 +3,7 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
-import {  FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {  FormsModule, ReactiveFormsModule, Validators, FormBuilder,FormControl,FormGroup } from '@angular/forms';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 
@@ -36,7 +36,7 @@ interface ResourceQuota {
 
 
 export class ResourceQuotaComponent implements OnInit{
-  
+  resourceQuotaForm!:FormGroup;
   envId : string = '';
   resourceQuota:ResourceQuota = {
     currentRAM : 0,
@@ -50,9 +50,17 @@ export class ResourceQuotaComponent implements OnInit{
     maxStorage:0
   };
   
-  constructor(private http:DeploymentsService, private shared:SharedService){
+  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
-     
+    this.initializeForm();
+  }
+
+  initializeForm():void{
+    this.resourceQuotaForm = this.fb.group({
+      currentRAM :  [''],
+      currentCPU :  [''],
+      currentStorage : [''],
+    });
   }
 
   ngOnInit() : void{
@@ -98,4 +106,7 @@ export class ResourceQuotaComponent implements OnInit{
     this.resourceQuota.currentStorage = Number(value);
     }
 
+    onSubmit():void{
+      console.log(this.resourceQuotaForm.value);
+    }
 }
