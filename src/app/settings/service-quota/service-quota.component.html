@@ -1,27 +1,27 @@
 <div class="d-flex gap-3 mb-4 mt-4 label"><b>Service Quota</b></div>
 <div class="d-flex gap-3 mb-4 mt-4">
   <label for="deployments" class="label">Deployments </label>
-  <input id="deployments" type="range" [min]="0" [max]="maxDeployments" [(ngModel)]="maxDeployments"
+  <input id="deployments" type="range" [min]="0" [max]="serviceQuota.maxDeployments" [(ngModel)]="serviceQuota.deployments"
     (input)="updateDeploymentsSlider($event)" />
-  <span>{{ maxDeployments }}</span>
+  <span>{{ serviceQuota.deployments }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="secrets" class="label">Secrets</label>
-  <input id="secrets" type="range" [min]="0" [max]="maxSecrets" [(ngModel)]="maxSecrets"
+  <input id="secrets" type="range" [min]="0" [max]="serviceQuota.maxSecrets" [(ngModel)]="serviceQuota.secrets"
     (input)="updateSecretsSlider($event)" />
-  <span>{{ maxSecrets }}</span>
+  <span>{{ serviceQuota.secrets }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="configMaps" class="label">Configmaps</label>
-  <input id="configMaps" type="range" [min]="0" [max]="maxConfigMaps" [(ngModel)]="maxConfigMaps"
+  <input id="configMaps" type="range" [min]="0" [max]="serviceQuota.maxConfigMaps" [(ngModel)]="serviceQuota.configMaps"
     (input)="updateConfigmapsSlider($event)" />
-  <span>{{ maxConfigMaps }}</span>
+  <span>{{ serviceQuota.configMaps }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="endpoints" class="label">Endpoints</label>
-  <input id="endpoints" type="range" [min]="0" [max]="maxEndpoints" [(ngModel)]="maxEndpoints"
+  <input id="endpoints" type="range" [min]="0" [max]="serviceQuota.maxEndpoints" [(ngModel)]="serviceQuota.endpoints"
     (input)="updateEndpointsSlider($event)" />
-  <span>{{ maxEndpoints }}</span>
+  <span>{{ serviceQuota.endpoints }}</span>
 </div>
 <div class="d-flex justify-content-end">
   <button type="submit" class="btn btn-primary w-20 mt-4 custom-margin">Save</button>

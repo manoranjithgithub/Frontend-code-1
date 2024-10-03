@@ -7,6 +7,21 @@ import {  FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 
+
+interface ResourceQuota {
+  currentRAM: number;
+  minRAM: number;
+  maxRAM: number;
+  currentCPU: number;
+  minCPU: number;
+  maxCPU:number;
+  currentStorage:number;
+  minStorage:number;
+  maxStorage:number;
+}
+
+
+
 @Component({
   selector: 'app-resource-quota',
   standalone: true,
@@ -18,37 +33,43 @@ import { SharedService } from 'src/app/services/shared.service';
   templateUrl: './resource-quota.component.html',
   styleUrl: './resource-quota.component.scss'
 })
+
+
 export class ResourceQuotaComponent implements OnInit{
-
+  
   envId : string = '';
-  currentRAM:number = 0;
-  minRAM:number=0;
-  maxRAM:number=0;
-
-  currentCPU:number = 0;
-  minCPU:number = 0;
-  maxCPU:number =0;
-
-  currentStorage:number = 50;
-  minStorage:number = 0;
-  maxStorage:number =100;
+  resourceQuota:ResourceQuota = {
+    currentRAM : 0,
+    minRAM : 0,
+    maxRAM : 0,
+    currentCPU : 0,
+    minCPU : 0,
+    maxCPU : 0,
+    currentStorage:0,
+    minStorage:0,
+    maxStorage:0
+  };
   
   constructor(private http:DeploymentsService, private shared:SharedService){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+     
   }
 
   ngOnInit() : void{
     this.http.getResourceQuota(this.envId).subscribe(
       (res: any) => {
-          console.log(res);
-          this.currentRAM = this.roundToOneDecimal(res.data.ram.current_ram);
-          this.minRAM = res.data.ram.min_ram;
-          this.maxRAM = res.data.ram.max_ram;
-
-          this.currentCPU = this.roundToOneDecimal(res.data.cpu.current_cpu);
-          this.minCPU = res.data.cpu.min_cpu;
-          this.maxCPU = res.data.cpu.max_cpu;
-          //this.currentStorage
+          
+          this.resourceQuota = {
+            currentRAM : this.roundToOneDecimal(res.data.ram.current_ram),
+            minRAM : res.data.ram.min_ram,
+            maxRAM : res.data.ram.max_ram,
+            currentCPU : this.roundToOneDecimal(res.data.cpu.current_cpu),
+            minCPU : res.data.cpu.min_cpu,
+            maxCPU : res.data.cpu.max_cpu,
+            currentStorage:50,
+            minStorage:0,
+            maxStorage:100
+           };
        },
       error => {
         console.error('Error:', error);
@@ -64,17 +85,17 @@ export class ResourceQuotaComponent implements OnInit{
 
   updateRAM(event: Event) {
     const value = (event.target as HTMLInputElement).value;
-    this.currentRAM = Number(value);     
+    this.resourceQuota.currentRAM = Number(value);     
   }
 
     updateCPU(event: Event){
       const value = (event.target as HTMLInputElement).value; 
-      this.currentCPU = Number(value); 
+      this.resourceQuota.currentCPU = Number(value); 
    }
 
    updateStorage(event: Event){
     const value = (event.target as HTMLInputElement).value; 
-    this.currentStorage = Number(value);
+    this.resourceQuota.currentStorage = Number(value);
     }
 
 }
