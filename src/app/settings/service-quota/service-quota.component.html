@@ -1,28 +1,28 @@
-<b>Service quota</b>
+<div class="d-flex gap-3 mb-4 mt-4 label"><b>Service Quota</b></div>
 <div class="d-flex gap-3 mb-4 mt-4">
   <label for="deployments" class="label">Deployments </label>
-  <input id="deployments" type="range" [min]="0" [max]="100" [(ngModel)]="deploymentsCount"
+  <input id="deployments" type="range" [min]="0" [max]="serviceQuota.maxDeployments" [(ngModel)]="serviceQuota.deployments"
     (input)="updateDeploymentsSlider($event)" />
-  <span>{{ deploymentsCount }}</span>
+  <span>{{ serviceQuota.deployments }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="secrets" class="label">Secrets</label>
-  <input id="secrets" type="range" [min]="0" [max]="100" [(ngModel)]="secretsCount"
+  <input id="secrets" type="range" [min]="0" [max]="serviceQuota.maxSecrets" [(ngModel)]="serviceQuota.secrets"
     (input)="updateSecretsSlider($event)" />
-  <span>{{ secretsCount }}</span>
+  <span>{{ serviceQuota.secrets }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="configMaps" class="label">Configmaps</label>
-  <input id="configMaps" type="range" [min]="0" [max]="100" [(ngModel)]="configMapsCount"
+  <input id="configMaps" type="range" [min]="0" [max]="serviceQuota.maxConfigMaps" [(ngModel)]="serviceQuota.configMaps"
     (input)="updateConfigmapsSlider($event)" />
-  <span>{{ configMapsCount }}</span>
+  <span>{{ serviceQuota.configMaps }}</span>
 </div>
 <div class="d-flex gap-3 mb-4 ">
   <label for="endpoints" class="label">Endpoints</label>
-  <input id="endpoints" type="range" [min]="0" [max]="100" [(ngModel)]="endpointsCount"
+  <input id="endpoints" type="range" [min]="0" [max]="serviceQuota.maxEndpoints" [(ngModel)]="serviceQuota.endpoints"
     (input)="updateEndpointsSlider($event)" />
-  <span>{{ endpointsCount }}</span>
+  <span>{{ serviceQuota.endpoints }}</span>
 </div>
 <div class="d-flex justify-content-end">
-  <button type="submit" class="btn btn-primary w-20">Submit</button>
+  <button type="submit" class="btn btn-primary w-20 mt-4 custom-margin">Save</button>
 </div>

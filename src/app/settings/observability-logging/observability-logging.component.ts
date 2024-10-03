@@ -1,25 +1,39 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
 import { FormBuilder, FormGroup, ReactiveFormsModule, } from '@angular/forms';
-
+import { NgForOf } from '@angular/common';
+import { DeploymentsService } from 'src/app/services/deployments.service';
+import { SharedService } from 'src/app/services/shared.service';
+import { ServiceObject } from 'src/app/shared/modal/list-item.model';
 
 @Component({
   selector: 'app-observability-logging',
   standalone: true,
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,NgForOf,
     FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,
     ],
+  providers:[DeploymentsService],
   templateUrl: './observability-logging.component.html',
   styleUrl: './observability-logging.component.scss'
 })
-export class ObservabilityLoggingComponent {
+export class ObservabilityLoggingComponent implements OnInit {
 
+  envId:string ='';
+  options: any = [];
+  serviceOptions: ServiceObject[] = [];
+
+  constructor(private http:DeploymentsService, private shared:SharedService){
+    this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+  }
  
-  options: string[] = ['Option 1', 'Option 2', 'Option 3'];
-
+  ngOnInit(): void {
+    this.http.getServiceList(this.envId).subscribe((service: any) => {
+      this.serviceOptions = service.data;
+    });
+  }
  
 }

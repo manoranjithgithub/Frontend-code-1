@@ -178,6 +178,19 @@ export class DeploymentsService {
       );
   }
 
+  getResourceQuota(env: string,){
+    return this.http.get(`${this.apiUrl}/${env}/quota/resources`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  getServiceQuota(env: string,){
+    return this.http.get(`${this.apiUrl}/${env}/objectcount`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

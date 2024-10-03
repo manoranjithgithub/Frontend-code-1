@@ -24,15 +24,19 @@
       <c-tab-pane class="p-3 preview" role="tabpanel">
         <ng-container>
           <c-card-group>
+          <c-card>
             <c-card-body>
-              <c-card>
-                <div class="card-content">
-                    <app-resource-quota></app-resource-quota>
-                <div class="p-2"></div>
-                    <app-service-quota></app-service-quota>
-                </div>
-              </c-card>
+              
+                      <div class="card-left">
+                           <app-resource-quota></app-resource-quota>
+                      </div>
+                      
+                      <div class="card-right">
+                        <app-service-quota></app-service-quota>
+                      </div>
+                 
             </c-card-body>
+          </c-card>
           </c-card-group>
         </ng-container>
       </c-tab-pane>
@@ -41,7 +45,7 @@
           <c-card-group>
             <c-card-body>
               <c-card>
-                  <div class="card-content">
+                  <div >
                     <app-observability-logging></app-observability-logging>
                   </div>
               </c-card>
