@@ -8,20 +8,6 @@ import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 
 
-interface ResourceQuota {
-  currentRAM: number;
-  minRAM: number;
-  maxRAM: number;
-  currentCPU: number;
-  minCPU: number;
-  maxCPU:number;
-  currentStorage:number;
-  minStorage:number;
-  maxStorage:number;
-}
-
-
-
 @Component({
   selector: 'app-resource-quota',
   standalone: true,
@@ -38,17 +24,6 @@ interface ResourceQuota {
 export class ResourceQuotaComponent implements OnInit{
   resourceQuotaForm!:FormGroup;
   envId : string = '';
-  resourceQuota:ResourceQuota = {
-    currentRAM : 0,
-    minRAM : 0,
-    maxRAM : 0,
-    currentCPU : 0,
-    minCPU : 0,
-    maxCPU : 0,
-    currentStorage:0,
-    minStorage:0,
-    maxStorage:0
-  };
   
   constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
@@ -57,29 +32,40 @@ export class ResourceQuotaComponent implements OnInit{
 
   initializeForm():void{
     this.resourceQuotaForm = this.fb.group({
-      currentRAM :  [''],
-      currentCPU :  [''],
-      currentStorage : [''],
-    });
+      cpu:this.fb.group({
+      current_cpu:[''],
+      min_cpu:[''],
+      max_cpu:['']
+      }),
+      ram:this.fb.group({
+      current_ram:[''],
+      min_ram:[''],
+      max_ram:['']
+      }),
+      storage:this.fb.group({
+      current_storage:[''],
+      min_storage:[''],
+      max_storage:['']
+      })
+      });
   }
 
   ngOnInit() : void{
     this.http.getResourceQuota(this.envId).subscribe(
       (res: any) => {
-          
-          this.resourceQuota = {
-            currentRAM : this.roundToOneDecimal(res.data.ram.current_ram),
-            minRAM : res.data.ram.min_ram,
-            maxRAM : res.data.ram.max_ram,
-            currentCPU : this.roundToOneDecimal(res.data.cpu.current_cpu),
-            minCPU : res.data.cpu.min_cpu,
-            maxCPU : res.data.cpu.max_cpu,
-            currentStorage:50,
-            minStorage:0,
-            maxStorage:100
-           };
-       },
-      error => {
+        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(this.roundToOneDecimal(res.data.cpu.current_cpu));
+        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(res.data.cpu.min_cpu);
+        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.cpu.max_cpu);
+        
+        this.resourceQuotaForm.get('ram.current_ram')?.setValue(this.roundToOneDecimal(res.data.ram.current_ram));
+        this.resourceQuotaForm.get('ram.min_ram')?.setValue(res.data.ram.min_ram);
+        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.ram.max_ram);
+
+        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(50);
+        this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+         this.resourceQuotaForm.get('storage.max_storage')?.patchValue(100);
+       }, 
+       error => {
         console.error('Error:', error);
       });
   }
@@ -93,17 +79,17 @@ export class ResourceQuotaComponent implements OnInit{
 
   updateRAM(event: Event) {
     const value = (event.target as HTMLInputElement).value;
-    this.resourceQuota.currentRAM = Number(value);     
+    this.resourceQuotaForm.get('current_ram')?.patchValue(Number(value));     
   }
 
     updateCPU(event: Event){
       const value = (event.target as HTMLInputElement).value; 
-      this.resourceQuota.currentCPU = Number(value); 
+      this.resourceQuotaForm.get('current_cpu')?.patchValue(Number(value)); 
    }
 
    updateStorage(event: Event){
     const value = (event.target as HTMLInputElement).value; 
-    this.resourceQuota.currentStorage = Number(value);
+      this.resourceQuotaForm.get('current_storage')?.patchValue(Number(value));
     }
 
     onSubmit():void{
