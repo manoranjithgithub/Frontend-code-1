@@ -13,3 +13,13 @@
     float:right;  
   }
 
+ .card {
+  width: 100%;
+  height: 380px; 
+  border: 2px solid rgba(110, 110, 110, 0.1);
+  border-radius: 10px;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1; 
+}
