@@ -3,9 +3,10 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
-import {  FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {  FormsModule, ReactiveFormsModule, Validators, FormBuilder,FormControl,FormGroup } from '@angular/forms';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
+
 
 @Component({
   selector: 'app-resource-quota',
@@ -18,39 +19,53 @@ import { SharedService } from 'src/app/services/shared.service';
   templateUrl: './resource-quota.component.html',
   styleUrl: './resource-quota.component.scss'
 })
+
+
 export class ResourceQuotaComponent implements OnInit{
-
+  resourceQuotaForm!:FormGroup;
   envId : string = '';
-  currentRAM:number = 0;
-  minRAM:number=0;
-  maxRAM:number=0;
-
-  currentCPU:number = 0;
-  minCPU:number = 0;
-  maxCPU:number =0;
-
-  currentStorage:number = 50;
-  minStorage:number = 0;
-  maxStorage:number =100;
   
-  constructor(private http:DeploymentsService, private shared:SharedService){
+  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+    this.initializeForm();
+  }
+
+  initializeForm():void{
+    this.resourceQuotaForm = this.fb.group({
+      cpu:this.fb.group({
+      current_cpu:[''],
+      min_cpu:[''],
+      max_cpu:['']
+      }),
+      ram:this.fb.group({
+      current_ram:[''],
+      min_ram:[''],
+      max_ram:['']
+      }),
+      storage:this.fb.group({
+      current_storage:[''],
+      min_storage:[''],
+      max_storage:['']
+      })
+      });
   }
 
   ngOnInit() : void{
     this.http.getResourceQuota(this.envId).subscribe(
       (res: any) => {
-          console.log(res);
-          this.currentRAM = this.roundToOneDecimal(res.data.ram.current_ram);
-          this.minRAM = res.data.ram.min_ram;
-          this.maxRAM = res.data.ram.max_ram;
+        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(this.roundToOneDecimal(res.data.cpu.current_cpu));
+        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(res.data.cpu.min_cpu);
+        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.cpu.max_cpu);
+        
+        this.resourceQuotaForm.get('ram.current_ram')?.setValue(this.roundToOneDecimal(res.data.ram.current_ram));
+        this.resourceQuotaForm.get('ram.min_ram')?.setValue(res.data.ram.min_ram);
+        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.ram.max_ram);
 
-          this.currentCPU = this.roundToOneDecimal(res.data.cpu.current_cpu);
-          this.minCPU = res.data.cpu.min_cpu;
-          this.maxCPU = res.data.cpu.max_cpu;
-          //this.currentStorage
-       },
-      error => {
+        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(50);
+        this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+         this.resourceQuotaForm.get('storage.max_storage')?.patchValue(100);
+       }, 
+       error => {
         console.error('Error:', error);
       });
   }
@@ -64,17 +79,20 @@ export class ResourceQuotaComponent implements OnInit{
 
   updateRAM(event: Event) {
     const value = (event.target as HTMLInputElement).value;
-    this.currentRAM = Number(value);     
+    this.resourceQuotaForm.get('current_ram')?.patchValue(Number(value));     
   }
 
     updateCPU(event: Event){
       const value = (event.target as HTMLInputElement).value; 
-      this.currentCPU = Number(value); 
+      this.resourceQuotaForm.get('current_cpu')?.patchValue(Number(value)); 
    }
 
    updateStorage(event: Event){
     const value = (event.target as HTMLInputElement).value; 
-    this.currentStorage = Number(value);
+      this.resourceQuotaForm.get('current_storage')?.patchValue(Number(value));
     }
 
+    onSubmit():void{
+      console.log(this.resourceQuotaForm.value);
+    }
 }
