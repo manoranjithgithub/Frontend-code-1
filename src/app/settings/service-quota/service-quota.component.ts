@@ -6,17 +6,8 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
+import {FormControl,FormGroup,FormBuilder} from '@angular/forms';
 
-interface ServiceQuota{
-  deployments:number,
-  maxDeployments:number,
-  secrets:number,
-  maxSecrets:number,
-  configMaps:number,
-  maxConfigMaps:number,
-  endpoints:number,
-  maxEndpoints:number
-}
 @Component({
   selector: 'app-service-quota',
   standalone: true,
@@ -29,36 +20,43 @@ interface ServiceQuota{
   styleUrl: './service-quota.component.scss'
 })
 export class ServiceQuotaComponent {
-
+  serviceQuotaForm!:FormGroup;
   envId:string = '';
-  serviceQuota:ServiceQuota ={
-    deployments:0,
-    maxDeployments:0,
-    secrets:0,
-    maxSecrets:0,
-    configMaps:0,
-    maxConfigMaps:0,
-    endpoints:0,
-    maxEndpoints:0
-  }
-  constructor(private http:DeploymentsService, private shared:SharedService){
+ 
+  constructor(private http:DeploymentsService, private shared:SharedService,private fb: FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+    this.initializeForm();
+  }
+
+  initializeForm():void{
+    this.serviceQuotaForm = this.fb.group({
+        deployments: this.fb.group({
+            current_count: [''],
+            max_count: ['']
+        }),
+        secrets: this.fb.group({
+            current_count:[''],
+            max_count: ['']
+        }),
+        configMaps: this.fb.group({
+            current_count: [''],
+            maxCount:['']
+        }),
+        endpoints:this.fb.group ({
+            current_count: [''],
+            max_count: ['']
+        })
+    });
   }
 
   ngOnInit() : void{
     this.http.getServiceQuota(this.envId).subscribe(
       (res: any) => {
-          console.log(res);
-      this.serviceQuota = {
-         deployments : res.data.deployments.current_count,
-         maxDeployments : res.data.deployments.max_count,
-         secrets : res.data.secrets.current_count,
-         maxSecrets : res.data.secrets.max_count,
-         configMaps : res.data.configMaps.current_count,
-         maxConfigMaps : res.data.configMaps.maxCount,
-         endpoints:res.data.endpoints.current_count,
-         maxEndpoints : res.data.endpoints.max_count
-          }
+          
+        this.serviceQuotaForm.get('deployments')?.setValue(res.data.deployments);
+        this.serviceQuotaForm.get('secrets')?.setValue(res.data.secrets);
+        this.serviceQuotaForm.get('configMaps')?.setValue(res.data.configMaps);
+        this.serviceQuotaForm.get('endpoints')?.setValue(res.data.endpoints);
        },
       error => {
         console.error('Error:', error);
@@ -67,22 +65,25 @@ export class ServiceQuotaComponent {
   
   updateDeploymentsSlider(event:Event){
     const value = (event.target as HTMLInputElement).value;
-    this.serviceQuota.deployments = Number(value);   
+    this.serviceQuotaForm.get('deployments.current_count')?.patchValue(Number(value));     
   }
 
   updateSecretsSlider(event:Event){
     const value = (event.target as HTMLInputElement).value;
-    this.serviceQuota.secrets = Number(value);   
+    this.serviceQuotaForm.get('secrets.current_count')?.patchValue(Number(value));   
   }
 
   updateConfigmapsSlider(event:Event){
     const value = (event.target as HTMLInputElement).value;
-    this.serviceQuota.configMaps = Number(value);   
+    this.serviceQuotaForm.get('configMaps.current_count')?.patchValue(Number(value));     
   }
 
   updateEndpointsSlider(event:Event){
     const value = (event.target as HTMLInputElement).value;
-    this.serviceQuota.endpoints = Number(value);   
+    this.serviceQuotaForm.get('endpoints.current_count')?.patchValue(Number(value));   
   }
   
+  onSubmit() {
+    console.log(this.serviceQuotaForm.value);
+  }
 }

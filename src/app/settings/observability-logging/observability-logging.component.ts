@@ -21,19 +21,31 @@ import { ServiceObject } from 'src/app/shared/modal/list-item.model';
   styleUrl: './observability-logging.component.scss'
 })
 export class ObservabilityLoggingComponent implements OnInit {
-
+  observabilityLoggingForm!:FormGroup;
   envId:string ='';
   options: any = [];
   serviceOptions: ServiceObject[] = [];
 
-  constructor(private http:DeploymentsService, private shared:SharedService){
+  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+    this.initializeForm();
+  }
+
+  initializeForm() : void{
+    this.observabilityLoggingForm = this.fb.group({
+      forwardLogs : [''],
+      loggingIndex :['']
+    });
   }
  
   ngOnInit(): void {
     this.http.getServiceList(this.envId).subscribe((service: any) => {
       this.serviceOptions = service.data;
     });
+  }
+
+  onSubmit():void{
+    console.log(this.observabilityLoggingForm.value);
   }
  
 }

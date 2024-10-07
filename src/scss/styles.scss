@@ -143,15 +143,3 @@ body {
 input[type="range"] {
   width: 40%;
 }
-
- /* card.component.css */
- .card {
-  width: 100%;
-  height: 450px; 
-  border: 2px solid rgba(110, 110, 110, 0.1);
-  border-radius: 10px;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  flex: 1; 
-}
