@@ -105,6 +105,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  
+ deleteSecret(env: string, name: string){
+  return this.http.delete(`${this.apiUrl}/${env}/secrets/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+}
+
   getConfigList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/configs`)
       .pipe(
@@ -117,6 +125,13 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       )
   }
+  deleteConfigs(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/configs/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getToolsList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/tools`)
       .pipe(

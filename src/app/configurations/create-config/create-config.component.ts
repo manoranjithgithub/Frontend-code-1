@@ -11,7 +11,8 @@ import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
-
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -26,7 +27,7 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent],
   templateUrl: './create-config.component.html',
   styleUrl: './create-config.component.scss',
   providers: [DeploymentsService]
@@ -38,7 +39,8 @@ export class CreateConfigComponent {
   isView: boolean = false;
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService
+    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService,
+    private modalService:NgbModal
   ) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
@@ -189,5 +191,25 @@ export class CreateConfigComponent {
 
   toggleVisibility(item:any): void {
    item.visible = !item.visible;
+  }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
+            if (res.success) {
+              this.toaster.success('Deleted Successfully');
+              this.router.navigate(['/configs'])
+            }
+        })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
   }
 }
