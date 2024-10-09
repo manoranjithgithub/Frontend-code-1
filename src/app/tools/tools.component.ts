@@ -10,12 +10,15 @@ import { Router } from '@angular/router';
 import { SharedService } from '../services/shared.service';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../loader/loader.component';
-import {AgGridTableComponent} from '../shared/ag-grid-table/ag-grid-table.component'
+import {AgGridTableComponent} from '../shared/ag-grid-table/ag-grid-table.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
+import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-tools',
   standalone: true,
   imports: [AgGridModule, CardGroupComponent, CardComponent,
-    CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,
+    CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,ConfirmationModalComponent,
      TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent,AgGridTableComponent
   ],
   providers: [DeploymentsService],
@@ -36,7 +39,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
   toolName:string = '';
 
   constructor(private http: DeploymentsService,
-    private router: Router, private sharedService: SharedService
+    private router: Router, private sharedService: SharedService,private modalService:NgbModal,
+    private toaster: ToastrService,
   ) {
     //this.tableTheme = this.sharedService.getCookie('theme')
     const storedValue = this.sharedService.getCookie('environment');
@@ -240,6 +244,27 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   gotoSecretsAction(value:any){
     this.router.navigate(['/create-secret'],{ queryParams: { id: value.name} })
+  }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.http.deleteTools(this.envId, this.toolName).subscribe((res: any) => {
+            if (res.success) {
+              this.toaster.success('Deleted Successfully');
+              this.router.navigate(['/tools']);
+              this.getAvailableTools(this.envId);
+              this.isShowToolDetails = false;
+            }
+        })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
   }
 
 }

@@ -13,13 +13,15 @@ import { ModalComponent } from '../../shared/model/model.component';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
 @Component({
   selector: 'app-create-endpoints',
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,ConfirmationModalComponent],
   templateUrl: './create-endpoints.component.html',
   styleUrls: ['./create-endpoints.component.scss'],
   providers: [DeploymentsService]
@@ -60,7 +62,8 @@ export class CreateEndpointsComponent implements OnInit {
 
   constructor(private router: Router, private fb: FormBuilder,
     private http: DeploymentsService, private activatedRoute: ActivatedRoute,
-    private toaster: ToastrService, private sharedService: SharedService) {
+    private toaster: ToastrService, private sharedService: SharedService, 
+    private modalService:NgbModal) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
@@ -283,5 +286,25 @@ export class CreateEndpointsComponent implements OnInit {
 
   toggleVisibility(): void {
     this.hide = !this.hide;
+  }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          this.http.deleteEndPoints(this.envId, this.formId).subscribe((res: any) => {
+            if (res.success) {
+              this.toaster.success('Deleted Successfully');
+              this.router.navigate(['/endpoints'])
+            }
+        })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
   }
 }
