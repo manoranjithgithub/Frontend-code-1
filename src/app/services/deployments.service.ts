@@ -68,6 +68,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  deleteEndPoints(env:string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/endpoints/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createSecret(env: string, req: any) {
     return this.http.post(`${this.apiUrl}/${env}/secrets`, req)
       .pipe(
@@ -175,6 +183,13 @@ export class DeploymentsService {
 
   updateTools(env: string, name: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/tools/${name}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  deleteTools(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/tools/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
