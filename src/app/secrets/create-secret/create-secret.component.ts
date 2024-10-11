@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -13,7 +13,7 @@ import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
-
+import { Subscription } from 'rxjs';
 
 
 
@@ -35,12 +35,13 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   styleUrls: ['./create-secret.component.scss'],
   providers: [DeploymentsService]
 })
-export class CreateSecretComponent implements OnInit {
+export class CreateSecretComponent implements OnInit, OnDestroy {
   secretForm!: FormGroup;
   formId: string = '';
   envId: any;
   isView: boolean = false;
   hide = true;
+  private subscription: Subscription = new Subscription();
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
     private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService,
@@ -59,6 +60,9 @@ export class CreateSecretComponent implements OnInit {
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
   }
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+       this.router.navigate(['/secrets']);
+    });
     if (this.formId) {
       this.http.getSecretByName(this.envId, this.formId).subscribe((res: any) => {
         console.log(res.data)
@@ -122,7 +126,7 @@ export class CreateSecretComponent implements OnInit {
       this.http.updateSecret(this.envId, this.formId, req).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Updated Successfully');
-          this.router.navigate(['/secrets'])
+          this.router.navigate(['/secrets']);
           console.log(res);
         } else {
           this.toaster.error(res.message);
@@ -203,5 +207,8 @@ export class CreateSecretComponent implements OnInit {
       });
   }
 
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
+  }
 
 }

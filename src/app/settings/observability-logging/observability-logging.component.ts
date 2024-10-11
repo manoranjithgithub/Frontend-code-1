@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
@@ -8,6 +8,7 @@ import { NgForOf } from '@angular/common';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { ServiceObject } from 'src/app/shared/modal/list-item.model';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-observability-logging',
@@ -20,15 +21,17 @@ import { ServiceObject } from 'src/app/shared/modal/list-item.model';
   templateUrl: './observability-logging.component.html',
   styleUrl: './observability-logging.component.scss'
 })
-export class ObservabilityLoggingComponent implements OnInit {
+export class ObservabilityLoggingComponent implements OnInit, OnDestroy {
   observabilityLoggingForm!:FormGroup;
   envId:string ='';
   options: any = [];
   serviceOptions: ServiceObject[] = [];
+  private subscription: Subscription = new Subscription();
 
   constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
     this.initializeForm();
+    this.getServiceList(this.envId);
   }
 
   initializeForm() : void{
@@ -39,13 +42,24 @@ export class ObservabilityLoggingComponent implements OnInit {
   }
  
   ngOnInit(): void {
-    this.http.getServiceList(this.envId).subscribe((service: any) => {
+    this.subscription = this.shared.envValueChange$.subscribe((value:any) => {
+      this.envId = value.id;
+      this.getServiceList(this.envId);
+   });
+  }
+
+  getServiceList(env:string){
+    this.http.getServiceList(env).subscribe((service: any) => {
       this.serviceOptions = service.data;
     });
   }
 
   onSubmit():void{
     console.log(this.observabilityLoggingForm.value);
+  }
+
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
  
 }

@@ -51,6 +51,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
+      this.isShowToolDetails = false;
       this.getAvailableTools(value.id);
     });
   }
