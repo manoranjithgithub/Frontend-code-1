@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -13,6 +13,7 @@ import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
+import { Subscription } from 'rxjs';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -32,11 +33,12 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   styleUrl: './create-config.component.scss',
   providers: [DeploymentsService]
 })
-export class CreateConfigComponent {
+export class CreateConfigComponent implements OnInit,OnDestroy {
   form!: FormGroup;
   formId: string = '';
   env: any;
   isView: boolean = false;
+  private subscription: Subscription = new Subscription();
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
     private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService,
@@ -56,6 +58,9 @@ export class CreateConfigComponent {
     }
   }
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.router.navigate(['/configs']);
+   });
     if (this.formId) {
       this.http.getConfigByName(this.env, this.formId).subscribe((res: any) => {
         console.log(res.data)
@@ -211,5 +216,9 @@ export class CreateConfigComponent {
           console.log('Cancelled delete!');
         }
       });
+  }
+
+  ngOnDestroy() { 
+    this.subscription?.unsubscribe();
   }
 }

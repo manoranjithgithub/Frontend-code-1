@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Port, ServiceObject } from 'src/app/shared/modal/list-item.model';
@@ -15,6 +15,8 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
+import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-create-endpoints',
   standalone: true,
@@ -26,13 +28,15 @@ import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-mo
   styleUrls: ['./create-endpoints.component.scss'],
   providers: [DeploymentsService]
 })
-export class CreateEndpointsComponent implements OnInit {
+export class CreateEndpointsComponent implements OnInit, OnDestroy {
   endpointForm!: FormGroup;
   envId = '';
   serviceOptions: ServiceObject[] = [];
   availablePorts: Port[][] = [];
   isHostDisabled = true;
   hide = true;
+  
+  private subscription: Subscription = new Subscription();
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -73,6 +77,9 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.router.navigate(['/endpoints']);
+   });
     this.http.getServiceList(this.envId).subscribe((service: any) => {
       this.serviceOptions = service.data;
     });
@@ -306,5 +313,9 @@ export class CreateEndpointsComponent implements OnInit {
           console.log('Cancelled delete!');
         }
       });
+  }
+
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
 }

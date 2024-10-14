@@ -1,4 +1,4 @@
-import { Component, OnInit  } from '@angular/core';
+import { Component, OnDestroy, OnInit  } from '@angular/core';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { FormField, } from 'src/app/shared/modal/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,7 +10,7 @@ import {
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
 import {MarkdownModule} from 'ngx-markdown';
-
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-create-tool',
@@ -20,7 +20,7 @@ import {MarkdownModule} from 'ngx-markdown';
   styleUrl: './create-tool.component.scss',
   providers: [DeploymentsService]
 })
-export class CreateToolComponent implements OnInit {
+export class CreateToolComponent implements OnInit, OnDestroy {
 
   form: FormGroup = this.fb.group({});
   formStructure: FormField[] = [];
@@ -32,6 +32,7 @@ export class CreateToolComponent implements OnInit {
   isInstall: boolean = false;
   isEdit:boolean = false;
   toolName:string = '';
+  private subscription: Subscription = new Subscription();
 
   constructor(private http: DeploymentsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService, 
@@ -48,6 +49,9 @@ export class CreateToolComponent implements OnInit {
 }
 
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.route.navigate(['/tools']);
+   });
     //edit
     if(this.toolName){
       this.http.getToolsValuesToUpdate(this.env,this.toolName).subscribe((res:any)=>{
@@ -177,6 +181,10 @@ export class CreateToolComponent implements OnInit {
     }
     this.isShowForm = false;
     this.formStructure = [];
+  }
+
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
   }
 

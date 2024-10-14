@@ -1,4 +1,4 @@
-import { Component,OnInit  } from '@angular/core';
+import { Component,OnInit, OnDestroy  } from '@angular/core';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
@@ -6,7 +6,7 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
 import {  FormsModule, ReactiveFormsModule, Validators, FormBuilder,FormControl,FormGroup } from '@angular/forms';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
-
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-resource-quota',
@@ -21,13 +21,15 @@ import { SharedService } from 'src/app/services/shared.service';
 })
 
 
-export class ResourceQuotaComponent implements OnInit{
+export class ResourceQuotaComponent implements OnInit, OnDestroy{
   resourceQuotaForm!:FormGroup;
   envId : string = '';
+  private subscription: Subscription = new Subscription();
   
   constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
     this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
     this.initializeForm();
+    this.getResourceQuota(this.envId);
   }
 
   initializeForm():void{
@@ -51,7 +53,14 @@ export class ResourceQuotaComponent implements OnInit{
   }
 
   ngOnInit() : void{
-    this.http.getResourceQuota(this.envId).subscribe(
+    this.subscription = this.shared.envValueChange$.subscribe((value:any) => {
+      this.envId = value.id;
+      this.getResourceQuota(this.envId);
+   });
+  }
+
+  getResourceQuota(env:string){
+    this.http.getResourceQuota(env).subscribe(
       (res: any) => {
         this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(this.roundToOneDecimal(res.data.cpu.current_cpu));
         this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(res.data.cpu.min_cpu);
@@ -94,5 +103,9 @@ export class ResourceQuotaComponent implements OnInit{
 
     onSubmit():void{
       console.log(this.resourceQuotaForm.value);
+    }
+
+    ngOnDestroy() {
+      this.subscription?.unsubscribe();
     }
 }

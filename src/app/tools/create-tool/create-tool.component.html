@@ -33,7 +33,7 @@
                 <form [formGroup]="form" *ngIf="isShowForm && !isInstall">
                     <div class="row">
                         <div *ngFor="let field of formStructure" class="col-md-6">
-                            <label class="label text-capitalize my-2" [for]="field.key">
+                            <label class="key-label text-capitalize my-2" [for]="field.key">
                                 {{ field.label }}
                                 <span *ngIf="field.help" title="{{ field.help }}" class="cursor">
                                     <i class="bi bi-info-circle"></i>
