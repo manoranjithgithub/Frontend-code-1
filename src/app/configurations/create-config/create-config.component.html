@@ -17,7 +17,7 @@
                     <div class="d-flex gap-3">
                         <div class="flex-fill mb-3">
                             <label for="name">Name:</label>
-                            <input id="name" formControlName="name" class="form-control" />
+                            <input id="name" formControlName="name" class="form-control"/>
                         </div>
                     </div>
 
@@ -26,14 +26,14 @@
                             <div class="d-flex gap-3">
                                 <div class="flex-fill mb-3">
                                     <label>Key:</label>
-                                    <input formControlName="key" class="form-control" />
+                                    <input formControlName="key" class="form-control" autocomplete="off"/>
                                 </div>
 
                                 <div class="flex-fill">
                                     <label>Value:</label>
                                     <div class="input-group">
                                         <input [attr.type]="getInputType(item)" formControlName="value"
-                                            class="form-control" />
+                                            class="form-control" autocomplete="new-password"/>
                                         <span class="input-group-addon"><i class="positioning glyphicon bi"
                                                 [ngClass]="getClass(item)" (click)="toggleVisibility(item)"
                                                 *ngIf="!isView"></i></span>
