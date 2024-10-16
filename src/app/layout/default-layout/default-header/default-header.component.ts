@@ -93,7 +93,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     if (route.firstChild) {
       return this.getRouteName(route.firstChild);
     }
-    return route.snapshot.data['title'];
+    if(Object.keys(route.snapshot.queryParams).length == 0 && route.snapshot.component?.name.toLowerCase().includes('create'))
+      return 'Create ' + route.snapshot.data['title'];
+    else
+      return route.snapshot.data['title'];
   }
 
 

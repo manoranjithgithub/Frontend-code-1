@@ -124,7 +124,7 @@
                         class="d-flex gap-3 mb-3">
                         <div class="mb-3 flex-fill">
                             <label for="username">Username</label>
-                            <input id="username" formControlName="username" class="form-control" />
+                            <input id="username" formControlName="username" class="form-control" autocomplete="off"/>
                             <div *ngIf="isInvalid('authentication.username') || submitted" class="text-danger">
                                 <div *ngIf="authentication.get('username')?.errors?.['required']" class="small">Username
                                     is
@@ -136,7 +136,7 @@
                             <label for="password">Password</label>
                             <div class="input-group">
                                 <input id="password" formControlName="password" [type]="hide ? 'password' : 'text'"
-                                    class="form-control" />
+                                    class="form-control" autocomplete="new-password"/>
                                 <span class="input-group-addon"><i class="positioning glyphicon bi"
                                         [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}"
                                         (click)="toggleVisibility()"></i></span>
