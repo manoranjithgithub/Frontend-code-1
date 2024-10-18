@@ -222,6 +222,27 @@ export class DeploymentsService {
       );
   }
 
+  getVolumeByName(env:string, name:string){
+    return this.http.get(`${this.apiUrl}/${env}/volume/${name}`)
+    .pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getVolumesList(env: string){
+    return this.http.get(`${this.apiUrl}/${env}/volume`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  deleteVolumes(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/volume/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
