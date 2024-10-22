@@ -64,6 +64,10 @@ export const routes: Routes = [
         path: 'settings',
         loadChildren: () => import('./settings/routes').then((m) => m.routes)
       },
+      {
+        path:'volumes',
+        loadChildren: () => import('./volumes/routes').then((m)=>m.routes)
+      }
     ]
   },
   {

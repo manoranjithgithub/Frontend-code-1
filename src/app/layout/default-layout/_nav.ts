@@ -32,6 +32,11 @@ export const navItems: INavData[] = [
     icon: 'bi bi-lock'
   },
   {
+    name: 'Volumes',
+    url: '/volumes',
+    icon: 'bi bi-hdd'
+  },
+  {
     name: 'Settings',
     url: '/settings',
     icon: 'bi bi-gear'

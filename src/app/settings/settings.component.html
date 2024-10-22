@@ -14,11 +14,6 @@
           Observability
         </a>
       </c-nav-item>
-      <c-nav-item>
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="p-4">
-          Tab3
-        </a>
-      </c-nav-item>
     </c-nav>
     <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
       <c-tab-pane class="p-3 preview" role="tabpanel">
@@ -52,8 +47,6 @@
             </c-card-body>
           </c-card-group>
         </ng-container>
-      </c-tab-pane>
-      <c-tab-pane class="p-3 preview" role="tabpanel">
       </c-tab-pane>
     </c-tab-content>
   </div>
