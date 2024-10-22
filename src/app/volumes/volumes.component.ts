@@ -6,6 +6,8 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
+import { ColDef } from 'ag-grid-community';
+import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
 
 @Component({
   selector: 'app-volumes',
@@ -13,13 +15,14 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent],
+    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,AgGridTableComponent],
   providers:[DeploymentsService],
   templateUrl: './volumes.component.html',
   styleUrl: './volumes.component.scss'
 })
 export class VolumesComponent implements OnInit, OnDestroy {
   env:string = '';
+  rowData = [];
   subscription:Subscription = new Subscription();
   constructor(private http:DeploymentsService, private sharedService:SharedService){
     this.env = JSON.parse(`${this.sharedService.getCookie('environment')}`).id; 
@@ -36,15 +39,25 @@ export class VolumesComponent implements OnInit, OnDestroy {
 
   getVolumes():void{
     this.http.getVolumesList(this.env).subscribe((res:any) => {
-      console.log(res.data);
+       this.rowData = res.data;
     });
   }
 
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1
+     
+    },
+    {
+      headerName: 'Storage', field: 'storage', sortable: true, flex: 1
+      
+    },
+    {
+      headerName: 'Created At', field: 'created_at', sortable: true, flex: 1,sort:'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    }]
+
   ngOnDestroy():void{
     this.subscription?.unsubscribe();
-  }
-
-  goBack():void{
-    window.history.back();
   }
 }

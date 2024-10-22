@@ -1,30 +1,63 @@
 import { Component, OnInit } from '@angular/core';
-import{ RouterLink, RouterOutlet } from '@angular/router'
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Router, RouterLink, RouterOutlet } from '@angular/router'
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { DeploymentsService } from '../services/deployments.service';
+import { SharedService } from '../services/shared.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-environment',
   standalone: true,
-  imports: [ RouterLink, RouterOutlet, ReactiveFormsModule ],
+  imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
+  providers: [DeploymentsService],
   templateUrl: './environment.component.html',
   styleUrl: './environment.component.scss'
 })
 
 export class EnvironmentComponent implements OnInit {
+  tableTheme = 'ag-theme-alpine';
+  regionOptions = [
+    {
+      name: 'ap-southeast-1(Singapore)',
+      value: 'ap-southeast-1'
+    }, {
+      name: 'ap-south-1 (Mumbai)',
+      value: 'ap-south-1'
+    }, {
+      name: 'us-central-1 (US)',
+      value: 'us-central-1'
+    }]
 
-  environmentForm !:FormGroup;
+  environmentForm !: FormGroup;
   constructor(
-    private fb:FormBuilder,
-  ){}
+    private fb: FormBuilder, private http: DeploymentsService, private shared: SharedService,
+    private toaster: ToastrService, private router: Router
+  ) {
+    this.tableTheme = this.shared.getCookie('theme');
+  }
 
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
-      environmentName :['']
+      name: ['', Validators.required],
+      region: ['', Validators.required]
     })
   }
 
-  createEnvironment(){
-    console.log("environment created");
+  createEnvironment() {
+    if (this.environmentForm.valid) {
+      this.http.createEnvironment(this.environmentForm.value).subscribe((res: any) => {
+        if (res.success) {
+          this.toaster.success("Environment created");
+          this.router.navigate(['/deployment']);
+          this.shared.setCookie('environment', JSON.stringify(res?.data),10);
+          this.shared.emitEnvValueChange(res?.data);
+        }
+        else {
+          this.toaster.error("Environment creation failed");
+          console.error(res.message);
+        }
+      });
+    }
   }
-
 }

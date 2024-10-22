@@ -57,7 +57,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   listOfEnviroinments:ListItem[] = [];
   selectedEnvironment: string = '';
-  routeName= localStorage.getItem('routeName') === "Login Page" ? 'Deployments' : localStorage.getItem('routeName');
+  routeName= localStorage.getItem('routeName') === "Login Page" || "Environment Page" ? 'Deployments' : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
     private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router
