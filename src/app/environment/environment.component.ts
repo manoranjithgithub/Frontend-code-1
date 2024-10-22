@@ -50,6 +50,8 @@ export class EnvironmentComponent implements OnInit {
         if (res.success) {
           this.toaster.success("Environment created");
           this.router.navigate(['/deployment']);
+          this.shared.setCookie('environment', JSON.stringify(res?.data),10);
+          this.shared.emitEnvValueChange(res?.data);
         }
         else {
           this.toaster.error("Environment creation failed");
