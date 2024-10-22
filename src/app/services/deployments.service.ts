@@ -21,6 +21,13 @@ export class DeploymentsService {
       );
   }
 
+  createEnvironment(req: any) {
+    return this.http.post(`${this.legacyUrl}/environments`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getDeployments(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/deployments`)
       .pipe(
