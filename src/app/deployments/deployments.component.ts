@@ -11,13 +11,15 @@ import { SharedService } from '../services/shared.service';
 import {Subscription} from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent
+    AgGridTableComponent,AgGridModule,MatIconModule
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -52,8 +54,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     if(storedValue){
       this.getEnvironment(JSON.parse(storedValue));
     }
-   
   }
+
+ 
 
   ngOnInit(): void {
 
@@ -63,7 +66,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.getEnvironment(value);
     });
 
+    (window as any).toggleDropdown = this.toggleDropdown.bind(this);
+    (window as any).handleAction = this.handleAction.bind(this);
+
   }
+
   initializeForms(): void {
     this.environmentForm = this.fb.group({
       environmentName: ['', Validators.required]
@@ -121,8 +128,48 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       flex: 1,
       sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      cellStyle: { cursor: 'pointer'},
+      width: 100,
+      //  onCellClicked: (event: CellClickedEvent) =>
+      //    this.toggleDropdown(`dropdown-`+event.rowIndex),
+      cellRenderer: 
+        function(params:any) {
+
+         const dropdownId = `dropdown-${params.rowIndex}`; 
+
+         const html = `
+             <span>
+                 <i class="material-icons toggle-dropdown" onclick="toggleDropdown('${dropdownId}')">more_vert</i>
+                 <div id="${dropdownId}" class="dropdown" style="display: none;">
+                     <ul class="dropdown-menu">
+                         <li onclick="handleAction('Edit', ${params.rowIndex})">Edit</li>
+                         <li onclick="handleAction('Delete', ${params.rowIndex})">Delete</li>
+                         <li onclick="handleAction('Scaling', ${params.rowIndex})">Scaling</li>
+                     </ul>
+                 </div>
+             </span>
+         `;
+    
+         return html;
+    } 
     }
   ];
+
+  toggleDropdown(dropdownId: string) {
+    const dropdown = document.getElementById(dropdownId);
+    if (dropdown) {
+      dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    }
+  }
+
+  handleAction(action: string, rowIndex: number) {
+    console.log(`Action: ${action}, Row: ${rowIndex}`);
+  }
+
 
   statusCellRenderer(params: any): string {
     const { availableReplicas, replicas } = params.data;
@@ -139,4 +186,5 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
 
+  
 }
