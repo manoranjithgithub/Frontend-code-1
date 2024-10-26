@@ -1,0 +1,11 @@
+<div class="dropdown">
+    <button (click)="toggleMenu()" class="dropdown-button">
+        <i class="bi bi-three-dots-vertical"></i>
+    </button>
+    <div *ngIf="menuOpen" class="menu">
+      <div (click)="onActionSelected('edit')" class="dropdown-item">Edit</div>
+      <div (click)="onActionSelected('delete')" class="dropdown-item">Delete</div>
+      <div (click)="onActionSelected('scale')" class="dropdown-item">Scale</div>
+      <div (click)="onActionSelected('refreshRow')" class="dropdown-item">Refresh</div>
+    </div>
+  </div>

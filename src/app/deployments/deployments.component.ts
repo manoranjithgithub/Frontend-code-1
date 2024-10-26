@@ -1,6 +1,6 @@
-import {  Component,  OnDestroy,  OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router,RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -8,18 +8,19 @@ import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
 import { SharedService } from '../services/shared.service';
-import {Subscription} from 'rxjs';
+import { Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { MatIconModule } from '@angular/material/icon';
+import { ActionCellRendererComponent } from '../shared/action-cell-renderer/action-cell-renderer.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent,AgGridModule,MatIconModule
+    AgGridTableComponent, AgGridModule, MatIconModule
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -48,15 +49,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
     private sharedService: SharedService,
-    private router:Router
+    private router: Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');
-    if(storedValue){
+    if (storedValue) {
       this.getEnvironment(JSON.parse(storedValue));
     }
   }
 
- 
+
 
   ngOnInit(): void {
 
@@ -100,7 +101,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.createEnvironmentModel.close();
   }
   ngOnDestroy(): void {
-      this.subscription?.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
   columnDefs: ColDef[] = [
@@ -132,30 +133,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     {
       headerName: "Actions",
       field: "actions",
-      cellStyle: { cursor: 'pointer'},
+      cellStyle: { cursor: 'pointer' },
       width: 100,
-      //  onCellClicked: (event: CellClickedEvent) =>
-      //    this.toggleDropdown(`dropdown-`+event.rowIndex),
-      cellRenderer: 
-        function(params:any) {
-
-         const dropdownId = `dropdown-${params.rowIndex}`; 
-
-         const html = `
-             <span>
-                 <i class="material-icons toggle-dropdown" onclick="toggleDropdown('${dropdownId}')">more_vert</i>
-                 <div id="${dropdownId}" class="dropdown" style="display: none;">
-                     <ul class="dropdown-menu">
-                         <li onclick="handleAction('Edit', ${params.rowIndex})">Edit</li>
-                         <li onclick="handleAction('Delete', ${params.rowIndex})">Delete</li>
-                         <li onclick="handleAction('Scaling', ${params.rowIndex})">Scaling</li>
-                     </ul>
-                 </div>
-             </span>
-         `;
-    
-         return html;
-    } 
+      cellRenderer: ActionCellRendererComponent
     }
   ];
 
@@ -166,8 +146,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleAction(action: string, rowIndex: number) {
-    console.log(`Action: ${action}, Row: ${rowIndex}`);
+  handleAction(action: string, data: any) {
+    console.log(data);
   }
 
 
@@ -186,5 +166,5 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
 
-  
+
 }
