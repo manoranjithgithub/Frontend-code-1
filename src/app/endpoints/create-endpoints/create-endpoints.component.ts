@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Port, ServiceObject } from 'src/app/shared/modal/list-item.model';
@@ -13,24 +13,30 @@ import { ModalComponent } from '../../shared/model/model.component';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
+import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-create-endpoints',
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,ConfirmationModalComponent],
   templateUrl: './create-endpoints.component.html',
   styleUrls: ['./create-endpoints.component.scss'],
   providers: [DeploymentsService]
 })
-export class CreateEndpointsComponent implements OnInit {
+export class CreateEndpointsComponent implements OnInit, OnDestroy {
   endpointForm!: FormGroup;
   envId = '';
   serviceOptions: ServiceObject[] = [];
   availablePorts: Port[][] = [];
   isHostDisabled = true;
   hide = true;
+  
+  private subscription: Subscription = new Subscription();
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -60,7 +66,8 @@ export class CreateEndpointsComponent implements OnInit {
 
   constructor(private router: Router, private fb: FormBuilder,
     private http: DeploymentsService, private activatedRoute: ActivatedRoute,
-    private toaster: ToastrService, private sharedService: SharedService) {
+    private toaster: ToastrService, private sharedService: SharedService, 
+    private modalService:NgbModal) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
       this.formId = params['id'];
@@ -70,6 +77,9 @@ export class CreateEndpointsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.router.navigate(['/endpoints']);
+   });
     this.http.getServiceList(this.envId).subscribe((service: any) => {
       this.serviceOptions = service.data;
     });
@@ -283,5 +293,29 @@ export class CreateEndpointsComponent implements OnInit {
 
   toggleVisibility(): void {
     this.hide = !this.hide;
+  }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          this.http.deleteEndPoints(this.envId, this.formId).subscribe((res: any) => {
+            if (res.success) {
+              this.toaster.success('Deleted Successfully');
+              this.router.navigate(['/endpoints'])
+            }
+        })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
+  }
+
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
 }

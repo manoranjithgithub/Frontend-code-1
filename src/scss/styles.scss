@@ -128,18 +128,18 @@ body {
   
   .input-select{
     width: 300px;
-    margin-left:50px
+    margin-left:50px;
+    padding-left: 10px;
 }
 
 .label{
-    text-align: center;
-    width: 250px;
+    text-align: left;
+    width: 180px;
     display: block; 
-    padding-left: 50px;
+    padding-left: 25px;
 }
 
 
 input[type="range"] {
-  width: 30%;
+  width: 40%;
 }
-

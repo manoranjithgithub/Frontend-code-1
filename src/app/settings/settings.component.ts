@@ -19,9 +19,6 @@ import {ObservabilityLoggingComponent} from './observability-logging/observabili
   styleUrl: './settings.component.scss'
 })
 export class SettingsComponent  {
- 
-  goBack():void{
-    window.history.back();
-  }
+
 
 }

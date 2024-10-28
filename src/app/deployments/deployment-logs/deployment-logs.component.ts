@@ -42,6 +42,9 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
     }
 
     ngOnInit(): void {
+      this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+        this.router.navigate(['/deployment']);
+     });
         this.getDeploymentsLogs();
         this.sharedService.valueChange$.subscribe(value => {
           this.tableTheme = value;
@@ -96,6 +99,7 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
 
   ngOnDestroy() {
     this.clearTimer(); 
+    this.subscription?.unsubscribe();
   }
 
   clearTimer() {
