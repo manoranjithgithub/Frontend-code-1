@@ -1,0 +1,63 @@
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { DeploymentsService } from '../services/deployments.service';
+import { SharedService } from '../services/shared.service';
+import { Subscription } from 'rxjs';
+import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
+  FormControlDirective,  FormCheckInputDirective,
+  FormCheckLabelDirective, FormDirective, FormCheckComponent
+ } from '@coreui/angular';
+import { ColDef } from 'ag-grid-community';
+import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
+
+@Component({
+  selector: 'app-volumes',
+  standalone: true,
+  
+  imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,
+    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,AgGridTableComponent],
+  providers:[DeploymentsService],
+  templateUrl: './volumes.component.html',
+  styleUrl: './volumes.component.scss'
+})
+export class VolumesComponent implements OnInit, OnDestroy {
+  env:string = '';
+  rowData = [];
+  subscription:Subscription = new Subscription();
+  constructor(private http:DeploymentsService, private sharedService:SharedService){
+    this.env = JSON.parse(`${this.sharedService.getCookie('environment')}`).id; 
+    this.getVolumes();
+  }
+
+  ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe((value:any) => {
+      this.env = value.id;
+      this.getVolumes();
+   });
+    
+  }
+
+  getVolumes():void{
+    this.http.getVolumesList(this.env).subscribe((res:any) => {
+       this.rowData = res.data;
+    });
+  }
+
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1
+     
+    },
+    {
+      headerName: 'Storage', field: 'storage', sortable: true, flex: 1
+      
+    },
+    {
+      headerName: 'Created At', field: 'created_at', sortable: true, flex: 1,sort:'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    }]
+
+  ngOnDestroy():void{
+    this.subscription?.unsubscribe();
+  }
+}

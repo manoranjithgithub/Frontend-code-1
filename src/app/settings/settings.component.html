@@ -1,7 +1,4 @@
 <div class="container">
-  <div class="d-flex justify-content-space-between">
-    <span class="cursor arrow-alignment my-2" (click)="goBack()"><i class="bi bi-arrow-left"></i> Back</span>
-  </div>
   <div>
     <c-nav variant="underline-border">
       <c-nav-item>
@@ -14,25 +11,24 @@
           Observability
         </a>
       </c-nav-item>
-      <c-nav-item>
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="p-4">
-          Tab3
-        </a>
-      </c-nav-item>
     </c-nav>
     <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
       <c-tab-pane class="p-3 preview" role="tabpanel">
         <ng-container>
           <c-card-group>
+          <c-card>
             <c-card-body>
-              <c-card>
-                <div class="card-content">
-                    <app-resource-quota></app-resource-quota>
-                <div class="p-2"></div>
-                    <app-service-quota></app-service-quota>
-                </div>
-              </c-card>
+              
+                      <div class="card-left">
+                           <app-resource-quota></app-resource-quota>
+                      </div>
+                      
+                      <div class="card-right">
+                        <app-service-quota></app-service-quota>
+                      </div>
+                 
             </c-card-body>
+          </c-card>
           </c-card-group>
         </ng-container>
       </c-tab-pane>
@@ -41,15 +37,13 @@
           <c-card-group>
             <c-card-body>
               <c-card>
-                  <div class="card-content">
+                  <div >
                     <app-observability-logging></app-observability-logging>
                   </div>
               </c-card>
             </c-card-body>
           </c-card-group>
         </ng-container>
-      </c-tab-pane>
-      <c-tab-pane class="p-3 preview" role="tabpanel">
       </c-tab-pane>
     </c-tab-content>
   </div>

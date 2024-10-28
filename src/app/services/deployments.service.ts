@@ -21,6 +21,13 @@ export class DeploymentsService {
       );
   }
 
+  createEnvironment(req: any) {
+    return this.http.post(`${this.legacyUrl}/environments`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getDeployments(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/deployments`)
       .pipe(
@@ -68,6 +75,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  deleteEndPoints(env:string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/endpoints/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createSecret(env: string, req: any) {
     return this.http.post(`${this.apiUrl}/${env}/secrets`, req)
       .pipe(
@@ -105,6 +120,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  
+ deleteSecret(env: string, name: string){
+  return this.http.delete(`${this.apiUrl}/${env}/secrets/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+}
+
   getConfigList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/configs`)
       .pipe(
@@ -117,6 +140,13 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       )
   }
+  deleteConfigs(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/configs/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getToolsList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/tools`)
       .pipe(
@@ -165,6 +195,13 @@ export class DeploymentsService {
       );
   }
 
+  deleteTools(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/tools/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getUsageCount(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/usage/monthly`)
       .pipe(
@@ -178,6 +215,40 @@ export class DeploymentsService {
       );
   }
 
+  getResourceQuota(env: string,){
+    return this.http.get(`${this.apiUrl}/${env}/quota/resources`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  getServiceQuota(env: string,){
+    return this.http.get(`${this.apiUrl}/${env}/objectcount`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  getVolumeByName(env:string, name:string){
+    return this.http.get(`${this.apiUrl}/${env}/volume/${name}`)
+    .pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getVolumesList(env: string){
+    return this.http.get(`${this.apiUrl}/${env}/volume`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  deleteVolumes(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/volume/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -11,7 +11,9 @@ import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { SharedService } from 'src/app/services/shared.service';
-
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
+import { Subscription } from 'rxjs';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -26,19 +28,21 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent],
   templateUrl: './create-config.component.html',
   styleUrl: './create-config.component.scss',
   providers: [DeploymentsService]
 })
-export class CreateConfigComponent {
+export class CreateConfigComponent implements OnInit,OnDestroy {
   form!: FormGroup;
   formId: string = '';
   env: any;
   isView: boolean = false;
+  private subscription: Subscription = new Subscription();
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService
+    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService,
+    private modalService:NgbModal
   ) {
     this.initializeForm();
     this.activatedRoute.queryParams.subscribe(params => {
@@ -54,6 +58,9 @@ export class CreateConfigComponent {
     }
   }
   ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.router.navigate(['/configs']);
+   });
     if (this.formId) {
       this.http.getConfigByName(this.env, this.formId).subscribe((res: any) => {
         console.log(res.data)
@@ -189,5 +196,29 @@ export class CreateConfigComponent {
 
   toggleVisibility(item:any): void {
    item.visible = !item.visible;
+  }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
+            if (res.success) {
+              this.toaster.success('Deleted Successfully');
+              this.router.navigate(['/configs'])
+            }
+        })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
+  }
+
+  ngOnDestroy() { 
+    this.subscription?.unsubscribe();
   }
 }

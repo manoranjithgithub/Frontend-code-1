@@ -86,7 +86,7 @@ a {
 	gap: 8px;
 	line-height: 1;
 	font-weight: 700;
-	font-size: 1.125;
+	font-size: 1.125rem;
 	svg {
 		width: 32px;
 		height: 32px;
@@ -235,4 +235,12 @@ input[type=text] {
 .envcreate{
     background-color: #007bff;
     margin-bottom: 20px;
+}
+
+.background-grey{
+	background-color: #222222;
+}
+
+.background-lightgrey{
+	background-color: white;
 }
