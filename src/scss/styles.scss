@@ -143,3 +143,11 @@ body {
 input[type="range"] {
   width: 40%;
 }
+
+.ag-row {
+    z-index: 0;
+}
+
+.ag-row.ag-row-focus {
+    z-index: 1;
+}

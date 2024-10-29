@@ -66,10 +66,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       console.log(value)
       this.getEnvironment(value);
     });
-
-    (window as any).toggleDropdown = this.toggleDropdown.bind(this);
-    (window as any).handleAction = this.handleAction.bind(this);
-
   }
 
   initializeForms(): void {
@@ -135,21 +131,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       field: "actions",
       cellStyle: { cursor: 'pointer' },
       width: 100,
-      cellRenderer: ActionCellRendererComponent
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'deployment', 
+      },
     }
   ];
-
-  toggleDropdown(dropdownId: string) {
-    const dropdown = document.getElementById(dropdownId);
-    if (dropdown) {
-      dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-    }
-  }
-
-  handleAction(action: string, data: any) {
-    console.log(data);
-  }
-
 
   statusCellRenderer(params: any): string {
     const { availableReplicas, replicas } = params.data;

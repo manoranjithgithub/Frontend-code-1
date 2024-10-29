@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, Renderer2 } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
+import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-action-cell-renderer',
@@ -11,12 +13,14 @@ import { ICellRendererAngularComp } from 'ag-grid-angular';
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
   params: any;
+  additionalParam: string = '';
   menuOpen: boolean = false;
 
-  constructor(private el: ElementRef, private renderer: Renderer2) { }
+  constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal) { }
 
   agInit(params: any): void {
     this.params = params;
+    this.additionalParam = params.additionalParam;
     this.renderer.listen('document', 'click', (event) => {
       if (!this.el.nativeElement.contains(event.target)) {
         this.menuOpen = false;
@@ -40,8 +44,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       case 'scale':
         this.scale(this.params.data)
         break;
-      case 'refreshRow':
-        this.scale(this.params.data)
+      case 'restart':
+        this.restart(this.params.data)
         break;
     }
   }
@@ -49,7 +53,26 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     this.menuOpen = !this.menuOpen;
   }
   edit(data: any) { }
-  delete(data: any) { }
+  delete(data: any) {
+    this.openConfirmationDialog();
+  }
   scale(data: any) { }
-  refreshRow(data: any) { }
+  restart(data: any) { }
+
+  openConfirmationDialog() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+          if (result) {
+            if (this.additionalParam === "deployment") {
+            console.log('Confirmed delete!');
+          }
+
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
+  }
 }
