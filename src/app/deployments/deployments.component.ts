@@ -1,6 +1,6 @@
-import {  Component,  OnDestroy,  OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router,RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 import { DefaultHeaderComponent } from 'src/app/layout';
@@ -8,16 +8,19 @@ import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
 import { DeploymentsService } from '../services/deployments.service';
 import { SharedService } from '../services/shared.service';
-import {Subscription} from 'rxjs';
+import { Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.component';
+import { AgGridModule } from 'ag-grid-angular';
+import { MatIconModule } from '@angular/material/icon';
+import { ActionCellRendererComponent } from '../shared/action-cell-renderer/action-cell-renderer.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent
+    AgGridTableComponent, AgGridModule, MatIconModule
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -46,14 +49,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
     private sharedService: SharedService,
-    private router:Router
+    private router: Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');
-    if(storedValue){
+    if (storedValue) {
       this.getEnvironment(JSON.parse(storedValue));
     }
-   
   }
+
+
 
   ngOnInit(): void {
 
@@ -62,8 +66,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       console.log(value)
       this.getEnvironment(value);
     });
-
   }
+
   initializeForms(): void {
     this.environmentForm = this.fb.group({
       environmentName: ['', Validators.required]
@@ -93,7 +97,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.createEnvironmentModel.close();
   }
   ngOnDestroy(): void {
-      this.subscription?.unsubscribe();
+    this.subscription?.unsubscribe();
   }
 
   columnDefs: ColDef[] = [
@@ -121,6 +125,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       flex: 1,
       sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      cellStyle: { cursor: 'pointer' },
+      width: 100,
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'deployment', 
+      },
     }
   ];
 
@@ -138,5 +152,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
+
 
 }

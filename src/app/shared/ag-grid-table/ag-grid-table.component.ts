@@ -4,6 +4,7 @@ import { AgGridAngular, AgGridModule } from 'ag-grid-angular';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from 'src/app/loader/loader.component';
 import { SharedService } from 'src/app/services/shared.service';
+import {ActionCellRendererComponent} from '../action-cell-renderer/action-cell-renderer.component';
 
 @Component({
   selector: 'app-ag-grid-table',
@@ -24,11 +25,13 @@ export class AgGridTableComponent {
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
   }
+  
 
   gridOptions: GridOptions = {
     
     onGridReady: (params) => this.onGridReady(params),
   };
+  
 
   constructor(private sharedService:SharedService){
     this.tableTheme = this.sharedService.getCookie('theme');
@@ -38,6 +41,10 @@ export class AgGridTableComponent {
     this.sharedService.valueChange$.subscribe(value => {
       this.tableTheme = value;
     });
+
+    this.gridOptions.components = {
+      actionDropdownRenderer: ActionCellRendererComponent
+    };
   }
 
   onFilterTextBoxChanged() {
