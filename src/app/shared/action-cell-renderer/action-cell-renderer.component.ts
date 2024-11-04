@@ -14,23 +14,28 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
   params: any;
   additionalParam: string = '';
-  menuOpen: boolean = false;
+
 
   constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal) { }
 
   agInit(params: any): void {
     this.params = params;
     this.additionalParam = params.additionalParam;
-    this.renderer.listen('document', 'click', (event) => {
-      if (!this.el.nativeElement.contains(event.target)) {
-        this.menuOpen = false;
-      }
-    });
   }
 
   refresh(params: any): boolean {
     this.params = params;
     return true;
+  }
+
+  onOptionSelected(event: Event) : void{
+    const moreOptions = event.target as HTMLSelectElement;
+    const selectedValue = moreOptions.value; 
+    this.onActionSelected(selectedValue);
+    if (selectedValue !== "three-dots") {
+      moreOptions.options[0].text = '⋮'; 
+      moreOptions.value = "three-dots"; 
+  }
   }
 
   onActionSelected(action: any): void {
@@ -49,9 +54,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         break;
     }
   }
-  toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
-  }
+  
+
   edit(data: any) { }
   delete(data: any) {
     this.openConfirmationDialog();
