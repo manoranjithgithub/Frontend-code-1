@@ -21,11 +21,25 @@ export class DeploymentsService {
       );
   }
 
+  getEnvironmentById(env : string){
+    return this.http.get(`${this.apiUrl}/${env}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getDeployments(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  deleteDeployments(env:string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/deployments/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   getDeploymentLogs(env: string, name: string, req: any) {
