@@ -57,7 +57,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   listOfEnviroinments:ListItem[] = [];
   selectedEnvironment: string = '';
-  routeName= localStorage.getItem('routeName') === "Login Page" ? 'Deployments' : localStorage.getItem('routeName');
+  routeName= localStorage.getItem('routeName') === "Login Page" || "Environment Page" ? 'Deployments' : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
     private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router
@@ -73,7 +73,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     
     this.http.getEnvironment().subscribe((res: any) => {
       this.listOfEnviroinments = res?.data;
-      if (environment) {
+      if (environment && this.listOfEnviroinments.find(item => item.name === JSON.parse(environment)?.name) !== undefined) {
         this.selectedEnvironment = JSON.parse(environment)?.name;
       }else{
         this.getSelectedEnv(res?.data[0])

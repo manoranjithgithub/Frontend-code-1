@@ -22,7 +22,14 @@ export class DeploymentsService {
   }
 
   getEnvironmentById(env : string){
-    return this.http.get(`${this.apiUrl}/${env}`)
+    return this.http.get(`${this.apiUrl}/${env}`)  
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  createEnvironment(req: any) {
+    return this.http.post(`${this.legacyUrl}/environments`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -233,6 +240,27 @@ export class DeploymentsService {
     return this.http.get(`${this.apiUrl}/${env}/objectcount`)
       .pipe(
         catchError(this.handleError)
+      );
+  }
+
+  getVolumeByName(env:string, name:string){
+    return this.http.get(`${this.apiUrl}/${env}/volume/${name}`)
+    .pipe(
+      catchError(this.handleError)
+    );
+  }
+
+  getVolumesList(env: string){
+    return this.http.get(`${this.apiUrl}/${env}/volume`)
+      .pipe(
+        catchError(this.handleError)
+      );
+  }
+
+  deleteVolumes(env: string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/volume/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
       );
   }
 
