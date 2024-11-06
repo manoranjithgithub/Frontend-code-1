@@ -21,6 +21,13 @@ export class DeploymentsService {
       );
   }
 
+  getEnvironmentById(env : string){
+    return this.http.get(`${this.apiUrl}/${env}`)  
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createEnvironment(req: any) {
     return this.http.post(`${this.legacyUrl}/environments`, req)
       .pipe(
@@ -33,6 +40,13 @@ export class DeploymentsService {
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  deleteDeployments(env:string, name: string){
+    return this.http.delete(`${this.apiUrl}/${env}/deployments/${name}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   getDeploymentLogs(env: string, name: string, req: any) {

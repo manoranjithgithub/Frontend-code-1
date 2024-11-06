@@ -35,6 +35,7 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
   availablePorts: Port[][] = [];
   isHostDisabled = true;
   hide = true;
+  envDetails:any = {};
   
   private subscription: Subscription = new Subscription();
 
@@ -73,7 +74,6 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
       this.formId = params['id'];
     });
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
-    
   }
 
   ngOnInit(): void {
@@ -159,16 +159,29 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
 
       });
     }else{
-      this.endpointForm.get('name')?.valueChanges.subscribe(name => {
-        this.updateHostField(name, this.envId);
+      this.http.getEnvironmentById(this.envId).subscribe((res: any) => {
+        this.envDetails = res.Response;
+        this.endpointForm.get('name')?.valueChanges.subscribe(name => {
+          this.updateHostField(name);
+        });
+        this.updateHostField(this.endpointForm.get('name')?.value);
       });
-      this.updateHostField(this.endpointForm.get('name')?.value, this.envId);
     }
   }
 
-  private updateHostField(name: string, id: string): void {
-    const updatedHost = `${name}.${id}.paas-dev-lb.dilligentech.com`;
+  private updateHostField(name: string): void {
+    let ingressDomain;
+    if(this.envDetails?.ingressDomain != null)
+      ingressDomain  =  this.extractDomain(this.envDetails?.ingressDomain);
+    else
+      ingressDomain = '';
+    const updatedHost = `${name}.${ingressDomain}`;
     this.endpointForm.get('host')?.setValue(updatedHost, { emitEvent: false });
+  }
+
+  private extractDomain(url: string): string {
+    const parts = url.split('.');
+    return parts.slice(1).join('.');
   }
 
   private updateAvailablePorts(rules: any[]): void {
