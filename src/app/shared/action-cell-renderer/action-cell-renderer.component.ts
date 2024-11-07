@@ -3,6 +3,10 @@ import { Component, ElementRef, Renderer2 } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { DeploymentsService} from 'src/app/services/deployments.service';
+import { Router } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
+import { SharedService } from 'src/app/services/shared.service';
 
 @Component({
   selector: 'app-action-cell-renderer',
@@ -12,11 +16,19 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   styleUrl: './action-cell-renderer.component.scss'
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
+ 
   params: any;
   additionalParam: string = '';
+  envId: string = '';
 
-
-  constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal) { }
+  constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal,
+    private http: DeploymentsService, private route: Router, private toaster:ToastrService, private sharedService: SharedService
+  ) { 
+    const storedValue = this.sharedService.getCookie('environment');
+    if (storedValue) {
+      this.envId = JSON.parse(storedValue).id;
+    } 
+  }
 
   agInit(params: any): void {
     this.params = params;
@@ -61,7 +73,18 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     this.openConfirmationDialog();
   }
   scale(data: any) { }
-  restart(data: any) { }
+  restart(data: any) { 
+    if (this.additionalParam === "deployment") {  
+      const req=this.params.data;     
+      this.http.restartDeployment(this.envId,this.params.data.name,req).subscribe((res: any) => {
+        if (res.success) {
+          this.toaster.success('Successfully initiated');
+          console.log("Restarted at",res.data?.restartedAt);
+         // window.location.reload();
+        }
+      });
+    }
+  }
 
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
@@ -70,8 +93,16 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     modalRef.result.then(
       (result) => {
           if (result) {
-            if (this.additionalParam === "deployment") {
-            console.log('Confirmed delete!');
+            if (this.additionalParam === "deployment") {             
+                this.http.deleteDeployments(this.envId,this.params.data.name).subscribe((res: any) => {
+                  if (res.success) {
+                    this.toaster.success('Delete Successfully');
+                    window.location.reload();
+                    //this.route.navigate(['/deployment']);
+                    //this.gridApi.refreshCells({ force: true });
+                  }
+                });
+
           }
 
         } else {
@@ -79,4 +110,6 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         }
       });
   }
+
+ 
 }

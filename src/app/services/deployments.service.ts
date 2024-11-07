@@ -42,6 +42,13 @@ export class DeploymentsService {
       );
   }
 
+  restartDeployment(env:string, name:string, req:any){
+    return this.http.post(`${this.apiUrl}/${env}/deployments/${name}/rollout`,req)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   deleteDeployments(env:string, name: string){
     return this.http.delete(`${this.apiUrl}/${env}/deployments/${name}`)
     .pipe(
