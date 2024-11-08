@@ -42,6 +42,13 @@ export class DeploymentsService {
       );
   }
 
+  updateDeployment(env: string, name: string, req: any){
+    return this.http.put(`${this.apiUrl}/${env}/deployments/${name}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   restartDeployment(env:string, name:string, req:any){
     return this.http.post(`${this.apiUrl}/${env}/deployments/${name}/rollout`,req)
     .pipe(

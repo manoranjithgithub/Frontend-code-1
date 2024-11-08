@@ -68,11 +68,18 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
   
 
-  edit(data: any) { }
+  edit(data: any) { 
+    if (this.additionalParam === "deployment") { 
+      this.route.navigate(['/edit-deployment'],{ queryParams: { id: data.name} });
+    }
+  }
+
   delete(data: any) {
     this.openConfirmationDialog();
   }
+
   scale(data: any) { }
+  
   restart(data: any) { 
     if (this.additionalParam === "deployment") {  
       const req=this.params.data;     

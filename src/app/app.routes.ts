@@ -25,6 +25,10 @@ export const routes: Routes = [
         loadChildren: () => import('./deployments/routes').then((m) => m.routes)
       },
       {
+        path:'edit-deployment',
+        loadChildren: () => import('./deployments/create-deployments/routes').then((m) => m.routes)
+      },
+      {
         path: 'deployment-logs',
         loadChildren: () => import('./deployments/deployment-logs/routes').then((m) => m.routes)
       },
@@ -42,7 +46,7 @@ export const routes: Routes = [
       },
       {
         path: 'create-config',
-        loadChildren: () => import('./configurations/create-config//routes').then((m) => m.routes)
+        loadChildren: () => import('./configurations/create-config/routes').then((m) => m.routes)
       },
       {
         path: 'secrets',
