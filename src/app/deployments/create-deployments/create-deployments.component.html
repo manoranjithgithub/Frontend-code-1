@@ -26,32 +26,33 @@
                     <div formArrayName="data">
                         <div *ngFor="let item of data.controls; let i = index" [formGroupName]="i" class="mb-2">
                             <div class="d-flex gap-3">
-                                <div class="flex-fill">
+                                <div class="select-width">
                                     <select id="environmentVariables" class="form-control" (change)="onOptionSelected($event, i)">
                                         <option value="key">Key</option>
                                         <option value="secret">Secret</option>
                                         <option value="configMap">ConfigMap</option>
                                     </select>
                                 </div>
-                                <div class="flex-fill"
+                                <div class="select-width"
                                     *ngIf="item.get('isSecret')?.value && !item.get('isConfig')?.value;">
                                     <select class="form-control">
                                         <option *ngFor="let item of secretsList" [value]="item.id">{{ item.name }}</option>
                                     </select>
                                 </div>
-                                <div class="flex-fill"
+                                <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && item.get('isConfig')?.value;">
                                     <select class="form-control">
                                         <option *ngFor="let item of configsList" [value]="item.id">{{ item.name }}</option>
                                     </select>
                                 </div>
-
-                                <div class="flex-fill"
+                                <div class="select-width"
+                                *ngIf="item.get('isSecret')?.value || item.get('isConfig')?.value;"></div>
+                                <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
                                     <input placeholder="Key" formControlName="key" class="form-control"
                                         autocomplete="username" />
                                 </div>
-                                <div class="flex-fill"
+                                <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
                                     <input placeholder="Value" formControlName="value" class="form-control"
                                         autocomplete="new-password" />
@@ -59,7 +60,7 @@
 
                                 <button type="button" class="btn text-danger" (click)="removeData(i)"> <span
                                         class="material-icons">remove_circle</span></button>
-                                <div class="flex-fill mx-4"></div>
+                               
                             </div>
                         </div>
                     </div>
