@@ -1,10 +1,109 @@
 <div class="container">
     <div class="d-flex justify-content-space-between">
-        <span class="cursor arrow-alignment my-2" (click)="goToDeployments()"><i class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment my-2" (click)="goToDeployments()"><i class="bi bi-arrow-left"></i>
+            Back</span>
     </div>
     <c-card-group>
         <c-card class="p-4">
             <c-card-body>
+                <form cForm [formGroup]="editDeploymentForm" (ngSubmit)="onSubmit()">
+                    <div class="d-flex gap-2">
+                        <div class="flex-fill custom-width">
+                            <label for="replicaCount">Replica Count</label>
+                            <input id="replicaCount" type="text" formControlName="replicaCount" class="form-control" />
+                            <div *ngIf="editDeploymentForm.get('replicaCount')?.invalid && editDeploymentForm.get('replicaCount')?.touched"
+                                class="text-danger">
+                                This field is required.
+                            </div>
+                        </div>
+
+                        <div class="flex-fill">
+                            <button class="btn btn-primary mt-4" (click)="updateDeployment()">Update</button>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="d-flex gap-3 mb-4"><b>Environment Variables</b></div>
+                    <div formArrayName="data">
+                        <div *ngFor="let item of data.controls; let i = index" [formGroupName]="i" class="mb-2">
+                            <div class="d-flex gap-3">
+                                <div class="select-width">
+                                    <select id="environmentVariables" class="form-control" (change)="onOptionSelected($event, i)">
+                                        <option value="key">Key</option>
+                                        <option value="secret">Secret</option>
+                                        <option value="configMap">ConfigMap</option>
+                                    </select>
+                                </div>
+                                <div class="select-width"
+                                    *ngIf="item.get('isSecret')?.value && !item.get('isConfig')?.value;">
+                                    <select class="form-control">
+                                        <option *ngFor="let item of secretsList" [value]="item.id">{{ item.name }}</option>
+                                    </select>
+                                </div>
+                                <div class="select-width"
+                                    *ngIf="!item.get('isSecret')?.value && item.get('isConfig')?.value;">
+                                    <select class="form-control">
+                                        <option *ngFor="let item of configsList" [value]="item.id">{{ item.name }}</option>
+                                    </select>
+                                </div>
+                                <div class="select-width"
+                                *ngIf="item.get('isSecret')?.value || item.get('isConfig')?.value;"></div>
+                                <div class="select-width"
+                                    *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
+                                    <input placeholder="Key" formControlName="key" class="form-control"
+                                        autocomplete="username" />
+                                </div>
+                                <div class="select-width"
+                                    *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
+                                    <input placeholder="Value" formControlName="value" class="form-control"
+                                        autocomplete="new-password" />
+                                </div>
+
+                                <button type="button" class="btn text-danger" (click)="removeData(i)"> <span
+                                        class="material-icons">remove_circle</span></button>
+                               
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button class="btn btn-primary mt-4 mx-2" (click)="addNewItem()">Add New</button>
+                        <button type="submit" class="btn btn-primary mt-4">Update</button>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-3 mb-4"><b>Resource</b></div>
+                    <div class="d-flex gap-2">
+                        <div class="flex-fill">
+                            <label for="ramUsage">RAM Usage</label>
+                            <input id="minRam" type="text" placeholder="Min" class="form-control" />
+                        </div>
+                        <div class="flex-fill my-4">
+                            <input id="maxRam" type="text" placeholder="Max" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <div class="flex-fill">
+                            <label for="cpuUsage">CPU Usage</label>
+                            <input id="minCpu" type="text" placeholder="Min" class="form-control" />
+                        </div>
+                        <div class="flex-fill my-4">
+                            <input id="maxCpu" type="text" placeholder="Max" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <div class="flex-fill">
+                            <label for="storageUsage">Storage Usage</label>
+                            <input id="minStorage" type="text" placeholder="Min" class="form-control" />
+                        </div>
+                        <div class="flex-fill my-4">
+                            <input id="maxStorage" type="text" placeholder="Max" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+
+                </form>
             </c-card-body>
         </c-card>
     </c-card-group>
