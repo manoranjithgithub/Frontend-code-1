@@ -42,6 +42,13 @@ export class DeploymentsService {
       );
   }
 
+  getDeploymentById(env: string, name: string){
+    return this.http.get(`${this.apiUrl}/${env}/deployments/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   updateDeployment(env: string, name: string, req: any){
     return this.http.put(`${this.apiUrl}/${env}/deployments/${name}`, req)
       .pipe(

@@ -26,31 +26,29 @@
                     <div formArrayName="data">
                         <div *ngFor="let item of data.controls; let i = index" [formGroupName]="i" class="mb-2">
                             <div class="d-flex gap-3">
-                                <div class="select-width">
-                                    <select id="environmentVariables" class="form-control" (change)="onOptionSelected($event, i)">
-                                        <option value="key">Key</option>
-                                        <option value="secret">Secret</option>
-                                        <option value="configMap">ConfigMap</option>
+                                <div class="label-width">
+                                    <select id="environmentVariables" formControlName="type" class="form-control" (change)="onOptionSelected($event, i)">
+                                      <option  *ngFor="let option of dropdownOptions" [value]="option.value">{{option.label}}</option>
                                     </select>
                                 </div>
                                 <div class="select-width"
                                     *ngIf="item.get('isSecret')?.value && !item.get('isConfig')?.value;">
-                                    <select class="form-control">
-                                        <option *ngFor="let item of secretsList" [value]="item.id">{{ item.name }}</option>
+                                    <select class="form-control" formControlName="value">
+                                        <option *ngFor="let item of secretsList" [value]="item.name">{{ item.name }}</option>
                                     </select>
                                 </div>
                                 <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && item.get('isConfig')?.value;">
-                                    <select class="form-control">
-                                        <option *ngFor="let item of configsList" [value]="item.id">{{ item.name }}</option>
+                                    <select class="form-control" formControlName="value">
+                                        <option *ngFor="let item of configsList" [value]="item.name">{{ item.name }}</option>
                                     </select>
                                 </div>
                                 <div class="select-width"
                                 *ngIf="item.get('isSecret')?.value || item.get('isConfig')?.value;"></div>
                                 <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
-                                    <input placeholder="Key" formControlName="key" class="form-control"
-                                        autocomplete="username" />
+                                    <input placeholder="Key" formControlName="key" class="form-control" 
+                                        autocomplete="off" />
                                 </div>
                                 <div class="select-width"
                                     *ngIf="!item.get('isSecret')?.value && !item.get('isConfig')?.value;">
@@ -66,43 +64,61 @@
                     </div>
                     <div class="d-flex justify-content-end">
                         <button class="btn btn-primary mt-4 mx-2" (click)="addNewItem()">Add New</button>
-                        <button type="submit" class="btn btn-primary mt-4">Update</button>
+                        <button type="submit" class="btn btn-primary mt-4" (click)="updateEnvironmentVariables()">Update</button>
                     </div>
 
                     <hr>
 
                     <div class="d-flex gap-3 mb-4"><b>Resource</b></div>
-                    <div class="d-flex gap-2">
-                        <div class="flex-fill">
-                            <label for="ramUsage">RAM Usage</label>
-                            <input id="minRam" type="text" placeholder="Min" class="form-control" />
+                    <div  formGroupName="resources">
+                        <div class="d-flex gap-3 my-3">
+                            <div class="label-width">
+                                <label></label>
+                            </div>
+                            <div class="select-width text-center">
+                                <label for="min">Min</label>
+                            </div>
+                            <div class="select-width text-center">
+                                <label for="max">Max</label>
+                            </div>
                         </div>
-                        <div class="flex-fill my-4">
-                            <input id="maxRam" type="text" placeholder="Max" class="form-control" />
-                        </div>
-                    </div>
-                    <div class="d-flex gap-2">
-                        <div class="flex-fill">
+                    <div class="d-flex gap-3 my-3" formGroupName="cpu">
+                        <div class="label-width">
                             <label for="cpuUsage">CPU Usage</label>
-                            <input id="minCpu" type="text" placeholder="Min" class="form-control" />
                         </div>
-                        <div class="flex-fill my-4">
-                            <input id="maxCpu" type="text" placeholder="Max" class="form-control" />
+                        <div class="select-width">
+                            <input id="requestedCPU" type="text" class="form-control" formControlName="requested"/>
+                        </div>
+                        <div class="select-width">
+                            <input id="limitsCPU" type="text" class="form-control" formControlName="limits"/>
                         </div>
                     </div>
-                    <div class="d-flex gap-2">
-                        <div class="flex-fill">
-                            <label for="storageUsage">Storage Usage</label>
-                            <input id="minStorage" type="text" placeholder="Min" class="form-control" />
+                    <div class="d-flex gap-3 my-3" formGroupName="memory">
+                        <div class="label-width">
+                            <label for="memoryUsage">Memory Usage</label>
                         </div>
-                        <div class="flex-fill my-4">
-                            <input id="maxStorage" type="text" placeholder="Max" class="form-control" />
+                        <div class="select-width">
+                            <input id="requestedMemory" type="text" class="form-control" formControlName="requested"/>
+                        </div>
+                        <div class="select-width">
+                            <input id="limitsMemory" type="text" class="form-control" formControlName="limits"/>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 my-3" formGroupName="ephemeralStorage">
+                        <div class="label-width">
+                            <label for="ephemeralStorage">Ephemeral Storage</label>
+                        </div>
+                        <div class="select-width">
+                            <input id="requestedStorage" type="text" class="form-control" formControlName="requested"/>
+                        </div>
+                        <div class="select-width">
+                            <input id="limitsStorage" type="text" class="form-control" formControlName="limits"/>
                         </div>
                     </div>
                     <div class="d-flex justify-content-end">
                         <button type="submit" class="btn btn-primary">Update</button>
                     </div>
-
+                </div>
                 </form>
             </c-card-body>
         </c-card>
