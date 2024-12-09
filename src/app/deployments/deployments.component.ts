@@ -14,14 +14,14 @@ import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.comp
 import { AgGridModule } from 'ag-grid-angular';
 import { MatIconModule } from '@angular/material/icon';
 import { ActionCellRendererComponent } from '../shared/action-cell-renderer/action-cell-renderer.component';
+
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent, AgGridModule, MatIconModule
-  ],
+    AgGridTableComponent, AgGridModule,MatIconModule ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
   providers: [DeploymentsService]
@@ -44,7 +44,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private subscription: Subscription | undefined;
 
   isLoading$ = this.sharedService.isLoading$;
-
+ 
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
@@ -126,16 +126,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
-    {
-      headerName: "Actions",
-      field: "actions",
-      cellStyle: { cursor: 'pointer' },
-      width: 100,
-      cellRenderer: ActionCellRendererComponent,
-      cellRendererParams: {
-        additionalParam: 'deployment', 
-      },
-    }
+      {
+      headerName: "",
+        field: "actions",
+        cellStyle: { cursor: 'pointer' },
+        width: 50,
+        cellRenderer: ActionCellRendererComponent,
+        cellRendererParams: {
+          additionalParam: 'deployment', 
+        },
+      }
   ];
 
   statusCellRenderer(params: any): string {
@@ -153,5 +153,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
 
+   integrateWithGit(){
+ 
+   }
 
 }
