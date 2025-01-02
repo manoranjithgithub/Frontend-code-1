@@ -5,11 +5,12 @@ import { SharedService } from 'src/app/services/shared.service';
 import { CardGroupComponent, CardComponent, CardBodyComponent} from '@coreui/angular';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 @Component({
   selector: 'app-deployment-logs',
   standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent,CommonModule],
+  imports: [CardGroupComponent, CardComponent, CardBodyComponent,CommonModule,LoaderComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-logs.component.html',
   styleUrl: './deployment-logs.component.scss'
@@ -37,7 +38,6 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
       if(params['id'] != undefined)
         this.deploymentId = params['id'];
       });
-
       this.tableTheme = this.sharedService.getCookie('theme');
     }
 

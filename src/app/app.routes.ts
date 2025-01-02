@@ -96,6 +96,10 @@ export const routes: Routes = [
     }
   },
   {
+    path:'callback',
+    loadComponent: () => import('./redirect/redirect.component').then(m => m.RedirectComponent),
+  },
+  {
     path: 'register',
     loadComponent: () => import('./views/pages/register/register.component').then(m => m.RegisterComponent),
     data: {
@@ -109,5 +113,5 @@ export const routes: Routes = [
       title: 'Environment Page'
     }
   },
-  { path: '**', redirectTo: 'dashboard' }
+   { path: '**', redirectTo: 'dashboard' }
 ];

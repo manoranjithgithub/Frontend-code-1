@@ -28,6 +28,13 @@ export class DeploymentsService {
     );
   }
 
+  integrateWithGitHub(){
+    return this.http.get(`${this.legacyUrl}/auth/github`)  
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createEnvironment(req: any) {
     return this.http.post(`${this.legacyUrl}/environments`, req)
       .pipe(
@@ -54,6 +61,20 @@ export class DeploymentsService {
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  updateResources(env: string, name: string, req: any){
+    return this.http.put(`${this.apiUrl}/${env}/deployments/${name}/resources`, req)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  updateEnvironmentVariables(env: string, name: string, req: any){
+    return this.http.put(`${this.apiUrl}/${env}/deployments/${name}/secret&config`, req)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   restartDeployment(env:string, name:string, req:any){
@@ -284,6 +305,24 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  getGitHubUsers(auth_code : string) {
+    let params = new HttpParams()
+      .set('code', auth_code);
+   return this.http.get(`${this.legacyUrl}/auth/github/callback`,{params})
+   .pipe(
+     catchError(this.handleError.bind(this))
+   );
+ }
+
+ getUserRepos(userId : string) {
+   let params = new HttpParams()
+     .set('userId',userId);
+   return this.http.get(`${this.legacyUrl}/auth/github/repos`,{params})
+   .pipe(
+     catchError(this.handleError.bind(this))
+   );
+ }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

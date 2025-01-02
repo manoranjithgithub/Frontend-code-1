@@ -1,8 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-
 import { DefaultHeaderComponent } from 'src/app/layout';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
@@ -14,58 +13,70 @@ import { AgGridTableComponent } from '../shared/ag-grid-table/ag-grid-table.comp
 import { AgGridModule } from 'ag-grid-angular';
 import { MatIconModule } from '@angular/material/icon';
 import { ActionCellRendererComponent } from '../shared/action-cell-renderer/action-cell-renderer.component';
-
+import { LoaderComponent } from '../loader/loader.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent, AgGridModule,MatIconModule ],
+    AgGridTableComponent, AgGridModule,MatIconModule, LoaderComponent ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
   providers: [DeploymentsService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
-  @ViewChild('createEnvironmentModel') private createEnvironmentModel!: ModalComponent;
-  deployments: any[] = [];
 
-  public createEnvironmentConfig: any = {
-    modalTitle: 'Create Environment',
+  @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
+  deployments: any[] = [];
+  authUrl:string = '';
+
+  public deployGitHubReposConfig: any = {
+    modalTitle: 'Deploy GitHub Repository',
     width: '500px',
+    height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => true
   };
 
   environmentForm!: FormGroup;
   submitted = false;
-
+  githubAuthenticated:boolean = false;
+  buttonText: string = '';
   tableData = [];
+  reposList = []; 
+  userId : string = localStorage.getItem('userId') ?? '';
+
   private subscription: Subscription | undefined;
 
-  isLoading$ = this.sharedService.isLoading$;
- 
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
     private sharedService: SharedService,
-    private router: Router
+    private router: Router,
+    private active:ActivatedRoute,
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.getEnvironment(JSON.parse(storedValue));
+    }else {
+      this.router.navigate(['/environment']);
     }
   }
 
-
-
   ngOnInit(): void {
-
     this.initializeForms();
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-      console.log(value)
       this.getEnvironment(value);
     });
+    //TODO set githubAuthenticated flag by hitting backend api
+    this.githubAuthenticated = this.userId == '' ?  false :  true;
+    this.buttonText = (this.githubAuthenticated) ? "Deploy GitHub repos" : "Integrate with GitHub";
+    this.deploymentsService.integrateWithGitHub().subscribe((data : any)=>{
+      this.authUrl=data["authUrl"]
+    },
+    err=>{console.log(err)
+      });
   }
 
   initializeForms(): void {
@@ -81,20 +92,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
           this.tableData = res.data;
         }
       });
-    } else {
-      this.createEnvironmentModel.open();
-    }
-  }
-
-  createEnvironment(): void {
-    this.submitted = true;
-    if (this.environmentForm.valid) {
-      this.closeModal();
-    }
+    } 
   }
 
   closeModal(): void {
-    this.createEnvironmentModel.close();
+    this.deployGitHubReposModel.close();
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
@@ -154,7 +156,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
    integrateWithGit(){
- 
-   }
-
+      if(this.githubAuthenticated)
+        {  
+          this.deploymentsService.getUserRepos(this.userId).subscribe((data : any) => {
+              console.log(data);
+              this.reposList = data;
+              this.deployGitHubReposModel.open();
+              })
+        }
+      else
+        window.location.href = this.authUrl;
+    }
 }

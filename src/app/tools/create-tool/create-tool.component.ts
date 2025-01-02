@@ -11,11 +11,12 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
 import {MarkdownModule} from 'ngx-markdown';
 import { Subscription } from 'rxjs';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 @Component({
   selector: 'app-create-tool',
   standalone: true,
-  imports: [ CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent,MarkdownModule],
+  imports: [ CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent,MarkdownModule,LoaderComponent],
   templateUrl: './create-tool.component.html',
   styleUrl: './create-tool.component.scss',
   providers: [DeploymentsService]

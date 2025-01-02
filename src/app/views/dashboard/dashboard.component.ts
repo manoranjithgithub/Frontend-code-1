@@ -11,10 +11,11 @@ import {
 } from '@coreui/angular';
 import { Chart, registerables } from 'chart.js';
 import { WidgetsBrandComponent } from '../widgets/widgets-brand/widgets-brand.component';
-import { DeploymentsService } from 'src/app/services/deployments.service';
+import { DeploymentsService } from '../../services/deployments.service';
 import { SharedService } from '../../services/shared.service';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { LoaderComponent } from '../../loader/loader.component';
 
 Chart.register(...registerables);
 
@@ -32,7 +33,8 @@ Chart.register(...registerables);
     ProgressComponent,
     WidgetsBrandComponent,
     CardHeaderComponent,
-    CommonModule
+    CommonModule,
+    LoaderComponent
   ],
   providers: [DeploymentsService]
 })

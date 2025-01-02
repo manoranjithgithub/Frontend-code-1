@@ -1,9 +1,10 @@
-<div class="modal" >
+<div class="modal" *ngIf="isOpen">
 	<article class="modal-container" [ngClass]="tableTheme == 'dark' ? 'background-grey' : 'background-lightgrey'">
 		<header class="modal-container-header">
 			<h3 class="modal-container-title">
          Create your Environment 
 			</h3>
+			<button type="button" class="btn-close" (click)="cancel()"></button>
 		</header>
 		<section class="modal-container-body rtf envmo" >
           <form [formGroup]="environmentForm">

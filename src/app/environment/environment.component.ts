@@ -17,6 +17,7 @@ import { ToastrService } from 'ngx-toastr';
 
 export class EnvironmentComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
+  isOpen: boolean = false;
   regionOptions = [
     {
       name: 'ap-southeast-1(Singapore)',
@@ -35,6 +36,7 @@ export class EnvironmentComponent implements OnInit {
     private toaster: ToastrService, private router: Router
   ) {
     this.tableTheme = this.shared.getCookie('theme');
+    this.isOpen = true;
   }
 
   ngOnInit(): void {
@@ -59,5 +61,10 @@ export class EnvironmentComponent implements OnInit {
         }
       });
     }
+  }
+
+  cancel(){
+    this.isOpen = false;
+    this.router.navigate(['/deployment']);
   }
 }
