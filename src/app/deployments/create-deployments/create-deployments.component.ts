@@ -33,6 +33,7 @@ export class CreateDeploymentsComponent {
   deploymentId:string = '';
   secretsList:any;
   configsList:any;
+  //deploymentData :any;
 
   dropdownOptions =  [
       { value: 'key', label: 'Key' },
@@ -41,47 +42,47 @@ export class CreateDeploymentsComponent {
     ]
 
 
-  deploymentData : any = {
-    "success": true,
-    "data": {
-        "id": "61fe67e1-3aa9-40b7-bf35-724b1aa08b63",
-        "name": "test",
-        "namespace": "bb212db4-e766-43af-9d74-2a38ac12acdf",
-        "createdAt": "2024-07-28T10:31:16.000Z",
-        "replicas": 2,
-        "availableReplicas": 0,
-        "environmentVariables": [
-            {
-                "type": "key",
-                "key": "key1",
-                "value": "value1"
-            }, {
-                "type": "secret",
-                "value": "mysql"
-            }, {
-                "type": "configMap",
-                "value": "testmysql"
-            }
-        ],
-        "resources": {
-            "cpu": {
-                "requested": 1,
-                "limits": 2,
-                "used": 0.5
-            },
-            "memory": {
-                "requested": "100Mi",
-                "limits": "500Mi",
-                "used": "200Mi"
-            },
-            "ephemeralStorage": {
-                "requested": "1Gi",
-                "limits": "5Gi",
-                "used": "200Mi"
-            }
-        }
-    }
-}
+   deploymentData : any = {
+     "success": true,
+     "data": {
+         "id": "61fe67e1-3aa9-40b7-bf35-724b1aa08b63",
+         "name": "test",
+         "namespace": "bb212db4-e766-43af-9d74-2a38ac12acdf",
+         "createdAt": "2024-07-28T10:31:16.000Z",
+         "replicas": 2,
+         "availableReplicas": 0,
+       "environmentVariables": [
+             {
+                 "type": "key",
+                 "key": "key1",
+                 "value": "value1"
+             }, {
+                 "type": "secret",
+                 "value": "mysql"
+             }, {
+                 "type": "configMap",
+                 "value": "testmysql"
+             }
+         ],
+         "resources": {
+             "cpu": {
+                 "requested": 1,
+                 "limits": 2,
+                 "used": 0.5
+             },
+             "memory": {
+                 "requested": "100Mi",
+                 "limits": "500Mi",
+                 "used": "200Mi"
+             },
+             "ephemeralStorage": {
+                 "requested": "1Gi",
+                 "limits": "5Gi",
+                 "used": "200Mi"
+             }
+         }
+     }
+ }
  
   constructor(private fb: FormBuilder, private sharedService: SharedService,private router:Router,
     private activatedRoute: ActivatedRoute, private http:DeploymentsService, private toaster:ToastrService){
@@ -100,9 +101,10 @@ export class CreateDeploymentsComponent {
         this.configsList = res.data;
       }
     });
-    //this.getDeploymentById();
+    this.getDeploymentById();
     this.populateForm();
   }
+
 
   populateForm() {
     const replicas = this.deploymentData.data.replicas;
@@ -175,6 +177,7 @@ export class CreateDeploymentsComponent {
     this.http.getDeploymentById(this.envId, this.deploymentId).subscribe((res: any) => {
       if (res.success) {
         console.log(res);
+        //this.deploymentData = res.data;
       }
     }, error => {
     });
@@ -224,12 +227,71 @@ export class CreateDeploymentsComponent {
     }
   }
 
+  updateResources():void{
+    const data = {
+      data:{
+      ram:{
+        min: this.editDeploymentForm.value.resources.memory.requested,
+        max: this.editDeploymentForm.value.resources.memory.limits
+      },
+      cpu:{
+        min: this.editDeploymentForm.value.resources.cpu.requested,
+        max: this.editDeploymentForm.value.resources.cpu.limits,
+      },
+      storage:{
+        min: this.editDeploymentForm.value.resources.ephemeralStorage.requested,
+        max: this.editDeploymentForm.value.resources.ephemeralStorage.limits,
+      }
+    }
+    }
+    this.http.updateResources(this.envId, this.deploymentId, data).subscribe((res: any) => {
+      if (res.success) {
+        this.toaster.success('Updated Successfully');
+        this.router.navigate(['/deployment']);
+      } else {
+        this.toaster.error(res.message)
+      }
+    }, error => {
+    });
+  }
+
   updateEnvironmentVariables():void{
+    const transformedData = this.transformData(this.editDeploymentForm.value.data);
+    const data = {
+      data: transformedData
+    }
+    this.http.updateEnvironmentVariables(this.envId, this.deploymentId, data).subscribe((res: any) => {
+      if (res.success) {
+        this.toaster.success('Updated Successfully');
+        this.router.navigate(['/deployment']);
+      } else {
+        this.toaster.error(res.message)
+      }
+    }, error => {
+    });
+  }
+
+  private transformData(dataArray: any[]): any {
+    const result = {
+        secretName: [] as string[],
+        configMapName: [] as string[]
+    };
+    dataArray.forEach(item => {
+      if (item.isSecret) {
+        result.secretName.push(item.value);
+      }
+      if (item.isConfig) {
+        result.configMapName.push(item.value);
+      }
+    });
+    return result;
   }
 
   updateDeployment():void{
     const data = {
-      replicas: this.editDeploymentForm.value.replicaCount,
+      data:{
+      replicas: this.editDeploymentForm.value.replicaCount
+      }
     }
     this.http.updateDeployment(this.envId, this.deploymentId, data).subscribe((res: any) => {
       if (res.success) {

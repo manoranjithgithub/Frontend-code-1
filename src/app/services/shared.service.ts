@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 
 @Injectable({
@@ -12,7 +12,7 @@ export class SharedService {
   private envValueChangeSource = new Subject<string>();
   envValueChange$ = this.envValueChangeSource.asObservable();
 
-  private isLoading = new Subject<boolean>();
+  private isLoading = new BehaviorSubject<boolean>(false); 
   public isLoading$ = this.isLoading.asObservable();
 
   constructor(private cookieService: CookieService) { }

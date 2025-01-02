@@ -16,6 +16,7 @@ import { SharedService } from 'src/app/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
 import { Subscription } from 'rxjs';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 @Component({
   selector: 'app-create-endpoints',
@@ -23,7 +24,7 @@ import { Subscription } from 'rxjs';
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,ConfirmationModalComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,ConfirmationModalComponent,LoaderComponent],
   templateUrl: './create-endpoints.component.html',
   styleUrls: ['./create-endpoints.component.scss'],
   providers: [DeploymentsService]

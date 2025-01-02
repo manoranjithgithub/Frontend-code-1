@@ -14,6 +14,7 @@ import { SharedService } from 'src/app/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from 'src/app/shared/modal/confirmation-modal/confirmation-modal.component';
 import { Subscription } from 'rxjs';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 interface DataFormGroup {
   key: FormControl<string | null>;
@@ -28,7 +29,7 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
     InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent],
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent,LoaderComponent],
   templateUrl: './create-config.component.html',
   styleUrl: './create-config.component.scss',
   providers: [DeploymentsService]
