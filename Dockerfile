@@ -7,3 +7,4 @@ RUN npm run build-$ENV
 
 FROM nginxinc/nginx-unprivileged:1.25
 COPY --from=build /app/dist/coreui-free-angular-admin-template/browser /usr/share/nginx/html
+COPY .htaccess /usr/share/nginx/html
