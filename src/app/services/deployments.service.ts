@@ -306,7 +306,7 @@ export class DeploymentsService {
       );
   }
 
-  getGitHubUsers(auth_code : string) {
+  getCallback(auth_code : string) {
     let params = new HttpParams()
       .set('code', auth_code);
    return this.http.get(`${this.legacyUrl}/auth/github/callback`,{params})
@@ -315,10 +315,15 @@ export class DeploymentsService {
    );
  }
 
- getUserRepos(userId : string) {
-   let params = new HttpParams()
-     .set('userId',userId);
-   return this.http.get(`${this.legacyUrl}/auth/github/repos`,{params})
+ getUserProfile() {
+ return this.http.get(`${this.legacyUrl}/auth/github/userprofile`)
+ .pipe(
+   catchError(this.handleError.bind(this))
+ );
+}
+
+ getUserRepos() {
+   return this.http.get(`${this.legacyUrl}/auth/github/repos`)
    .pipe(
      catchError(this.handleError.bind(this))
    );

@@ -1,33 +1,45 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, Renderer2 } from '@angular/core';
+import { Component, ElementRef, NgModule, Renderer2, ViewChild } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { DeploymentsService} from 'src/app/services/deployments.service';
+import { DeploymentsService } from 'src/app/services/deployments.service';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from 'src/app/services/shared.service';
+import { ModalComponent } from '../model/model.component';
+import { FormsModule, NgModel } from '@angular/forms';
 
 @Component({
   selector: 'app-action-cell-renderer',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ModalComponent, FormsModule],
   templateUrl: './action-cell-renderer.component.html',
   styleUrl: './action-cell-renderer.component.scss'
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
- 
+
   params: any;
   additionalParam: string = '';
   envId: string = '';
+  replicaCount: number = 0;
+  @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
+
+  public scaleDeploymentsModelConfig: any = {
+    modalTitle: 'Scale Deployment',
+    width: '500px',
+    height: '1500px',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true
+  };
 
   constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal,
-    private http: DeploymentsService, private route: Router, private toaster:ToastrService, private sharedService: SharedService
-  ) { 
+    private http: DeploymentsService, private route: Router, private toaster: ToastrService, private sharedService: SharedService
+  ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       this.envId = JSON.parse(storedValue).id;
-    } 
+    }
   }
 
   agInit(params: any): void {
@@ -40,14 +52,14 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     return true;
   }
 
-  onOptionSelected(event: Event) : void{
+  onOptionSelected(event: Event): void {
     const moreOptions = event.target as HTMLSelectElement;
-    const selectedValue = moreOptions.value; 
+    const selectedValue = moreOptions.value;
     this.onActionSelected(selectedValue);
     if (selectedValue !== "three-dots") {
-      moreOptions.options[0].text = '⋮'; 
-      moreOptions.value = "three-dots"; 
-  }
+      moreOptions.options[0].text = '⋮';
+      moreOptions.value = "three-dots";
+    }
   }
 
   onActionSelected(action: any): void {
@@ -66,11 +78,11 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         break;
     }
   }
-  
 
-  edit(data: any) { 
-    if (this.additionalParam === "deployment") { 
-      this.route.navigate(['/edit-deployment'],{ queryParams: { id: data.name} });
+
+  edit(data: any) {
+    if (this.additionalParam === "deployment") {
+      this.route.navigate(['/edit-deployment'], { queryParams: { id: data.name } });
     }
   }
 
@@ -78,16 +90,36 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     this.openConfirmationDialog();
   }
 
-  scale(data: any) { }
-  
-  restart(data: any) { 
-    if (this.additionalParam === "deployment") {  
-      const req=this.params.data;     
-      this.http.restartDeployment(this.envId,this.params.data.name,req).subscribe((res: any) => {
+  scale(data: any) {
+    this.scaleDeploymentsModel.open();
+    if (this.additionalParam === "deployment") {
+      const req = this.params.data;
+      this.replicaCount = req.replicas;
+    }
+  }
+
+  scaleDeployment() {
+    const data = {
+      data: {
+        replicas: this.replicaCount
+      }
+    }
+    this.http.updateDeployment(this.envId, this.params.data.name, data).subscribe((res: any) => {
+      if (res.success) {
+        this.toaster.success('Successfully scaled');
+        this.closeModal();
+      }
+    });
+  }
+
+
+  restart(data: any) {
+    if (this.additionalParam === "deployment") {
+      const req = this.params.data;
+      this.http.restartDeployment(this.envId, this.params.data.name, req).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Successfully initiated');
-          console.log("Restarted at",res.data?.restartedAt);
-         // window.location.reload();
+          console.log("Restarted at", res.data?.restartedAt);
         }
       });
     }
@@ -99,16 +131,14 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
     modalRef.result.then(
       (result) => {
-          if (result) {
-            if (this.additionalParam === "deployment") {             
-                this.http.deleteDeployments(this.envId,this.params.data.name).subscribe((res: any) => {
-                  if (res.success) {
-                    this.toaster.success('Delete Successfully');
-                    window.location.reload();
-                    //this.route.navigate(['/deployment']);
-                    //this.gridApi.refreshCells({ force: true });
-                  }
-                });
+        if (result) {
+          if (this.additionalParam === "deployment") {
+            this.http.deleteDeployments(this.envId, this.params.data.name).subscribe((res: any) => {
+              if (res.success) {
+                this.toaster.success('Delete Successfully');
+                window.location.reload();
+              }
+            });
 
           }
 
@@ -118,5 +148,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       });
   }
 
- 
+  closeModal() {
+    this.scaleDeploymentsModel.close();
+  }
 }

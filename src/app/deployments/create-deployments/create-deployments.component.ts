@@ -9,6 +9,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
+import { LoaderComponent } from 'src/app/loader/loader.component';
 
 interface DataFormGroup {
   type: FormControl<string | null>;
@@ -22,7 +23,7 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
-  imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,FormsModule],
+  imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,FormsModule,LoaderComponent],
   templateUrl: './create-deployments.component.html',
   styleUrl: './create-deployments.component.scss',
   providers: [DeploymentsService]
@@ -33,56 +34,56 @@ export class CreateDeploymentsComponent {
   deploymentId:string = '';
   secretsList:any;
   configsList:any;
-  //deploymentData :any;
+  deploymentData :any;
 
   dropdownOptions =  [
-      { value: 'key', label: 'Key' },
+      { value: 'plain', label: 'Key' },
       { value: 'secret', label: 'Secret' },
       { value: 'configMap', label: 'ConfigMap' }
     ]
 
 
-   deploymentData : any = {
-     "success": true,
-     "data": {
-         "id": "61fe67e1-3aa9-40b7-bf35-724b1aa08b63",
-         "name": "test",
-         "namespace": "bb212db4-e766-43af-9d74-2a38ac12acdf",
-         "createdAt": "2024-07-28T10:31:16.000Z",
-         "replicas": 2,
-         "availableReplicas": 0,
-       "environmentVariables": [
-             {
-                 "type": "key",
-                 "key": "key1",
-                 "value": "value1"
-             }, {
-                 "type": "secret",
-                 "value": "mysql"
-             }, {
-                 "type": "configMap",
-                 "value": "testmysql"
-             }
-         ],
-         "resources": {
-             "cpu": {
-                 "requested": 1,
-                 "limits": 2,
-                 "used": 0.5
-             },
-             "memory": {
-                 "requested": "100Mi",
-                 "limits": "500Mi",
-                 "used": "200Mi"
-             },
-             "ephemeralStorage": {
-                 "requested": "1Gi",
-                 "limits": "5Gi",
-                 "used": "200Mi"
-             }
-         }
-     }
- }
+//    deploymentData : any = {
+//      "success": true,
+//      "data": {
+//          "id": "61fe67e1-3aa9-40b7-bf35-724b1aa08b63",
+//          "name": "test",
+//          "namespace": "bb212db4-e766-43af-9d74-2a38ac12acdf",
+//          "createdAt": "2024-07-28T10:31:16.000Z",
+//          "replicas": 2,
+//          "availableReplicas": 0,
+//        "environmentVariables": [
+//              {
+//                  "type": "key",
+//                  "key": "key1",
+//                  "value": "value1"
+//              }, {
+//                  "type": "secret",
+//                  "value": "mysql"
+//              }, {
+//                  "type": "configMap",
+//                  "value": "testmysql"
+//              }
+//          ],
+//          "resources": {
+//              "cpu": {
+//                  "requested": 1,
+//                  "limits": 2,
+//                  "used": 0.5
+//              },
+//              "memory": {
+//                  "requested": "100Mi",
+//                  "limits": "500Mi",
+//                  "used": "200Mi"
+//              },
+//              "ephemeralStorage": {
+//                  "requested": "1Gi",
+//                  "limits": "5Gi",
+//                  "used": "200Mi"
+//              }
+//          }
+//      }
+//  }
  
   constructor(private fb: FormBuilder, private sharedService: SharedService,private router:Router,
     private activatedRoute: ActivatedRoute, private http:DeploymentsService, private toaster:ToastrService){
@@ -102,14 +103,14 @@ export class CreateDeploymentsComponent {
       }
     });
     this.getDeploymentById();
-    this.populateForm();
+    
   }
 
 
   populateForm() {
-    const replicas = this.deploymentData.data.replicas;
-    const data = this.deploymentData.data.environmentVariables;
-    const resources = this.deploymentData.data.resources;
+    const replicas = this.deploymentData.replicas;
+    const data = this.deploymentData.environmentVariables;
+    const resources = this.deploymentData.resources;
 
     const dataArray = this.editDeploymentForm.get('data') as DataFormArray;
     dataArray.clear();
@@ -177,7 +178,8 @@ export class CreateDeploymentsComponent {
     this.http.getDeploymentById(this.envId, this.deploymentId).subscribe((res: any) => {
       if (res.success) {
         console.log(res);
-        //this.deploymentData = res.data;
+        this.deploymentData = res.data;
+        this.populateForm();
       }
     }, error => {
     });
@@ -208,7 +210,7 @@ export class CreateDeploymentsComponent {
   onOptionSelected(event: Event, index : number) : void{
     const dataFormArray = this.data.at(index);
     const selectedValue = (event.target as HTMLSelectElement).value;
-    if(selectedValue === "key")
+    if(selectedValue === "plain")
       {
       dataFormArray.get('isSecret')?.setValue(false);    
       dataFormArray.get('isConfig')?.setValue(false);
