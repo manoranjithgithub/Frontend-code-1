@@ -14,6 +14,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { MatIconModule } from '@angular/material/icon';
 import { ActionCellRendererComponent } from '../shared/action-cell-renderer/action-cell-renderer.component';
 import { LoaderComponent } from '../loader/loader.component';
+import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -55,6 +56,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private sharedService: SharedService,
     private router: Router,
     private active:ActivatedRoute,
+    private toaster: ToastrService
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
@@ -158,13 +160,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
    integrateWithGit(){
       if(this.githubAuthenticated)
         {  
-          this.deploymentsService.getUserRepos(this.userId).subscribe((data : any) => {
+          this.deploymentsService.getUserRepos().subscribe((data : any) => {
               console.log(data);
               this.reposList = data;
               this.deployGitHubReposModel.open();
               })
         }
-      else
-        window.location.href = this.authUrl;
+      else{
+        if(this.authUrl)
+          window.location.href = this.authUrl;
+        else
+          this.toaster.warning("GitHub integration is not available");
+      }
     }
 }

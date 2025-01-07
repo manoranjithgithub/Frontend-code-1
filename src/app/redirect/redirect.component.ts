@@ -13,7 +13,7 @@ import { DeploymentsService } from '../services/deployments.service';
 })
 export class RedirectComponent implements OnInit {
   authorizationCode: string = '';
-  userList: any = {};
+  user: any;
   
   constructor(private active: ActivatedRoute, private deploymentService: DeploymentsService, private router: Router,
     private toaster: ToastrService
@@ -30,13 +30,23 @@ export class RedirectComponent implements OnInit {
       this.authorizationCode = params['code'];
     });
     if (this.authorizationCode != '' && this.authorizationCode != undefined)
-      this.deploymentService.getGitHubUsers(this.authorizationCode).subscribe((data: any) => {
-        localStorage.setItem('userId', data.user.id);
-        this.userList = data.user;
+      this.deploymentService.getCallback(this.authorizationCode).subscribe((data: any) => {
+        this.getUserProfile();
         this.router.navigate(['/deployment']);
-        this.toaster.success('Successfully authenticated');
       },
       err=>{console.log(err)
+        this.router.navigate(['/deployment']);
+        this.toaster.error('Error in authorization');
         })
+  }
+
+  getUserProfile(){
+    this.deploymentService.getUserProfile().subscribe((data:any)=>{
+        this.user = data;
+        this.toaster.success('Successfully authenticated');
+    },
+  err => {console.log(err)
+    this.toaster.error('Error in getting user profile');
+  })
   }
 }
