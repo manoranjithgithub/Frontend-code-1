@@ -43,6 +43,7 @@ export class RedirectComponent implements OnInit {
   getUserProfile(){
     this.deploymentService.getUserProfile().subscribe((data:any)=>{
         this.user = data;
+        localStorage.setItem('userId', this.user?.user_id);
         this.toaster.success('Successfully authenticated');
     },
   err => {console.log(err)

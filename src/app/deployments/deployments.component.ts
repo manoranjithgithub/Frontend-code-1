@@ -45,7 +45,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   githubAuthenticated:boolean = false;
   buttonText: string = '';
   tableData = [];
-  reposList = []; 
+  reposList : any[] = []; 
   userId : string = localStorage.getItem('userId') ?? '';
 
   private subscription: Subscription | undefined;
@@ -71,9 +71,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
-    //TODO set githubAuthenticated flag by hitting backend api
     this.githubAuthenticated = this.userId == '' ?  false :  true;
-    this.buttonText = (this.githubAuthenticated) ? "Deploy GitHub repos" : "Integrate with GitHub";
+    this.buttonText = this.githubAuthenticated ? "Deploy GitHub repos" : "Integrate with GitHub";
     this.deploymentsService.integrateWithGitHub().subscribe((data : any)=>{
       this.authUrl=data["authUrl"]
     },
@@ -160,11 +159,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
    integrateWithGit(){
       if(this.githubAuthenticated)
         {  
-          this.deploymentsService.getUserRepos().subscribe((data : any) => {
-              console.log(data);
-              this.reposList = data;
-              this.deployGitHubReposModel.open();
-              })
+          this.getRepos();
         }
       else{
         if(this.authUrl)
@@ -172,5 +167,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         else
           this.toaster.warning("GitHub integration is not available");
       }
+    }
+
+    getRepos(){
+      this.deploymentsService.getUserRepos().subscribe((data : any) => {
+        this.reposList = data;
+        this.deployGitHubReposModel.open();
+        },
+        err => {console.log(err)
+          this.toaster.error('Error in getting user repository');
+       })
     }
 }
