@@ -46,7 +46,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   buttonText: string = '';
   tableData = [];
   reposList : any[] = []; 
-  userId : string = localStorage.getItem('userId') ?? '';
+  user: any;
+ // userId : string = localStorage.getItem('userId') ?? '';
 
   private subscription: Subscription | undefined;
 
@@ -71,13 +72,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
-    this.githubAuthenticated = this.userId == '' ?  false :  true;
-    this.buttonText = this.githubAuthenticated ? "Deploy GitHub repos" : "Integrate with GitHub";
+    this.buttonText =  "Integrate with GitHub";
     this.deploymentsService.integrateWithGitHub().subscribe((data : any)=>{
       this.authUrl=data["authUrl"]
     },
     err=>{console.log(err)
       });
+    this.getUserProfile();
   }
 
   initializeForms(): void {
@@ -177,5 +178,19 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         err => {console.log(err)
           this.toaster.error('Error in getting user repository');
        })
+    }
+
+    getUserProfile(){
+      this.deploymentsService.getUserProfile().subscribe((data:any)=>{
+        if(data !== undefined){
+          this.user = data;
+          this.githubAuthenticated = true;
+          this.buttonText =  "Deploy GitHub repos" ;
+          // localStorage.setItem('userId', this.user?.user_id);
+        }
+      },
+    err => {console.log(err)
+      this.toaster.error('Error in getting user profile');
+    })
     }
 }
