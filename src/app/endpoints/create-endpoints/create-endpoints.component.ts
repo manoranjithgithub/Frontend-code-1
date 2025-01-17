@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Port, ServiceObject } from 'src/app/shared/modal/list-item.model';
@@ -37,6 +37,7 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
   isHostDisabled = true;
   hide = true;
   envDetails:any = {};
+  @Input() showButton: boolean = true;
   
   private subscription: Subscription = new Subscription();
 
