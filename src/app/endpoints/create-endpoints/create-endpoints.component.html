@@ -1,6 +1,6 @@
 <div class="container mt-2">
     <div class="d-flex justify-content-space-between">
-        <span class="cursor arrow-alignment" (click)="goToEndpoints()"><i class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment" (click)="goToEndpoints()" *ngIf="showButton"><i class="bi bi-arrow-left"></i> Back</span>
         <div class=" d-flex justify-content-end right-control">
             <div class="my-2 mx-2" *ngIf="isView">
                 <button class="btn btn-primary px-4" (click)="toggleForm(endpointForm, false)"> <i
@@ -148,7 +148,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="text-right" *ngIf="!isView">
+                    <div class="text-right" *ngIf="!isView && showButton">
                         <button class="btn btn-secondary w-20 mx-2"
                             (click)="toggleForm(endpointForm, true)">Cancel</button>
                         <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>

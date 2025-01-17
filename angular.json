@@ -42,7 +42,8 @@
               "node_modules/ag-grid-community/styles/ag-theme-alpine.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "src/scss/styles.scss",
-              "node_modules/ngx-toastr/toastr.css"
+              "node_modules/ngx-toastr/toastr.css",
+              "node_modules/@angular/material/prebuilt-themes/indigo-pink.css"
             ],
             "scripts": [
               "node_modules/jquery/dist/jquery.min.js",

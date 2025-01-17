@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
 import { DefaultHeaderComponent } from 'src/app/layout';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../shared/model/model.component';
@@ -21,7 +21,7 @@ import { ToastrService } from 'ngx-toastr';
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent, AgGridModule,MatIconModule, LoaderComponent ],
+    AgGridTableComponent, AgGridModule,MatIconModule, LoaderComponent, FormsModule ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
   providers: [DeploymentsService]
@@ -50,6 +50,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
  // userId : string = localStorage.getItem('userId') ?? '';
 
   private subscription: Subscription | undefined;
+  selectedRepo: any = "";
+  isDisabled:boolean = true;
 
   constructor(
     private fb: FormBuilder,
@@ -192,5 +194,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     err => {console.log(err)
       this.toaster.error('Error in getting user profile');
     })
+    }
+
+    onDropdownChange() {
+      if (this.selectedRepo) {
+        console.log('Selected Repo URL:', this.selectedRepo.url);
+        this.isDisabled = false;
+      }
+    }
+    
+    createDeployment(){
+      this.closeModal();
+      this.router.navigate(['/create-deployment'],{ state: { repoName: this.selectedRepo.name, repoUrl: this.selectedRepo.url } });
     }
 }

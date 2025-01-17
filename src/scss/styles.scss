@@ -29,8 +29,13 @@ body {
 
 body {
     margin: 0;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
+    font-family: Roboto, "Helvetica Neue", sans-serif !important;
 }
+
+.mat-typography {
+    font: 400 16px 'Roboto', 'Helvetica Neue', sans-serif !important;
+    font-family:  'Roboto', 'Helvetica Neue', sans-serif !important;
+  }
 
 .dropdown-menu.show {
     max-height: 300px;
@@ -150,4 +155,14 @@ input[type="range"] {
 
 .ag-row.ag-row-focus {
     z-index: 1;
+}
+
+h4, .h4, h5, .h5{
+    font-size: 1.5rem !important;
+    font-weight: 500 !important;
+}
+
+h6,.h6{
+  font-size: 1rem !important;
+  font-weight: 500 !important;
 }
