@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-
+@use '@angular/material' as mat;
 // If you want to override variables do it here
 @import "variables";
 
@@ -21,6 +21,8 @@
 // Examples
 // We use those styles to show code examples, you should remove them in your application.
 @import "examples";
+
+
 
 html,
 body {
@@ -165,4 +167,23 @@ h4, .h4, h5, .h5{
 h6,.h6{
   font-size: 1rem !important;
   font-weight: 500 !important;
+}
+
+$light-theme: mat.define-light-theme(
+  mat.define-palette(mat.$indigo-palette),
+  mat.define-palette(mat.$pink-palette)
+);
+
+.light-theme{
+@include mat.all-component-themes($light-theme);
+}
+
+$dark-theme: mat.define-dark-theme(
+  mat.define-palette(mat.$indigo-palette),
+  mat.define-palette(mat.$pink-palette)
+);
+/* Dark Theme */
+.dark-theme {
+  @include mat.all-component-themes($dark-theme);
+  --mat-stepper-container-color: #222222 !important;
 }
