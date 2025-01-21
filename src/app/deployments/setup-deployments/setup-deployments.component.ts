@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import {MatStepperModule} from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -14,13 +14,6 @@ import { Location, NgFor, NgIf } from '@angular/common';
 import { SharedService } from 'src/app/services/shared.service';
 import { CommonModule } from '@angular/common';
 
-interface DataFormGroup {
-  key: FormControl<string | null>;
-  value: FormControl<any>;
-}
-
-type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
-
 @Component({
   selector: 'app-setup-deployments',
   standalone: true,
@@ -31,6 +24,7 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
   styleUrl: './setup-deployments.component.scss'
 })
 export class SetupDeploymentsComponent {
+  @ViewChild(CreateEndpointsComponent) childComponent!: CreateEndpointsComponent;
   
   firstFormGroup!: FormGroup;
   secondFormGroup!: FormGroup;
@@ -46,6 +40,9 @@ export class SetupDeploymentsComponent {
   hasVolume: boolean = false;
   hasNoVolumeString:string ="No volumes to display. To add a new volume, click the 'Add new volume' button below.";
   costComputation:string = '(512MB,240m) $6';
+  endpointName :string = '';
+  showAuthentication:string = '';
+  hostName:string = '';
 
   resourceTypes = ['Nano', 'Micro', 'Small', 'Medium', 'Large', 'Xlarge'];
   resourceClasses = ['Regular', 'Memory', 'Compute'];
@@ -86,6 +83,7 @@ export class SetupDeploymentsComponent {
       Compute: '(16G,8c) $224'
     }
   };
+  
 
   constructor(private _formBuilder: FormBuilder, private location:Location, private shared:SharedService) { 
     this.tableTheme = this.shared.getCookie('theme');
@@ -113,7 +111,7 @@ export class SetupDeploymentsComponent {
     }
     this.firstFormGroup = this._formBuilder.group({
       name: ['',Validators.required],
-      replicaCount: ['1',Validators.required],
+      replicaCount: ['1',[Validators.required, this.notZeroValidator()]],
       resourceType:[this.resourceTypes[0],Validators.required],
       resourceClass:[this.resourceClasses[0],Validators.required],
       ephemeralStorage:['2Gi',Validators.required],
@@ -126,6 +124,9 @@ export class SetupDeploymentsComponent {
     this.thirdFormGroup = this._formBuilder.group({
       volumeData: this._formBuilder.array([])
     });
+    this.fourthFormGroup = this._formBuilder.group({
+
+    })
     this.fifthFormGroup = this._formBuilder.group({
       data: this._formBuilder.array([]),
       volumeData: this._formBuilder.array([])
@@ -133,6 +134,20 @@ export class SetupDeploymentsComponent {
 
   }
 
+   notZeroValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const isZero = control.value === '0';
+      return isZero ? { notZero: true } : null;
+    };
+  }
+  
+  onSubmit(){
+    console.log("Child Form Values: ", this.childComponent.endpointForm.value);
+    this.endpointName = this.childComponent.endpointForm.value.name;
+    this.showAuthentication = this.childComponent.endpointForm.value.showAuthentication;
+    this.hostName = this.childComponent.endpointForm.get('host')?.value;
+  }
+  
   getCostDetails(): string {
     const resourceType = this.firstFormGroup.get('resourceType')?.value;
     const resourceClass = this.firstFormGroup.get('resourceClass')?.value;
@@ -150,6 +165,10 @@ export class SetupDeploymentsComponent {
 
   get volumeData(): FormArray {
       return this.thirdFormGroup.get('volumeData') as FormArray;
+    }
+
+    get replicaCount() {
+      return this.firstFormGroup.get('replicaCount');
     }
 
   createDataGroup(): FormGroup {
@@ -180,9 +199,7 @@ export class SetupDeploymentsComponent {
   removeData(index: number): void {
     
     const dataFormArray = this.data;
-    //if (dataFormArray.length > 1) {
-      dataFormArray.removeAt(index);
-   // } 
+    dataFormArray.removeAt(index);
    if(dataFormArray.length === 0)
     this.hasEnvVar = false;
   }

@@ -16,7 +16,6 @@
   
   .summary-title {
     font-size: 15px;
-    color: #333;
   }
   
   .summary-content {
@@ -30,20 +29,28 @@
     font-size: 13px;
 }
 
+::ng-deep .mat-step-label {
+  font-weight: bold;
+  font-size: 13px;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 20px 0;
-  font-size: 16px;
+  box-shadow: 0 4px 8px lightgray;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid grey;
 }
 
 th, td {
   padding: 12px;
   text-align: center;
-  border: 1px solid #ddd;
+  border: 1px solid grey;
 }
 
 th {
-  background-color: #3f51b5;
+  background-color: #ccc;
   color: white;
 }

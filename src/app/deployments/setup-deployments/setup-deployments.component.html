@@ -1,8 +1,7 @@
 <div class="container">
-    <c-card-group>
-        <c-card class="p-4">
-            <c-card-body>
-                <mat-vertical-stepper [linear]="true" #stepper="matVerticalStepper"  [ngClass]="tableTheme == 'dark' ? 'background-grey' : 'background-lightgrey'">
+     <c-card-group>
+        <c-card>
+                <mat-vertical-stepper [linear]="true" #stepper="matVerticalStepper"  [ngClass]="tableTheme == 'dark' ? 'dark-theme' : 'light-theme'">
                     <mat-step [stepControl]="firstFormGroup">
                         <form class="container section-border mt-2" [formGroup]="firstFormGroup">
                             <ng-template matStepLabel>Deployment Configuration</ng-template>
@@ -20,14 +19,14 @@
                                     <mat-label for="name">Replica count*</mat-label>
                                     <input matInput id="replicaCount" formControlName="replicaCount"
                                         class="form-control" />
-                                    <div *ngIf="firstFormGroup.get('replicaCount')?.invalid && firstFormGroup.get('replicaCount')?.touched"
-                                        class="text-danger">
+                                    <div *ngIf="firstFormGroup.get('replicaCount')?.invalid && firstFormGroup.get('replicaCount')?.touched && 
+                                    !firstFormGroup.get('replicaCount')?.hasError('notZero')" class="text-danger">
                                         This field is required.
                                     </div>
-                                    <!-- <div
-                                        *ngIf="firstFormGroup.get('replicaCount')?.touched && firstFormGroup.get('replicaCount')?.hasError('range')">
-                                        Replica must be between 1 and 50.
-                                    </div> -->
+                                    <div *ngIf="firstFormGroup.get('replicaCount')?.hasError('notZero') && firstFormGroup.get('replicaCount')?.touched"
+                                    class="text-danger">
+                                        Value cannot be zero.
+                                      </div>
                                 </div>
                             </div>
                             <div class="d-flex gap-3 mt-4">
@@ -87,11 +86,11 @@
                                 <div *ngFor="let item of data.controls; let i = index" [formGroupName]="i" class="mb-2">
                                     <div class="d-flex gap-3">
                                         <div class="flex-fill mb-3">
-                                            <label>Key:</label>
+                                            <mat-label>Key:</mat-label>
                                             <input formControlName="key" class="form-control" autocomplete="off" />
                                         </div>
                                         <div class="flex-fill">
-                                            <label>Value:</label>
+                                            <mat-label>Value:</mat-label>
                                             <input formControlName="value" class="form-control"
                                                 autocomplete="new-password" />
                                         </div>
@@ -121,15 +120,15 @@
                                     class="mb-2">
                                     <div class="d-flex gap-5">
                                         <div class="flex-fill mb-3">
-                                            <label>Name:</label>
+                                            <mat-label>Name:</mat-label>
                                             <input formControlName="name" class="form-control" autocomplete="off" />
                                         </div>
                                         <div class="flex-fill">
-                                            <label>Storage:</label>
+                                            <mat-label>Storage:</mat-label>
                                             <input formControlName="storage" class="form-control" autocomplete="off" />
                                         </div>
                                         <div class="flex-fill">
-                                            <label>Folder path:</label>
+                                            <mat-label>Folder path:</mat-label>
                                             <input formControlName="folderPath" class="form-control"
                                                 autocomplete="off" />
                                         </div>
@@ -152,12 +151,14 @@
                         </div>
                     </mat-step>
                     <mat-step [stepControl]="fourthFormGroup">
+                        <form [formGroup]="fourthFormGroup">
                         <ng-template matStepLabel>Endpoint Configuration (Optional)</ng-template>
                         <app-create-endpoints [showButton]="showButtonInChild"></app-create-endpoints>
                         <div class="mt-4 d-flex  justify-content-end">
                             <button mat-button matStepperPrevious class="btn btn-primary mx-2">Back</button>
-                            <button mat-button matStepperNext class="btn btn-primary">Next</button>
+                            <button mat-button matStepperNext class="btn btn-primary" (click)="onSubmit()">Next</button>
                         </div>
+                    </form>
                     </mat-step>
                     <mat-step [stepControl]="fifthFormGroup">
                         <form class="container mt-2" [formGroup]="fifthFormGroup">
@@ -179,18 +180,18 @@
                                 <div class="summary-content" *ngIf="!hasEnvVar">
                                     <p> No details to show </p>
                                 </div>
-                                <div class="summary-content" *ngIf="hasEnvVar">
+                                <div *ngIf="hasEnvVar">
                                     <table border="1">
                                         <thead>
                                             <tr>
-                                                <th>Key</th>
-                                                <th>Value</th>
+                                                <th class="summary-content" >Key</th>
+                                                <th class="summary-content" >Value</th>
                                             </tr>
                                         </thead>
                                         <tbody formArrayName="data">
-                                            <tr *ngFor="let row of data.controls; let i = index" [formGroupName]="i">
-                                                <td><label>{{ row.get('key')?.value }}</label></td>
-                                                <td> <label>{{ row.get('value')?.value }}</label></td>
+                                            <tr *ngFor="let envVar of data.controls; let i = index" [formGroupName]="i">
+                                                <td><label class="summary-content" >{{ envVar.get('key')?.value }}</label></td>
+                                                <td> <label class="summary-content" >{{ envVar.get('value')?.value }}</label></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -205,17 +206,17 @@
                                     <table border="1">
                                         <thead>
                                             <tr>
-                                                <th>Name</th>
-                                                <th>Storage</th>
-                                                <th>Folder Path</th>
+                                                <th class="summary-content" >Name</th>
+                                                <th class="summary-content" >Storage</th>
+                                                <th class="summary-content" >Folder Path</th>
                                             </tr>
                                         </thead>
                                         <tbody formArrayName="volumeData">
-                                            <tr *ngFor="let row of volumeData.controls; let i = index"
+                                            <tr *ngFor="let volume of volumeData.controls; let i = index"
                                                 [formGroupName]="i">
-                                                <td><label>{{ row.get('name')?.value }}</label></td>
-                                                <td> <label>{{ row.get('storage')?.value }}</label></td>
-                                                <td> <label>{{ row.get('folderPath')?.value }}</label></td>
+                                                <td><label class="summary-content" >{{ volume.get('name')?.value }}</label></td>
+                                                <td> <label class="summary-content" >{{ volume.get('storage')?.value }}</label></td>
+                                                <td> <label class="summary-content" >{{ volume.get('folderPath')?.value }}</label></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -223,8 +224,13 @@
                             </section>
                             <section class="section-border">
                                 <h2 class="summary-title">Endpoint Configuration</h2>
-                                <div class="summary-content">
+                                <div class="summary-content" *ngIf="endpointName === ''">
                                     <p> No details to show </p>
+                                </div>
+                                <div class="summary-content" *ngIf="endpointName !== ''">
+                                    <p> Endpoint Name : {{ endpointName }} </p>
+                                    <p> Host Name : {{hostName}}  </p>
+                                    <p> Enable Authentication : {{ showAuthentication }} </p>
                                 </div>
                             </section>
                             <div class="mt-4 d-flex justify-content-end">
@@ -234,7 +240,6 @@
                         </form>
                     </mat-step>
                 </mat-vertical-stepper>
-            </c-card-body>
-        </c-card>
+        </c-card> 
     </c-card-group>
 </div>
