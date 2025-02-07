@@ -27,6 +27,7 @@ import { ListItem } from 'src/app/shared/modal/list-item.model';
 import { SharedService } from '../../../services/shared.service';
 import { DeploymentsService } from 'src/app/services/deployments.service';
 import { filter } from 'rxjs';
+import { ProjectsService } from 'src/app/projects/projects.service';
 
 @Component({
   selector: 'app-default-header',
@@ -38,7 +39,7 @@ import { filter } from 'rxjs';
     RouterLinkActive, NgTemplateOutlet, ThemeDirective,
     DropdownComponent, DropdownToggleDirective, TextColorDirective,
     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective,DropdownDividerDirective, CommonModule],
-  providers: [DeploymentsService]
+  providers: [DeploymentsService, ProjectsService]
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
@@ -56,11 +57,14 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   });
 
   listOfEnviroinments:ListItem[] = [];
+  listOfProjects:ListItem[] = [];
   selectedEnvironment: string = '';
+  selectedProject:string = '';
   routeName= localStorage.getItem('routeName') === "Login Page" || "Environment Page" ? 'Deployments' : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
-    private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router
+    private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router,
+    private projectService:ProjectsService
   ) {
     super();
     
@@ -70,6 +74,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
   ngOnInit(): void {
     const environment = this.sharedService.getCookie('environment')
+    const project = this.sharedService.getCookie('project');
     
     this.http.getEnvironment().subscribe((res: any) => {
       this.listOfEnviroinments = res?.data;
@@ -77,6 +82,15 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
         this.selectedEnvironment = JSON.parse(environment)?.name;
       }else{
         this.getSelectedEnv(res?.data[0])
+      }
+    })
+
+    this.projectService.getAllProjects().subscribe((res: any) => {
+      this.listOfProjects = res?.data;
+      if (project && this.listOfProjects.find(item => item.name === JSON.parse(project)?.name) !== undefined) {
+        this.selectedProject = JSON.parse(project)?.name;
+      }else{
+        this.getSelectedProject(res?.data[0])
       }
     })
 
@@ -112,10 +126,18 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     this.selectedEnvironment = env?.name;
     // this.route.navigate(['/dashboard']);
   }
+  getSelectedProject(project: any) {
+    this.sharedService.setCookie('project', JSON.stringify(project),10)
+    this.sharedService.emitEnvValueChange(project)
+    this.selectedProject = project?.name;
+  }
   logout() {
     this.authService.logout();
   }
-  isSelected(item: any): boolean {
+  isSelectedEnv(item: any): boolean {
     return this.selectedEnvironment === item.name;
+  }
+  isSelectedProject(item: any): boolean {
+    return this.selectedProject === item.name;
   }
 }

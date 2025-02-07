@@ -61,12 +61,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private active:ActivatedRoute,
     private toaster: ToastrService
   ) {
-    const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
-      this.getEnvironment(JSON.parse(storedValue));
-    }else {
-      this.router.navigate(['/environment']);
+    const storedEnvironment = this.sharedService.getCookie('environment');
+    const storedProject = this.sharedService.getCookie('project');
+    if (storedEnvironment) {
+      this.getEnvironment(JSON.parse(storedEnvironment));
     }
+    //  if(!storedProject){
+    //    this.router.navigate(['/project']);
+    //  }
   }
 
   ngOnInit(): void {

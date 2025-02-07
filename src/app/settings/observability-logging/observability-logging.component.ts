@@ -29,7 +29,10 @@ export class ObservabilityLoggingComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
-    this.envId = JSON.parse(`${this.shared.getCookie('environment')}`).id;
+    const storedValue = this.shared.getCookie('environment');
+    if (storedValue) {
+      this.envId = JSON.parse(storedValue).id;
+    }
     this.initializeForm();
     this.getServiceList(this.envId);
   }
