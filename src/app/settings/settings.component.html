@@ -3,16 +3,99 @@
     <c-nav variant="underline-border">
       <c-nav-item>
         <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="p-4">
-          Quota
+          Project Settings
         </a>
       </c-nav-item>
       <c-nav-item>
         <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="p-4">
+         Environment settings
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="p-4">
+          Quota
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="p-4">
           Observability
         </a>
       </c-nav-item>
     </c-nav>
     <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <ng-container>
+          <c-card-group>
+          <c-card>
+            <c-card-body>
+              <ul class="nav nav-tabs">
+                <li class="nav-item">
+                  <a class="nav-link active" aria-current="page" (click)="activeTab = 'general'" [class.active]="activeTab === 'general'">General</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" (click)="activeTab = 'danger'" [class.active]="activeTab === 'danger'">Danger</a>
+                </li>
+               
+              </ul>
+              <div *ngIf="activeTab === 'general'">
+                <form cForm [formGroup]="generalProjectForm">
+                    <div class="d-flex gap-3 mb-4 mt-4">
+                      <label for="projectName" class="label">Project Name
+                        <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+                        </span>
+                      </label>
+                      <input id="projectName" type="text" for="projectName" formControlName="projectName" class="form-control custom-width">
+                    </div>
+                    <div *ngIf="generalProjectForm.get('projectName')?.hasError('invalidName') && generalProjectForm.get('projectName')?.touched"
+                        class="text-danger center-text">
+                        Project name is invalid
+                    </div>
+                    <div class="d-flex gap-3 mb-4 mt-4">
+                      <label for="description" class="label">Description</label>
+                      <input id="description" type="text" for="description" formControlName="description" class="form-control custom-width">
+                    </div>
+                    <div class="d-flex justify-content-center mt-5">
+                      <button type="submit" class="btn btn-primary w-16" [disabled]="generalProjectForm.invalid" (click)="updateProject()">Save</button>
+                    </div>
+                  </form>
+              </div>
+              <div *ngIf="activeTab === 'danger'">
+                <div class="section-border mt-4 text-danger small-text"><span ><i class="bi bi-exclamation-triangle-fill mx-2"></i></span>Deleting services from a project will permanently delete all data and deployments for that service in all environments.</div>
+                <div>
+                  <table border="1">
+                    <thead>
+                        <tr>
+                            <th >Services deployed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr  *ngFor="let service of services">
+                          <td>{{ service.name }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+                <div class="section-border mt-4 text-danger small-text"><span ><i class="bi bi-exclamation-triangle-fill mx-2"></i></span>Deleting the project will permanently delete all data stored in the project plugins for all environments. This can't be undone.</div>
+                <div class="mt-4 d-flex justify-content-left">
+                  <button type="submit" class="btn btn-primary mx-2" (click)="deleteProject()">Delete project</button>
+              </div>
+              </div>          
+            </c-card-body>
+          </c-card>
+          </c-card-group>
+        </ng-container>
+      </c-tab-pane>
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <ng-container>
+          <c-card-group>
+          <c-card>
+            <c-card-body>
+              
+            </c-card-body>
+          </c-card>
+          </c-card-group>
+        </ng-container>
+      </c-tab-pane>
       <c-tab-pane class="p-3 preview" role="tabpanel">
         <ng-container>
           <c-card-group>

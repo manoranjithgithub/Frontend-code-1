@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 @Injectable({
   providedIn: 'root'
@@ -49,5 +50,16 @@ export class SharedService {
 
   deleteCookie(name: string): void {
     this.cookieService.delete(name);
+  }
+
+  isValidName(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null; 
+      }
+      const regex = /^[A-Za-z-]+$/;
+      const valid = regex.test(control.value);
+      return valid ? null : { invalidName: 'Name must contain only letters and hyphens' };
+    };
   }
 }

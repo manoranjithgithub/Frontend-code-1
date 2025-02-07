@@ -12,14 +12,26 @@
     </c-header-nav>
 
     <c-header-nav class="d-none d-md-flex ms-auto">
+      <c-dropdown class="mx-2">
+        <button cButton cDropdownToggle class="env-button small text-capitalize" 
+        [style.background]="colorMode() == 'dark' ? '#212631' : '#dee2e6'">
+        {{selectedProject}} 
+        </button>
+        <ul cDropdownMenu>
+          <li ><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
+           <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)" (click)="getSelectedProject(list)"><a [routerLink]="[]"
+              cDropdownItem>{{list?.name}}</a></li> 
+        </ul>
+      </c-dropdown>
+
       <c-dropdown>
         <button cButton cDropdownToggle class="env-button small text-capitalize" 
         *ngIf="!!selectedEnvironment" [style.background]="colorMode() == 'dark' ? '#212631' : '#dee2e6'">
           {{selectedEnvironment}} 
         </button>
         <ul cDropdownMenu>
-          <li ><a [routerLink]="['/environment']" cDropdownItem> + New </a></li>
-          <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelected(list)" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
+          <li ><a [routerLink]="['/environment']" cDropdownItem> + New Environment</a></li>
+          <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelectedEnv(list)" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
               cDropdownItem>{{list?.name}}</a></li>
         </ul>
       </c-dropdown>
