@@ -21,7 +21,8 @@
     "cy:open": "ng serve & npx cypress open",
     "cy:run": "ng serve & npx cypress run",
     "lint": "ng lint",
-    "lint:fix": "ng lint --fix"
+    "lint:fix": "ng lint --fix",
+    "prepare": "husky install"
   },
   "private": true,
   "dependencies": {
