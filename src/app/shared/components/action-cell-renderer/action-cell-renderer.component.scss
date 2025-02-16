@@ -1,0 +1,15 @@
+select {
+  width: 80px;
+  margin-left:0px;
+  border: none; 
+  background: transparent; 
+  cursor: pointer; 
+  appearance: none; 
+  outline: none;
+  padding-left: 10px;
+}
+
+select option {
+  background-color: white; 
+  color: #333; 
+}
