@@ -14,7 +14,7 @@ import { IconSetService } from '@coreui/icons-angular';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { HTTP_INTERCEPTORS, provideHttpClient  } from '@angular/common/http';
-import { AuthInterceptor } from './services/auth.interceptor';
+import { AuthInterceptor } from '../app/core/services/auth.interceptor';
 import { ToastrModule } from 'ngx-toastr';
 import { provideMarkdown } from 'ngx-markdown';
 
