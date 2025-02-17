@@ -19,16 +19,16 @@ import { DeploymentsService } from '../../../shared/services/deployments.service
 import { SharedService } from '../../../shared/services/shared.service';
 
 @Component({
-  selector: 'app-create-endpoints',
-  standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
-    InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,
-    ConfirmationModalComponent,LoaderComponent],
-  templateUrl: './create-endpoints.component.html',
-  styleUrls: ['./create-endpoints.component.scss'],
-  providers: [DeploymentsService]
+    selector: 'app-create-endpoints',
+    standalone:true,
+    imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
+        InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
+        FormCheckLabelDirective, CardBodyComponent, FormsModule, FormDirective, FormCheckComponent, ModalComponent,
+        ConfirmationModalComponent, LoaderComponent],
+    templateUrl: './create-endpoints.component.html',
+    styleUrls: ['./create-endpoints.component.scss'],
+    providers: [DeploymentsService]
 })
 export class CreateEndpointsComponent implements OnInit, OnDestroy {
   endpointForm!: FormGroup;

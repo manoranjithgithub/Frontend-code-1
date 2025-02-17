@@ -7,11 +7,11 @@ import { SharedService } from '../../services/shared.service';
 import {ActionCellRendererComponent} from '../action-cell-renderer/action-cell-renderer.component';
 
 @Component({
-  selector: 'app-ag-grid-table',
-  standalone: true,
-  imports: [CommonModule,AgGridModule, LoaderComponent],
-  templateUrl: './ag-grid-table.component.html',
-  styleUrls: ['./ag-grid-table.component.scss']
+    selector: 'app-ag-grid-table',
+    standalone:true,
+    imports: [CommonModule, AgGridModule, LoaderComponent],
+    templateUrl: './ag-grid-table.component.html',
+    styleUrls: ['./ag-grid-table.component.scss']
 })
 export class AgGridTableComponent {
   @Input() columnDefs: ColDef[] = [];

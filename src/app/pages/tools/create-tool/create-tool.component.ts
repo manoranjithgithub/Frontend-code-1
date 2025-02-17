@@ -14,12 +14,12 @@ import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 
 @Component({
-  selector: 'app-create-tool',
-  standalone: true,
-  imports: [ CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent,MarkdownModule,LoaderComponent],
-  templateUrl: './create-tool.component.html',
-  styleUrl: './create-tool.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-create-tool',
+    standalone:true,
+    imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent],
+    templateUrl: './create-tool.component.html',
+    styleUrl: './create-tool.component.scss',
+    providers: [DeploymentsService]
 })
 export class CreateToolComponent implements OnInit, OnDestroy {
 

@@ -24,15 +24,15 @@ interface DataFormGroup {
 type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 
 @Component({
-  selector: 'app-create-config',
-  standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
-    InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent,LoaderComponent],
-  templateUrl: './create-config.component.html',
-  styleUrl: './create-config.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-create-config',
+    standalone:true,
+    imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
+        InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
+        FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, ConfirmationModalComponent, LoaderComponent],
+    templateUrl: './create-config.component.html',
+    styleUrl: './create-config.component.scss',
+    providers: [DeploymentsService]
 })
 export class CreateConfigComponent implements OnInit,OnDestroy {
   form!: FormGroup;

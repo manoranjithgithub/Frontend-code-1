@@ -8,10 +8,10 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
 
 @Component({
     selector: 'app-register',
+    standalone:true,
     templateUrl: './register.component.html',
     styleUrls: ['./register.component.scss'],
-    standalone: true,
-    imports: [RouterLink, RouterOutlet,ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, NgStyle ,CommonModule ,ReactiveFormsModule, HttpClientModule]
+    imports: [RouterLink, RouterOutlet, ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, NgStyle, CommonModule, ReactiveFormsModule, HttpClientModule]
 })
 
 export class RegisterComponent implements OnInit{

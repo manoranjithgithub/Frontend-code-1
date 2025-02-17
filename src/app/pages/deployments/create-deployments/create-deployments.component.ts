@@ -21,12 +21,12 @@ interface DataFormGroup {
 
 type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 @Component({
-  selector: 'app-create-deployments',
-  standalone: true,
-  imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,FormsModule,LoaderComponent],
-  templateUrl: './create-deployments.component.html',
-  styleUrl: './create-deployments.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-create-deployments',
+    standalone:true,
+    imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule, FormsModule, LoaderComponent],
+    templateUrl: './create-deployments.component.html',
+    styleUrl: './create-deployments.component.scss',
+    providers: [DeploymentsService]
 })
 export class CreateDeploymentsComponent {
   editDeploymentForm!:FormGroup;

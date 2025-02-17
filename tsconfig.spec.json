@@ -5,7 +5,7 @@
     "outDir": "./out-tsc/spec",
     "types": [
       "jasmine",
-      "@angular/localize"
+      "@angular/localize",
     ],
     "paths": {
       "@docs-components/*": ["./src/components/*"]

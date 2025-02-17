@@ -8,12 +8,12 @@ import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 
 @Component({
-  selector: 'app-deployment-logs',
-  standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent,CommonModule,LoaderComponent],
-  providers: [DeploymentsService],
-  templateUrl: './deployment-logs.component.html',
-  styleUrl: './deployment-logs.component.scss'
+    selector: 'app-deployment-logs',
+    standalone:true,
+    imports: [CardGroupComponent, CardComponent, CardBodyComponent, CommonModule, LoaderComponent],
+    providers: [DeploymentsService],
+    templateUrl: './deployment-logs.component.html',
+    styleUrl: './deployment-logs.component.scss'
 })
 export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChecked {
 

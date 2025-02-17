@@ -16,15 +16,16 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { ToastrService } from 'ngx-toastr';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
 @Component({
-  selector: 'app-deployments',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent, AgGridModule,MatIconModule, LoaderComponent, FormsModule ],
-  templateUrl: './deployments.component.html',
-  styleUrls: ['./deployments.component.scss'],
-  providers: [DeploymentsService]
+    selector: 'app-deployments',
+    standalone:true,
+    imports: [
+        ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
+        AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule
+    ],
+    templateUrl: './deployments.component.html',
+    styleUrls: ['./deployments.component.scss'],
+    providers: [DeploymentsService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
 

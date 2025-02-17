@@ -17,16 +17,16 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { ConfirmationModalComponent } from '../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { SharedService } from '../../shared/services/shared.service';
 @Component({
-  selector: 'app-settings',
-  standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective,
-    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,
-    ResourceQuotaComponent, ServiceQuotaComponent, ObservabilityLoggingComponent, LoaderComponent, CommonModule, 
-    ConfirmationModalComponent],
-  providers: [ProjectsService],
-  templateUrl: './settings.component.html',
-  styleUrl: './settings.component.scss'
+    selector: 'app-settings',
+    standalone:true,
+    imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+        TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective,
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,
+        ResourceQuotaComponent, ServiceQuotaComponent, ObservabilityLoggingComponent, LoaderComponent, CommonModule,
+        ConfirmationModalComponent],
+    providers: [ProjectsService],
+    templateUrl: './settings.component.html',
+    styleUrl: './settings.component.scss'
 })
 export class SettingsComponent implements OnInit {
 

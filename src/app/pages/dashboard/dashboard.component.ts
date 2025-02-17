@@ -20,23 +20,23 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 Chart.register(...registerables);
 
 @Component({
-  templateUrl: 'dashboard.component.html',
-  styleUrls: ['dashboard.component.scss'],
-  standalone: true,
-  imports: [
-    CardComponent,
-    CardBodyComponent,
-    RowComponent,
-    ColComponent,
-    CardFooterComponent,
-    ProgressBarDirective,
-    ProgressComponent,
-    WidgetsBrandComponent,
-    CardHeaderComponent,
-    CommonModule,
-    LoaderComponent
-  ],
-  providers: [DeploymentsService]
+    templateUrl: 'dashboard.component.html',
+    styleUrls: ['dashboard.component.scss'],
+    standalone:true,
+    imports: [
+        CardComponent,
+        CardBodyComponent,
+        RowComponent,
+        ColComponent,
+        CardFooterComponent,
+        ProgressBarDirective,
+        ProgressComponent,
+        WidgetsBrandComponent,
+        CardHeaderComponent,
+        CommonModule,
+        LoaderComponent
+    ],
+    providers: [DeploymentsService]
 })
 export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private chart: Chart | undefined;

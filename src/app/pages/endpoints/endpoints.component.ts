@@ -15,17 +15,17 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
 import { DefaultHeaderComponent } from '../../shared/components/layout';
 
 @Component({
-  selector: 'app-endpoints',
-  standalone: true,
-  imports: [
-    CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
-    InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, CommonModule,AgGridTableComponent
-  ],
-  templateUrl: './endpoints.component.html',
-  styleUrls: ['./endpoints.component.scss'],
-  providers: [DeploymentsService]
+    selector: 'app-endpoints',
+    standalone:true,
+    imports: [
+        CommonModule, RouterLink, RouterOutlet,
+        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
+        InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
+        FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, CommonModule, AgGridTableComponent
+    ],
+    templateUrl: './endpoints.component.html',
+    styleUrls: ['./endpoints.component.scss'],
+    providers: [DeploymentsService]
 })
 export class EndpointsComponent implements OnInit, OnDestroy {
 

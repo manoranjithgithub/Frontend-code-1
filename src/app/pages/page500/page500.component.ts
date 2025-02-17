@@ -4,9 +4,9 @@ import { ContainerComponent, RowComponent, ColComponent, InputGroupComponent, In
 
 @Component({
     selector: 'app-page500',
+    standalone:true,
     templateUrl: './page500.component.html',
     styleUrls: ['./page500.component.scss'],
-    standalone: true,
     imports: [ContainerComponent, RowComponent, ColComponent, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective]
 })
 export class Page500Component {

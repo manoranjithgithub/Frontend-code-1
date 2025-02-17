@@ -15,13 +15,13 @@ import { SharedService } from '../../../shared/services/shared.service';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-setup-deployments',
-  standalone: true,
-  imports: [MatStepperModule,MatInputModule, MatFormFieldModule, ReactiveFormsModule,ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
-    FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, FormDirective, FormCheckComponent, CreateEndpointsComponent, NgFor, NgIf,CommonModule],
-  templateUrl: './setup-deployments.component.html',
-  styleUrl: './setup-deployments.component.scss'
+    selector: 'app-setup-deployments',
+    standalone:true,
+    imports: [MatStepperModule, MatInputModule, MatFormFieldModule, ReactiveFormsModule, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent, InputGroupTextDirective,
+        FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,
+        FormCheckLabelDirective, FormDirective, FormCheckComponent, CreateEndpointsComponent, NgFor, NgIf, CommonModule],
+    templateUrl: './setup-deployments.component.html',
+    styleUrl: './setup-deployments.component.scss'
 })
 export class SetupDeploymentsComponent {
   @ViewChild(CreateEndpointsComponent) childComponent!: CreateEndpointsComponent;

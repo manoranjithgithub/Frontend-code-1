@@ -11,11 +11,11 @@ import { HttpService } from '../../core/services/http-service.service';
 
 @Component({
     selector: 'app-login',
+    standalone:true,
     templateUrl: './login.component.html',
     styleUrls: ['./login.component.scss'],
-    standalone: true,
-    imports: [RouterLink, RouterOutlet,ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, NgStyle ,CommonModule ,ReactiveFormsModule, HttpClientModule ],
-    providers :[HttpService]
+    imports: [RouterLink, RouterOutlet, ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, NgStyle, CommonModule, ReactiveFormsModule, HttpClientModule],
+    providers: [HttpService]
 })
 export class LoginComponent implements OnInit {
 

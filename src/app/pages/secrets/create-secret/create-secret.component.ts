@@ -25,15 +25,15 @@ interface DataFormGroup {
 type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 
 @Component({
-  selector: 'app-create-secret',
-  standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
-    InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent,ConfirmationModalComponent,LoaderComponent],
-  templateUrl: './create-secret.component.html',
-  styleUrls: ['./create-secret.component.scss'],
-  providers: [DeploymentsService]
+    selector: 'app-create-secret',
+    standalone:true,
+    imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
+        InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
+        FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, ConfirmationModalComponent, LoaderComponent],
+    templateUrl: './create-secret.component.html',
+    styleUrls: ['./create-secret.component.scss'],
+    providers: [DeploymentsService]
 })
 export class CreateSecretComponent implements OnInit, OnDestroy {
   secretForm!: FormGroup;

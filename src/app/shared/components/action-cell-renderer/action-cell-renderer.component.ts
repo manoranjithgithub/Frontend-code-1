@@ -11,11 +11,11 @@ import { ModalComponent } from '../model/model.component';
 import { FormsModule, NgModel } from '@angular/forms';
 
 @Component({
-  selector: 'app-action-cell-renderer',
-  standalone: true,
-  imports: [CommonModule, ModalComponent, FormsModule],
-  templateUrl: './action-cell-renderer.component.html',
-  styleUrl: './action-cell-renderer.component.scss'
+    selector: 'app-action-cell-renderer',
+    imports: [CommonModule, ModalComponent, FormsModule],
+    standalone:true,
+    templateUrl: './action-cell-renderer.component.html',
+    styleUrl: './action-cell-renderer.component.scss'
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
 

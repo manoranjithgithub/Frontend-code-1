@@ -10,15 +10,15 @@ import {FormControl,FormGroup,FormBuilder} from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-service-quota',
-  standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,FormsModule
+    selector: 'app-service-quota',
+    standalone:true,
+    imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+        TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective,
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule, FormsModule
     ],
-  providers:[DeploymentsService],
-  templateUrl: './service-quota.component.html',
-  styleUrl: './service-quota.component.scss'
+    providers: [DeploymentsService],
+    templateUrl: './service-quota.component.html',
+    styleUrl: './service-quota.component.scss'
 })
 export class ServiceQuotaComponent implements OnInit,OnDestroy{
   serviceQuotaForm!:FormGroup;

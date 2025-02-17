@@ -4,9 +4,9 @@ import { ContainerComponent, RowComponent, ColComponent, InputGroupComponent, In
 
 @Component({
     selector: 'app-page404',
+    standalone:true,
     templateUrl: './page404.component.html',
     styleUrls: ['./page404.component.scss'],
-    standalone: true,
     imports: [ContainerComponent, RowComponent, ColComponent, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective]
 })
 export class Page404Component {

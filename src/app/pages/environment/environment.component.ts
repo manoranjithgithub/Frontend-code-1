@@ -7,12 +7,12 @@ import { SharedService } from '../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: 'app-environment',
-  standalone: true,
-  imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
-  providers: [DeploymentsService],
-  templateUrl: './environment.component.html',
-  styleUrl: './environment.component.scss'
+    selector: 'app-environment',
+    standalone:true,
+    imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
+    providers: [DeploymentsService],
+    templateUrl: './environment.component.html',
+    styleUrl: './environment.component.scss'
 })
 
 export class EnvironmentComponent implements OnInit {

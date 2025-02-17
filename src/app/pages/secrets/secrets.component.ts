@@ -13,14 +13,14 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { DefaultHeaderComponent } from '../../shared/components/layout';
 
 @Component({
-  selector: 'app-secrets',
-  standalone: true,
-  imports: [RouterLink, DefaultHeaderComponent,
-    ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
-    CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent, LoaderComponent],
-  templateUrl: './secrets.component.html',
-  styleUrl: './secrets.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-secrets',
+    standalone:true,
+    imports: [RouterLink, DefaultHeaderComponent,
+        ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
+        CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent, LoaderComponent],
+    templateUrl: './secrets.component.html',
+    styleUrl: './secrets.component.scss',
+    providers: [DeploymentsService]
 })
 export class SecretsComponent implements OnInit, OnDestroy {
   

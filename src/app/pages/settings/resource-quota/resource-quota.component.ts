@@ -9,15 +9,15 @@ import { SharedService } from '../../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-resource-quota',
-  standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,FormsModule,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,
+    selector: 'app-resource-quota',
+    standalone:true,
+    imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+        TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, FormsModule,
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,
     ],
-  providers:[DeploymentsService],
-  templateUrl: './resource-quota.component.html',
-  styleUrl: './resource-quota.component.scss'
+    providers: [DeploymentsService],
+    templateUrl: './resource-quota.component.html',
+    styleUrl: './resource-quota.component.scss'
 })
 
 

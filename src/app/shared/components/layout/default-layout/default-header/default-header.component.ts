@@ -30,16 +30,16 @@ import { ListItem } from '../../../../../core/models/list-item.model';
 import { AuthService } from '../../../../../core/services/auth.service';
 
 @Component({
-  selector: 'app-default-header',
-  templateUrl: './default-header.component.html',
-  styleUrls: ['./default-header.component.scss'],
-  standalone: true,
-  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
-    IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
-    RouterLinkActive, NgTemplateOutlet, ThemeDirective,
-    DropdownComponent, DropdownToggleDirective, TextColorDirective,
-    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective,DropdownDividerDirective, CommonModule],
-  providers: [DeploymentsService, ProjectsService]
+    selector: 'app-default-header',
+    templateUrl: './default-header.component.html',
+    styleUrls: ['./default-header.component.scss'],
+    standalone:true,
+    imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
+        IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
+        RouterLinkActive, NgTemplateOutlet, ThemeDirective,
+        DropdownComponent, DropdownToggleDirective, TextColorDirective,
+        DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule],
+    providers: [DeploymentsService, ProjectsService]
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 

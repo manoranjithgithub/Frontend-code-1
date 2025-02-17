@@ -4,11 +4,11 @@ import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstr
 import { ModalConfig } from './modal.config';
 
 @Component({
-  selector: 'app-modal',
-  standalone: true,
-  imports: [CommonModule],
-  templateUrl: './model.component.html',
-  styleUrls: ['./model.component.scss']
+    selector: 'app-modal',
+    imports: [CommonModule],
+    standalone:true,
+    templateUrl: './model.component.html',
+    styleUrls: ['./model.component.scss']
 })
 export class ModalComponent implements OnInit {
   @Input() public modalConfig!: ModalConfig;

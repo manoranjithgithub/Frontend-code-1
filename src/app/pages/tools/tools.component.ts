@@ -15,15 +15,15 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
 import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
 @Component({
-  selector: 'app-tools',
-  standalone: true,
-  imports: [AgGridModule, CardGroupComponent, CardComponent,
-    CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,ConfirmationModalComponent,
-     TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent,AgGridTableComponent
-  ],
-  providers: [DeploymentsService],
-  templateUrl: './tools.component.html',
-  styleUrl: './tools.component.scss'
+    selector: 'app-tools',
+    standalone:true,
+    imports: [AgGridModule, CardGroupComponent, CardComponent,
+        CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective, ConfirmationModalComponent,
+        TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent, AgGridTableComponent
+    ],
+    providers: [DeploymentsService],
+    templateUrl: './tools.component.html',
+    styleUrl: './tools.component.scss'
 })
 export class ToolsComponent implements OnInit, OnDestroy {
   isShowTable: boolean = true;

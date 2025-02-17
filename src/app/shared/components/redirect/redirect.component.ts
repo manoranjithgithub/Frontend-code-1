@@ -4,12 +4,12 @@ import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from '../../services/deployments.service';
 
 @Component({
-  selector: 'app-redirect',
-  standalone: true,
-  imports: [],
-  templateUrl: './redirect.component.html',
-  styleUrl: './redirect.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-redirect',
+    standalone:true,
+    imports: [],
+    templateUrl: './redirect.component.html',
+    styleUrl: './redirect.component.scss',
+    providers: [DeploymentsService]
 })
 export class RedirectComponent implements OnInit {
   authorizationCode: string = '';

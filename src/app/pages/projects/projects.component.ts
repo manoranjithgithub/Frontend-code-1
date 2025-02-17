@@ -7,12 +7,12 @@ import {ProjectsService} from './projects.service';
 import { SharedService } from '../../shared/services/shared.service';
 
 @Component({
-  selector: 'app-projects',
-  standalone: true,
-  imports: [ReactiveFormsModule,CommonModule],
-  providers : [ProjectsService],
-  templateUrl: './projects.component.html',
-  styleUrl: './projects.component.scss'
+    selector: 'app-projects',
+    standalone:true,
+    imports: [ReactiveFormsModule, CommonModule],
+    providers: [ProjectsService],
+    templateUrl: './projects.component.html',
+    styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent implements OnInit{
    

@@ -13,14 +13,14 @@ import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
 @Component({
-  selector: 'app-configurations',
-  standalone: true,
-  imports: [RouterLink, DefaultHeaderComponent,
-    ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
-    CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent],
-  templateUrl: './configurations.component.html',
-  styleUrl: './configurations.component.scss',
-  providers: [DeploymentsService]
+    selector: 'app-configurations',
+    standalone:true,
+    imports: [RouterLink, DefaultHeaderComponent,
+        ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
+        CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent],
+    templateUrl: './configurations.component.html',
+    styleUrl: './configurations.component.scss',
+    providers: [DeploymentsService]
 })
 export class ConfigurationsComponent implements OnInit {
 

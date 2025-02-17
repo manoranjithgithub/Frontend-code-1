@@ -11,15 +11,15 @@ import { ServiceObject } from '../../../core/models/list-item.model';
 import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-observability-logging',
-  standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,NgForOf,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,
+    selector: 'app-observability-logging',
+    standalone:true,
+    imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+        TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, NgForOf,
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,
     ],
-  providers:[DeploymentsService],
-  templateUrl: './observability-logging.component.html',
-  styleUrl: './observability-logging.component.scss'
+    providers: [DeploymentsService],
+    templateUrl: './observability-logging.component.html',
+    styleUrl: './observability-logging.component.scss'
 })
 export class ObservabilityLoggingComponent implements OnInit, OnDestroy {
   observabilityLoggingForm!:FormGroup;
