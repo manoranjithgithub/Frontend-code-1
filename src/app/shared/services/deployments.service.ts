@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
+import { throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../environments/environment';
@@ -92,7 +92,7 @@ export class DeploymentsService {
   }
 
   getDeploymentLogs(env: string, name: string, req: any) {
-    let params = new HttpParams()
+    const params = new HttpParams()
       .set('previous_logs', req);
     return this.http.get(`${this.apiUrl}/${env}/deployments/${name}/logs`, { params })
       .pipe(
@@ -307,7 +307,7 @@ export class DeploymentsService {
   }
 
   getCallback(auth_code : string) {
-    let params = new HttpParams()
+    const params = new HttpParams()
       .set('code', auth_code);
    return this.http.get(`${this.legacyUrl}/auth/github/callback`,{params})
    .pipe(

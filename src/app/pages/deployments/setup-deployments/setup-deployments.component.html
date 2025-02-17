@@ -1,7 +1,7 @@
 <div class="container">
      <c-card-group>
         <c-card>
-                <mat-vertical-stepper [linear]="true" #stepper="matVerticalStepper"  [ngClass]="tableTheme == 'dark' ? 'dark-theme' : 'light-theme'">
+                <mat-vertical-stepper [linear]="true" #stepper="matVerticalStepper"  [ngClass]="tableTheme === 'dark' ? 'dark-theme' : 'light-theme'">
                     <mat-step [stepControl]="firstFormGroup">
                         <form class="container section-border mt-2" [formGroup]="firstFormGroup">
                             <ng-template matStepLabel>Deployment Configuration</ng-template>

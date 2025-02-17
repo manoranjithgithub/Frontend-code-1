@@ -32,6 +32,7 @@ export class VolumesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.env = value.id;
+      console.log(';;')
       this.getVolumes();
     });
 

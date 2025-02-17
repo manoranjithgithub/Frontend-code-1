@@ -5,7 +5,7 @@
 </div>
 
 <ag-grid-angular style="width: auto; height: 400px;" 
-[ngClass]="tableTheme == 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" 
+[ngClass]="tableTheme === 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" 
 [rowData]="rowData"
     [columnDefs]="columnDefs" 
     [pagination]="true" 

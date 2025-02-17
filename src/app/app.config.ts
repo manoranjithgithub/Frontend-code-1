@@ -3,7 +3,6 @@ import { BrowserAnimationsModule, provideAnimations } from '@angular/platform-br
 import {
   provideRouter,
   withEnabledBlockingInitialNavigation,
-  withHashLocation,
   withInMemoryScrolling,
   withRouterConfig,
   withViewTransitions

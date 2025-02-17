@@ -1,4 +1,4 @@
-import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, computed,inject, Input, OnInit } from '@angular/core';
 import {
   AvatarComponent,
   ColorModeService,
@@ -18,7 +18,7 @@ import {
   TextColorDirective,
   ThemeDirective
 } from '@coreui/angular';
-import { CommonModule, NgTemplateOutlet,NgForOf, NgIf, NgStyle } from '@angular/common';
+import { CommonModule, NgTemplateOutlet} from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive, NavigationEnd, Router } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 
@@ -60,7 +60,11 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   listOfProjects:ListItem[] = [];
   selectedEnvironment: string = '';
   selectedProject:string = '';
-  routeName= localStorage.getItem('routeName') === "Login Page" || "Environment Page" ? 'Deployments' : localStorage.getItem('routeName');
+  routeName: any = 
+  localStorage.getItem('routeName') === "Login Page" || 
+  localStorage.getItem('routeName') === "Environment Page"
+    ? 'Deployments'
+    : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
     private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router,

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DeploymentsService } from '../../shared/services/deployments.service';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -22,7 +22,7 @@ import { DefaultHeaderComponent } from '../../shared/components/layout';
     styleUrl: './configurations.component.scss',
     providers: [DeploymentsService]
 })
-export class ConfigurationsComponent implements OnInit {
+export class ConfigurationsComponent implements OnInit, OnDestroy {
 
   tableData = [];
   private subscription: Subscription | undefined;

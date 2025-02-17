@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, NgModule, Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef,  Renderer2, ViewChild } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -114,6 +114,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
 
   restart(data: any) {
+    console.log(data)
     if (this.additionalParam === "deployment") {
       const req = this.params.data;
       this.http.restartDeployment(this.envId, this.params.data.name, req).subscribe((res: any) => {

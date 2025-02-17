@@ -64,7 +64,6 @@ export class CreateConfigComponent implements OnInit,OnDestroy {
    });
     if (this.formId) {
       this.http.getConfigByName(this.env, this.formId).subscribe((res: any) => {
-        console.log(res.data)
         this.populateForm(res.data);
         if (this.isView) {
           const dataArray = this.form.get('data') as FormArray;
@@ -127,7 +126,6 @@ export class CreateConfigComponent implements OnInit,OnDestroy {
         if (res.success) {
           this.toaster.success('Updated Successfully');
           this.router.navigate(['/configs'])
-          console.log(res);
         } else {
           this.toaster.error(res.message);
         }
@@ -137,7 +135,7 @@ export class CreateConfigComponent implements OnInit,OnDestroy {
         if (res.success) {
           this.toaster.success('Created Successfully');
           this.router.navigate(['/configs'])
-          console.log(res);
+
         } else {
           this.toaster.error(res.message);
         }

@@ -17,7 +17,7 @@ export class ModalComponent implements OnInit {
   private modalRef!: NgbModalRef;
 
   constructor(public modalService: NgbModal) { }
-
+// eslint-disable-next-line @angular-eslint/no-empty-lifecycle-method
   ngOnInit(): void {
 
   }

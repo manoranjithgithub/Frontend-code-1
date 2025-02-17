@@ -20,12 +20,12 @@ import { NgIf } from '@angular/common';
 import { DefaultFooterComponent } from './default-footer/default-footer.component';
 import { DefaultHeaderComponent } from './default-header/default-header.component';
 
-function isOverflown(element: HTMLElement) {
-  return (
-    element.scrollHeight > element.clientHeight ||
-    element.scrollWidth > element.clientWidth
-  );
-}
+// function isOverflown(element: HTMLElement) {
+//   return (
+//     element.scrollHeight > element.clientHeight ||
+//     element.scrollWidth > element.clientWidth
+//   );
+// }
 
 @Component({
     selector: 'app-dashboard',

@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, OnInit } from '@angular/core';
 import {MatStepperModule} from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -23,7 +23,7 @@ import { CommonModule } from '@angular/common';
     templateUrl: './setup-deployments.component.html',
     styleUrl: './setup-deployments.component.scss'
 })
-export class SetupDeploymentsComponent {
+export class SetupDeploymentsComponent implements OnInit {
   @ViewChild(CreateEndpointsComponent) childComponent!: CreateEndpointsComponent;
   
   firstFormGroup!: FormGroup;
