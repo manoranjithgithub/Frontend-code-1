@@ -1,0 +1,34 @@
+<div class="modal" *ngIf="isOpen">
+	<article class="modal-container" [ngClass]="tableTheme === 'dark' ? 'background-grey' : 'background-lightgrey'">
+		<header class="modal-container-header">
+			<h3 class="modal-container-title">
+         Create your Environment 
+			</h3>
+			<button type="button" class="btn-close" (click)="cancel()"></button>
+		</header>
+		<section class="modal-container-body rtf envmo" >
+          <form [formGroup]="environmentForm">
+		<div >
+			<div >
+				<label for="name">Environment Name</label>
+				<input type="text" id="name" name="name" formControlName="name" >
+			</div>
+			<div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched" class="text-danger">
+				This field is required.
+			  </div>
+			<div class="mt-4">
+				<label>Region</label>
+				<select formControlName="region" class="form-control mt-2">
+					<option value="" disabled selected> Select a region</option>
+					<option *ngFor="let region of regionOptions" [value]="region.value">{{region?.name}}</option>
+				</select>
+			</div>
+			<div *ngIf="environmentForm.get('region')?.invalid && environmentForm.get('region')?.touched" class="text-danger">
+				This field is required.
+			  </div>
+		</div>
+          </form>
+		</section>
+			<button class="btn btn-primary w-25 p-2 mx-auto envcreate" (click)="createEnvironment()" [disabled]="environmentForm.invalid"> Create </button>
+	</article>
+</div>

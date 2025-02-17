@@ -3,14 +3,14 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 
 import { IconSetService } from '@coreui/icons-angular';
-import { iconSubset } from './icons/icon-subset';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { iconSubset } from './core/icons/icon-subset';
+import { HttpClientModule } from '@angular/common/http';
 
 @Component({
-  selector: 'app-root',
-  template: '<router-outlet />',
-  standalone: true,
-  imports: [RouterOutlet,HttpClientModule]
+    selector: 'app-root',
+    standalone:true,
+    template: '<router-outlet />',
+    imports: [RouterOutlet, HttpClientModule]
 })
 export class AppComponent implements OnInit {
   title = 'NIMBUZ';
