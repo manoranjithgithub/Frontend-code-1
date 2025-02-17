@@ -7,17 +7,18 @@ import { SharedService } from '../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
-    selector: 'app-environment',
-    standalone:true,
-    imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
-    providers: [DeploymentsService],
-    templateUrl: './environment.component.html',
-    styleUrl: './environment.component.scss'
+  selector: 'app-environment',
+  standalone: true,
+  imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
+  providers: [DeploymentsService],
+  templateUrl: './environment.component.html',
+  styleUrl: './environment.component.scss'
 })
 
 export class EnvironmentComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
+  nameValidation : string  = "Name must contain alphabets & may contain hyphen. No special characters/numbers allowed.";
   regionOptions = [
     {
       name: 'ap-southeast-1(Singapore)',
@@ -41,7 +42,7 @@ export class EnvironmentComponent implements OnInit {
 
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
-      name: ['', Validators.required],
+      name: ['', [Validators.required,this.shared.isValidName()]],
       region: ['', Validators.required]
     })
   }

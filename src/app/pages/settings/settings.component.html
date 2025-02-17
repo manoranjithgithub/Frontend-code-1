@@ -61,7 +61,7 @@
               </div>
               <div *ngIf="activeTab === 'danger'">
                 <div class="section-border mt-4 text-danger small-text"><span ><i class="bi bi-exclamation-triangle-fill mx-2"></i></span>Deleting services from a project will permanently delete all data and deployments for that service in all environments.</div>
-                <div>
+                <div class="table-container">
                   <table border="1">
                     <thead>
                         <tr>
@@ -90,7 +90,31 @@
           <c-card-group>
           <c-card>
             <c-card-body>
-              
+              <div class="table-container">
+              <table border="1">
+                <thead>
+                  <tr><th>Environment name</th>
+                    <th>Actions</th>
+                  </tr>
+                  
+                </thead>
+                <tr *ngFor="let env of environments">
+                  <td>{{ env.name }}</td>
+                 <td style="width:1px">
+                  <div class="justify-content-center">
+                    <select id="moreOptions" (change)="onOptionSelected($event, env)"> 
+                      <option value="three-dots" style="display: none;" >⋮</option>
+                      <option value="edit">Edit</option>
+                      <option value="delete">Delete</option>
+                    </select>
+                  </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+            <div class="mt-4 d-flex justify-content-left">
+              <button type="submit" class="btn btn-primary mx-2" [routerLink]="['/environment']">+ New Environment</button>
+            </div>
             </c-card-body>
           </c-card>
           </c-card-group>
@@ -132,3 +156,29 @@
     <app-loader></app-loader>
   </div>
 </div>
+
+<app-modal #editEnvironmentsModel [modalConfig]="editEnvironmentsModelConfig">
+  
+  <div class="container">
+    <form [formGroup]="environmentForm">
+    <div class="mt-2">
+      <label for="environmentName">Environment Name
+        <span class="cursor"  title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+        </span>
+      </label>
+    </div>
+    <div class="mt-2">
+      <input class="form-control" type="text" formControlName="envName">
+    </div>
+    <div *ngIf="environmentForm.get('envName')?.hasError('invalidName') && environmentForm.get('envName')?.touched"
+    class="text-danger right-text">
+   Environment name is invalid
+  </div>
+    <div class="mt-4 text-right">
+      <button type="submit" class="btn btn-primary mx-2 px-3 py-1" (click)="updateEnvironment()" [disabled]="environmentForm.invalid" id="updateButton">Update</button>
+      <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
+    </div>
+  </form>
+    </div>
+  
+</app-modal>
