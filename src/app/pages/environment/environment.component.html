@@ -10,11 +10,15 @@
           <form [formGroup]="environmentForm">
 		<div >
 			<div >
-				<label for="name">Environment Name</label>
+				<label for="name">Environment Name
+					<span class="cursor"  title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+					</span>
+				</label>
 				<input type="text" id="name" name="name" formControlName="name" >
 			</div>
-			<div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched" class="text-danger">
-				This field is required.
+			  <div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched" class="text-danger">
+				<small *ngIf="environmentForm.get('name')?.hasError('required')">This field is required.</small>
+				<small *ngIf="environmentForm.get('name')?.hasError('invalidName')">Environment name is invalid</small>
 			  </div>
 			<div class="mt-4">
 				<label>Region</label>
@@ -23,9 +27,9 @@
 					<option *ngFor="let region of regionOptions" [value]="region.value">{{region?.name}}</option>
 				</select>
 			</div>
-			<div *ngIf="environmentForm.get('region')?.invalid && environmentForm.get('region')?.touched" class="text-danger">
+			<small *ngIf="environmentForm.get('region')?.invalid && environmentForm.get('region')?.touched" class="text-danger">
 				This field is required.
-			  </div>
+			</small>
 		</div>
           </form>
 		</section>
