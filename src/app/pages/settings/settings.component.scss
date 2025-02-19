@@ -68,7 +68,7 @@
 
    .center-text {
      text-align: center;
-     text-indent: -100px;
+     text-indent: 50px;
    }
 
    select {
@@ -87,4 +87,8 @@
      background-color: white;
      color: #333;
      text-align: center;
+   }
+
+   .left-align{
+    margin-left:20px;
    }
