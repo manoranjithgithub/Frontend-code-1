@@ -3,12 +3,13 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProjectsService {
-  private apiUrl = 'https://api.dev.nimbuz.cloud/project-management/v1/projects';
+  private apiUrl = environment.projectsApiUrl;
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
