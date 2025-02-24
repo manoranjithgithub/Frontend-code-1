@@ -13,6 +13,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 80",
+    "local": "ng serve --configuration=local",
     "build": "ng build",
     "build-dev": "ng build",
     "build-prod": "ng build -c production",
