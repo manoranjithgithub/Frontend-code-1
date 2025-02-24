@@ -1,4 +1,5 @@
-/// <reference types="@angular/localize" />
+//  <reference types="@angular/localize" />
+import '@angular/localize/init';
 
 import { bootstrapApplication } from '@angular/platform-browser';
 
