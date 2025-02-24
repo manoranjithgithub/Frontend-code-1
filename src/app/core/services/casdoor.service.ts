@@ -1,21 +1,17 @@
 import { Injectable } from '@angular/core';
 import Casdoor from 'casdoor-js-sdk';
 import { Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CasdoorService {
   private casdoor: Casdoor;
+  private config = environment.casdoorConfig;
 
   constructor() {
-    this.casdoor = new Casdoor({
-      serverUrl: 'https://casdoor.dev.nimbuz.cloud',
-      clientId: '86de869cdf28f17b0e71',
-      appName: 'nimbuz-local',
-      organizationName: 'built-in',
-      redirectPath: '/'
-    });
+    this.casdoor = new Casdoor(this.config);
 
   }
 
