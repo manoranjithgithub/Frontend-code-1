@@ -16,6 +16,7 @@ import { SharedService } from '../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
+import { CasdoorService } from '../../core/services/casdoor.service';
 
 Chart.register(...registerables);
 
@@ -85,7 +86,9 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     };
   }
 
-  constructor(private http: DeploymentsService, private sharedService: SharedService) {
+  constructor(private http: DeploymentsService, private sharedService: SharedService,
+    private casdoorService: CasdoorService
+  ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
       const parsedValue = JSON.parse(storedValue);
@@ -94,6 +97,18 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit(): void {
+    if (window.location.href.indexOf('code') !== -1) {
+      if (!sessionStorage.getItem('token')) {
+        this.casdoorService.geAccesssToken().then((res: any) => {
+          sessionStorage.setItem('token', res.token);
+          // this.setTokenReceived(true);
+
+          // this.getInfo().then((res) => this.setInfo(res));
+        });
+      }
+    }else{
+      window.location.href = this.casdoorService.getLoginUrl();
+    }
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.selectedEnv = value.id;
       this.fetchCounts(value.id);

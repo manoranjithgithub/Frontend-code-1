@@ -1,28 +1,28 @@
-// auth.guard.ts
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
-import { AuthService } from './auth.service'; 
+import { tap } from 'rxjs/operators';
+import { AuthService } from './auth.service';
+import { CasdoorService } from './casdoor.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthGuard implements CanActivate {
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private casdoorService: CasdoorService
+  ) {}
 
   canActivate(): Observable<boolean> {
     return this.authService.isAuthenticated().pipe(
-      map(isAuth => {
+      tap(isAuth => {
+        console.log('AuthGuard Check:', isAuth);
         if (!isAuth) {
-          this.router.navigate(['/login']);
-          return false;
+          console.log('User not authenticated, redirecting to login...');
+          window.location.href = this.casdoorService.getLoginUrl();
         }
-        return true;
-      }),
-      catchError(() => {
-        this.router.navigate(['/login']); 
-        return of(false);
       })
     );
   }

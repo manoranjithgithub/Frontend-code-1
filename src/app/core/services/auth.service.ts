@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import * as jwt_decode from 'jwt-decode';
+import { CasdoorService } from './casdoor.service';
 
 
 interface JwtPayload {
@@ -12,17 +13,17 @@ interface JwtPayload {
   providedIn: 'root'
 })
 export class AuthService {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private casdoorService: CasdoorService) {}
 
   isAuthenticated(): Observable<boolean> {
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem('token');
     return of(!!token);
   }
 
   logout() {
-    localStorage.removeItem('accessToken');
+    localStorage.removeItem('token');
     localStorage.clear()
-    this.router.navigate(['/login']);
+    window.location.href = this.casdoorService.getLoginUrl();
   }
 
   private base64UrlDecode(base64Url: string): string {
