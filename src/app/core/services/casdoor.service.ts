@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import Casdoor from 'casdoor-js-sdk';
 import { Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +19,7 @@ export class CasdoorService {
     return this.casdoor.getSigninUrl();
   }
   geAccesssToken() {
-    return this.casdoor.signin('http://localhost:80/user-management/v1');
+    return this.casdoor.signin('https://api.dev.nimbuz.cloud/user-management/v1');
   }
 
   async handleCallback(code: string) {

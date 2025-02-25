@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { CasdoorService } from '../../core/services/casdoor.service';
+import { ActivatedRoute } from '@angular/router';
 
 Chart.register(...registerables);
 
@@ -87,7 +88,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   constructor(private http: DeploymentsService, private sharedService: SharedService,
-    private casdoorService: CasdoorService
+    private casdoorService: CasdoorService, private route: ActivatedRoute
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
