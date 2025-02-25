@@ -19,7 +19,7 @@ export class CasdoorService {
     return this.casdoor.getSigninUrl();
   }
   geAccesssToken() {
-    return this.casdoor.signin('http://localhost:80/user-management/v1');
+    return this.casdoor.signin('https://api.dev.nimbuz.cloud/user-management/v1');
   }
 
   async handleCallback(code: string) {
