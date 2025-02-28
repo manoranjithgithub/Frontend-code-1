@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 export class DeploymentsService {
   private apiUrl = environment.apiUrl;
   private legacyUrl = environment.legacyUrl;
+  private loginUrl = 'http://localhost:80';
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -21,18 +22,18 @@ export class DeploymentsService {
       );
   }
 
-  getEnvironmentById(env : string){
-    return this.http.get(`${this.apiUrl}/${env}`)  
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+  getEnvironmentById(env: string) {
+    return this.http.get(`${this.apiUrl}/${env}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
-  integrateWithGitHub(){
-    return this.http.get(`${this.legacyUrl}/auth/github`)  
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+  integrateWithGitHub() {
+    return this.http.get(`${this.legacyUrl}/auth/github`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   createEnvironment(req: any) {
@@ -49,46 +50,46 @@ export class DeploymentsService {
       );
   }
 
-  getDeploymentById(env: string, name: string){
+  getDeploymentById(env: string, name: string) {
     return this.http.get(`${this.apiUrl}/${env}/deployments/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  updateDeployment(env: string, name: string, req: any){
+  updateDeployment(env: string, name: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/deployments/${name}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  updateResources(env: string, name: string, req: any){
+  updateResources(env: string, name: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/deployments/${name}/resources`, req)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
-  updateEnvironmentVariables(env: string, name: string, req: any){
+  updateEnvironmentVariables(env: string, name: string, req: any) {
     return this.http.put(`${this.apiUrl}/${env}/deployments/${name}/secret&config`, req)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
-  restartDeployment(env:string, name:string, req:any){
-    return this.http.post(`${this.apiUrl}/${env}/deployments/${name}/rollout`,req)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+  restartDeployment(env: string, name: string, req: any) {
+    return this.http.post(`${this.apiUrl}/${env}/deployments/${name}/rollout`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
-  deleteDeployments(env:string, name: string){
+  deleteDeployments(env: string, name: string) {
     return this.http.delete(`${this.apiUrl}/${env}/deployments/${name}`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   getDeploymentLogs(env: string, name: string, req: any) {
@@ -132,11 +133,11 @@ export class DeploymentsService {
       );
   }
 
-  deleteEndPoints(env:string, name: string){
+  deleteEndPoints(env: string, name: string) {
     return this.http.delete(`${this.apiUrl}/${env}/endpoints/${name}`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   createSecret(env: string, req: any) {
@@ -176,13 +177,13 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-  
- deleteSecret(env: string, name: string){
-  return this.http.delete(`${this.apiUrl}/${env}/secrets/${name}`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
-}
+
+  deleteSecret(env: string, name: string) {
+    return this.http.delete(`${this.apiUrl}/${env}/secrets/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   getConfigList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/configs`)
@@ -196,7 +197,7 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       )
   }
-  deleteConfigs(env: string, name: string){
+  deleteConfigs(env: string, name: string) {
     return this.http.delete(`${this.apiUrl}/${env}/configs/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
@@ -251,7 +252,7 @@ export class DeploymentsService {
       );
   }
 
-  deleteTools(env: string, name: string){
+  deleteTools(env: string, name: string) {
     return this.http.delete(`${this.apiUrl}/${env}/tools/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
@@ -271,64 +272,64 @@ export class DeploymentsService {
       );
   }
 
-  getResourceQuota(env: string,){
+  getResourceQuota(env: string,) {
     return this.http.get(`${this.apiUrl}/${env}/quota/resources`)
       .pipe(
         catchError(this.handleError)
       );
   }
 
-  getServiceQuota(env: string,){
+  getServiceQuota(env: string,) {
     return this.http.get(`${this.apiUrl}/${env}/objectcount`)
       .pipe(
         catchError(this.handleError)
       );
   }
 
-  getVolumeByName(env:string, name:string){
+  getVolumeByName(env: string, name: string) {
     return this.http.get(`${this.apiUrl}/${env}/volume/${name}`)
-    .pipe(
-      catchError(this.handleError)
-    );
+      .pipe(
+        catchError(this.handleError)
+      );
   }
 
-  getVolumesList(env: string){
+  getVolumesList(env: string) {
     return this.http.get(`${this.apiUrl}/${env}/volume`)
       .pipe(
         catchError(this.handleError)
       );
   }
 
-  deleteVolumes(env: string, name: string){
+  deleteVolumes(env: string, name: string) {
     return this.http.delete(`${this.apiUrl}/${env}/volume/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getCallback(auth_code : string) {
+  getCallback(auth_code: string) {
     const params = new HttpParams()
       .set('code', auth_code);
-   return this.http.get(`${this.legacyUrl}/auth/github/callback`,{params})
-   .pipe(
-     catchError(this.handleError.bind(this))
-   );
- }
+    return this.http.get(`${this.legacyUrl}/auth/github/callback`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
- getUserProfile() {
- return this.http.get(`${this.legacyUrl}/auth/github/userprofile`)
- .pipe(
-   catchError(this.handleError.bind(this))
- );
-}
+  getUserProfile() {
+    return this.http.get(`${this.legacyUrl}/auth/github/userprofile`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
- getUserRepos() {
-   return this.http.get(`${this.legacyUrl}/auth/github/repos`)
-   .pipe(
-     catchError(this.handleError.bind(this))
-   );
- }
-
+  getUserRepos() {
+    return this.http.get(`${this.legacyUrl}/auth/github/repos`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
