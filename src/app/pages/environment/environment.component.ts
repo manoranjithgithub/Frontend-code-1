@@ -18,7 +18,7 @@ import { ToastrService } from 'ngx-toastr';
 export class EnvironmentComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
-  nameValidation : string  = "Name must contain alphabets & may contain hyphen. No special characters/numbers allowed.";
+  nameValidation : string  = "Name must be alphanumberic & may contain hyphen. No special characters allowed.";
   regionOptions = [
     {
       name: 'ap-southeast-1(Singapore)',
