@@ -66,6 +66,11 @@ export class ProjectsService {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
       this.toastr.error(error.error?.error)
+    }
+    else if (error.status === 500 && error.error && error.error?.error.details) {
+      const errorMessage = error.error?.error.details;
+      console.error('Internal Server Error 500:', errorMessage);
+      return throwError(() => new Error(errorMessage));
     } else {
       const errorMessage = error.error?.error || 'Please try again later';
       this.toastr.error(errorMessage, 'Error');
