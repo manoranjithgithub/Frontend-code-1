@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import Casdoor from 'casdoor-js-sdk';
-import { Observable } from 'rxjs';
+import { catchError, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { HttpService } from './http-service.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -9,8 +11,9 @@ import { environment } from '../../../environments/environment';
 export class CasdoorService {
   private casdoor: Casdoor;
   private config = environment.casdoorConfig;
+  private loginUrl = 'https://api.dev.nimbuz.cloud';
 
-  constructor() {
+  constructor(private http: HttpService) {
     this.casdoor = new Casdoor(this.config);
 
   }
@@ -18,8 +21,13 @@ export class CasdoorService {
   getLoginUrl(): string {
     return this.casdoor.getSigninUrl();
   }
-  geAccesssToken() {
-    return this.casdoor.signin('https://api.dev.nimbuz.cloud/user-management/v1/users');
+  // geAccesssToken(code: number) {
+  //   return this.http.post(code);
+  // }
+  getCasdoorToken(code: any) {
+    return this.http.get(`${this.loginUrl}/user-management/v1/users/api/signin?code=${code}`).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   async handleCallback(code: string) {
@@ -35,5 +43,19 @@ export class CasdoorService {
 
   logout() {
     localStorage.removeItem('casdoor_token');
+  }
+  private handleError(error: HttpErrorResponse) {
+    if (error.error instanceof ErrorEvent) {
+      console.error('An error occurred:', error.error.message);
+      // this.toastr.error(error.error?.error)
+    } else {
+      // console.error(
+      //   `Backend returned code ${error.status}, ` +
+      //   `body was: ${JSON.stringify(error.error)}`);
+      const errorMessage = error.error?.error || 'Please try again later';
+      // this.toastr.error(errorMessage, 'Error');
+    }
+
+    return throwError('Something bad happened; please try again later.');
   }
 }

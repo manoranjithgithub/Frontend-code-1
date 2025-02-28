@@ -22,23 +22,23 @@ import { ActivatedRoute } from '@angular/router';
 Chart.register(...registerables);
 
 @Component({
-    templateUrl: 'dashboard.component.html',
-    styleUrls: ['dashboard.component.scss'],
-    standalone:true,
-    imports: [
-        CardComponent,
-        CardBodyComponent,
-        RowComponent,
-        ColComponent,
-        CardFooterComponent,
-        ProgressBarDirective,
-        ProgressComponent,
-        WidgetsBrandComponent,
-        CardHeaderComponent,
-        CommonModule,
-        LoaderComponent
-    ],
-    providers: [DeploymentsService]
+  templateUrl: 'dashboard.component.html',
+  styleUrls: ['dashboard.component.scss'],
+  standalone: true,
+  imports: [
+    CardComponent,
+    CardBodyComponent,
+    RowComponent,
+    ColComponent,
+    CardFooterComponent,
+    ProgressBarDirective,
+    ProgressComponent,
+    WidgetsBrandComponent,
+    CardHeaderComponent,
+    CommonModule,
+    LoaderComponent
+  ],
+  providers: [DeploymentsService]
 })
 export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private chart: Chart | undefined;
@@ -99,16 +99,26 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit(): void {
     if (window.location.href.indexOf('code') !== -1) {
-      if (!sessionStorage.getItem('token')) {
-        this.casdoorService.geAccesssToken().then((res: any) => {
-          sessionStorage.setItem('token', res.token);
-          // this.setTokenReceived(true);
+      this.route.queryParams.subscribe(code => {
+        if (!sessionStorage.getItem('token') || sessionStorage.getItem('token') == undefined) {
+          this.casdoorService.getCasdoorToken(code?.['code']).subscribe((res: any) => {
+            if (res.status == 'success') {
+              sessionStorage.setItem('token', res.data);
+            }
+            // this.setTokenReceived(true);
 
-          // this.getInfo().then((res) => this.setInfo(res));
-        });
+            // this.getInfo().then((res) => this.setInfo(res));
+          });
+        }
+      })
+
+    } else {
+      if (sessionStorage.getItem('token') || sessionStorage.getItem('token') != undefined) {
+        // this.getInfo().then((res) => this.setInfo(res));
+      } else {
+        window.location.href = this.casdoorService.getLoginUrl();
       }
-    }else{
-      window.location.href = this.casdoorService.getLoginUrl();
+
     }
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.selectedEnv = value.id;
@@ -170,7 +180,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
     });
     const labels = sortedResponse.map(this.formatLabel.bind(this));
-    
+
     const memoryCosts = sortedResponse.map(item => parseFloat(item.memory_cost));
     const storageCosts = sortedResponse.map(item => parseFloat(item.storage_cost));
     const totalCost = sortedResponse.map(item => parseFloat(item.total_cost));

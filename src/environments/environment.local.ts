@@ -2,8 +2,8 @@ export const environment = {
     production: false,
     casdoorConfig: {
         serverUrl: 'https://casdoor.dev.nimbuz.cloud',
-        clientId: '86de869cdf28f17b0e71',
-        appName: 'nimbuz-local',
+        clientId: 'b8e9bfbcf2002d7cf6b2',
+        appName: 'Nimbuz-dev',
         organizationName: 'built-in',
         redirectPath: '/'
     },
