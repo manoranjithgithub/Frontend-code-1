@@ -1,52 +1,48 @@
-<c-card class="mb-4">
-      <c-card-header>
-        <strong>Account Information</strong>
-      </c-card-header>
-          <c-card-body>
-              <form cForm>
-                <div class="mb-3">
-                  <label cLabel for="exampleFormControlInput1">Name</label>
-                  <input cFormControl
-                        id="exampleFormControlInput1"
-                        placeholder="Name"
-                        type="Name"
-                  />
-                </div>
-                
-                <div class="mb-3">
-                  <label cLabel for="exampleFormControlInput1">Email</label>
-                  <input cFormControl
-                        id="exampleFormControlInput1"
-                        placeholder="Email"
-                        type="email"
-                  />
-                </div>
-
-                <div class="mb-3">
-                  <label cLabel for="exampleFormControlInput1">Username</label>
-                  <input cFormControl
-                        id="exampleFormControlInput1"
-                        placeholder="Username"
-                        type="Username"
-                  />
-                </div>
-
-                <div class="mb-3">
-                  <label cLabel for="exampleFormControlInput1">Avatar URL</label>
-                  <input cFormControl
-                        id="exampleFormControlInput1"
-                        placeholder="Avatar URL"
-                        type="Avatar URL"
-                  />
-                </div>
-              </form>
-          </c-card-body>
-
-          <div class="col-auto">
-            <button cButton class="mb-3 " type="submit">
-              Update Info
-            </button>
-          </div>
-</c-card>
- 
-
+<div class="container mt-2">
+  <c-row>
+    <c-col xs="12">
+      <c-card class="mb-2">
+        <c-card-body>  
+           <form #customStylesForm="ngForm"
+                  (ngSubmit)="onSubmit()"
+                  [validated]="customStylesValidated"
+                  cForm
+                  class="row g-3 needs-validation"
+            >
+                <strong>Account Information</strong>
+                  <c-col md="6">
+                    <label cLabel for="validationCustom01">Name</label>
+                    <input cFormControl id="validationCustom01" required type="text" value="" />
+                    <c-form-feedback [valid]="true">Looks good!</c-form-feedback>
+                    <c-form-feedback [valid]="false">Please provide a valid name.</c-form-feedback>
+                  </c-col>
+                  <c-col md="6">
+                    <label cLabel for="validationCustom02">Email</label>
+                    <input cFormControl id="validationCustom02" required type="text" value="" />
+                    <c-form-feedback [valid]="true">Looks good!</c-form-feedback>
+                    <c-form-feedback [valid]="false">Please provide a valid email.</c-form-feedback>
+                  </c-col>
+                  <c-col md="6">
+                    <label cLabel for="validationCustom01">Username</label>
+                    <input cFormControl id="validationCustom01" required type="text" value="" />
+                    <c-form-feedback [valid]="true">Looks good!</c-form-feedback>
+                    <c-form-feedback [valid]="false">Please provide a valid username.</c-form-feedback>
+                  </c-col>
+                  <c-col md="6">
+                    <label cLabel for="validationCustom02">Avatar URL</label>
+                    <input cFormControl id="validationCustom02" required type="text" value="" />
+                    <c-form-feedback [valid]="true">Looks good!</c-form-feedback>
+                    <c-form-feedback [valid]="false">Please provide a valid avatar url.</c-form-feedback>
+                  </c-col>
+      
+                  <c-col xs="12">
+                    <button cButton class="me-1" color="primary" type="submit">
+                      update Info
+                    </button>
+                  </c-col>
+            </form>
+        </c-card-body>
+      </c-card>
+    </c-col>
+  </c-row>
+  </div>
