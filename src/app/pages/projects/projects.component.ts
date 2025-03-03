@@ -18,7 +18,7 @@ export class ProjectsComponent implements OnInit{
    
     projectForm !: FormGroup;
     isConfigure:boolean = false;
-    nameValidation:string = "Name must contain alphabets & may contain hyphen.No special characters/numbers allowed.";
+    nameValidation:string = "Name must be alphanumeric & may contain hyphen.No special characters allowed.";
     tableTheme = 'ag-theme-alpine';
 
     regionOptions = [
@@ -71,7 +71,6 @@ export class ProjectsComponent implements OnInit{
   }
 
   createProject(){
-    //Validate duplicate project name and env name
     if(this.projectForm.value.region == ""){
       this.projectForm.value.region = 'ap-south-1';
     }
@@ -81,7 +80,6 @@ export class ProjectsComponent implements OnInit{
     if(this.projectForm.value.environmentName == ""){
       this.projectForm.value.environmentName = 'default';
     }
-    console.log(this.projectForm.value);
     const req={
       name:this.projectForm.value.projectName,
       description:this.projectForm.value.projectDesc,
@@ -89,11 +87,14 @@ export class ProjectsComponent implements OnInit{
       region:this.projectForm.value.region
     }
     this.project.createProject(req).subscribe((res: any) => {
-      if (res.success) {
-        //success
-        this.toastr.success("Project created successfully");
+      if (res.status == 'success') {
+        this.toastr.success(res.message);
       }
+      this.route.navigate(['/deployment']);
+    },
+    error => {
+      this.toastr.error(error);
     });
-    this.route.navigate(['/deployment']);
+  
   }
 }

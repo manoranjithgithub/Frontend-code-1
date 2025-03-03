@@ -32,7 +32,7 @@ import { FormsModule } from '@angular/forms';
 export class SettingsComponent implements OnInit {
 
   activeTab : string = 'general';
-  nameValidation : string  = "Name must contain alphabets & may contain hyphen. No special characters/numbers allowed.";
+  nameValidation : string  = "Name must be alphanumeric & may contain hyphen. No special characters allowed.";
   generalProjectForm !: FormGroup;
   environmentForm !: FormGroup;
   environments:any ;

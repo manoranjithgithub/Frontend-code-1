@@ -4,13 +4,13 @@ export const environment = {
   casdoorConfig: {
     serverUrl: 'https://casdoor.dev.nimbuz.cloud',
     clientId: 'b8e9bfbcf2002d7cf6b2',
-    appName: 'nimbuz-dev',
-    organizationName: 'built-in',
+    appName: 'Nimbuz-dev',
+    organizationName: 'Nimbuz-dev',
     redirectPath: '/'
 },
 
   apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
-  loginUrl: 'https://api.dev.nimbuz.cloud/core/login',
+  loginUrl: 'https://api.dev.nimbuz.cloud',
   projectsApiUrl: 'https://api.dev.nimbuz.cloud/project-management/v1/projects'
 };
