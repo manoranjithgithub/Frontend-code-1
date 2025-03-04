@@ -20,4 +20,35 @@ describe('AccountSettingsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should initialize form with empty values', () => {
+    expect(component.accountForm.value).toEqual({
+      name: '',
+      email: '',
+      username: '',
+      avatar: ''
+    });
+  });
+
+  it('should mark form as invalid if required fields are empty', () => {
+    component.onSubmit();
+    expect(component.accountForm.invalid).toBeTrue();
+  });
+
+  it('should mark form as valid if all required fields are filled', () => {
+    component.accountForm.setValue({
+      name: 'Test Name',
+      email: 'test@example.com',
+      username: 'testuser',
+      avatar: 'avatar.png'
+    });
+    expect(component.accountForm.valid).toBeTrue();
+  });
+
+  it('should check if a form control is invalid', () => {
+    const controlName = 'email';
+    component.accountForm.controls[controlName].markAsTouched();
+    expect(component.isInvalid(controlName)).toBeTrue();
+  });
+
 });
