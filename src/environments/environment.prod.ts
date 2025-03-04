@@ -3,5 +3,13 @@ export const environment = {
   apiUrl: 'https://api.prod.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.prod.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.prod.nimbuz.cloud/core/login',
-  projectsApiUrl: 'https://api.prod.nimbuz.cloud/project-management/v1/projects'
+  projectsApiUrl: 'https://api.prod.nimbuz.cloud/project-management/v1/projects',
+
+  gitlab: {
+    clientId: '66d8ed03ba256e0c95fb4c2384f5be16737636ca54c78446d427b3bd985bf884',
+    redirectUri: 'http://localhost:4200/dashboard',
+    authUrl: 'https://gitlab.com/oauth/authorize',
+    tokenUrl: 'https://gitlab.com/oauth/token',
+  },
+  
 };

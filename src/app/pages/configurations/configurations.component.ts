@@ -29,7 +29,7 @@ export class ConfigurationsComponent implements OnInit, OnDestroy {
 
   constructor(private http: DeploymentsService, private router: Router, private sharedService: SharedService) {
     const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
+    if (storedValue && storedValue !== "undefined") {
       this.getAvailableConfigs(JSON.parse(storedValue));
     }
   }

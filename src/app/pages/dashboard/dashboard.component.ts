@@ -91,35 +91,14 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     private casdoorService: CasdoorService, private route: ActivatedRoute
   ) {
     const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
+    if (storedValue && storedValue !== "undefined") {
       const parsedValue = JSON.parse(storedValue);
       this.fetchCounts(parsedValue.id);
     }
   }
 
   ngOnInit(): void {
-    if (window.location.href.indexOf('code') !== -1) {
-      this.route.queryParams.subscribe(code => {
-        if (!sessionStorage.getItem('token') || sessionStorage.getItem('token') == undefined) {
-          this.casdoorService.getCasdoorToken(code?.['code']).subscribe((res: any) => {
-            if (res.status == 'success') {
-              sessionStorage.setItem('token', res.data);
-            }
-            // this.setTokenReceived(true);
 
-            // this.getInfo().then((res) => this.setInfo(res));
-          });
-        }
-      })
-
-    } else {
-      if (sessionStorage.getItem('token') || sessionStorage.getItem('token') != undefined) {
-        // this.getInfo().then((res) => this.setInfo(res));
-      } else {
-        window.location.href = this.casdoorService.getLoginUrl();
-      }
-
-    }
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.selectedEnv = value.id;
       this.fetchCounts(value.id);

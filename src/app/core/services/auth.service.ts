@@ -16,13 +16,13 @@ export class AuthService {
   constructor(private router: Router, private casdoorService: CasdoorService) {}
 
   isAuthenticated(): Observable<boolean> {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     return of(!!token);
   }
 
   logout() {
-    localStorage.removeItem('token');
-    localStorage.clear()
+    sessionStorage.removeItem('token');
+    sessionStorage.clear()
     window.location.href = this.casdoorService.getLoginUrl();
   }
 

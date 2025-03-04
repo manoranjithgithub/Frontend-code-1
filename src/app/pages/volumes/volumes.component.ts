@@ -12,7 +12,7 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
 
 @Component({
   selector: 'app-volumes',
-  standalone:true,
+  standalone: true,
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective,
     FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, AgGridTableComponent],
@@ -25,14 +25,17 @@ export class VolumesComponent implements OnInit, OnDestroy {
   rowData = [];
   subscription: Subscription = new Subscription();
   constructor(private http: DeploymentsService, private sharedService: SharedService) {
-    this.env = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
-    this.getVolumes();
+    const  storedValue = this.sharedService.getCookie('environment');
+    if (storedValue && storedValue !== "undefined") {
+      this.env = JSON.parse(storedValue).id;
+      this.getVolumes();
+    }
+
   }
 
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
       this.env = value.id;
-      console.log(';;')
       this.getVolumes();
     });
 
