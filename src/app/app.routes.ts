@@ -77,8 +77,8 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/volumes/routes').then((m)=>m.routes)
       },
       {
-        path:'account-settings',
-        loadChildren: () => import('./pages/account-settings/routes').then((m)=>m.routes)
+        path:'account',
+        loadChildren: () => import('./pages/account/routes').then((m)=>m.routes)
       }
 
     ]
