@@ -44,7 +44,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   ) {
     //this.tableTheme = this.sharedService.getCookie('theme')
     const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
+    if (storedValue && storedValue !== "undefined") {
       this.getAvailableTools(JSON.parse(storedValue).id);
     }
   }

@@ -15,23 +15,24 @@ import { ActionCellRendererComponent } from '../../shared/components/action-cell
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { ToastrService } from 'ngx-toastr';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
+import { environment } from '../../../environments/environment';
 @Component({
-    selector: 'app-deployments',
-    standalone:true,
-    imports: [
-        ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-        AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule
-    ],
-    templateUrl: './deployments.component.html',
-    styleUrls: ['./deployments.component.scss'],
-    providers: [DeploymentsService]
+  selector: 'app-deployments',
+  standalone: true,
+  imports: [
+    ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
+    AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule
+  ],
+  templateUrl: './deployments.component.html',
+  styleUrls: ['./deployments.component.scss'],
+  providers: [DeploymentsService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
 
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
   deployments: any[] = [];
-  authUrl:string = '';
+  authUrl: string = '';
 
   public deployGitHubReposConfig: any = {
     modalTitle: 'Deploy GitHub Repository',
@@ -43,28 +44,32 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   environmentForm!: FormGroup;
   submitted = false;
-  githubAuthenticated:boolean = false;
+  githubAuthenticated: boolean = false;
   buttonText: string = '';
   tableData = [];
-  reposList : any[] = []; 
+  reposList: any[] = [];
   user: any;
- // userId : string = localStorage.getItem('userId') ?? '';
+  // userId : string = localStorage.getItem('userId') ?? '';
 
   private subscription: Subscription | undefined;
   selectedRepo: any = "";
-  isDisabled:boolean = true;
+  isDisabled: boolean = true;
+
+  private clientId = environment.gitlab.clientId;
+  private redirectUri = environment.gitlab.redirectUri;
+  private gitAuthUrl = environment.gitlab.authUrl;
 
   constructor(
     private fb: FormBuilder,
     private deploymentsService: DeploymentsService,
     private sharedService: SharedService,
     private router: Router,
-    private active:ActivatedRoute,
+    private active: ActivatedRoute,
     private toaster: ToastrService
   ) {
     const storedEnvironment = this.sharedService.getCookie('environment');
     const storedProject = this.sharedService.getCookie('project');
-    if (storedEnvironment) {
+    if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getEnvironment(JSON.parse(storedEnvironment));
     }
     //  if(!storedProject){
@@ -77,11 +82,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
-    this.buttonText =  "Integrate with GitHub";
-    this.deploymentsService.integrateWithGitHub().subscribe((data : any)=>{
-      this.authUrl=data["authUrl"]
+    this.buttonText = "Integrate with GitHub";
+    this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
+      this.authUrl = data["authUrl"]
     },
-    err=>{console.log(err)
+      err => {
+        console.log(err)
       });
     this.getUserProfile();
   }
@@ -99,7 +105,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
           this.tableData = res.data;
         }
       });
-    } 
+    }
   }
 
   closeModal(): void {
@@ -135,16 +141,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
-      {
+    {
       headerName: "",
-        field: "actions",
-        cellStyle: { cursor: 'pointer' },
-        width: 50,
-        cellRenderer: ActionCellRendererComponent,
-        cellRendererParams: {
-          additionalParam: 'deployment', 
-        },
-      }
+      field: "actions",
+      cellStyle: { cursor: 'pointer' },
+      width: 50,
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'deployment',
+      },
+    }
   ];
 
   statusCellRenderer(params: any): string {
@@ -162,52 +168,57 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
   }
 
-   integrateWithGit(){
-      if(this.githubAuthenticated)
-        {  
-          this.getRepos();
-        }
-      else{
-        if(this.authUrl)
-          window.location.href = this.authUrl;
-        else
-          this.toaster.warning("GitHub integration is not available");
+  integrateWithGit() {
+    if (this.githubAuthenticated) {
+      this.getRepos();
+    }
+    else {
+      if (this.authUrl)
+        window.location.href = this.authUrl;
+      else
+        this.toaster.warning("GitHub integration is not available");
+    }
+  }
+
+  getRepos() {
+    this.deploymentsService.getUserRepos().subscribe((data: any) => {
+      this.reposList = data;
+      this.deployGitHubReposModel.open();
+    },
+      err => {
+        console.log(err)
+        this.toaster.error('Error in getting user repository');
+      })
+  }
+
+  getUserProfile() {
+    this.deploymentsService.getUserProfile().subscribe((data: any) => {
+      if (data !== undefined) {
+        this.user = data;
+        this.githubAuthenticated = true;
+        this.buttonText = "Deploy GitHub repos";
+        // localStorage.setItem('userId', this.user?.user_id);
       }
-    }
+    },
+      err => {
+        console.log(err)
+        this.toaster.error('Error in getting user profile');
+      })
+  }
 
-    getRepos(){
-      this.deploymentsService.getUserRepos().subscribe((data : any) => {
-        this.reposList = data;
-        this.deployGitHubReposModel.open();
-        },
-        err => {console.log(err)
-          this.toaster.error('Error in getting user repository');
-       })
+  onDropdownChange() {
+    if (this.selectedRepo) {
+      console.log('Selected Repo URL:', this.selectedRepo.url);
+      this.isDisabled = false;
     }
+  }
 
-    getUserProfile(){
-      this.deploymentsService.getUserProfile().subscribe((data:any)=>{
-        if(data !== undefined){
-          this.user = data;
-          this.githubAuthenticated = true;
-          this.buttonText =  "Deploy GitHub repos" ;
-          // localStorage.setItem('userId', this.user?.user_id);
-        }
-      },
-    err => {console.log(err)
-      this.toaster.error('Error in getting user profile');
-    })
-    }
-
-    onDropdownChange() {
-      if (this.selectedRepo) {
-        console.log('Selected Repo URL:', this.selectedRepo.url);
-        this.isDisabled = false;
-      }
-    }
-    
-    createDeployment(){
-      this.closeModal();
-      this.router.navigate(['/create-deployment'],{ state: { repoName: this.selectedRepo.name, repoUrl: this.selectedRepo.url } });
-    }
+  createDeployment() {
+    this.closeModal();
+    this.router.navigate(['/create-deployment'], { state: { repoName: this.selectedRepo.name, repoUrl: this.selectedRepo.url } });
+  }
+  loginWithGitLab(): void {
+    const url = `${environment.gitlab.authUrl}?client_id=${this.clientId}&redirect_uri=${this.redirectUri}&response_type=code&scope=read_user api`;
+    window.location.href = url;
+  }
 }

@@ -39,7 +39,7 @@ export class EndpointsComponent implements OnInit, OnDestroy {
     private sharedService: SharedService
   ) {
     const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
+    if (storedValue && storedValue !== "undefined") {
       this.getEnvironment(JSON.parse(storedValue));
     }
   }

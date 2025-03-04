@@ -14,7 +14,7 @@ export const routes: Routes = [
     data: {
       title: 'Home'
     },
-    // canActivate: [AuthGuard],
+    
     children: [
       {
         path: 'dashboard',
@@ -22,6 +22,7 @@ export const routes: Routes = [
       },
       {
         path: 'deployment',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes)
       },
       {

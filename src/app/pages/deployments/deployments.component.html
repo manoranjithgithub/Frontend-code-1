@@ -1,5 +1,6 @@
 <div class="container mt-2">
   <div class="d-flex justify-content-end align-items-center">
+    <button class="btn btn-primary top-align" (click)="loginWithGitLab()"><i class="bi bi-plus"></i> Git lab </button>
     <button class="btn btn-primary top-align" (click)="integrateWithGit()"><i class="bi bi-plus"></i> {{buttonText}} </button>
   </div>
   <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs"></app-ag-grid-table>
