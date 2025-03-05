@@ -1,6 +1,6 @@
-import { Component, OnDestroy, OnInit,  Input } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder } from '@angular/forms';
+import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder } from '@angular/forms';
 import { RowComponent, ColComponent, TextColorDirective, CardComponent, CardHeaderComponent, CardBodyComponent, FormDirective, FormLabelDirective, FormControlDirective, FormFeedbackComponent, InputGroupComponent, InputGroupTextDirective, FormSelectDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, ButtonDirective, ListGroupDirective, ListGroupItemDirective } from '@coreui/angular';
 @Component({
   selector: 'app-account',
@@ -9,18 +9,13 @@ import { RowComponent, ColComponent, TextColorDirective, CardComponent, CardHead
   templateUrl: './account.component.html',
   styleUrl: './account.component.scss'
 })
-export class AccountComponent implements OnInit, OnDestroy{
+export class AccountComponent implements OnInit{
   submitted = false;
   accountForm!: FormGroup;
   constructor(private fb: FormBuilder) {  }
 
   ngOnInit(): void {
     this.initializeForm();
-    throw new Error('Method not implemented.');
-  }
-
-  ngOnDestroy(): void {
-    throw new Error('Method not implemented.');
   }
 
   isInvalid(controlName: string): boolean {
@@ -36,10 +31,10 @@ export class AccountComponent implements OnInit, OnDestroy{
   initializeForm(): void {
     this.accountForm = this.fb.group({
       name: ['', Validators.required],
-      email: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
       username: ['', Validators.required],
       avatar: ['', Validators.required],
     });
   }
- 
+
 }
