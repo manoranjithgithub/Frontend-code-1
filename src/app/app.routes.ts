@@ -14,7 +14,7 @@ export const routes: Routes = [
     data: {
       title: 'Home'
     },
-    // canActivate: [AuthGuard],
+    
     children: [
       {
         path: 'dashboard',
@@ -22,58 +22,72 @@ export const routes: Routes = [
       },
       {
         path: 'deployment',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes)
       },
       {
         path: 'create-deployment',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/setup-deployments/routes').then((m) => m.routes)
       },
       {
         path:'edit-deployment',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
       },
       {
         path: 'deployment-logs',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/deployment-logs/routes').then((m) => m.routes)
       },
       {
         path: 'endpoints',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/endpoints/routes').then((m) => m.routes)
       },
       {
         path: 'create-endpoint',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/endpoints/create-endpoints/routes').then((m) => m.routes)
       },
       {
         path: 'configs',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/configurations/routes').then((m) => m.routes)
       },
       {
         path: 'create-config',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/configurations/create-config/routes').then((m) => m.routes)
       },
       {
         path: 'secrets',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/secrets/routes').then((m) => m.routes)
       },
       {
         path: 'create-secret',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/secrets/create-secret/routes').then((m) => m.routes)
       },
       {
         path: 'tools',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/tools/routes').then((m) => m.routes)
       },
       {
         path: 'create-tool',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/tools/create-tool/routes').then((m) => m.routes)
       },
       {
         path: 'settings',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/settings/routes').then((m) => m.routes)
       },
       {
         path:'volumes',
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/volumes/routes').then((m)=>m.routes)
       },
       {

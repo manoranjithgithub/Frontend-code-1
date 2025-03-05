@@ -7,7 +7,13 @@ export const environment = {
     appName: 'Nimbuz-dev',
     organizationName: 'Nimbuz-dev',
     redirectPath: '/'
-},
+  },
+  gitlab: {
+    clientId: '66d8ed03ba256e0c95fb4c2384f5be16737636ca54c78446d427b3bd985bf884',
+    redirectUri: 'http://localhost:4200/dashboard',
+    authUrl: 'https://gitlab.com/oauth/authorize',
+    tokenUrl: 'https://gitlab.com/oauth/token',
+  },
 
   apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',

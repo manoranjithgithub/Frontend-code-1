@@ -1,4 +1,4 @@
-import { Component, computed,inject, Input, OnInit } from '@angular/core';
+import { Component, computed, inject, Input, OnInit } from '@angular/core';
 import {
   AvatarComponent,
   ColorModeService,
@@ -18,7 +18,7 @@ import {
   TextColorDirective,
   ThemeDirective
 } from '@coreui/angular';
-import { CommonModule, NgTemplateOutlet} from '@angular/common';
+import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink, RouterLinkActive, NavigationEnd, Router } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 
@@ -28,18 +28,19 @@ import { DeploymentsService } from '../../../../../shared/services/deployments.s
 import { ProjectsService } from '../../../../../pages/projects/projects.service';
 import { ListItem } from '../../../../../core/models/list-item.model';
 import { AuthService } from '../../../../../core/services/auth.service';
+import { CasdoorService } from '../../../../../core/services/casdoor.service';
 
 @Component({
-    selector: 'app-default-header',
-    templateUrl: './default-header.component.html',
-    styleUrls: ['./default-header.component.scss'],
-    standalone:true,
-    imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
-        IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
-        RouterLinkActive, NgTemplateOutlet, ThemeDirective,
-        DropdownComponent, DropdownToggleDirective, TextColorDirective,
-        DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule],
-    providers: [DeploymentsService, ProjectsService]
+  selector: 'app-default-header',
+  templateUrl: './default-header.component.html',
+  styleUrls: ['./default-header.component.scss'],
+  standalone: true,
+  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
+    IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
+    RouterLinkActive, NgTemplateOutlet, ThemeDirective,
+    DropdownComponent, DropdownToggleDirective, TextColorDirective,
+    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule],
+  providers: [DeploymentsService, ProjectsService]
 })
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
@@ -56,62 +57,61 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
 
-  listOfEnviroinments:ListItem[] = [];
-  listOfProjects:ListItem[] = [];
+  listOfEnviroinments: ListItem[] = [];
+  listOfProjects: ListItem[] = [];
   selectedEnvironment: string = '';
-  selectedProject:string = '';
-  routeName: any = 
-  localStorage.getItem('routeName') === "Login Page" || 
-  localStorage.getItem('routeName') === "Environment Page"
-    ? 'Deployments'
-    : localStorage.getItem('routeName');
+  selectedProject: string = '';
+  routeName: any =
+    localStorage.getItem('routeName') === "Login Page" ||
+      localStorage.getItem('routeName') === "Environment Page"
+      ? 'Deployments'
+      : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
-    private sharedService: SharedService, private http: DeploymentsService,private activatedRout:ActivatedRoute, private route:Router,
-    private projectService:ProjectsService
+    private sharedService: SharedService, private http: DeploymentsService, private activatedRout: ActivatedRoute, private route: Router,
+    private projectService: ProjectsService, private casdoorService: CasdoorService,
   ) {
     super();
-    
+
   }
 
   @Input() sidebarId: string = 'sidebar1';
 
   ngOnInit(): void {
-    const environment = this.sharedService.getCookie('environment')
-    const project = this.sharedService.getCookie('project');
-    
-    this.http.getEnvironment().subscribe((res: any) => {
-      this.listOfEnviroinments = res?.data;
-      if (environment && this.listOfEnviroinments.find(item => item.name === JSON.parse(environment)?.name) !== undefined) {
-        this.selectedEnvironment = JSON.parse(environment)?.name;
-      }else{
-        this.getSelectedEnv(res?.data[0])
-      }
-    })
 
-    this.projectService.getAllProjects().subscribe((res: any) => {
-      this.listOfProjects = res?.data;
-      if (project && this.listOfProjects.find(item => item.name === JSON.parse(project)?.name) !== undefined) {
-        this.selectedProject = JSON.parse(project)?.name;
-      }else{
-        this.getSelectedProject(res?.data[0])
-      }
-    })
+    if (window.location.href.indexOf('code') !== -1) {
+      this.activatedRout.queryParams.subscribe(code => {
+        if (!sessionStorage.getItem('token') || sessionStorage.getItem('token') == undefined) {
+          this.casdoorService.getCasdoorToken(code?.['code']).subscribe((res: any) => {
+            if (res.status == 'success') {
+              sessionStorage.setItem('token', res.data);
+              this.getBasicInfo();
+            }
+            // this.setTokenReceived(true);
 
-    this.route.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
-      this.routeName = this.getRouteName(this.activatedRout.root);
-      localStorage.setItem('routeName',this.getRouteName(this.activatedRout.root));
-    });
-    
+            // this.getInfo().then((res) => this.setInfo(res));
+          });
+        }
+      })
+
+    } else {
+      if (sessionStorage.getItem('token') || sessionStorage.getItem('token') != undefined) {
+        // this.getInfo().then((res) => this.setInfo(res));
+        this.getBasicInfo();
+      } else {
+        window.location.href = this.casdoorService.getLoginUrl();
+      }
+
+    }
+
+
   }
 
   private getRouteName(route: ActivatedRoute): string {
     if (route.firstChild) {
       return this.getRouteName(route.firstChild);
     }
-    if(Object.keys(route.snapshot.queryParams).length == 0 && route.snapshot.component?.name.toLowerCase().includes('create'))
+    if (Object.keys(route.snapshot.queryParams).length == 0 && route.snapshot.component?.name.toLowerCase().includes('create'))
       return 'Create ' + route.snapshot.data['title'];
     else
       return route.snapshot.data['title'];
@@ -119,19 +119,19 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
 
   setTheme(color: any) {
-    this.sharedService.setCookie('theme', color,10)
+    this.sharedService.setCookie('theme', color, 10)
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
   getSelectedEnv(env: any) {
-    this.sharedService.setCookie('environment', JSON.stringify(env),10)
+    this.sharedService.setCookie('environment', JSON.stringify(env), 10)
     this.sharedService.emitEnvValueChange(env)
     this.selectedEnvironment = env?.name;
     // this.route.navigate(['/dashboard']);
   }
   getSelectedProject(project: any) {
-    this.sharedService.setCookie('project', JSON.stringify(project),10)
+    this.sharedService.setCookie('project', JSON.stringify(project), 10)
     this.sharedService.emitEnvValueChange(project)
     this.selectedProject = project?.name;
   }
@@ -143,5 +143,34 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   }
   isSelectedProject(item: any): boolean {
     return this.selectedProject === item.name;
+  }
+  getBasicInfo() {
+    const environment = this.sharedService.getCookie('environment')
+    const project = this.sharedService.getCookie('project');
+
+    this.http.getEnvironment().subscribe((res: any) => {
+      this.listOfEnviroinments = res?.data;
+      if (environment && this.listOfEnviroinments.find(item => item.name === JSON.parse(environment)?.name) !== undefined) {
+        this.selectedEnvironment = JSON.parse(environment)?.name;
+      } else {
+        this.getSelectedEnv(res?.data[0])
+      }
+    })
+
+    this.projectService.getAllProjects().subscribe((res: any) => {
+      this.listOfProjects = res?.data;
+      if (project && this.listOfProjects.find(item => item.name === JSON.parse(project)?.name) !== undefined) {
+        this.selectedProject = JSON.parse(project)?.name;
+      } else {
+        this.getSelectedProject(res?.data[0])
+      }
+    })
+
+    this.route.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.routeName = this.getRouteName(this.activatedRout.root);
+      localStorage.setItem('routeName', this.getRouteName(this.activatedRout.root));
+    });
   }
 }

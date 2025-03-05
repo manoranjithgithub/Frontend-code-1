@@ -32,7 +32,7 @@ export class SecretsComponent implements OnInit, OnDestroy {
     private sharedService: SharedService
   ) {
     const storedValue = this.sharedService.getCookie('environment');
-    if (storedValue) {
+    if (storedValue && storedValue !== "undefined") {
       this.getAvailableSecrets(JSON.parse(storedValue).id);
     }
   }
