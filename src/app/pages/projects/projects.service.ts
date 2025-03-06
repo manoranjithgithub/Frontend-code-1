@@ -13,29 +13,29 @@ export class ProjectsService {
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
-  getAllProjects(){
+  getAllProjects() {
     return this.http.get(`${this.apiUrl}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getProjectDetailsById(projectId:string){
+  getProjectDetailsById(projectId: string) {
     return this.http.get(`${this.apiUrl}/${projectId}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getEnvironmentsByProject(projectId:string){
-    return this.http.get(`${this.apiUrl}/${projectId}`)
+  getEnvironmentsByProject(projectId: string) {
+    return this.http.get(`${this.apiUrl}/${projectId}/environments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getDeploymentsByProject(projectId:string){
-    return this.http.get(`${this.apiUrl}/${projectId}`)
+  getDeploymentsByProject(projectId: string) {
+    return this.http.get(`${this.apiUrl}/${projectId}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -55,11 +55,25 @@ export class ProjectsService {
       );
   }
 
-  deleteProject(projectId:string){
+  deleteProject(projectId: string) {
     return this.http.delete(`${this.apiUrl}/${projectId}`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  updateEnvironment(projectId: string, envId: string, req: any) {
+    return this.http.put(`${this.apiUrl}/${projectId}/environments/${envId}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  deleteEnvironment(projectId: string, envId: string) {
+    return this.http.delete(`${this.apiUrl}/${projectId}/environments/${envId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   private handleError(error: HttpErrorResponse) {
@@ -70,8 +84,19 @@ export class ProjectsService {
     else if (error.status === 500 && error.error && error.error?.error.details) {
       const errorMessage = error.error?.error.details;
       console.error('Internal Server Error 500:', errorMessage);
-      return throwError(() => new Error(errorMessage));
-    } else {
+      this.toastr.error(errorMessage,'Internal Server Error 500:')
+    } 
+    else if (error.status === 404 && error.error && error.error?.error.details) {
+      const errorMessage = error.error?.error.details;
+      console.error('Internal Server Error 404:', errorMessage);
+      this.toastr.error(errorMessage,'Internal Server Error 404:' )
+    } 
+    else if (error.status === 400) {
+      const errorMessage = error.error?.message || 'Bad Request';
+      console.error('Bad Request:', errorMessage); 
+      this.toastr.error(errorMessage);
+    }
+    else {
       const errorMessage = error.error?.error || 'Please try again later';
       this.toastr.error(errorMessage, 'Error');
     }
