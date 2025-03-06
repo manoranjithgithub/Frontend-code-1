@@ -1,6 +1,6 @@
 describe('Account Settings Form', () => {
     beforeEach(() => {
-      cy.visit('/src/app/pages/account-settings'); // Update with the correct route if necessary
+      cy.visit('/src/app/pages/account-settings');
     });
   
     it('should display validation errors when submitting an empty form', () => {
