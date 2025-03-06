@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 export class DeploymentsService {
   private apiUrl = environment.apiUrl;
   private legacyUrl = environment.legacyUrl;
+  private userApiUrl = environment.usermanagementApiUrl;
   private loginUrl = 'http://localhost:80';
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
@@ -329,7 +330,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-  
+
+  getAccountInfo() {
+    return this.http.get(`${this.userApiUrl}/v1/users/user`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);
