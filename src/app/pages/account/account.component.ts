@@ -12,6 +12,7 @@ import { RowComponent, ColComponent, TextColorDirective, CardComponent, CardHead
 export class AccountComponent implements OnInit{
   submitted = false;
   accountForm!: FormGroup;
+  avatarPreview: string = '';
   constructor(private fb: FormBuilder) {  }
 
   ngOnInit(): void {
@@ -35,6 +36,10 @@ export class AccountComponent implements OnInit{
       username: ['', Validators.required],
       avatar: ['', Validators.required],
     });
+  }
+
+  updateAvatarPreview(): void {
+    this.avatarPreview = this.accountForm.get('avatar')?.value;
   }
 
 }

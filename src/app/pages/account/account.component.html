@@ -37,6 +37,10 @@
             <label for="avatar">Avatar URL</label>
             <input id="avatar" formControlName="avatar" class="form-control"/>
           </div>
+
+          <div class="avatar-preview">
+            <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar Preview" class="rounded-circle" />
+        </div>
         </div>
         <div class="text-right">
           <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Update Info</button>
