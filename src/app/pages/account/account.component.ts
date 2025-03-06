@@ -22,15 +22,9 @@ export class AccountComponent implements OnInit{
     this.http.getAccountInfo().subscribe((res: any) => {
 
        this.accountData = res.data;
-       console.log('AccountInfoData',  this.accountData)
-
+       console.log('AccountInfoData',  this.accountData);
        if(this.accountData){
-        this.accountForm.patchValue({
-          name: this.accountData.name,
-          email: this.accountData.email,
-          userName: this.accountData.userName,
-          avatar: this.accountData.avatar
-        })
+        this.accountForm.patchValue(this.accountData);
         this.avatarPreview = this.accountData.avatar;
       }
   })
