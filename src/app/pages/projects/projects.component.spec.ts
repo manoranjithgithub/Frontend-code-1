@@ -3,6 +3,7 @@ import { ToastrService,ToastrModule  } from 'ngx-toastr';
 import { ProjectsComponent } from './projects.component';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { HttpClientModule } from '@angular/common/http';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -10,7 +11,7 @@ describe('ProjectsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProjectsComponent,ToastrModule.forRoot(),ReactiveFormsModule],
+      imports: [ProjectsComponent,ToastrModule.forRoot(),ReactiveFormsModule, HttpClientModule],
       providers: [ToastrService,FormBuilder] 
     })
     .compileComponents();
@@ -43,7 +44,7 @@ describe('ProjectsComponent', () => {
     const projectName = form.get('projectName');
   
     // Set a forbidden name
-    projectName?.setValue('!admin123');
+    projectName?.setValue('!$admin123');
     // Trigger validation
     projectName?.markAsTouched();
     // Ensure the forbiddenName error is present

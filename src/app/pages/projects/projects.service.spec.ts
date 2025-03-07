@@ -44,9 +44,9 @@ describe('ProjectsService', () => {
   //CreateProject
   it('should create a project with the provided data', () => {
     const projectData = {
-      projectName: 'default',
+      name: 'default',
       description: '',
-      environmentName: 'default',
+      envName: 'default',
       region: 'ap-south-1',
     };
 
@@ -77,7 +77,7 @@ describe('ProjectsService', () => {
     });
 
     // Mock the HTTP request
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/projects');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/projects/');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(projectData); 
 
@@ -130,6 +130,26 @@ describe('ProjectsService', () => {
     });
 
     const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}`);
+    expect(reqMock.request.method).toBe('DELETE'); 
+    reqMock.flush(mockResponse); 
+  });
+
+
+  //DeleteEnvironment
+  it('should delete a environment and return a success message', () => {
+    const mockReq = { projectId:'981ceeac-ba33-4331-a186-255f75b7a560',envId: 'envhlk'};
+
+    const mockResponse = {
+      success: true,
+      message: 'Environment deleted successfully.',
+    };
+
+    service.deleteEnvironment(mockReq.projectId,mockReq.envId).subscribe((response : any) => {
+      expect(response.success).toBe(true); 
+      expect(response.message).toBe('Environment deleted successfully.'); 
+    });
+
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${mockReq.projectId}/environments/${mockReq.envId}`);
     expect(reqMock.request.method).toBe('DELETE'); 
     reqMock.flush(mockResponse); 
   });
