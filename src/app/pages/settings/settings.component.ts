@@ -142,7 +142,7 @@ export class SettingsComponent implements OnInit {
       (result) => {
         if (result) {
           this.projectService.deleteEnvironment(this.projectId,env.id).subscribe((res: any) => {
-            if(res.status == 'success'){
+            if(res.status === 'success'){
               this.toastr.success(res.message);
               this.getEnvironments();
               console.log('Deleted environment');

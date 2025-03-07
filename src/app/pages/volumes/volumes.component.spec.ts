@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { HttpClientModule } from '@angular/common/http';
+import { ToastrService,ToastrModule  } from 'ngx-toastr';
 import { VolumesComponent } from './volumes.component';
 
 describe('VolumesComponent', () => {
@@ -8,7 +9,8 @@ describe('VolumesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [VolumesComponent]
+      imports: [VolumesComponent,HttpClientModule,ToastrModule.forRoot()],
+      providers: [ToastrService]
     })
     .compileComponents();
     
