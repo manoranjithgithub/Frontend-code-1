@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { DefaultLayoutComponent } from './shared/components/layout';
-import {AuthGuard} from '../app/core/services/auth.guard';
+import { AuthGuard } from '../app/core/services/auth.guard';
 
 export const routes: Routes = [
   {
@@ -14,7 +14,7 @@ export const routes: Routes = [
     data: {
       title: 'Home'
     },
-    
+
     children: [
       {
         path: 'dashboard',
@@ -28,10 +28,15 @@ export const routes: Routes = [
       {
         path: 'create-deployment',
         canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/deployments/setup-deployments/routes').then((m) => m.routes)
+        loadChildren: () => import('./pages/deployments/deployments-steps/routes').then((m) => m.routes)
       },
+      // {
+      //   path: 'create-deployment',
+      //   canActivate: [AuthGuard],
+      //   loadChildren: () => import('./pages/deployments/setup-deployments/routes').then((m) => m.routes)
+      // },
       {
-        path:'edit-deployment',
+        path: 'edit-deployment',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
       },
@@ -86,9 +91,9 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/settings/routes').then((m) => m.routes)
       },
       {
-        path:'volumes',
+        path: 'volumes',
         canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/volumes/routes').then((m)=>m.routes)
+        loadChildren: () => import('./pages/volumes/routes').then((m) => m.routes)
       }
     ]
   },
@@ -114,7 +119,7 @@ export const routes: Routes = [
   //   }
   // },
   {
-    path:'callback',
+    path: 'callback',
     loadComponent: () => import('./shared/components/redirect/redirect.component').then(m => m.RedirectComponent),
   },
   {
@@ -132,11 +137,11 @@ export const routes: Routes = [
     }
   },
   {
-    path:'project',
+    path: 'project',
     loadComponent: () => import('../app/pages/projects/projects.component').then(m => m.ProjectsComponent),
     data: {
       title: 'Projects'
     }
   },
-   { path: '**', redirectTo: 'dashboard' }
+  { path: '**', redirectTo: 'dashboard' }
 ];

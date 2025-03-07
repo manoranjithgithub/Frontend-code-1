@@ -1,23 +1,112 @@
-<div class="container mt-2">
-  <div class="d-flex justify-content-end align-items-center">
-    <button class="btn btn-primary top-align" (click)="loginWithGitLab()"><i class="bi bi-plus"></i> Git lab </button>
-    <button class="btn btn-primary top-align" (click)="integrateWithGit()"><i class="bi bi-plus"></i> {{buttonText}} </button>
+<div class="card border-0 shadow-none position-relative overflow-hidden mb-2">
+  <div class="card-body px-4 py-3">
+      <div class="row align-items-center">
+          <div class="col-9">
+              <h4 class="fw-semibold mb-8">Deployments</h4>
+              <p class="text-gray fs-2 my-2">Manage and Track Your Deployments Efficiently</p>
+          </div>
+          
+      </div>
   </div>
-  <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs"></app-ag-grid-table>
+</div>
+<div class="container mt-2">
+  <div class="d-flex justify-content-end align-items-center mb-2">
+    <!-- <button class="btn btn-primary top-align" (click)="loginWithGitLab()"><i class="bi bi-plus"></i> Git lab </button>
+    <button class="btn btn-primary top-align" (click)="integrateWithGit()"><i class="bi bi-plus"></i> {{buttonText}} </button> -->
+    <button class="btn btn-primary" (click)="goToNewDeployModel()"><i class="bi bi-plus"></i> New
+      Deploy</button>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs"></app-ag-grid-table>
+    </div>
+  </div>
 </div>
 
 <app-modal #deployGitHubReposModel [modalConfig]="deployGitHubReposConfig">
   <div class="container">
     <div class="mt-2">
       <label>Repositories</label>
-      <select [(ngModel)]="selectedRepo" class="form-control mt-2"  (change)="onDropdownChange()">
+      <select [(ngModel)]="selectedRepo" class="form-control mt-2" (change)="onDropdownChange()">
         <option value="" disabled>Select a repository</option>
-           <option *ngFor="let repo of reposList" [ngValue]="repo">{{repo?.name}}</option> 
+        <option *ngFor="let repo of reposList" [ngValue]="repo">{{repo?.name}}</option>
       </select>
     </div>
     <div class="mt-4 text-right">
-      <button class="btn btn-primary mx-2 px-3 py-1" (click)="createDeployment()" [disabled]="isDisabled">Deploy</button>
+      <button class="btn btn-primary mx-2 px-3 py-1" (click)="createDeployment()"
+        [disabled]="isDisabled">Deploy</button>
       <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
     </div>
+  </div>
+</app-modal>
+
+<app-modal #newDeployModel [modalConfig]="newDeployConfig">
+  <div class="container">
+    <!-- <p>Deploy your app to production effortlessly</p> -->
+    <div class="mt-2">
+      <ng-container *ngIf="!showconfig">
+        <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
+          <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6>
+          <ul class="deployOptions">
+            <li *ngFor="let type of deployOptions" (click)="selectDeployType(type.name)">
+              <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name }}
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+
+
+      <ng-container *ngIf="showconfig">
+        <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
+          <h6 class="text-xl font-semibold text-white mb-4 text-center">Deployment Configuration</h6>
+
+          <form [formGroup]="deployForm" class="space-y-4">
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Replicas</label>
+              <input type="text" formControlName="replicas" placeholder="Enter replicas"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Instance Type</label>
+              <input type="text" formControlName="instanceType" placeholder="Enter instance type"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Build Command</label>
+              <input type="text" formControlName="buildCmd" placeholder="Enter build command"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Start Command</label>
+              <input type="text" formControlName="startCmd" placeholder="Enter start command"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Environment Variables</label>
+              <input type="text" formControlName="environmentVariables" placeholder="Enter environment variables"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-1">
+              <label class="text-gray-300 font-medium">Ephemeral Storage</label>
+              <input type="text" formControlName="ephStorage" placeholder="Enter ephemeral storage"
+                class="w-full p-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:ring focus:ring-indigo-500 outline-none" />
+            </div>
+
+          </form>
+        </div>
+      </ng-container>
     </div>
+    <div class="mt-4 text-right">
+      <button class="btn btn-primary mx-2 px-3 py-1" (click)="createDeployment()"
+        [disabled]="isDisabled">Deploy</button>
+      <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeNewDeployModel()"
+        aria-label="Cancel">Cancel</button>
+    </div>
+  </div>
 </app-modal>

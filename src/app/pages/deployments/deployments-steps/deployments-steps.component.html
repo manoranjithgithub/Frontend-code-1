@@ -1,0 +1,99 @@
+
+<div class="card border-0 shadow-none position-relative overflow-hidden mb-4">
+    <div class="card-body px-4 py-3">
+        <div class="row align-items-center">
+            <div class="col-9">
+                <h4 class="fw-semibold mb-8">New Project</h4>
+                <p class="text-gray fs-4 my-2">Deploy your app to production effortlessly</p>
+            </div>
+            
+        </div>
+    </div>
+</div>
+<div class="card">
+    <div class="card-body">
+        <mat-stepper linear #stepper>
+            <mat-step [stepControl]="stepOneForm">
+                <div class="card-title fw-semibold text-center">Choose a deployment type</div>
+                <div class="max-w-50 my-4">
+                    <form [formGroup]="stepOneForm">
+                        <ng-template matStepLabel>Choose a deployment type</ng-template>
+                        <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
+                            <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)">
+                                    <mat-option *ngFor="let type of deployOptions" [value]="type.value">
+                                        <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name
+                                        }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <!-- <div class="text-right">
+                            <button class="btn btn-primary" matStepperNext
+                                [disabled]="stepOneForm.invalid">Next</button>
+                        </div> -->
+                    </form>
+                </div>
+            </mat-step>
+
+            <mat-step [stepControl]="stepTwoForm">
+                <div class="card-title fw-semibold text-left">Deployment configuration</div>
+                <div class="my-4">
+                    <form [formGroup]="stepTwoForm">
+                        <ng-template matStepLabel>Deployment configuration</ng-template>
+                        <!-- <h6 class="text-xl font-semibold  mb-4">Deployment Configuration</h6> -->
+                        <div class="container">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Replicas</label>
+                                    <input type="text" class="form-control" formControlName="replicas">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Instance Type</label>
+                                    <input type="text" class="form-control" formControlName="instanceType">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Build Command</label>
+                                    <input type="text" class="form-control" formControlName="buildCmd">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Start Command</label>
+                                    <input type="text" class="form-control" formControlName="startCmd">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Health Endpoint</label>
+                                    <input type="text" class="form-control" formControlName="healthEndpoint">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Environment Variables</label>
+                                    <input type="text" class="form-control" formControlName="environmentVariables">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Storage</label>
+                                    <input type="text" class="form-control" formControlName="storage">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Ephemeral Storage</label>
+                                    <input type="text" class="form-control" formControlName="ephStorage">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between my-3">
+                            <button class="btn btn-primary" matStepperPrevious>Back</button>
+                            <button class="btn btn-primary" matStepperNext [disabled]="stepTwoForm.invalid"
+                                (click)="goNext(stepper)">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </mat-step>
+
+            <!-- <mat-step>
+                <ng-template matStepLabel>Review</ng-template>
+                <p>You're done!</p>
+                <button mat-button matStepperPrevious>Back</button>
+                <button mat-button (click)="stepper.reset()">Reset</button>
+            </mat-step> -->
+        </mat-stepper>
+    </div>
+</div>

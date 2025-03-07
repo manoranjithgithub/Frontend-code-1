@@ -24,7 +24,7 @@
 //}
 
 .logo-title{
-  color: #fff;
+  color: #000;
     padding-left: 15px;
     font-size: 20px;
     vertical-align: middle;
@@ -32,21 +32,21 @@
     font-weight: bold;
 }
 
-::ng-deep .ag-theme-alpine .ag-cell {
-  border-right: 1px solid #ddd !important;
-}
+// ::ng-deep .ag-theme-alpine .ag-cell {
+//   border-right: 1px solid #ddd !important;
+// }
 
-::ng-deep .ag-theme-alpine .ag-header-cell {
-  border-right: 1px solid #ddd !important;
-}
+// ::ng-deep .ag-theme-alpine .ag-header-cell {
+//   border-right: 1px solid #ddd !important;
+// }
 
-::ng-deep .ag-theme-alpine .ag-cell:last-child {
-  border-right: none !important;
-}
+// ::ng-deep .ag-theme-alpine .ag-cell:last-child {
+//   border-right: none !important;
+// }
 
-::ng-deep .ag-theme-alpine .ag-header-cell:last-child {
-  border-right: none !important;
-}
+// ::ng-deep .ag-theme-alpine .ag-header-cell:last-child {
+//   border-right: none !important;
+// }
 
 /* Spinner styles */
 ::ng-deep .ag-overlay-loading-center {
@@ -89,4 +89,14 @@
   font-size: 13px;
     letter-spacing: .5;
     font-weight: 500;
+}
+.navs{
+  list-style: none;
+  background: #fff;
+  padding: 0;
+  li{
+    display: inline-block;
+    margin: auto 20px;
+    padding: 10px;
+  }
 }

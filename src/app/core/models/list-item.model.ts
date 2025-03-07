@@ -35,3 +35,9 @@ export interface ListItem {
     value: string;
   }
   
+  export interface DeploymentOptions {
+    name: string;
+    color: string;
+    icon: string;
+    value:string;
+  }

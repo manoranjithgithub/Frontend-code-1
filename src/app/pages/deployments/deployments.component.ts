@@ -1,12 +1,12 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule, FormControl } from '@angular/forms';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../../shared/components/model/model.component';
 import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
-import { Subscription } from 'rxjs';
+import { map, Observable, startWith, Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { AgGridModule } from 'ag-grid-angular';
@@ -16,13 +16,20 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { ToastrService } from 'ngx-toastr';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
 import { environment } from '../../../environments/environment';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { DeploymentOptions } from '../../core/models/list-item.model';
+import { DeploymentsStepsComponent } from './deployments-steps/deployments-steps.component';
+
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
-    AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule
+    AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
+    MatInputModule,DeploymentsStepsComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -31,13 +38,24 @@ import { environment } from '../../../environments/environment';
 export class DeploymentsComponent implements OnInit, OnDestroy {
 
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
+  @ViewChild('newDeployModel') private newDeployModel!: ModalComponent;
+
   deployments: any[] = [];
   authUrl: string = '';
+  showconfig: boolean = false;
 
   public deployGitHubReposConfig: any = {
     modalTitle: 'Deploy GitHub Repository',
     width: '500px',
     height: '1500px',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true
+  };
+
+  public newDeployConfig: any = {
+    modalTitle: 'New Project',
+    width: '500px',
+    height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => true
   };
@@ -54,10 +72,22 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private subscription: Subscription | undefined;
   selectedRepo: any = "";
   isDisabled: boolean = true;
+  selectedDeployType!: DeploymentOptions;
+
+  searchControl = new FormControl('');
+  
+  deployOptions: DeploymentOptions[] = [
+    { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'gitHub' },
+    { icon: 'bi-gitlab', name: 'Deploy from GitLab repo', color: 'orange', value: 'gitLab' },
+    { icon: 'bi-file-zip', name: 'Deploy zip', color: 'red', value: 'zip' }
+  ];
+  filteredOptions!: any;
+
 
   private clientId = environment.gitlab.clientId;
   private redirectUri = environment.gitlab.redirectUri;
   private gitAuthUrl = environment.gitlab.authUrl;
+  deployForm: FormGroup;
 
   constructor(
     private fb: FormBuilder,
@@ -75,6 +105,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     //  if(!storedProject){
     //    this.router.navigate(['/project']);
     //  }
+    this.deployForm = this.fb.group({
+      replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
+      instanceType: ['', Validators.required],
+      buildCmd: [''],
+      startCmd: [''],
+      ephStorage: [''],
+      envVariables: [''],
+    });
   }
 
   ngOnInit(): void {
@@ -90,8 +128,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         console.log(err)
       });
     this.getUserProfile();
+    this.filteredOptions = this.searchControl.valueChanges.pipe(
+      startWith(''),
+      map(value => this._filter(value || ''))
+    );
   }
-
+  private _filter(value: string): any[] {
+    return this.deployOptions.filter(option => option.name === value);
+  }
   initializeForms(): void {
     this.environmentForm = this.fb.group({
       environmentName: ['', Validators.required]
@@ -220,5 +264,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   loginWithGitLab(): void {
     const url = `${environment.gitlab.authUrl}?client_id=${this.clientId}&redirect_uri=${this.redirectUri}&response_type=code&scope=read_user api`;
     window.location.href = url;
+  }
+  openNewDeployModel() {
+    this.newDeployModel.open();
+  }
+  selectDeployType(type: string) {
+    this.showconfig = true;
+  }
+  closeNewDeployModel() {
+    this.newDeployModel.close();
+  }
+  goToNewDeployModel(){
+    this.router.navigate(['/create-deployment'])
   }
 }
