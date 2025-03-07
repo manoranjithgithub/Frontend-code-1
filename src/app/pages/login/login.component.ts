@@ -44,12 +44,12 @@ export class LoginComponent implements OnInit {
     if (window.location.href.indexOf('code') !== -1) {
       if (!sessionStorage.getItem('token')) {
 
-       // this.casdoorService.geAccesssToken().then((res: any) => {
-        //  sessionStorage.setItem('token', res.token);
+     // this.casdoorService.geAccesssToken().then((res: any) => {
+     //   sessionStorage.setItem('token', res.token);
           // this.setTokenReceived(true);
 
           // this.getInfo().then((res) => this.setInfo(res));
-       // });
+     // });
       }
     }
 
