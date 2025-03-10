@@ -1,4 +1,4 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
@@ -20,6 +20,7 @@ import { CommonModule, NgIf } from '@angular/common';
 import { DefaultFooterComponent } from './default-footer/default-footer.component';
 import { DefaultHeaderComponent } from './default-header/default-header.component';
 import { AuthService } from '../../../../core/services/auth.service';
+import { DeploymentsService } from '../../../services/deployments.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -49,13 +50,16 @@ import { AuthService } from '../../../../core/services/auth.service';
     ContainerComponent,
     RouterOutlet,
     DefaultFooterComponent, NgIf, CommonModule
-  ]
+  ],
+  providers: [DeploymentsService]
 })
-export class DefaultLayoutComponent {
+export class DefaultLayoutComponent implements OnInit {
   public navItems = navItems;
   isScrolled = false;
-
-  constructor(private authService: AuthService) { }
+  userInfo: any;
+  constructor(private authService: AuthService, private deployemntService: DeploymentsService) { 
+    
+  }
 
   @HostListener('window:scroll', [])
   onScroll() {
@@ -66,6 +70,13 @@ export class DefaultLayoutComponent {
     console.log($event.verticalUsed)
 
   }
+
+   ngOnInit(): void {
+    this.deployemntService.getAccountInfo().subscribe((res:any) =>{
+      this.userInfo = res.data;
+      console.log(res)
+    })
+   }
   logout() {
     this.authService.logout();
   }

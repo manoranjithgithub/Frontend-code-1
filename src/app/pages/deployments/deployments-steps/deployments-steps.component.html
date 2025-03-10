@@ -20,7 +20,7 @@
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)">
+                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)" #deployTypeSelect>
                                     <mat-option *ngFor="let type of deployOptions" [value]="type.value">
                                         <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name
                                         }}
@@ -37,15 +37,15 @@
 
             </mat-step>
             <mat-step [stepControl]="repoListForm">
-                <div class="card-title fw-semibold text-center">Deploy from GitHub repo</div>
+                <div class="card-title fw-semibold text-center">Deploy from {{selectedVCS | lowercase}} repo</div>
                 <div class="max-w-50 my-4">
                     <form [formGroup]="repoListForm">
                         <!-- <ng-template matStepLabel>Choose a deployment type</ng-template> -->
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="selectedRepo" (selectionChange)="connectWithVCS(stepper)">
-                                    <mat-option *ngFor="let repo of githubRepos" [value]="repo.id">
+                                <mat-select formControlName="selectedRepo" (selectionChange)="goNext(stepper)" #repoSelect>
+                                    <mat-option *ngFor="let repo of reposList" [value]="repo.id">
                                         {{repo.name}}
                                     </mat-option>
                                 </mat-select>
@@ -84,26 +84,26 @@
                                 <div class="col-md-6">
                                     <label class="form-label">Instance Type <span
                                             class="required text-danger">*</span></label>
-                                    <input type="text" class="form-control" formControlName="instanceType">
-                                    <div class="text-danger my-1"*ngIf="isError('instanceType', 'required')">
+                                    <input type="text" class="form-control" formControlName="instance_type">
+                                    <div class="text-danger my-1"*ngIf="isError('instance_type', 'required')">
                                         This field is required.
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Build Command</label>
-                                    <input type="text" class="form-control" formControlName="buildCmd">
+                                    <input type="text" class="form-control" formControlName="build_command">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Start Command</label>
-                                    <input type="text" class="form-control" formControlName="startCmd">
+                                    <input type="text" class="form-control" formControlName="start_command">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Health Endpoint</label>
-                                    <input type="text" class="form-control" formControlName="healthEndpoint">
+                                    <input type="text" class="form-control" formControlName="health_endpoint">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Environment Variables</label>
-                                    <input type="text" class="form-control" formControlName="environmentVariables">
+                                    <input type="text" class="form-control" formControlName="environment_variables">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Storage</label>
@@ -111,7 +111,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Ephemeral Storage</label>
-                                    <input type="text" class="form-control" formControlName="ephStorage">
+                                    <input type="text" class="form-control" formControlName="ephemeral_storage">
                                 </div>
                             </div>
                         </div>
