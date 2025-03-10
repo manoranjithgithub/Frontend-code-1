@@ -139,10 +139,11 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
         this.getGitLabRepos();
         stepper.next();
       }
-      this.deploymentsService.integrateWithGitHub().subscribe((res: any) => {
+      this.deploymentsService.integrateWithGitLab().subscribe((res: any) => {
         if (res) {
-          const gitlabAuthUrl = res?.authUrl;
-          window.location.href = gitlabAuthUrl;
+          console.log(res)
+          // const gitlabAuthUrl = res?.authUrl;
+          // window.location.href = gitlabAuthUrl;
         }
       }, error => {
         this.stepOneForm.setErrors({ invalid: true });
@@ -188,7 +189,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
   getGitLabUserProfile() {
     this.deploymentsService.getGitLabUserProfile().subscribe((data: any) => {
-      if (data !== undefined) {
+      if (data.status === 'success') {
         this.userData = data;
         this.gitLabAuthenticated = true;
         // localStorage.setItem('userId', this.user?.user_id);

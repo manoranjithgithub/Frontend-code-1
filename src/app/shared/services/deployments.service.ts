@@ -32,7 +32,7 @@ export class DeploymentsService {
   }
 
   integrateWithGitHub() {
-    return this.http.get(`${this.legacyUrl}/auth/github`)
+    return this.http.get(`${this.deploymentManagement}/github`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -318,7 +318,7 @@ export class DeploymentsService {
   getCallback(auth_code: string) {
     const params = new HttpParams()
       .set('code', auth_code);
-    return this.http.get(`${this.legacyUrl}/auth/github/callback`, { params })
+    return this.http.get(`${this.deploymentManagement}/github/callback`, { params })
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -333,7 +333,7 @@ export class DeploymentsService {
   }
 
   getUserProfile() {
-    return this.http.get(`${this.legacyUrl}/auth/github/userprofile`)
+    return this.http.get(`${this.deploymentManagement}/github/userprofile`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -346,7 +346,7 @@ export class DeploymentsService {
   }
 
   getUserRepos() {
-    return this.http.get(`${this.legacyUrl}/auth/github/repos`)
+    return this.http.get(`${this.deploymentManagement}/github/repos`)
       .pipe(
         catchError(this.handleError.bind(this))
       );

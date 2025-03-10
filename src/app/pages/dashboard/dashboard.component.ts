@@ -108,7 +108,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.initializeChart();
-    this.initializeDonutChart();
+    
   }
 
   ngOnDestroy(): void {
@@ -170,7 +170,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
     const responseCount = response.length;
     this.averageTotalCost = parseFloat((cumulativeTotalCost / responseCount).toFixed(2));
-
+    this.initializeDonutChart();
 
     this.updateChartData({
       labels,
@@ -234,12 +234,10 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Gradient for the border
     const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, '#ff9e6a'); // Light blue
-    gradient.addColorStop(1, '#EA7131'); // Darker blue
+    gradient.addColorStop(0, '#ff9e6a');
+    gradient.addColorStop(1, '#EA7131');
 
-    // Custom plugin to display text in the center
     const centerTextPlugin = {
       id: 'centerText',
       afterDraw: (chart: Chart) => {
@@ -262,18 +260,18 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       data: {
         labels: ['Used Memory Cost', 'Remaining'],
         datasets: [{
-          data: [this.cumulativeMemoryCost, 100 - this.cumulativeMemoryCost], // Example values
-          backgroundColor: [gradient, '#E5E5E5'], // Gradient + Light Gray
+          data: [this.cumulativeMemoryCost, 100 - this.cumulativeMemoryCost], 
+          backgroundColor: [gradient, '#E5E5E5'], 
           borderWidth: 0
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '90%' as const, // Defines the size of the inner cutout
+        cutout: '90%' as const, 
         plugins: {
-          legend: { display: false }, // Hide legend
-          tooltip: { enabled: false } // Disable tooltips
+          legend: { display: false },
+          tooltip: { enabled: false } 
         }
       } as ChartOptions<'doughnut'>,
       plugins: [centerTextPlugin]
