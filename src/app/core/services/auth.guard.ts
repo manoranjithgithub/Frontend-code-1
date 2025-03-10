@@ -15,17 +15,12 @@ export class AuthGuard implements CanActivate {
     private casdoorService: CasdoorService
   ) { }
 
-  canActivate(): Observable<boolean> {
-    return this.authService.isAuthenticated().pipe(
-      tap(isAuth => console.log('AuthGuard Check:', isAuth)),
-      map(isAuth => {
-        if (!isAuth) {
-          console.log('User not authenticated, redirecting to login...');
-          window.location.href = this.casdoorService.getLoginUrl();
-          return false; // Prevents navigation
-        }
-        return true; // Allows navigation
-      })
-    );
+  canActivate(): boolean {
+    if (this.authService.isAuthenticated()) {
+      return true;
+    } else {
+      this.authService.login();
+      return false;
+    }
   }
 }

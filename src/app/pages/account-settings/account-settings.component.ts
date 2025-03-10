@@ -8,8 +8,8 @@ import { DeploymentsService } from '../../shared/services/deployments.service';
   standalone: true,
   imports: [RowComponent, ColComponent, TextColorDirective, CardComponent, CardHeaderComponent, CardBodyComponent, ReactiveFormsModule, FormsModule, FormDirective, FormLabelDirective, FormControlDirective, FormFeedbackComponent, InputGroupComponent, InputGroupTextDirective, FormSelectDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, ButtonDirective, ListGroupDirective, ListGroupItemDirective, CommonModule],
   providers : [DeploymentsService],
-  templateUrl: './account.component.html',
-  styleUrl: './account.component.scss'
+  templateUrl: './account-settings.component.html',
+  styleUrl: './account-settings.component.scss'
 })
 export class AccountComponent implements OnInit{
   submitted = false;

@@ -17,8 +17,8 @@
   color: #333;
   cursor: pointer;
   font-size: 16px;
-  margin: 0 5px;
-  border-radius: 5px;
+  // margin: 0 5px;
+  // border-radius: 5px;
   transition: background-color 0.3s, color 0.3s;
   text-transform: capitalize;
 }
@@ -28,6 +28,26 @@
 }
 
 .button-group button.active {
-  background-color: #007bff;
+  background-color: #EA7131;
   color: white;
+}
+
+.card {
+  border: 0;
+  margin-bottom: 24px;
+  box-shadow: rgba(145, 158, 171, 0.2) 0px 0px 2px 0px, rgba(145, 158, 171, 0.12) 0px 12px 24px -4px;
+}
+
+.summary-count {
+  .bi {
+    color: #EA7131;
+    font-size: 24px;
+  }
+}
+.sub-title{
+  color: #5a6a85;
+  font-size: 14px;
+}
+.mh-190{
+  min-height: 190px;
 }

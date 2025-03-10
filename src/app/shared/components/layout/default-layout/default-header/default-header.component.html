@@ -1,46 +1,54 @@
 <ng-container>
-  <c-container [fluid]="true" class="border-bottom px-4">
-    <button [cSidebarToggle]="sidebarId" cHeaderToggler class="btn" toggle="visible"
+  <c-container [fluid]="true" class="px-4">
+    <button [cSidebarToggle]="sidebarId" cHeaderToggler class="btn side-bar-toggler rounded-circle" toggle="visible"
       style="margin-inline-start: -14px;">
       <svg cIcon name="cilMenu" size="lg"></svg>
     </button>
     <c-header-nav class="d-none d-md-flex">
-      <c-nav-item>
-        <!-- <a cNavLink routerLink="/dashboard" routerLinkActive="active">Dashboard</a> -->
+      <!-- <c-nav-item>
+        <a cNavLink routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
         <h4 class="mb-0">{{routeName}}</h4> 
-      </c-nav-item>
+      </c-nav-item> -->
     </c-header-nav>
 
     <c-header-nav class="d-none d-md-flex ms-auto">
-      <c-dropdown class="mx-2">
-        <button cButton cDropdownToggle class="env-button small text-capitalize" 
-        [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'">
-        {{selectedProject}} 
-        </button>
-        <ul cDropdownMenu>
-          <li ><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
-           <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)" (click)="getSelectedProject(list)"><a [routerLink]="[]"
-              cDropdownItem>{{list?.name}}</a></li> 
-        </ul>
-      </c-dropdown>
-
-      <c-dropdown>
-        <button cButton cDropdownToggle class="env-button small text-capitalize" 
-        *ngIf="!!selectedEnvironment" [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'">
-          {{selectedEnvironment}} 
-        </button>
-        <ul cDropdownMenu>
-          <li ><a [routerLink]="['/environment']" cDropdownItem> + New Environment</a></li>
-          <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelectedEnv(list)" (click)="getSelectedEnv(list)"><a [routerLink]="[]"
-              cDropdownItem>{{list?.name}}</a></li>
-        </ul>
-      </c-dropdown>
+      <ng-container *ngIf="selectedProject">
+        <c-dropdown class="mx-2">
+          <!-- [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'" -->
+          <button cButton cDropdownToggle class="btn btn-drop-down">
+            {{selectedProject}}
+          </button>
+          <ul cDropdownMenu>
+            <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)"
+              (click)="getSelectedProject(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
+            <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
+          </ul>
+        </c-dropdown>
+        <div class="nav-item py-1">
+          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+        </div>
+      </ng-container>
     </c-header-nav>
-
+    <c-header-nav>
+      <ng-container *ngIf="selectedEnvironment">
+        <c-dropdown>
+          <!-- [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'" -->
+          <button cButton cDropdownToggle class="btn btn-drop-down">
+            {{selectedEnvironment}}
+          </button>
+          <ul cDropdownMenu>
+            <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelectedEnv(list)"
+              (click)="getSelectedEnv(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
+            <li><a [routerLink]="['/environment']" cDropdownItem class="b-0"> + New Environment</a></li>
+          </ul>
+        </c-dropdown>
+        <div class="nav-item py-1">
+          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+        </div>
+      </ng-container>
+    </c-header-nav>
     <c-header-nav class="ms-auto ms-md-0">
-      <div class="nav-item py-1">
-        <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
-      </div>
+      
       <ng-container *ngTemplateOutlet="themeDropdown" />
       <div class="nav-item py-1">
         <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
@@ -57,8 +65,7 @@
 <ng-template #userDropdown>
   <c-dropdown [popperOptions]="{ placement: 'bottom-start' }" variant="nav-item">
     <button [caret]="false" cDropdownToggle class="py-0 pe-0">
-      <c-avatar shape="rounded-1" [size]="'s'" src="./assets/images/avatars/avatar.jpg" 
-        textColor="primary" />
+      <c-avatar shape="rounded-1" [size]="'s'" src="./assets/images/avatars/avatar.jpg" textColor="primary" />
     </button>
     <ul cDropdownMenu class="pt-0 w-auto">
       <li></li>
@@ -69,7 +76,7 @@
         </a>
       </li>
       <li>
-        <a cDropdownItem routerLink="/account">
+        <a cDropdownItem routerLink="/account-settings">
           <svg cIcon class="me-2" name="cilSettings"></svg>
           Account Settings
         </a>

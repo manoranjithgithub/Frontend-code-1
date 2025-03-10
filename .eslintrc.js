@@ -30,42 +30,51 @@ module.exports = {
         '@typescript-eslint/no-explicit-any': 'off',
         '@typescript-eslint/no-unused-vars': ['off', { argsIgnorePattern: '^_' }],
         'no-console': ['off', { allow: ['warn', 'error'] }],
-        'no-prototype-builtins':'off'
+        'no-prototype-builtins': 'off',
       },
     },
     {
       files: ['*.html'],
-      extends: [
-        'plugin:@angular-eslint/template/recommended',
-      ],
+      extends: ['plugin:@angular-eslint/template/recommended'],
       rules: {
         '@angular-eslint/template/accessibility-alt-text': 'off',
         '@angular-eslint/template/accessibility-label-has-associated-control': 'off',
       },
     },
     {
-      "files": ["karma.conf.js"],
-      "env": {
-        "node": true
+      files: ['karma.conf.js'],
+      env: {
+        node: true,
       },
-      "rules": {
-        "no-undef": "off"
+      rules: {
+        'no-undef': 'off',
       },
-      "parserOptions": {
-        "ecmaVersion": 2020
-      }
+      parserOptions: {
+        ecmaVersion: 2020,
+      },
     },
     {
-      "files": ["sonar-project.js", "sonar.js"],
-      "env": {
-        "node": true
+      files: ['sonar-project.js', 'sonar.js'],
+      env: {
+        node: true,
       },
-      "rules": {
-        "no-undef": "off"
+      rules: {
+        'no-undef': 'off',
       },
-      "parserOptions": {
-        "ecmaVersion": 2020
-      }
-    }
+      parserOptions: {
+        ecmaVersion: 2020,
+      },
+    },
+    {
+      files: ['cypress/**/*.js', 'cypress/**/*.ts', '**/*.cy.js', '**/*.cy.ts'],
+      extends: ['plugin:cypress/recommended'],
+      plugins: ['cypress'],
+      env: {
+        'cypress/globals': true,
+      },
+      rules: {
+        'no-unused-expressions': 'off', 
+      },
+    },
   ],
 };

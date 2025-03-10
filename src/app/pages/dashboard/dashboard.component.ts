@@ -9,7 +9,7 @@ import {
   ProgressComponent,
   RowComponent
 } from '@coreui/angular';
-import { Chart, registerables } from 'chart.js';
+import { Chart, ChartOptions, registerables } from 'chart.js';
 import { WidgetsBrandComponent } from '../../shared/components/widgets/widgets-brand/widgets-brand.component';
 import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
@@ -17,7 +17,7 @@ import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { CasdoorService } from '../../core/services/casdoor.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 Chart.register(...registerables);
 
@@ -72,15 +72,15 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: [],
-          backgroundColor: '#007844',
+          backgroundColor: '#EA7131',
           borderColor: '#007844',
           borderWidth: 1
         },
         {
           label: 'Storage Cost',
           data: [],
-          backgroundColor: 'rgb(54, 162, 235)',
-          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: 'rgb(234, 104, 35)',
+          borderColor: 'rgb(229, 124, 37)',
           borderWidth: 1
         }
       ]
@@ -88,7 +88,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   constructor(private http: DeploymentsService, private sharedService: SharedService,
-    private casdoorService: CasdoorService, private route: ActivatedRoute
+    private casdoorService: CasdoorService, private route: ActivatedRoute, private router:Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue && storedValue !== "undefined") {
@@ -108,6 +108,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngAfterViewInit() {
     this.initializeChart();
+    this.initializeDonutChart();
   }
 
   ngOnDestroy(): void {
@@ -177,15 +178,15 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
         {
           label: 'Memory Cost',
           data: memoryCosts,
-          backgroundColor: '#006A67',
-          borderColor: '#006A67',
+          backgroundColor: '#EA7131',
+          borderColor: '#EA7131',
           borderWidth: 1,
         },
         {
           label: 'Storage Cost',
           data: storageCosts,
-          backgroundColor: 'rgb(54, 162, 235)',
-          borderColor: 'rgba(54, 162, 235, 1)',
+          backgroundColor: '#FFDAB9',
+          borderColor: '#FFDAB9',
           borderWidth: 1,
         },
       ],
@@ -226,5 +227,59 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       return new Date(item.month);
     }
     return new Date(); // default to now
+  }
+  private initializeDonutChart() {
+    const canvas = document.getElementById('donutChart') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Gradient for the border
+    const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+    gradient.addColorStop(0, '#ff9e6a'); // Light blue
+    gradient.addColorStop(1, '#EA7131'); // Darker blue
+
+    // Custom plugin to display text in the center
+    const centerTextPlugin = {
+      id: 'centerText',
+      afterDraw: (chart: Chart) => {
+        const { width, height, ctx } = chart;
+        ctx.save();
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#666';
+
+        const text = `$${this.cumulativeMemoryCost.toLocaleString()}`;
+        ctx.fillText(text, width / 2, height / 2);
+
+        ctx.restore();
+      }
+    };
+
+    new Chart(ctx, {
+      type: 'doughnut' as const,
+      data: {
+        labels: ['Used Memory Cost', 'Remaining'],
+        datasets: [{
+          data: [this.cumulativeMemoryCost, 100 - this.cumulativeMemoryCost], // Example values
+          backgroundColor: [gradient, '#E5E5E5'], // Gradient + Light Gray
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '90%' as const, // Defines the size of the inner cutout
+        plugins: {
+          legend: { display: false }, // Hide legend
+          tooltip: { enabled: false } // Disable tooltips
+        }
+      } as ChartOptions<'doughnut'>,
+      plugins: [centerTextPlugin]
+    });
+  }
+  goToNewDeployModel() {
+    this.router.navigate(['/create-deployment'])
   }
 }

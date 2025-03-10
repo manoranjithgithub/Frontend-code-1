@@ -18,7 +18,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     this.loaderService.show();
-    const token = sessionStorage.getItem('token'); 
+    const token = localStorage.getItem('casdoor_token'); 
 
     let request = req;
 

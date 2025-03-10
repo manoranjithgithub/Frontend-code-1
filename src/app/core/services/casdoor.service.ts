@@ -33,16 +33,16 @@ export class CasdoorService {
   async handleCallback(code: string) {
     const tokenResponse = await this.casdoor.refreshAccessToken(code);
     const token = tokenResponse.access_token
-    localStorage.setItem('casdoor_token', token);
+    sessionStorage.setItem('casdoor_token', token);
   }
   async getUserInfo() {
-    const token = localStorage.getItem('casdoor_token');
+    const token = sessionStorage.getItem('casdoor_token');
     if (!token) return null;
     return this.casdoor.getUserInfo(token);
   }
 
   logout() {
-    localStorage.removeItem('casdoor_token');
+    sessionStorage.removeItem('casdoor_token');
   }
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

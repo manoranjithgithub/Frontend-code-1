@@ -13,18 +13,31 @@ interface JwtPayload {
   providedIn: 'root'
 })
 export class AuthService {
-  constructor(private router: Router, private casdoorService: CasdoorService) {}
+  constructor(private router: Router, private casdoorService: CasdoorService) { }
 
-  isAuthenticated(): Observable<boolean> {
-    const token = sessionStorage.getItem('token');
-    return of(!!token);
+  isAuthenticated(): boolean {
+    const token = localStorage.getItem('casdoor_token');
+    return !!localStorage.getItem('casdoor_token');
+  }
+
+  login() {
+    window.location.href = this.casdoorService.getLoginUrl();
   }
 
   logout() {
-    sessionStorage.removeItem('token');
+    localStorage.removeItem('casdoor_token');
+    this.login();
+    localStorage.clear()
     sessionStorage.clear()
-    window.location.href = this.casdoorService.getLoginUrl();
+    // window.location.href = this.casdoorService.getLoginUrl();
   }
+  setAccessToken(token: string) {
+    localStorage.setItem('casdoor_token', token);
+  }
+  getAccessToken(): string | null {
+    return localStorage.getItem('casdoor_token');
+  }
+
 
   private base64UrlDecode(base64Url: string): string {
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -35,7 +48,7 @@ export class AuthService {
       return decoded;
     }
   }
-  
+
   getTokenExpirationDate(token: string): Date | null {
     try {
       const parts = token.split('.');

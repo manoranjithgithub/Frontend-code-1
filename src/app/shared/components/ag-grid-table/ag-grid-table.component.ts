@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
 import { ColDef, GridApi, GridOptions, GridReadyEvent } from 'ag-grid-community';
 import { AgGridAngular, AgGridModule } from 'ag-grid-angular';
 import { CommonModule } from '@angular/common';
@@ -11,7 +11,8 @@ import {ActionCellRendererComponent} from '../action-cell-renderer/action-cell-r
     standalone:true,
     imports: [CommonModule, AgGridModule, LoaderComponent],
     templateUrl: './ag-grid-table.component.html',
-    styleUrls: ['./ag-grid-table.component.scss']
+    styleUrls: ['./ag-grid-table.component.scss'],
+    encapsulation: ViewEncapsulation.None
 })
 export class AgGridTableComponent implements OnInit {
   @Input() columnDefs: ColDef[] = [];
