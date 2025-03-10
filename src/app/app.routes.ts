@@ -95,7 +95,12 @@ export const routes: Routes = [
         path: 'volumes',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/volumes/routes').then((m) => m.routes)
+      },
+      {
+        path:'account-settings',
+        loadChildren: () => import('./pages/account-settings/routes').then((m)=>m.routes)
       }
+
     ]
   },
   {

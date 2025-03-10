@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import {RouterLink} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
@@ -56,7 +56,7 @@ export class SettingsComponent implements OnInit {
     };
 
   constructor(private fb:FormBuilder, private shared: SharedService, private modalService: NgbModal, private projectService:ProjectsService,
-    private toastr:ToastrService, private http: DeploymentsService
+    private toastr:ToastrService, private http: DeploymentsService, private router:Router
   ){
     const storedValue = this.shared.getCookie('project');
     if (storedValue) {
@@ -108,15 +108,15 @@ export class SettingsComponent implements OnInit {
   onActionSelected(action: any, env: any): void {
     switch (action) {
       case 'edit':
-        this.edit(env)
+        this.editEnvironment(env)
         break;
       case 'delete':
-        this.delete(env)
+        this.deleteEnvironment(env)
         break;
     }
   }
 
-  edit(env: any) : void{
+  editEnvironment(env: any) : void{
     this.environmentForm.patchValue({
       envName: env.name
     });
@@ -133,8 +133,25 @@ export class SettingsComponent implements OnInit {
     this.editEnvironmentsModel.close();
   }
 
-  delete(env: any) : void{
-    console.log("delete action");
+  deleteEnvironment(env: any) : void{
+    console.log("delete environment action");
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.projectService.deleteEnvironment(this.projectId,env.id).subscribe((res: any) => {
+            if(res.status === 'success'){
+              this.toastr.success(res.message);
+              this.getEnvironments();
+              console.log('Deleted environment');
+            }
+        });
+        } else {
+          console.log('Cancelled delete environment!');
+        }
+      });
   }
 
   updateProject():void{
@@ -164,13 +181,13 @@ export class SettingsComponent implements OnInit {
               this.projectService.deleteProject(this.projectId).subscribe((res: any) => {
                 if(res.status == 'success')
                 {
-                  this.toastr.success("Project deleted successfully");
+                  this.toastr.success(res.message);
+                  this.router.navigate(['/deployment']);
+                  console.log('Confirmed delete project!');
                 }
             });
-              console.log('Confirmed delete!');
-              
             } else {
-              console.log('Cancelled delete!');
+              console.log('Cancelled delete project!');
             }
           });
   }
