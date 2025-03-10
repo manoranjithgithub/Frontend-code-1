@@ -7,7 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../../core/models/list-item.model';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
@@ -25,6 +25,8 @@ import { ToastrService } from 'ngx-toastr';
 })
 export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   @ViewChild('stepper') stepper!: MatStepper;
+  @ViewChild('deployTypeSelect') deployTypeSelect!: MatSelect;
+  @ViewChild('repoSelect') repoSelect!: MatSelect;
 
   stepOneForm: FormGroup;
   configForm: FormGroup;
@@ -38,9 +40,13 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   filteredOptions!: any;
   selectedDeployType!: DeploymentOptions;
   githubAuthenticated: boolean = false;
+  gitLabAuthenticated: boolean = false;
   isTypeSelected: boolean = false;
+  selectedVCS: string = '';
   userData: any;
   githubRepos: any;
+  gitLabRepos: any;
+  reposList: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
     private deploymentsService: DeploymentsService, private toaster: ToastrService
@@ -65,9 +71,16 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    console.log('step1')
+    console.log('step1');
+    this.deploymentsService.getDefualtConfigInfo().subscribe((res:any) =>{
+      this.configForm.patchValue(res.data)
+    })
   }
   ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.deployTypeSelect.open();
+      this.repoSelect.open();
+    });
     this.route.queryParams.subscribe(params => {
       // if (params['step'] === '2') {
       //   setTimeout(() => this.stepper.selectedIndex = 1, 0);
@@ -81,19 +94,26 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
             this.getGitHubRepos();
           }
         })
+        this.deploymentsService.getGitLabCallback(params['code']).subscribe((res: any) => {
+          console.log(res)
+          if (res && res.status === 'success') {
+            this.getGitLabRepos();
+          }
+        })
         // this.getGitHubRepos();
         // this.exchangeCodeForToken(params['code']);
       }
     });
     this.getUserProfile()
+    this.getGitLabUserProfile()
   }
   goNext(stepper: MatStepper) {
     stepper.next();
   }
   connectWithVCS(stepper: MatStepper) {
     this.isTypeSelected = true;
-    const selectedVCS = this.stepOneForm.value.type;
-    if (selectedVCS === 'gitHub') {
+    this.selectedVCS = this.stepOneForm.value.type;
+    if (this.selectedVCS === 'gitHub') {
       // const clientId = 'Ov23liKZe5DtEOt1R2Aa';
       // const redirectUri = encodeURIComponent(window.location.origin + '/create-deployment');
       // const scope = 'user repo';
@@ -109,16 +129,42 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
             const githubAuthUrl = res?.authUrl;
             window.location.href = githubAuthUrl;
           }
+        }, error => {
+          this.stepOneForm.setErrors({ invalid: true });
         })
       }
 
+    } else if (this.selectedVCS === 'gitLab') {
+      if (this.gitLabAuthenticated) {
+        this.getGitLabRepos();
+        stepper.next();
+      }
+      this.deploymentsService.integrateWithGitHub().subscribe((res: any) => {
+        if (res) {
+          const gitlabAuthUrl = res?.authUrl;
+          window.location.href = gitlabAuthUrl;
+        }
+      }, error => {
+        this.stepOneForm.setErrors({ invalid: true });
+      })
     }
   }
 
   getGitHubRepos() {
     this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      // this.reposList = data;
-      this.githubRepos = data;
+      this.reposList = data;
+      // this.githubRepos = data;
+      console.log(data)
+    },
+      err => {
+        console.log(err)
+        this.toaster.error('Error in getting user repository');
+      })
+  }
+  getGitLabRepos() {
+    this.deploymentsService.getGitLabUserRepos().subscribe((data: any) => {
+      this.reposList = data;
+      // this.gitLabRepos = data;
       console.log(data)
     },
       err => {
@@ -132,6 +178,19 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       if (data !== undefined) {
         this.userData = data;
         this.githubAuthenticated = true;
+        // localStorage.setItem('userId', this.user?.user_id);
+      }
+    },
+      err => {
+        console.log(err)
+        this.toaster.error('Error in getting user profile');
+      })
+  }
+  getGitLabUserProfile() {
+    this.deploymentsService.getGitLabUserProfile().subscribe((data: any) => {
+      if (data !== undefined) {
+        this.userData = data;
+        this.gitLabAuthenticated = true;
         // localStorage.setItem('userId', this.user?.user_id);
       }
     },

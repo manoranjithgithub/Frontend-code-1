@@ -18,5 +18,6 @@ gitlab: {
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.dev.nimbuz.cloud/core/login',
   projectsApiUrl: 'https://api.dev.nimbuz.cloud/project-management/v1/projects',
-  usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management'
+  usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management',
+  deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
 };

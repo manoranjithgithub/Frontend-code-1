@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 export class DeploymentsService {
   private apiUrl = environment.apiUrl;
   private legacyUrl = environment.legacyUrl;
+  private deploymentManagement = environment.deploymentManagement;
   private userApiUrl = environment.usermanagementApiUrl;
   private loginUrl = 'http://localhost:80';
 
@@ -32,6 +33,12 @@ export class DeploymentsService {
 
   integrateWithGitHub() {
     return this.http.get(`${this.legacyUrl}/auth/github`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  integrateWithGitLab() {
+    return this.http.get(`${this.deploymentManagement}/gitlab`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -316,9 +323,23 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  getGitLabCallback(auth_code: string) {
+    const params = new HttpParams()
+      .set('code', auth_code);
+    return this.http.get(`${this.deploymentManagement}/gitlab/callback`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   getUserProfile() {
     return this.http.get(`${this.legacyUrl}/auth/github/userprofile`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getGitLabUserProfile() {
+    return this.http.get(`${this.deploymentManagement}/gitlab/userprofile`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -330,9 +351,21 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  getGitLabUserRepos() {
+    return this.http.get(`${this.deploymentManagement}/gitlab/repos`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   getAccountInfo() {
     return this.http.get(`${this.userApiUrl}/v1/users/user`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getDefualtConfigInfo() {
+    return this.http.get(`${this.deploymentManagement}/deployment`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
