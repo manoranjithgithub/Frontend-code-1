@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { DefaultLayoutComponent } from './shared/components/layout';
 import { AuthGuard } from '../app/core/services/auth.guard';
+import '@angular/localize/init';
 
 export const routes: Routes = [
   {
@@ -97,8 +98,11 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/volumes/routes').then((m) => m.routes)
       },
       {
-        path:'account-settings',
-        loadChildren: () => import('./pages/account-settings/routes').then((m)=>m.routes)
+        path: 'account-settings',
+        loadChildren: () => import('./pages/account-settings/routes').then((m) => m.routes),
+        data: {
+          title:  $localize `:account-settings:Account Settings`
+        }
       }
 
     ]

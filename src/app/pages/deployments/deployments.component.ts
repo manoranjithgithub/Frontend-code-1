@@ -64,7 +64,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   submitted = false;
   githubAuthenticated: boolean = false;
   buttonText: string = '';
-  tableData = [];
+  tableData: any[] = [];
   reposList: any[] = [];
   user: any;
   // userId : string = localStorage.getItem('userId') ?? '';
