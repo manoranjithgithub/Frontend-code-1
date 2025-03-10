@@ -19,6 +19,7 @@ import { navItems } from './_nav';
 import { CommonModule, NgIf } from '@angular/common';
 import { DefaultFooterComponent } from './default-footer/default-footer.component';
 import { DefaultHeaderComponent } from './default-header/default-header.component';
+import { AuthService } from '../../../../core/services/auth.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -47,12 +48,14 @@ import { DefaultHeaderComponent } from './default-header/default-header.componen
     ShadowOnScrollDirective,
     ContainerComponent,
     RouterOutlet,
-    DefaultFooterComponent, NgIf,CommonModule
+    DefaultFooterComponent, NgIf, CommonModule
   ]
 })
 export class DefaultLayoutComponent {
   public navItems = navItems;
   isScrolled = false;
+
+  constructor(private authService: AuthService) { }
 
   @HostListener('window:scroll', [])
   onScroll() {
@@ -62,5 +65,8 @@ export class DefaultLayoutComponent {
   onScrollbarUpdate($event: any) {
     console.log($event.verticalUsed)
 
+  }
+  logout() {
+    this.authService.logout();
   }
 }

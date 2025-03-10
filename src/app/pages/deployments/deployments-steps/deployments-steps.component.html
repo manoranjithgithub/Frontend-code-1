@@ -1,4 +1,3 @@
-
 <div class="card border-0 shadow-none position-relative overflow-hidden mb-4">
     <div class="card-body px-4 py-3">
         <div class="row align-items-center">
@@ -6,7 +5,7 @@
                 <h4 class="fw-semibold mb-8">New Project</h4>
                 <p class="text-gray fs-4 my-2">Deploy your app to production effortlessly</p>
             </div>
-            
+
         </div>
     </div>
 </div>
@@ -17,7 +16,7 @@
                 <div class="card-title fw-semibold text-center">Choose a deployment type</div>
                 <div class="max-w-50 my-4">
                     <form [formGroup]="stepOneForm">
-                        <ng-template matStepLabel>Choose a deployment type</ng-template>
+                        <!-- <ng-template matStepLabel>Choose a deployment type</ng-template> -->
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
@@ -29,29 +28,66 @@
                                 </mat-select>
                             </mat-form-field>
                         </div>
-                        <!-- <div class="text-right">
+                        <div class="text-right">
                             <button class="btn btn-primary" matStepperNext
                                 [disabled]="stepOneForm.invalid">Next</button>
-                        </div> -->
+                        </div>
                     </form>
                 </div>
+
+            </mat-step>
+            <mat-step [stepControl]="repoListForm">
+                <div class="card-title fw-semibold text-center">Deploy from GitHub repo</div>
+                <div class="max-w-50 my-4">
+                    <form [formGroup]="repoListForm">
+                        <!-- <ng-template matStepLabel>Choose a deployment type</ng-template> -->
+                        <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
+                            <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-select formControlName="selectedRepo" (selectionChange)="connectWithVCS(stepper)">
+                                    <mat-option *ngFor="let repo of githubRepos" [value]="repo.id">
+                                        {{repo.name}}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                        <div class="d-flex justify-content-between my-3">
+                            <button class="btn btn-primary" matStepperPrevious>Back</button>
+                            <button class="btn btn-primary" matStepperNext
+                                [disabled]="repoListForm.invalid">Next</button>
+                        </div>
+                    </form>
+                </div>
+
             </mat-step>
 
-            <mat-step [stepControl]="stepTwoForm">
+            <mat-step [stepControl]="configForm">
                 <div class="card-title fw-semibold text-left">Deployment configuration</div>
                 <div class="my-4">
-                    <form [formGroup]="stepTwoForm">
+                    <form [formGroup]="configForm">
                         <ng-template matStepLabel>Deployment configuration</ng-template>
                         <!-- <h6 class="text-xl font-semibold  mb-4">Deployment Configuration</h6> -->
                         <div class="container">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Replicas</label>
+                                    <label class="form-label">Replicas <span
+                                            class="required text-danger">*</span></label>
                                     <input type="text" class="form-control" formControlName="replicas">
+                                    <div class="text-danger my-1" *ngIf="isError('replicas', 'required')">
+                                        This field is required.
+                                    </div>
+                                    <div class="text-danger my-1"
+                                        *ngIf="isError('replicas', 'pattern') && !isError('replicas', 'required')">
+                                        Only numbers are allowed.
+                                    </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Instance Type</label>
+                                    <label class="form-label">Instance Type <span
+                                            class="required text-danger">*</span></label>
                                     <input type="text" class="form-control" formControlName="instanceType">
+                                    <div class="text-danger my-1"*ngIf="isError('instanceType', 'required')">
+                                        This field is required.
+                                    </div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Build Command</label>
@@ -81,8 +117,8 @@
                         </div>
                         <div class="d-flex justify-content-between my-3">
                             <button class="btn btn-primary" matStepperPrevious>Back</button>
-                            <button class="btn btn-primary" matStepperNext [disabled]="stepTwoForm.invalid"
-                                (click)="goNext(stepper)">Submit</button>
+                            <button class="btn btn-primary" matStepperNext
+                                (click)="submitChanges(stepper)">Submit</button>
                         </div>
                     </form>
                 </div>

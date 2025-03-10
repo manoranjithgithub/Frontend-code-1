@@ -81,21 +81,26 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
 
     if (window.location.href.indexOf('code') !== -1) {
       this.activatedRout.queryParams.subscribe(code => {
-        if (!sessionStorage.getItem('token') || sessionStorage.getItem('token') == undefined) {
+        if (!localStorage.getItem('casdoor_token') || localStorage.getItem('casdoor_token') == undefined) {
           this.casdoorService.getCasdoorToken(code?.['code']).subscribe((res: any) => {
             if (res.status == 'success') {
-              sessionStorage.setItem('token', res.data);
+              this.authService.setAccessToken(res.data);
+              // sessionStorage.setItem('token', res.data);
               this.getBasicInfo();
+            } else {
+              this.authService.logout();
             }
             // this.setTokenReceived(true);
 
             // this.getInfo().then((res) => this.setInfo(res));
           });
+        }else{
+          this.getBasicInfo();
         }
       })
 
     } else {
-      if (sessionStorage.getItem('token') || sessionStorage.getItem('token') != undefined) {
+      if (localStorage.getItem('casdoor_token') || localStorage.getItem('casdoor_token') != undefined) {
         // this.getInfo().then((res) => this.setInfo(res));
         this.getBasicInfo();
       } else {
@@ -103,8 +108,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
       }
 
     }
-
-
   }
 
   private getRouteName(route: ActivatedRoute): string {
