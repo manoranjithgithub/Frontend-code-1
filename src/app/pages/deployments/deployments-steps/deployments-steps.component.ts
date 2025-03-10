@@ -60,13 +60,13 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
 
     this.configForm = this._fb.group({
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
-      instanceType: ['', Validators.required],
-      buildCmd: [''],
-      startCmd: [''],
-      ephStorage: [''],
+      instance_type: ['', Validators.required],
+      build_command: [''],
+      start_command: [''],
+      ephemeral_storage: [''],
       storage: [''],
-      environmentVariables: [''],
-      healthEndpoint: [''],
+      environment_variables: [''],
+      health_endpoint: [''],
     });
   }
 
@@ -153,7 +153,9 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
 
   getGitHubRepos() {
     this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      this.reposList = data;
+      if(data.status === 'success'){
+        this.reposList = data.data;
+      }
       // this.githubRepos = data;
       console.log(data)
     },
@@ -164,7 +166,9 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
   getGitLabRepos() {
     this.deploymentsService.getGitLabUserRepos().subscribe((data: any) => {
-      this.reposList = data;
+      if(data.status === 'success'){
+        this.reposList = data.data;
+      }
       // this.gitLabRepos = data;
       console.log(data)
     },
