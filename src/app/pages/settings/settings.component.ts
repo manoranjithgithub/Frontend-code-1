@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
@@ -18,6 +18,7 @@ import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from '../../shared/services/deployments.service';
 import { ModalComponent } from '../../shared/components/model/model.component';
 import { FormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -29,13 +30,14 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
-export class SettingsComponent implements OnInit {
+export class SettingsComponent implements OnInit, OnDestroy {
 
   activeTab : string = 'general';
   nameValidation : string  = "Name must be alphanumeric & may contain hyphen. No special characters allowed.";
   generalProjectForm !: FormGroup;
   environmentForm !: FormGroup;
   environments:any ;
+  private subscription:Subscription = new Subscription();
 
  services : any = [
     { "id": 1, "name": "Web Hosting" },
@@ -43,7 +45,8 @@ export class SettingsComponent implements OnInit {
   ]
 
 
-  projectId: string = '';
+  projectName: string = '';
+  projectId:string = '';
 
   @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
   
@@ -54,12 +57,14 @@ export class SettingsComponent implements OnInit {
       hideDismissButton: () => true,
       hideCloseButton: () => true
     };
+  hasEnvVar: boolean = false;
 
   constructor(private fb:FormBuilder, private shared: SharedService, private modalService: NgbModal, private projectService:ProjectsService,
     private toastr:ToastrService, private http: DeploymentsService, private router:Router
   ){
     const storedValue = this.shared.getCookie('project');
     if (storedValue) {
+      this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
   }
@@ -73,21 +78,33 @@ export class SettingsComponent implements OnInit {
     this.environmentForm = this.fb.group({
       envName : ['',this.shared.isValidName()]
     });
-    
     this.getProjectDetails();
     this.getEnvironments();
+    
+      this.subscription = this.shared.projectValueChange$.subscribe((value:any) => {
+        this.projectId = value.id;
+        this.projectName = value.name;
+
+        this.getProjectDetails();
+        this.getEnvironments();
+     });
+    
     //this.getDeploymentsByProject();
   }
 
   getProjectDetails(){
-    this.projectService.getProjectDetailsById(this.projectId).subscribe((res: any) => {
-
+    this.projectService.getProjectDetailsByName(this.projectName).subscribe((res: any) => {
+     if(res.status === "success"){
+      this.generalProjectForm.get('projectName')?.setValue(res.data.name);
+      this.generalProjectForm.get('description')?.setValue(res.data.description);
+     }
   });
   }
 
   getEnvironments():void{
-    this.http.getEnvironment().subscribe((res: any) => {
+    this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       this.environments = res.data;
+      this.hasEnvVar = this.environments.length > 0;
     })
   }
 
@@ -144,7 +161,10 @@ export class SettingsComponent implements OnInit {
           this.projectService.deleteEnvironment(this.projectId,env.id).subscribe((res: any) => {
             if(res.status === 'success'){
               this.toastr.success(res.message);
-              this.getEnvironments();
+              this.projectService.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
+                this.shared.emitEnvDDChange(envRes.data);
+              });
+              this.router.navigate(['/deployment']);
               console.log('Deleted environment');
             }
         });
@@ -182,6 +202,9 @@ export class SettingsComponent implements OnInit {
                 if(res.status == 'success')
                 {
                   this.toastr.success(res.message);
+                  this.projectService.getAllProjects().subscribe((projectRes: any) => {
+                    this.shared.emitProjectDDChange(projectRes.data);
+                  });
                   this.router.navigate(['/deployment']);
                   console.log('Confirmed delete project!');
                 }
@@ -190,6 +213,10 @@ export class SettingsComponent implements OnInit {
               console.log('Cancelled delete project!');
             }
           });
+  }
+
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
   }
 
 }

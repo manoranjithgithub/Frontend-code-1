@@ -7,11 +7,29 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
   providedIn: 'root'
 })
 export class SharedService {
+  
   private valueChangeSource = new Subject<string>();
   valueChange$ = this.valueChangeSource.asObservable();
 
   private envValueChangeSource = new Subject<string>();
   envValueChange$ = this.envValueChangeSource.asObservable();
+
+  private projectValueChangeSource = new Subject<string>();
+ projectValueChange$ = this.projectValueChangeSource.asObservable();
+
+ private envDDChangeSource = new BehaviorSubject<any[]>([]); 
+ envDDChange$ = this.envDDChangeSource.asObservable();
+
+ private projectDDChangeSource = new BehaviorSubject<any[]>([]);
+ projectDDChange$ = this.projectDDChangeSource.asObservable();
+
+ emitEnvDDChange(value: any[]) {
+   this.envDDChangeSource.next(value); 
+ }
+
+ emitProjectDDChange(value: any[]) {
+   this.projectDDChangeSource.next(value); 
+ }
 
   private isLoading = new BehaviorSubject<boolean>(false); 
   public isLoading$ = this.isLoading.asObservable();
@@ -25,6 +43,10 @@ export class SharedService {
     this.envValueChangeSource.next(value);
   }
 
+   emitProjectValueChange(value: string) {
+     this.projectValueChangeSource.next(value);
+   }
+ 
   show() {
     this.isLoading.next(true);
   }

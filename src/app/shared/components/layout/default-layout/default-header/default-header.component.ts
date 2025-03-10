@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, OnInit } from '@angular/core';
+import { Component, computed, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import {
   AvatarComponent,
   ColorModeService,
@@ -23,7 +23,7 @@ import { ActivatedRoute, RouterLink, RouterLinkActive, NavigationEnd, Router } f
 import { IconDirective } from '@coreui/icons-angular';
 
 import { SharedService } from '../../../../services/shared.service';
-import { filter } from 'rxjs';
+import { filter, Subscription } from 'rxjs';
 import { DeploymentsService } from '../../../../../shared/services/deployments.service';
 import { ProjectsService } from '../../../../../pages/projects/projects.service';
 import { ListItem } from '../../../../../core/models/list-item.model';
@@ -42,7 +42,7 @@ import { CasdoorService } from '../../../../../core/services/casdoor.service';
     DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule],
   providers: [DeploymentsService, ProjectsService]
 })
-export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
+export class DefaultHeaderComponent extends HeaderComponent implements OnInit, OnDestroy {
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
@@ -56,11 +56,13 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     const currentMode = this.colorMode();
     return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
-
+  private projectSubscription: Subscription | undefined;
+  private envSubscription: Subscription | undefined;
   listOfEnviroinments: ListItem[] = [];
   listOfProjects: ListItem[] = [];
   selectedEnvironment: string = '';
   selectedProject: string = '';
+  projectId:string = '';
   routeName: any =
     localStorage.getItem('routeName') === "Login Page" ||
       localStorage.getItem('routeName') === "Environment Page"
@@ -78,7 +80,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   @Input() sidebarId: string = 'sidebar1';
 
   ngOnInit(): void {
-
     if (window.location.href.indexOf('code') !== -1) {
       this.activatedRout.queryParams.subscribe(code => {
         if (!localStorage.getItem('casdoor_token') || localStorage.getItem('casdoor_token') == undefined) {
@@ -95,6 +96,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
             // this.getInfo().then((res) => this.setInfo(res));
           });
         }else{
+         
           this.getBasicInfo();
         }
       })
@@ -108,6 +110,30 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
       }
 
     }
+
+    this.projectSubscription = this.sharedService.projectDDChange$.subscribe((projects: any[]) => {
+      if (projects && projects.length > 0) {
+      this.listOfProjects = projects;
+      this.getSelectedProject(this.listOfProjects[0]);
+      }
+      else
+      {
+        this.listOfProjects = [];
+        this.selectedProject = '';
+      }
+    });
+
+     this.envSubscription = this.sharedService.envDDChange$.subscribe((env: any[]) => {
+      if (env && env.length > 0) {
+       this.listOfEnviroinments = env;
+       this.getSelectedEnv(this.listOfEnviroinments[0]);
+      }
+      else
+      {
+        this.listOfEnviroinments = [];
+        this.selectedEnvironment = '';
+      }
+     });
   }
 
   private getRouteName(route: ActivatedRoute): string {
@@ -128,16 +154,23 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
     this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
   getSelectedEnv(env: any) {
-    this.sharedService.setCookie('environment', JSON.stringify(env), 10)
-    this.sharedService.emitEnvValueChange(env)
+    if (env) {
+    this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     this.selectedEnvironment = env?.name;
-    // this.route.navigate(['/dashboard']);
+    this.sharedService.emitEnvValueChange(env);
+    } 
   }
+  
   getSelectedProject(project: any) {
-    this.sharedService.setCookie('project', JSON.stringify(project), 10)
-    this.sharedService.emitEnvValueChange(project)
+    if (project) {
+    this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    this.sharedService.emitProjectValueChange(project);  // Notify other components
     this.selectedProject = project?.name;
+    this.projectId = project?.id;
+    this.getEnvironment();  // Load environment list for selected project
+    }
   }
+
   logout() {
     this.authService.logout();
   }
@@ -147,33 +180,38 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit {
   isSelectedProject(item: any): boolean {
     return this.selectedProject === item.name;
   }
-  getBasicInfo() {
-    const environment = this.sharedService.getCookie('environment')
-    const project = this.sharedService.getCookie('project');
 
-    this.http.getEnvironment().subscribe((res: any) => {
-      this.listOfEnviroinments = res?.data;
-      if (environment && this.listOfEnviroinments.find(item => item.name === JSON.parse(environment)?.name) !== undefined) {
-        this.selectedEnvironment = JSON.parse(environment)?.name;
+  private getEnvironment() {
+    if (!this.projectId) return;
+  
+    this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
+      if (res?.data && res.data.length > 0) {
+        this.getSelectedEnv(res.data[0]);
+        this.listOfEnviroinments = res?.data;
+        this.selectedEnvironment = res.data[0]?.name;
       } else {
-        this.getSelectedEnv(res?.data[0])
+        this.selectedEnvironment = '';
+        this.listOfEnviroinments = [];
       }
-    })
-
+    });
+  }
+  
+  private getBasicInfo() {
+    const project = this.sharedService.getCookie('project');
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.listOfProjects = res?.data;
       if (project && this.listOfProjects.find(item => item.name === JSON.parse(project)?.name) !== undefined) {
         this.selectedProject = JSON.parse(project)?.name;
+        this.projectId = JSON.parse(project)?.id;
+        this.getEnvironment();
       } else {
-        this.getSelectedProject(res?.data[0])
+        this.getSelectedProject(res?.data[0]);
       }
-    })
-
-    this.route.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
-      this.routeName = this.getRouteName(this.activatedRout.root);
-      localStorage.setItem('routeName', this.getRouteName(this.activatedRout.root));
     });
+  }
+
+  ngOnDestroy(): void {
+    this.projectSubscription?.unsubscribe();
+    this.envSubscription?.unsubscribe();
   }
 }
