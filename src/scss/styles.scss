@@ -446,3 +446,22 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .john-title h6, .john-title .h6{
   color: #ea7131;
 }
+.fs-13px{
+  font-size: 13px;
+}
+.fs-12px{
+  font-size: 12px;
+}
+.mh-100{
+  min-height: 100px;
+}
+.btn.bg-success-subtle{
+  font-size: 12px;
+  color: rgb(19,222,185);
+  font-weight: 600;
+  background: #e6fffa !important;
+  &:hover{
+    background: rgb(19,222,185) !important;
+    color: #fff !important;
+  }
+}
