@@ -1,7 +1,7 @@
 <div class="container mt-2">
   <c-card class="p-4">
       <form cForm [formGroup]="accountForm">
-          <div class="mb-3"><b>Account Information</b></div>
+          <div class="mb-2"><b>Account Information</b></div>
           <div class="row mb-3">
               <div class="col-md-6">
                   <label for="name">Name</label>
@@ -28,17 +28,17 @@
               <div *ngIf="isInvalid('userName') || submitted" class="text-danger small">
                   <div *ngIf="accountForm.get('userName')?.errors?.['required']">Username is required.</div>
               </div>
-          </div>
+            </div>
     
-              <div class="col-md-6 d-flex align-items-center">
-                  <div class="flex-grow-1 me-3">
-                      <label for="avatar">Avatar URL</label>
-                      <input id="avatar" formControlName="avatar" class="form-control"/>
-                  </div>
-                  <div class="avatar-preview">
-                      <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar Preview" />
-                  </div>
+            <div class="col-md-6">
+              <label for="avatar" class="form-label mb-0">Avatar URL</label>
+              <div class="d-flex align-items-center gap-2">      
+                <input id="avatar" formControlName="avatar" class="form-control w-100" (input)="updateAvatarPreview()"/>
+                <div class="avatar-preview">
+                  <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar Preview" />
+                </div>
               </div>
+            </div>
           </div>
 
           <div class="text-end">
