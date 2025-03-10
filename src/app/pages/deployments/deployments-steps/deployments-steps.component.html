@@ -20,7 +20,7 @@
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)">
+                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)" #deployTypeSelect>
                                     <mat-option *ngFor="let type of deployOptions" [value]="type.value">
                                         <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name
                                         }}
@@ -37,15 +37,15 @@
 
             </mat-step>
             <mat-step [stepControl]="repoListForm">
-                <div class="card-title fw-semibold text-center">Deploy from GitHub repo</div>
+                <div class="card-title fw-semibold text-center">Deploy from {{selectedVCS | lowercase}} repo</div>
                 <div class="max-w-50 my-4">
                     <form [formGroup]="repoListForm">
                         <!-- <ng-template matStepLabel>Choose a deployment type</ng-template> -->
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="selectedRepo" (selectionChange)="connectWithVCS(stepper)">
-                                    <mat-option *ngFor="let repo of githubRepos" [value]="repo.id">
+                                <mat-select formControlName="selectedRepo" (selectionChange)="goNext(stepper)" #repoSelect>
+                                    <mat-option *ngFor="let repo of reposList" [value]="repo.id">
                                         {{repo.name}}
                                     </mat-option>
                                 </mat-select>
