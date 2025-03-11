@@ -19,9 +19,10 @@
             {{selectedProject}}
           </button>
           <ul cDropdownMenu>
+            <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
             <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)"
               (click)="getSelectedProject(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
-            <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
+            
           </ul>
         </c-dropdown>
         <div class="nav-item py-1">
@@ -37,9 +38,10 @@
             {{selectedEnvironment}}
           </button>
           <ul cDropdownMenu>
+            <li><a [routerLink]="['/environment']" cDropdownItem class="b-0"> + New Environment</a></li>
             <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelectedEnv(list)"
               (click)="getSelectedEnv(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
-            <li><a [routerLink]="['/environment']" cDropdownItem class="b-0"> + New Environment</a></li>
+            
           </ul>
         </c-dropdown>
         <div class="nav-item py-1">

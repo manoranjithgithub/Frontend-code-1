@@ -376,11 +376,9 @@ export class DeploymentsService {
       console.error('An error occurred:', error.error.message);
       this.toastr.error(error.error?.error)
     } else {
-      // console.error(
-      //   `Backend returned code ${error.status}, ` +
-      //   `body was: ${JSON.stringify(error.error)}`);
       const errorMessage = error.error?.error || 'Please try again later';
-      this.toastr.error(errorMessage, 'Error');
+      //this.toastr.error(errorMessage, 'Error');
+      console.error(errorMessage);
     }
 
     return throwError('Something bad happened; please try again later.');

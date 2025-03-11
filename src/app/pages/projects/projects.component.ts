@@ -49,7 +49,7 @@ export class ProjectsComponent implements OnInit{
           projectName: ['',this.shared.isValidName()],
           projectDesc: [''],
           environmentName: ['',this.shared.isValidName()],
-          region: [''],
+          region: [this.regionOptions[0].name],
           maxCPU:[{value:'1.3',disabled:true}],
           maxRAM:[{value:'5',disabled:true}],
           maxStorage:[{value:'50',disabled:true}],
@@ -71,7 +71,7 @@ export class ProjectsComponent implements OnInit{
   }
 
   createProject(){
-    if(this.projectForm.value.region == ""){
+    if(this.projectForm.value.region == "ap-south-1 (Mumbai) - Default"){
       this.projectForm.value.region = 'ap-south-1';
     }
     if(this.projectForm.value.projectName == ""){
@@ -89,6 +89,9 @@ export class ProjectsComponent implements OnInit{
     this.project.createProject(req).subscribe((res: any) => {
       if (res.status == 'success') {
         this.toastr.success(res.message);
+        this.project.getAllProjects().subscribe((projectRes: any) => {
+          this.shared.emitProjectDDChange(projectRes.data);
+        });
       }
       this.route.navigate(['/deployment']);
     },

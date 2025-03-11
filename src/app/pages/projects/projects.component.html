@@ -44,8 +44,7 @@
                     <div class="d-flex gap-2 mt-2">
                         <label class="flex-fill">Region</label>
                         <select formControlName="region" class=" flex-fill form-control">
-                            <option value="" disabled selected> Select a region</option>
-                            <option *ngFor="let region of regionOptions" [value]="region.value">{{region?.name}}
+                            <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
                             </option>
                         </select>
                     </div>
