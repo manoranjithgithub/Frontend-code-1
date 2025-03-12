@@ -17,19 +17,14 @@
 				<input type="text" id="name" name="name" formControlName="name" >
 			</div>
 			  <div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched" class="text-danger">
-				<small *ngIf="environmentForm.get('name')?.hasError('required')">This field is required.</small>
 				<small *ngIf="environmentForm.get('name')?.hasError('invalidName')">Environment name is invalid</small>
 			  </div>
 			<div class="mt-4">
-				<label>Region</label>
+				<label for="region">Region</label>
 				<select formControlName="region" class="form-control mt-2">
-					<option value="" disabled selected> Select a region</option>
-					<option *ngFor="let region of regionOptions" [value]="region.value">{{region?.name}}</option>
+					<option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}</option>
 				</select>
 			</div>
-			<small *ngIf="environmentForm.get('region')?.invalid && environmentForm.get('region')?.touched" class="text-danger">
-				This field is required.
-			</small>
 		</div>
           </form>
 		</section>
