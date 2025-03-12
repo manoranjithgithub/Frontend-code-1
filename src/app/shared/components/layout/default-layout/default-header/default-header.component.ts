@@ -193,6 +193,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
         this.selectedEnvironment = '';
         this.listOfEnviroinments = [];
       }
+    },
+    (err) => {
+      this.selectedEnvironment = '';
+        this.listOfEnviroinments = [];
     });
   }
   

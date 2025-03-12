@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router'
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { DeploymentsService } from '../../shared/services/deployments.service';
+import { ProjectsService } from '../projects/projects.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
 
@@ -10,7 +10,7 @@ import { ToastrService } from 'ngx-toastr';
   selector: 'app-environment',
   standalone: true,
   imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
-  providers: [DeploymentsService],
+  providers: [ProjectsService],
   templateUrl: './environment.component.html',
   styleUrl: './environment.component.scss'
 })
@@ -18,43 +18,63 @@ import { ToastrService } from 'ngx-toastr';
 export class EnvironmentComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
-  nameValidation : string  = "Name must be alphanumberic & may contain hyphen. No special characters allowed.";
+  nameValidation : string  = "Name must be alphanumeric & may contain hyphen. No special characters allowed.";
   regionOptions = [
+    {
+      name: 'ap-south-1 (Mumbai) - Default',
+      value: 'ap-south-1'
+    },
     {
       name: 'ap-southeast-1(Singapore)',
       value: 'ap-southeast-1'
-    }, {
-      name: 'ap-south-1 (Mumbai)',
-      value: 'ap-south-1'
-    }, {
+    },  {
       name: 'us-central-1 (US)',
       value: 'us-central-1'
     }]
 
   environmentForm !: FormGroup;
+  projectName: string = '';
+  projectId: string = '';
   constructor(
-    private fb: FormBuilder, private http: DeploymentsService, private shared: SharedService,
+    private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
     private toaster: ToastrService, private router: Router
   ) {
     this.tableTheme = this.shared.getCookie('theme');
     this.isOpen = true;
+    const storedValue = this.shared.getCookie('project');
+    if (storedValue) {
+      this.projectName = JSON.parse(storedValue).name;
+      this.projectId = JSON.parse(storedValue).id;
+    }
   }
 
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
-      name: ['', [Validators.required,this.shared.isValidName()]],
-      region: ['', Validators.required]
+      name: ['', this.shared.isValidName()],
+      region: [this.regionOptions[0].name]
     })
   }
 
   createEnvironment() {
     if (this.environmentForm.valid) {
-      this.http.createEnvironment(this.environmentForm.value).subscribe((res: any) => {
-        if (res.success) {
-          this.toaster.success("Environment created");
-          this.router.navigate(['/deployment']);
+      if(this.environmentForm.value.region == "ap-south-1 (Mumbai) - Default"){
+        this.environmentForm.value.region = 'ap-south-1';
+      }
+      if(this.environmentForm.value.name == '')
+        this.environmentForm.value.name = 'default';
+      const req={
+        name:this.environmentForm.value.name,
+        region:this.environmentForm.value.region
+      }
+      this.project.createEnvironment(this.projectId, req).subscribe((res: any) => {
+        if (res.status === 'success') {
+          this.toaster.success(res.message);
+          this.project.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
+            this.shared.emitEnvDDChange(envRes.data);
+          });
           this.shared.setCookie('environment', JSON.stringify(res?.data),10);
           this.shared.emitEnvValueChange(res?.data);
+          this.router.navigate(['/deployment']);
         }
         else {
           this.toaster.error("Environment creation failed");

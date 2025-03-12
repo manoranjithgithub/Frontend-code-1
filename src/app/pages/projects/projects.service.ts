@@ -62,6 +62,13 @@ export class ProjectsService {
       );
   }
 
+  createEnvironment(projectId: string, req: any){
+    return this.http.post(`${this.apiUrl}/${projectId}/environments`, req)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   updateEnvironment(projectId: string, envId: string, req: any) {
     return this.http.put(`${this.apiUrl}/${projectId}/environments/${envId}`, req)
       .pipe(
