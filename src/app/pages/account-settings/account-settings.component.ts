@@ -24,7 +24,7 @@ export class AccountComponent implements OnInit{
     this.accountForm = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      userName: ['', Validators.required],
+      userName: [{value: '', disabled: true}, Validators.required],
       avatar: ['', Validators.required],
     });
   }
@@ -50,13 +50,8 @@ export class AccountComponent implements OnInit{
     this.submitted = true;
     if (this.accountForm.invalid) return;
 
-    const updateData = {
-      name: this.accountForm.value.name,
-      email: this.accountForm.value.email,
-      avatar: this.accountForm.value.avatar
-    };
-
-    this.http.updateAccountInfo(updateData).subscribe((res: any) => {
+    this.http.updateAccountInfo(this.accountForm.value).subscribe((res: any) => {
+      console.log('AccountInfoUpdate', this.accountForm.value);
       if(res.status){
            this.toaster.success('Updated successfully');
       }
