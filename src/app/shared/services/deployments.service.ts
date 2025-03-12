@@ -364,6 +364,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  updateAccountInfo(req: any) {
+    return this.http.put(`${this.userApiUrl}/v1/users/update`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getDefualtConfigInfo() {
     return this.http.get(`${this.deploymentManagement}/deployment`)
       .pipe(

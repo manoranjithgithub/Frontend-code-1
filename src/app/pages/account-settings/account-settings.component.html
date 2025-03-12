@@ -25,9 +25,6 @@
             <div class="col-md-6">
               <label for="username">Username</label>
               <input id="name" formControlName="userName"  class="form-control"/>
-              <div *ngIf="isInvalid('userName') || submitted" class="text-danger small">
-                  <div *ngIf="accountForm.get('userName')?.errors?.['required']">Username is required.</div>
-              </div>
             </div>
     
             <div class="col-md-6">

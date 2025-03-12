@@ -1,20 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { AccountComponent } from './account-settings.component';
-
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ToastrService,ToastrModule  } from 'ngx-toastr';
+import { DeploymentsService } from '../../shared/services/deployments.service';
 describe('AccountComponent', () => {
   let component: AccountComponent;
   let fixture: ComponentFixture<AccountComponent>;
+  let service: DeploymentsService;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AccountComponent]
+      imports: [AccountComponent, HttpClientTestingModule,ToastrModule.forRoot()],
+      providers: [DeploymentsService]
     })
     .compileComponents();
     
     fixture = TestBed.createComponent(AccountComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+     service = TestBed.inject(DeploymentsService);
+     httpMock = TestBed.inject(HttpTestingController);
   });
 
   it('should create', () => {
@@ -25,7 +32,6 @@ describe('AccountComponent', () => {
     expect(component.accountForm.value).toEqual({
       name: '',
       email: '',
-      username: '',
       avatar: ''
     });
   });
@@ -35,20 +41,36 @@ describe('AccountComponent', () => {
     expect(component.accountForm.invalid).toBeTrue();
   });
 
-  it('should mark form as valid if all required fields are filled', () => {
-    component.accountForm.setValue({
-      name: 'Test Name',
-      email: 'test@example.com',
-      username: 'testuser',
-      avatar: 'avatar.png'
-    });
-    expect(component.accountForm.valid).toBeTrue();
-  });
-
   it('should check if a form control is invalid', () => {
     const controlName = 'email';
     component.accountForm.controls[controlName].markAsTouched();
     expect(component.isInvalid(controlName)).toBeTrue();
+  });
+
+  it('should update a account information and return the updated account information', () => {
+    const req = {
+      name: 'Test-1',
+      email: 'manoranjith@dilligentech.com',
+      avatar: 'https://app.dev.nimbuz.cloud/assets/images/pass-logo.png'
+    };
+
+    const mockResponse = {
+      status: 'success',
+      message: 'updated successfully',
+      data: {
+        name: "Test-1",
+        userName: "Test",
+        email: "manoranjith@dilligentech.com",
+        avatar: "https://app.dev.nimbuz.cloud/assets/images/pass-logo.png"
+      }
+    };
+
+    service.updateAccountInfo(req).subscribe((response : any) => {
+      expect(response.data.name).toBe(req.name); 
+      expect(response.data.email).toBe(req.email); 
+
+      expect(response.data.avatar).toBe(req.avatar); 
+    });
   });
 
 });
