@@ -12,7 +12,7 @@
     </c-header-nav>
 
     <c-header-nav class="d-none d-md-flex ms-auto">
-      <ng-container *ngIf="selectedProject">
+      <ng-container>
         <c-dropdown class="mx-2">
           <!-- [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'" -->
           <button cButton cDropdownToggle class="btn btn-drop-down">
@@ -31,7 +31,7 @@
       </ng-container>
     </c-header-nav>
     <c-header-nav>
-      <ng-container *ngIf="selectedEnvironment">
+      <ng-container>
         <c-dropdown>
           <!-- [style.background]="colorMode() === 'dark' ? '#212631' : '#dee2e6'" -->
           <button cButton cDropdownToggle class="btn btn-drop-down">
