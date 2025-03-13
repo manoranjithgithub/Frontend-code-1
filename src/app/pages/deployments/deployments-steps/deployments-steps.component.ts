@@ -11,6 +11,8 @@ import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
+import { RESOURCES } from '../../../core/constants/resource';
+import { SharedService } from '../../../shared/services/shared.service';
 
 @Component({
   selector: 'app-deployments-steps',
@@ -44,12 +46,13 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   isTypeSelected: boolean = false;
   selectedVCS: string = '';
   userData: any;
-  githubRepos: any;
-  gitLabRepos: any;
   reposList: any;
+  resources = RESOURCES;
+  selectedResource: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
-    private deploymentsService: DeploymentsService, private toaster: ToastrService
+    private deploymentsService: DeploymentsService, private toaster: ToastrService,
+    private shared: SharedService
   ) {
     this.stepOneForm = this._fb.group({
       type: ['', Validators.required],
@@ -59,6 +62,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     });
 
     this.configForm = this._fb.group({
+      name: ['', [Validators.required, this.shared.isValidName()]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instance_type: ['', Validators.required],
       build_command: [''],
@@ -71,10 +75,21 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    console.log('step1');
-    this.deploymentsService.getDefualtConfigInfo().subscribe((res:any) =>{
+    this.deploymentsService.getDefualtConfigInfo().subscribe((res: any) => {
       this.configForm.patchValue(res.data)
-    })
+    });
+
+    this.configForm.get('instance_type')?.valueChanges.subscribe(selectedValue => {
+      this.selectedResource = this.resources.find(
+        resource => `${resource.name}.${resource.class}` === selectedValue
+      );
+      console.log("Selected Object:", this.selectedResource);
+    });
+    this.repoListForm.get('selectedRepo')?.valueChanges.subscribe(selectedValue => {
+      const repoDetails = this.reposList.find( (item:any ) => item.id === selectedValue);
+      this.configForm.get('name')?.setValue(repoDetails.name)
+    });
+
   }
   ngAfterViewInit(): void {
     setTimeout(() => {
@@ -82,10 +97,16 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       this.repoSelect.open();
     });
     this.route.queryParams.subscribe(params => {
-      // if (params['step'] === '2') {
-      //   setTimeout(() => this.stepper.selectedIndex = 1, 0);
-      // }
-
+      const step = params['step'];
+      if (step) {
+        if (this.stepper) {
+          this.stepper['_selectedIndex'] = Number(step) - 1;
+          setTimeout(() => {
+            this.deployTypeSelect.close();
+            this.repoSelect.open();
+          }, 100)
+        }
+      }
       if (params['code']) {
         console.log(params['code'])
         this.deploymentsService.getCallback(params['code']).subscribe((res: any) => {
@@ -111,6 +132,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     stepper.next();
   }
   connectWithVCS(stepper: MatStepper) {
+    this.reposList = [];
     this.isTypeSelected = true;
     this.selectedVCS = this.stepOneForm.value.type;
     if (this.selectedVCS === 'gitHub') {
@@ -138,22 +160,23 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       if (this.gitLabAuthenticated) {
         this.getGitLabRepos();
         stepper.next();
+      } else {
+        this.deploymentsService.integrateWithGitLab().subscribe((res: any) => {
+          if (res) {
+            console.log(res)
+            const gitlabAuthUrl = res?.authUrl;
+            window.location.href = gitlabAuthUrl;
+          }
+        }, error => {
+          this.stepOneForm.setErrors({ invalid: true });
+        })
       }
-      this.deploymentsService.integrateWithGitLab().subscribe((res: any) => {
-        if (res) {
-          console.log(res)
-          // const gitlabAuthUrl = res?.authUrl;
-          // window.location.href = gitlabAuthUrl;
-        }
-      }, error => {
-        this.stepOneForm.setErrors({ invalid: true });
-      })
     }
   }
 
   getGitHubRepos() {
     this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      if(data.status === 'success'){
+      if (data.status === 'success') {
         this.reposList = data.data;
       }
       // this.githubRepos = data;
@@ -166,7 +189,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
   getGitLabRepos() {
     this.deploymentsService.getGitLabUserRepos().subscribe((data: any) => {
-      if(data.status === 'success'){
+      if (data.status === 'success') {
         this.reposList = data.data;
       }
       // this.gitLabRepos = data;
