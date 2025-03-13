@@ -20,7 +20,8 @@
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)" #deployTypeSelect>
+                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)"
+                                    #deployTypeSelect>
                                     <mat-option *ngFor="let type of deployOptions" [value]="type.value">
                                         <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name
                                         }}
@@ -44,7 +45,8 @@
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="selectedRepo" (selectionChange)="goNext(stepper)" #repoSelect>
+                                <mat-select formControlName="selectedRepo" (selectionChange)="goNext(stepper)"
+                                    #repoSelect>
                                     <mat-option *ngFor="let repo of reposList" [value]="repo.id">
                                         {{repo.name}}
                                     </mat-option>
@@ -70,6 +72,14 @@
                         <div class="container">
                             <div class="row g-3">
                                 <div class="col-md-6">
+                                    <label class="form-label">Name <span class="required text-danger">*</span></label>
+                                    <input type="text" class="form-control" formControlName="name">
+                                    <div class="text-danger my-1" *ngIf="isError('name', 'required')">
+                                        This field is required.
+                                    </div>
+                                    <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Invalid name format</div>
+                                </div>
+                                <div class="col-md-6">
                                     <label class="form-label">Replicas <span
                                             class="required text-danger">*</span></label>
                                     <input type="text" class="form-control" formControlName="replicas">
@@ -82,10 +92,27 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Instance Type <span
-                                            class="required text-danger">*</span></label>
-                                    <input type="text" class="form-control" formControlName="instance_type">
-                                    <div class="text-danger my-1"*ngIf="isError('instance_type', 'required')">
+                                    <label class="form-label w-100">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span>
+                                                Instance Type <span class="required text-danger">*</span>
+                                            </span>
+                                            <span class="text-gray ml-auto">
+                                                <span class="mx-1"><b>CPU:</b> {{selectedResource.cpu}}</span>
+                                                <span class="mx-1"><b>Memory:</b> {{selectedResource.memory}}</span>
+                                                <span class="mx-1"><b>Price:</b> {{selectedResource.price |
+                                                    currency}}</span>
+                                            </span>
+                                        </div>
+                                    </label>
+                                    <select formControlName="instance_type" id="resource" class="form-control">
+                                        <!-- <option value="">Select a Resource</option> -->
+                                        <option *ngFor="let resource of resources"
+                                            [value]="resource.name + '.' + resource.class">
+                                            {{ resource.name }}.{{ resource.class }}
+                                        </option>
+                                    </select>
+                                    <div class="text-danger my-1" *ngIf="isError('instance_type', 'required')">
                                         This field is required.
                                     </div>
                                 </div>

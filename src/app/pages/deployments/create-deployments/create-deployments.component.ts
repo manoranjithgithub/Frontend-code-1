@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { CardGroupComponent, CardComponent, CardBodyComponent,
-  FormControlDirective,  FormCheckInputDirective,
+import {
+  CardGroupComponent, CardComponent, CardBodyComponent,
+  FormControlDirective, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormBuilder, Validators, FormArray, FormControl } from '@angular/forms';
@@ -15,78 +16,34 @@ interface DataFormGroup {
   type: FormControl<string | null>;
   key: FormControl<string | null>;
   value: FormControl<any>;
-  isSecret : FormControl<boolean>;
-  isConfig : FormControl<boolean>;
+  isSecret: FormControl<boolean>;
+  isConfig: FormControl<boolean>;
 }
 
 type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 @Component({
-    selector: 'app-create-deployments',
-    standalone:true,
-    imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule, FormsModule, LoaderComponent],
-    templateUrl: './create-deployments.component.html',
-    styleUrl: './create-deployments.component.scss',
-    providers: [DeploymentsService]
+  selector: 'app-create-deployments',
+  standalone: true,
+  imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule, FormsModule, LoaderComponent],
+  templateUrl: './create-deployments.component.html',
+  styleUrl: './create-deployments.component.scss',
+  providers: [DeploymentsService]
 })
 export class CreateDeploymentsComponent {
-  editDeploymentForm!:FormGroup;
-  envId:string = '';
-  deploymentId:string = '';
-  secretsList:any;
-  configsList:any;
-  deploymentData :any;
+  editDeploymentForm!: FormGroup;
+  envId: string = '';
+  deploymentId: string = '';
+  secretsList: any;
+  configsList: any;
+  deploymentData: any;
 
-  dropdownOptions =  [
-      { value: 'plain', label: 'Key' },
-      { value: 'secret', label: 'Secret' },
-      { value: 'configMap', label: 'ConfigMap' }
-    ]
-
-
-//    deploymentData : any = {
-//      "success": true,
-//      "data": {
-//          "id": "61fe67e1-3aa9-40b7-bf35-724b1aa08b63",
-//          "name": "test",
-//          "namespace": "bb212db4-e766-43af-9d74-2a38ac12acdf",
-//          "createdAt": "2024-07-28T10:31:16.000Z",
-//          "replicas": 2,
-//          "availableReplicas": 0,
-//        "environmentVariables": [
-//              {
-//                  "type": "key",
-//                  "key": "key1",
-//                  "value": "value1"
-//              }, {
-//                  "type": "secret",
-//                  "value": "mysql"
-//              }, {
-//                  "type": "configMap",
-//                  "value": "testmysql"
-//              }
-//          ],
-//          "resources": {
-//              "cpu": {
-//                  "requested": 1,
-//                  "limits": 2,
-//                  "used": 0.5
-//              },
-//              "memory": {
-//                  "requested": "100Mi",
-//                  "limits": "500Mi",
-//                  "used": "200Mi"
-//              },
-//              "ephemeralStorage": {
-//                  "requested": "1Gi",
-//                  "limits": "5Gi",
-//                  "used": "200Mi"
-//              }
-//          }
-//      }
-//  }
- 
-  constructor(private fb: FormBuilder, private sharedService: SharedService,private router:Router,
-    private activatedRoute: ActivatedRoute, private http:DeploymentsService, private toaster:ToastrService){
+  dropdownOptions = [
+    { value: 'plain', label: 'Key' },
+    { value: 'secret', label: 'Secret' },
+    { value: 'configMap', label: 'ConfigMap' }
+  ]
+  constructor(private fb: FormBuilder, private sharedService: SharedService, private router: Router,
+    private activatedRoute: ActivatedRoute, private http: DeploymentsService, private toaster: ToastrService) {
     this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
     this.activatedRoute.queryParams.subscribe(params => {
       this.deploymentId = params['id'];
@@ -103,7 +60,7 @@ export class CreateDeploymentsComponent {
       }
     });
     this.getDeploymentById();
-    
+
   }
 
 
@@ -124,8 +81,8 @@ export class CreateDeploymentsComponent {
         type: [data[key].type],
         key: [data[key].key],
         value: [data[key].value],
-        isSecret : data[key].type === "secret" ? true : false,
-        isConfig : data[key].type === "configMap" ? true : false
+        isSecret: data[key].type === "secret" ? true : false,
+        isConfig: data[key].type === "configMap" ? true : false
       }) as FormGroup<DataFormGroup>;
 
       dataArray.push(formGroup);
@@ -138,24 +95,24 @@ export class CreateDeploymentsComponent {
     this.editDeploymentForm.get('resources.ephemeralStorage.requested')?.patchValue(resources.ephemeralStorage.requested);
     this.editDeploymentForm.get('resources.ephemeralStorage.limits')?.patchValue(resources.ephemeralStorage.limits);
   }
-  
-  initializeForm():void{
+
+  initializeForm(): void {
     this.editDeploymentForm = this.fb.group({
-      replicaCount : ['', Validators.required],
+      replicaCount: ['', Validators.required],
       data: this.fb.array([this.createDataGroup()]),
-      resources : this.fb.group({
-       cpu : this.fb.group ({
-        requested:['', Validators.required],
-        limits:['', Validators.required],
-       }) ,
-       memory : this.fb.group ({
-        requested:['', Validators.required],
-        limits:['', Validators.required],
-       }),
-       ephemeralStorage : this.fb.group ({
-        requested:['', Validators.required],
-        limits:['', Validators.required]
-       })
+      resources: this.fb.group({
+        cpu: this.fb.group({
+          requested: ['', Validators.required],
+          limits: ['', Validators.required],
+        }),
+        memory: this.fb.group({
+          requested: ['', Validators.required],
+          limits: ['', Validators.required],
+        }),
+        ephemeralStorage: this.fb.group({
+          requested: ['', Validators.required],
+          limits: ['', Validators.required]
+        })
       })
     })
   }
@@ -166,15 +123,15 @@ export class CreateDeploymentsComponent {
 
   createDataGroup(): FormGroup {
     return this.fb.group({
-      type : new FormControl(this.dropdownOptions[0].value),
+      type: new FormControl(this.dropdownOptions[0].value),
       key: [''],
       value: [''],
       isSecret: new FormControl(false),
-      isConfig :new FormControl(false),
+      isConfig: new FormControl(false),
     });
   }
 
-  getDeploymentById():void{
+  getDeploymentById(): void {
     this.http.getDeploymentById(this.envId, this.deploymentId).subscribe((res: any) => {
       if (res.success) {
         console.log(res);
@@ -184,9 +141,9 @@ export class CreateDeploymentsComponent {
     }, error => {
     });
   }
-  
 
-  goToDeployments():void{
+
+  goToDeployments(): void {
     window.history.back();
   }
 
@@ -194,7 +151,7 @@ export class CreateDeploymentsComponent {
     console.log(this.editDeploymentForm.value);
   }
 
-  addNewItem(){
+  addNewItem() {
     this.data.push(this.createDataGroup());
   }
 
@@ -207,44 +164,41 @@ export class CreateDeploymentsComponent {
     }
   }
 
-  onOptionSelected(event: Event, index : number) : void{
+  onOptionSelected(event: Event, index: number): void {
     const dataFormArray = this.data.at(index);
     const selectedValue = (event.target as HTMLSelectElement).value;
-    if(selectedValue === "plain")
-      {
-      dataFormArray.get('isSecret')?.setValue(false);    
+    if (selectedValue === "plain") {
+      dataFormArray.get('isSecret')?.setValue(false);
       dataFormArray.get('isConfig')?.setValue(false);
-      }
-    if(selectedValue === "secret")
-    {
+    }
+    if (selectedValue === "secret") {
       dataFormArray.get('isSecret')?.setValue(true);
       dataFormArray.get('isConfig')?.setValue(false);
-      
+
     }
-    else if(selectedValue === "configMap")
-    {
+    else if (selectedValue === "configMap") {
       dataFormArray.get('isSecret')?.setValue(false);
       dataFormArray.get('isConfig')?.setValue(true);
-      
+
     }
   }
 
-  updateResources():void{
+  updateResources(): void {
     const data = {
-      data:{
-      ram:{
-        min: this.editDeploymentForm.value.resources.memory.requested,
-        max: this.editDeploymentForm.value.resources.memory.limits
-      },
-      cpu:{
-        min: this.editDeploymentForm.value.resources.cpu.requested,
-        max: this.editDeploymentForm.value.resources.cpu.limits,
-      },
-      storage:{
-        min: this.editDeploymentForm.value.resources.ephemeralStorage.requested,
-        max: this.editDeploymentForm.value.resources.ephemeralStorage.limits,
+      data: {
+        ram: {
+          min: this.editDeploymentForm.value.resources.memory.requested,
+          max: this.editDeploymentForm.value.resources.memory.limits
+        },
+        cpu: {
+          min: this.editDeploymentForm.value.resources.cpu.requested,
+          max: this.editDeploymentForm.value.resources.cpu.limits,
+        },
+        storage: {
+          min: this.editDeploymentForm.value.resources.ephemeralStorage.requested,
+          max: this.editDeploymentForm.value.resources.ephemeralStorage.limits,
+        }
       }
-    }
     }
     this.http.updateResources(this.envId, this.deploymentId, data).subscribe((res: any) => {
       if (res.success) {
@@ -257,7 +211,7 @@ export class CreateDeploymentsComponent {
     });
   }
 
-  updateEnvironmentVariables():void{
+  updateEnvironmentVariables(): void {
     const transformedData = this.transformData(this.editDeploymentForm.value.data);
     const data = {
       data: transformedData
@@ -275,8 +229,8 @@ export class CreateDeploymentsComponent {
 
   private transformData(dataArray: any[]): any {
     const result = {
-        secretName: [] as string[],
-        configMapName: [] as string[]
+      secretName: [] as string[],
+      configMapName: [] as string[]
     };
     dataArray.forEach(item => {
       if (item.isSecret) {
@@ -289,10 +243,10 @@ export class CreateDeploymentsComponent {
     return result;
   }
 
-  updateDeployment():void{
+  updateDeployment(): void {
     const data = {
-      data:{
-      replicas: this.editDeploymentForm.value.replicaCount
+      data: {
+        replicas: this.editDeploymentForm.value.replicaCount
       }
     }
     this.http.updateDeployment(this.envId, this.deploymentId, data).subscribe((res: any) => {
