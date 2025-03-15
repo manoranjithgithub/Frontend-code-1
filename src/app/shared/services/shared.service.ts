@@ -81,7 +81,7 @@ export class SharedService {
       }
       const regex = /^[a-zA-Z0-9-]+$/;
       const valid = regex.test(control.value);
-      return valid ? null : { invalidName: 'Name must contain only letters and hyphens' };
+      return valid ? null : { invalidName: 'Name must contain only letters, numbers and hyphens' };
     };
   }
 }

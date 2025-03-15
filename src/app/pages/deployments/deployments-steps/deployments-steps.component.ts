@@ -13,12 +13,13 @@ import { DeploymentsService } from '../../../shared/services/deployments.service
 import { ToastrService } from 'ngx-toastr';
 import { RESOURCES } from '../../../core/constants/resource';
 import { SharedService } from '../../../shared/services/shared.service';
+import { ModalComponent } from 'src/app/shared/components/model/model.component';
 
 @Component({
   selector: 'app-deployments-steps',
   standalone: true,
   imports: [MatStepperModule, ReactiveFormsModule, FormsModule, CommonModule, MatFormFieldModule, MatInputModule,
-    MatButtonModule, MatRadioModule, MatSelectModule
+    MatButtonModule, MatRadioModule, MatSelectModule, ModalComponent
   ],
   templateUrl: './deployments-steps.component.html',
   styleUrl: './deployments-steps.component.scss',
@@ -29,6 +30,16 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   @ViewChild('stepper') stepper!: MatStepper;
   @ViewChild('deployTypeSelect') deployTypeSelect!: MatSelect;
   @ViewChild('repoSelect') repoSelect!: MatSelect;
+  @ViewChild('zipDeploymentModel') public zipDeploymentModel!: ModalComponent;
+
+  public zipDeploymentConfig: any = {
+    modalTitle: 'Zip Deployment',
+    width: '500px',
+    height: '1500px',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true
+  };
+ 
 
   stepOneForm: FormGroup;
   configForm: FormGroup;
@@ -49,6 +60,9 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   reposList: any;
   resources = RESOURCES;
   selectedResource: any;
+  fileUploadForm !: FormGroup;
+  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+  fileError: string = '';
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -71,6 +85,11 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       storage: [''],
       environment_variables: [''],
       health_endpoint: [''],
+    });
+
+    
+    this.fileUploadForm = this._fb.group({
+      fileInput: ['', [Validators.required, this.fileValidator.bind(this)]], // Custom file validator
     });
   }
 
@@ -129,8 +148,20 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     this.getGitLabUserProfile()
   }
   goNext(stepper: MatStepper) {
+    if(this.selectedVCS === 'zip'){
+      this.stepper['_selectedIndex'] = 2;
+    }
+    else{
     stepper.next();
+    }
   }
+
+  goBack(stepper: MatStepper){
+    if(this.selectedVCS === 'zip'){
+      this.stepper['_selectedIndex'] = 0;
+    }
+  }
+
   connectWithVCS(stepper: MatStepper) {
     this.reposList = [];
     this.isTypeSelected = true;
@@ -172,7 +203,13 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
         })
       }
     }
+    else if(this.selectedVCS === 'zip'){
+      this.zipDeploymentModel.open();
+      this.fileUploadForm.reset();
+      //stepper.next();
+    }
   }
+  
 
   getGitHubRepos() {
     this.deploymentsService.getUserRepos().subscribe((data: any) => {
@@ -236,5 +273,44 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   isError(controlName: string, errorType: string): boolean {
     const control = this.configForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
+  }
+
+  fileValidator(control: any): { [key: string]: boolean } | null {
+    const file = control.value;
+    if (file) {
+      const fileExtension = file.split('.').pop()?.toLowerCase();
+      if (!this.allowedFileTypes.includes(`.${fileExtension}`)) {
+        return { invalidFileType: true };
+      }
+    }
+    return null; 
+  }
+
+  onZipUpload(): void {
+    if (this.fileUploadForm.invalid) {
+      this.fileError = 'Please select a valid file to upload.';
+    }
+    else{
+    this.fileError = '';
+    this.zipDeploymentModel.dismiss();
+    //Call backend method to upload zip file to S3 bucket
+    this.toaster.success('File uploaded successfully');
+  }
+  }
+
+  onFileSelect(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      const fileNameWithoutExtension = this.removeFileExtension(file.name);
+      this.configForm.get('name')?.patchValue(fileNameWithoutExtension)
+    }
+  }
+
+  removeFileExtension(fileName: string): string {
+    const fileNameParts = fileName.split('.');
+    if (fileNameParts.length > 1) {
+      fileNameParts.pop(); 
+    }    
+    return fileNameParts.join('.'); 
   }
 }
