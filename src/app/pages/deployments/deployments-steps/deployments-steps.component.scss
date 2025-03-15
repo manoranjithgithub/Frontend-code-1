@@ -23,3 +23,21 @@
 .mat-horizontal-stepper-header-container {
     display: none !important;
 }
+
+
+.file-upload-container {
+    width: 470px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+  }
+  
+  .file-upload-container .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .file-upload-container .btn {
+    width: 100%;
+  }
