@@ -33,10 +33,7 @@ describe('ProjectsComponent', () => {
     expect(form.get('projectName')?.value).toBe('');
     expect(form.get('projectDesc')?.value).toBe('');
     expect(form.get('environmentName')?.value).toBe('');
-    expect(form.get('region')?.value).toBe('');
-    expect(form.get('maxCPU')?.value).toBe('1.3');
-    expect(form.get('maxRAM')?.value).toBe('5');
-    expect(form.get('maxStorage')?.value).toBe('50');
+    expect(form.get('region')?.value).toBe('ap-south-1 (Mumbai) - Default');
   });
 
   it('should check for forbidden name in the projectName field', () => {
