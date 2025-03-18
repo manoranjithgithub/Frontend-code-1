@@ -1,82 +1,80 @@
-import { Component,OnInit, OnDestroy  } from '@angular/core';
-import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
+import { Component,Input  } from '@angular/core';
+import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
-import {  FormsModule, ReactiveFormsModule, Validators, FormBuilder,FormControl,FormGroup } from '@angular/forms';
+import {  FormsModule, ReactiveFormsModule, FormBuilder,FormGroup } from '@angular/forms';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { SharedService } from '../../../shared/services/shared.service';
-import { Subscription } from 'rxjs';
+import { ProjectsComponent } from '../../projects/projects.component';
+import { ProjectsService } from '../../projects/projects.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'app-resource-quota',
     standalone:true,
     imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
         TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, FormsModule,
-        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,ProjectsComponent,CommonModule
     ],
-    providers: [DeploymentsService],
+    providers: [DeploymentsService, ProjectsService],
     templateUrl: './resource-quota.component.html',
     styleUrl: './resource-quota.component.scss'
 })
 
 
-export class ResourceQuotaComponent implements OnInit, OnDestroy{
+export class ResourceQuotaComponent{
   resourceQuotaForm!:FormGroup;
-  envId : string = '';
-  private subscription: Subscription = new Subscription();
+  @Input() showButton: boolean = false;
   
-  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder){
-    const storedValue = this.shared.getCookie('environment');
-    if (storedValue && storedValue !== "undefined") {
-      this.envId = JSON.parse(storedValue).id;
-    }
+  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder, private project:ProjectsService){
     this.initializeForm();
-    this.getResourceQuota(this.envId);
+    this.getPlanLimits();
   }
 
   initializeForm():void{
     this.resourceQuotaForm = this.fb.group({
       cpu:this.fb.group({
-      current_cpu:[''],
+      current_cpu:[{value:'',disabled:true}],
       min_cpu:[''],
-      max_cpu:['']
+      max_cpu:[''],
+      unit:['']
       }),
       ram:this.fb.group({
-      current_ram:[''],
+      current_ram:[{value:'',disabled:true}],
       min_ram:[''],
-      max_ram:['']
+      max_ram:[''],
+      unit:['']
       }),
       storage:this.fb.group({
-      current_storage:[''],
+      current_storage:[{value:'',disabled:true}],
       min_storage:[''],
-      max_storage:['']
+      max_storage:[''],
+      unit:['']
       })
       });
   }
 
-  ngOnInit() : void{
-    this.subscription = this.shared.envValueChange$.subscribe((value:any) => {
-      this.envId = value.id;
-      this.getResourceQuota(this.envId);
-   });
-  }
-
-  getResourceQuota(env:string){
-    this.http.getResourceQuota(env).subscribe(
+  
+  getPlanLimits(){
+    const plan = 'Trial';
+    this.project.getPlanLimits(plan).subscribe(
       (res: any) => {
-        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(this.roundToOneDecimal(res.data.cpu.current_cpu));
-        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(res.data.cpu.min_cpu);
-        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.cpu.max_cpu);
+        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(res.data.details[0]?.default_limit);
+        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
+        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.details[0]?.max_limit);
+        this.resourceQuotaForm.get('cpu.unit')?.setValue(res.data.details[0]?.unit);
         
-        this.resourceQuotaForm.get('ram.current_ram')?.setValue(this.roundToOneDecimal(res.data.ram.current_ram));
-        this.resourceQuotaForm.get('ram.min_ram')?.setValue(res.data.ram.min_ram);
-        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.ram.max_ram);
+        this.resourceQuotaForm.get('ram.current_ram')?.setValue(res.data.details[1]?.default_limit);
+        this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
+        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.details[1]?.max_limit);
+        this.resourceQuotaForm.get('ram.unit')?.setValue(res.data.details[1]?.unit);
 
-        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(50);
+        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(res.data.details[2]?.default_limit);
         this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
-         this.resourceQuotaForm.get('storage.max_storage')?.patchValue(100);
-       }, 
+        this.resourceQuotaForm.get('storage.max_storage')?.patchValue(res.data.details[2]?.max_limit);
+        this.resourceQuotaForm.get('storage.unit')?.setValue(res.data.details[2]?.unit);
+        }, 
        error => {
         console.error('Error:', error);
       });
@@ -108,7 +106,4 @@ export class ResourceQuotaComponent implements OnInit, OnDestroy{
       console.log(this.resourceQuotaForm.value);
     }
 
-    ngOnDestroy() {
-      this.subscription?.unsubscribe();
-    }
 }

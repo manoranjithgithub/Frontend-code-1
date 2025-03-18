@@ -20,9 +20,9 @@
                         <div class="bg-gray-900 p-6 rounded-lg max-w-md mx-auto">
                             <!-- <h6 class="text-lg font-semibold mb-4">Choose a deployment type</h6> -->
                             <mat-form-field appearance="outline" class="full-width">
-                                <mat-select formControlName="type" (selectionChange)="connectWithVCS(stepper)"
+                                <mat-select formControlName="type"
                                     #deployTypeSelect>
-                                    <mat-option *ngFor="let type of deployOptions" [value]="type.value">
+                                    <mat-option *ngFor="let type of deployOptions" [value]="type.value" (click)="connectWithVCS(stepper)">
                                         <i class="bi" [ngClass]="type.icon" [style.color]="type.color"></i> {{ type.name
                                         }}
                                     </mat-option>

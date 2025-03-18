@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import {ProjectsService} from './projects.service';
 import { SharedService } from '../../shared/services/shared.service';
+import { ResourceQuotaComponent } from '../settings/resource-quota/resource-quota.component';
 
 @Component({
     selector: 'app-projects',
     standalone:true,
-    imports: [ReactiveFormsModule, CommonModule],
+    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent],
     providers: [ProjectsService],
     templateUrl: './projects.component.html',
     styleUrl: './projects.component.scss'
@@ -20,6 +21,7 @@ export class ProjectsComponent implements OnInit{
     isConfigure:boolean = false;
     nameValidation:string = "Name must be alphanumeric & may contain hyphen.No special characters allowed.";
     tableTheme = 'ag-theme-alpine';
+    showButtonInChild = false;
 
     regionOptions = [
       {
@@ -50,9 +52,6 @@ export class ProjectsComponent implements OnInit{
           projectDesc: [''],
           environmentName: ['',this.shared.isValidName()],
           region: [this.regionOptions[0].name],
-          maxCPU:[{value:'1.3',disabled:true}],
-          maxRAM:[{value:'5',disabled:true}],
-          maxStorage:[{value:'50',disabled:true}],
         })
       }
 
@@ -100,4 +99,5 @@ export class ProjectsComponent implements OnInit{
     });
   
   }
+
 }

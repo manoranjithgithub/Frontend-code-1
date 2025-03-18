@@ -4,6 +4,7 @@ export const environment = {
   legacyUrl: 'https://api.prod.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.prod.nimbuz.cloud/core/login',
   projectsApiUrl: 'https://api.prod.nimbuz.cloud/project-management/v1/projects',
+  projectsBaseUrl: 'https://api.prod.nimbuz.cloud/project-management/v1',
   usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
 

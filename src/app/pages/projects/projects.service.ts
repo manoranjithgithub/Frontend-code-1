@@ -10,6 +10,7 @@ import { environment } from '../../../environments/environment';
 })
 export class ProjectsService {
   private apiUrl = environment.projectsApiUrl;
+  private baseUrl = environment.projectsBaseUrl;
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
@@ -79,6 +80,13 @@ export class ProjectsService {
   deleteEnvironment(projectId: string, envId: string) {
     return this.http.delete(`${this.apiUrl}/${projectId}/environments/${envId}`)
     //return this.http.delete(`https://e7d27103-7e26-4c37-8b1f-b3dcd1d1b2aa.mock.pstmn.io/project-management/v1/projects/d5492734-616e-4715-b891-ac6a71b8e945/environments/env-7ztr94`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getPlanLimits(plan:string){
+    return this.http.get(`${this.baseUrl}/plans/${plan}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
