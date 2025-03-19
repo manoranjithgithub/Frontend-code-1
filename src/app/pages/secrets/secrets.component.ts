@@ -1,5 +1,4 @@
 import { Component,  OnDestroy,  OnInit } from '@angular/core';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { Router, RouterLink } from '@angular/router';
 import {
   ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent
@@ -11,6 +10,7 @@ import {AgGridTableComponent} from '../../shared/components/ag-grid-table/ag-gri
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
+import { SecretsService } from './secrets.service';
 
 @Component({
     selector: 'app-secrets',
@@ -20,7 +20,7 @@ import { DefaultHeaderComponent } from '../../shared/components/layout';
         CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent, LoaderComponent],
     templateUrl: './secrets.component.html',
     styleUrl: './secrets.component.scss',
-    providers: [DeploymentsService]
+    providers: [SecretsService]
 })
 export class SecretsComponent implements OnInit, OnDestroy {
   
@@ -28,7 +28,7 @@ export class SecretsComponent implements OnInit, OnDestroy {
   tableData =[];
   private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private router: Router,
+  constructor(private http: SecretsService, private router: Router,
     private sharedService: SharedService
   ) {
     const storedValue = this.sharedService.getCookie('environment');

@@ -29,14 +29,14 @@ export class RedirectComponent implements OnInit {
       }
       this.authorizationCode = params['code'];
     });
-    if (this.authorizationCode != '' && this.authorizationCode != undefined)
-      this.deploymentService.getCallback(this.authorizationCode).subscribe((data: any) => {
-        this.router.navigate(['/deployment']);
-        this.toaster.success('Successfully authenticated');
-      },
-      err=>{console.log(err)
-        this.router.navigate(['/deployment']);
-        this.toaster.error('Error in authorization');
-        })
+    // if (this.authorizationCode != '' && this.authorizationCode != undefined)
+    //   this.deploymentService.getCallback(this.authorizationCode).subscribe((data: any) => {
+    //     this.router.navigate(['/deployment']);
+    //     this.toaster.success('Successfully authenticated');
+    //   },
+    //   err=>{console.log(err)
+    //     this.router.navigate(['/deployment']);
+    //     this.toaster.error('Error in authorization');
+    //     })
   }
 }

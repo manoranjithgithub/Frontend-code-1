@@ -2,13 +2,13 @@ import { Component, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder } from '@angular/forms';
 import { RowComponent, ColComponent, TextColorDirective, CardComponent, CardHeaderComponent, CardBodyComponent, FormDirective, FormLabelDirective, FormControlDirective, FormFeedbackComponent, InputGroupComponent, InputGroupTextDirective, FormSelectDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, ButtonDirective, ListGroupDirective, ListGroupItemDirective } from '@coreui/angular';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
+import { AccountSettingsService } from './account-settings.service';
 @Component({
   selector: 'app-account',
   standalone: true,
   imports: [RowComponent, ColComponent, TextColorDirective, CardComponent, CardHeaderComponent, CardBodyComponent, ReactiveFormsModule, FormsModule, FormDirective, FormLabelDirective, FormControlDirective, FormFeedbackComponent, InputGroupComponent, InputGroupTextDirective, FormSelectDirective, FormCheckComponent, FormCheckInputDirective, FormCheckLabelDirective, ButtonDirective, ListGroupDirective, ListGroupItemDirective, CommonModule],
-  providers : [DeploymentsService],
+  providers : [AccountSettingsService],
   templateUrl: './account-settings.component.html',
   styleUrl: './account-settings.component.scss'
 })
@@ -18,7 +18,7 @@ export class AccountComponent implements OnInit{
   avatarPreview: string = '';
   accountData: any;
 
-  constructor(private fb: FormBuilder, private http: DeploymentsService, private toaster: ToastrService) {  }
+  constructor(private fb: FormBuilder, private http: AccountSettingsService, private toaster: ToastrService) {  }
 
   initializeForm(): void {
     this.accountForm = this.fb.group({
