@@ -275,4 +275,60 @@ describe('ProjectsService', () => {
     expect(reqMock.request.method).toBe('GET'); 
     reqMock.flush(mockResponse);
   });
+
+  //GetPlanLimits
+  it('should return plan details on success', () => {
+    const mockResponse = {
+      status: 'success',
+      message: 'Plan limits retrieved successfully',
+      data: {
+        plan: 'TRIAL',
+        details: [
+          {
+            resource_type: 'CPU',
+            default_limit: 0.5,
+            max_limit: 1,
+            unit: 'vCPU',
+            created_at: '2025-03-04T06:23:28.517Z',
+            updated_at: '2025-03-04T06:23:28.517Z',
+            created_by: 'admin',
+            updated_by: null,
+            deleted_at: null
+          },
+          {
+            resource_type: 'RAM',
+            default_limit: 1,
+            max_limit: 64,
+            unit: 'GB',
+            created_at: '2025-03-04T06:23:28.517Z',
+            updated_at: '2025-03-04T06:23:28.517Z',
+            created_by: 'admin',
+            updated_by: null,
+            deleted_at: null
+          },
+          {
+            resource_type: 'MEMORY',
+            default_limit: 20,
+            max_limit: 512,
+            unit: 'GB',
+            created_at: '2025-03-04T06:23:28.517Z',
+            updated_at: '2025-03-04T06:23:28.517Z',
+            created_by: 'admin',
+            updated_by: null,
+            deleted_at: null
+          }
+        ]
+      }
+    };
+
+    const plan = 'TRIAL';
+    
+    service.getPlanLimits(plan).subscribe(response => {
+      expect(response).toEqual(mockResponse); 
+    });
+
+    const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/plans/${plan}`);
+    expect(req.request.method).toBe('GET');
+    req.flush(mockResponse);
+  });
 });

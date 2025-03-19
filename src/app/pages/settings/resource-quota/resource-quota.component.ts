@@ -1,4 +1,4 @@
-import { Component,Input  } from '@angular/core';
+import { Component,Input, OnInit  } from '@angular/core';
 import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, TabPaneComponent,
   FormControlDirective,  FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
@@ -6,7 +6,6 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
 import {  FormsModule, ReactiveFormsModule, FormBuilder,FormGroup } from '@angular/forms';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { SharedService } from '../../../shared/services/shared.service';
-import { ProjectsComponent } from '../../projects/projects.component';
 import { ProjectsService } from '../../projects/projects.service';
 import { CommonModule } from '@angular/common';
 
@@ -15,7 +14,7 @@ import { CommonModule } from '@angular/common';
     standalone:true,
     imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
         TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, FormsModule,
-        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,ProjectsComponent,CommonModule
+        FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,CommonModule
     ],
     providers: [DeploymentsService, ProjectsService],
     templateUrl: './resource-quota.component.html',
@@ -23,11 +22,15 @@ import { CommonModule } from '@angular/common';
 })
 
 
-export class ResourceQuotaComponent{
+export class ResourceQuotaComponent implements OnInit{
   resourceQuotaForm!:FormGroup;
   @Input() showButton: boolean = false;
   
   constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder, private project:ProjectsService){
+   
+  }
+
+  ngOnInit(){
     this.initializeForm();
     this.getPlanLimits();
   }
