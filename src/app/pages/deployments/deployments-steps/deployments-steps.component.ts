@@ -9,11 +9,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
-import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
 import { RESOURCES } from '../../../core/constants/resource';
 import { SharedService } from '../../../shared/services/shared.service';
-import { ModalComponent } from 'src/app/shared/components/model/model.component';
+import { DeploymentsService } from '../deployment.service';
+import { ModalComponent } from '../../../shared/components/model/model.component';
 
 @Component({
   selector: 'app-deployments-steps',
@@ -83,7 +83,6 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       start_command: [''],
       ephemeral_storage: [''],
       storage: [''],
-      environment_variables: [''],
       health_endpoint: [''],
     });
 

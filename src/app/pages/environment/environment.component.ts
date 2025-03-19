@@ -2,15 +2,15 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router'
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ProjectsService } from '../projects/projects.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
+import { EnvironmentService } from './environment.service';
 
 @Component({
   selector: 'app-environment',
   standalone: true,
   imports: [RouterLink, RouterOutlet, ReactiveFormsModule, CommonModule],
-  providers: [ProjectsService],
+  providers: [EnvironmentService],
   templateUrl: './environment.component.html',
   styleUrl: './environment.component.scss'
 })
@@ -36,7 +36,7 @@ export class EnvironmentComponent implements OnInit {
   projectName: string = '';
   projectId: string = '';
   constructor(
-    private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
+    private fb: FormBuilder, private project: EnvironmentService, private shared: SharedService,
     private toaster: ToastrService, private router: Router
   ) {
     this.tableTheme = this.shared.getCookie('theme');

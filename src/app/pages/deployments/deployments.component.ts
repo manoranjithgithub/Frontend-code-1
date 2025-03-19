@@ -4,7 +4,6 @@ import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/route
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormsModule, FormControl } from '@angular/forms';
 import { ContainerComponent, ShadowOnScrollDirective } from '@coreui/angular';
 import { ModalComponent } from '../../shared/components/model/model.component';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { map, Observable, startWith, Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
@@ -21,6 +20,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../core/models/list-item.model';
 import { DeploymentsStepsComponent } from './deployments-steps/deployments-steps.component';
+import { DeploymentsService } from './deployment.service';
 
 @Component({
   selector: 'app-deployments',

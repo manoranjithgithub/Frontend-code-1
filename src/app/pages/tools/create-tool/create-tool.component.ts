@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit  } from '@angular/core';
-import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { FormField, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,6 +11,7 @@ import { SharedService } from '../../../shared/services/shared.service';
 import {MarkdownModule} from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { ToolsService } from '../tool.service';
 
 @Component({
     selector: 'app-create-tool',
@@ -19,7 +19,7 @@ import { LoaderComponent } from '../../../shared/components/loader/loader.compon
     imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent],
     templateUrl: './create-tool.component.html',
     styleUrl: './create-tool.component.scss',
-    providers: [DeploymentsService]
+    providers: [ToolsService]
 })
 export class CreateToolComponent implements OnInit, OnDestroy {
 
@@ -35,7 +35,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toolName:string = '';
   private subscription: Subscription = new Subscription();
 
-  constructor(private http: DeploymentsService, private ac: ActivatedRoute,
+  constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService, 
     private sharedService:SharedService
   ) {

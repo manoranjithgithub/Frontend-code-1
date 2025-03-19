@@ -49,16 +49,16 @@ export class CreateDeploymentsComponent {
       this.deploymentId = params['id'];
     });
     this.initializeForm();
-    this.http.getSecretsList(this.envId).subscribe((res: any) => {
-      if (res.success) {
-        this.secretsList = res.data;
-      }
-    });
-    this.http.getConfigList(this.envId).subscribe((res: any) => {
-      if (res.success) {
-        this.configsList = res.data;
-      }
-    });
+    // this.http.getSecretsList(this.envId).subscribe((res: any) => {
+    //   if (res.success) {
+    //     this.secretsList = res.data;
+    //   }
+    // });
+    // this.http.getConfigList(this.envId).subscribe((res: any) => {
+    //   if (res.success) {
+    //     this.configsList = res.data;
+    //   }
+    // });
     this.getDeploymentById();
 
   }

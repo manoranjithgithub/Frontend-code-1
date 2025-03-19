@@ -12,8 +12,8 @@ import { ToastrService } from 'ngx-toastr';
 import { ConfirmationModalComponent } from '../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
+import { ToolsService } from './tool.service';
 @Component({
     selector: 'app-tools',
     standalone:true,
@@ -21,7 +21,7 @@ import { SharedService } from '../../shared/services/shared.service';
         CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective, ConfirmationModalComponent,
         TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent, AgGridTableComponent
     ],
-    providers: [DeploymentsService],
+    providers: [ToolsService],
     templateUrl: './tools.component.html',
     styleUrl: './tools.component.scss'
 })
@@ -38,7 +38,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   private subscription: Subscription | undefined;
   toolName:string = '';
 
-  constructor(private http: DeploymentsService,
+  constructor(private http: ToolsService,
     private router: Router, private sharedService: SharedService,private modalService:NgbModal,
     private toaster: ToastrService,
   ) {

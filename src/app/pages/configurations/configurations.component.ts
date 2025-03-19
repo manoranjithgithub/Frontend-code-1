@@ -1,5 +1,4 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { Router, RouterLink } from '@angular/router';
 import {
   ContainerComponent, ShadowOnScrollDirective,
@@ -12,6 +11,7 @@ import {  Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
+import { ConfigurationService } from './configurations.service';
 @Component({
     selector: 'app-configurations',
     standalone:true,
@@ -20,14 +20,14 @@ import { DefaultHeaderComponent } from '../../shared/components/layout';
         CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent],
     templateUrl: './configurations.component.html',
     styleUrl: './configurations.component.scss',
-    providers: [DeploymentsService]
+    providers: [ConfigurationService]
 })
 export class ConfigurationsComponent implements OnInit, OnDestroy {
 
   tableData = [];
   private subscription: Subscription | undefined;
 
-  constructor(private http: DeploymentsService, private router: Router, private sharedService: SharedService) {
+  constructor(private http: ConfigurationService, private router: Router, private sharedService: SharedService) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue && storedValue !== "undefined") {
       this.getAvailableConfigs(JSON.parse(storedValue));

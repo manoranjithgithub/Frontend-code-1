@@ -1,0 +1,88 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { ToastrService } from 'ngx-toastr';
+import { environment } from '../../../environments/environment';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class ToolsService {
+    private apiUrl = environment.apiUrl;
+    private legacyUrl = environment.legacyUrl;
+    private deploymentManagement = environment.deploymentManagement;
+    private userApiUrl = environment.usermanagementApiUrl;
+
+    constructor(public http: HttpClient, private toastr: ToastrService) { }
+
+    getToolsList(env: string) {
+        return this.http.get(`${this.apiUrl}/${env}/tools`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
+    getFormDetailsByTool(id: any) {
+        return this.http.get(`${this.legacyUrl}/tools/${id}`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
+    getToolsValuesToUpdate(env: string, name: string) {
+        return this.http.get(`${this.apiUrl}/${env}/tools/${name}/values`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
+    createTools(env: string, req: any) {
+        return this.http.post(`${this.apiUrl}/${env}/tools`, req)
+            .pipe(
+                catchError(this.handleError.bind(this))
+            );
+    }
+
+    getToolDetailsById(env: string, id: any) {
+        return this.http.get(`${this.apiUrl}/${env}/tools/${id}/resources`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
+    updateTools(env: string, name: string, req: any) {
+        return this.http.put(`${this.apiUrl}/${env}/tools/${name}`, req)
+            .pipe(
+                catchError(this.handleError.bind(this))
+            );
+    }
+
+    deleteTools(env: string, name: string) {
+        return this.http.delete(`${this.apiUrl}/${env}/tools/${name}`)
+            .pipe(
+                catchError(this.handleError.bind(this))
+            );
+    }
+
+    getAvailableToolsList() {
+        return this.http.get(`${this.legacyUrl}/tools`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
+
+    private handleError(error: HttpErrorResponse) {
+        if (error.error instanceof ErrorEvent) {
+            console.error('An error occurred:', error.error.message);
+            this.toastr.error(error.error?.error)
+        } else {
+            const errorMessage = error.error?.error || 'Please try again later';
+            //this.toastr.error(errorMessage, 'Error');
+            console.error(errorMessage);
+        }
+
+        return throwError('Something bad happened; please try again later.');
+    }
+}

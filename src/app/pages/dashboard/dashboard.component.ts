@@ -11,13 +11,13 @@ import {
 } from '@coreui/angular';
 import { Chart, ChartOptions, registerables } from 'chart.js';
 import { WidgetsBrandComponent } from '../../shared/components/widgets/widgets-brand/widgets-brand.component';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { CasdoorService } from '../../core/services/casdoor.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DashboardsService } from './dashboard.service';
 
 Chart.register(...registerables);
 
@@ -38,7 +38,7 @@ Chart.register(...registerables);
     CommonModule,
     LoaderComponent
   ],
-  providers: [DeploymentsService]
+  providers: [DashboardsService]
 })
 export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   private chart: Chart | undefined;
@@ -87,7 +87,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
     };
   }
 
-  constructor(private http: DeploymentsService, private sharedService: SharedService,
+  constructor(private http: DashboardsService, private sharedService: SharedService,
     private casdoorService: CasdoorService, private route: ActivatedRoute, private router:Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');

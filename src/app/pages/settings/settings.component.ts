@@ -15,10 +15,10 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ProjectsService } from '../projects/projects.service';
 import { ToastrService } from 'ngx-toastr';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { ModalComponent } from '../../shared/components/model/model.component';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { SettingsService } from './settings.service';
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -26,7 +26,7 @@ import { Subscription } from 'rxjs';
     TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,ModalComponent,
     FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,RouterLink,
     ResourceQuotaComponent,ServiceQuotaComponent,ObservabilityLoggingComponent,LoaderComponent,CommonModule, ConfirmationModalComponent,FormsModule ],
-  providers :[ProjectsService, DeploymentsService],
+  providers :[ProjectsService, SettingsService],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
@@ -60,7 +60,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   hasEnvVar: boolean = false;
 
   constructor(private fb:FormBuilder, private shared: SharedService, private modalService: NgbModal, private projectService:ProjectsService,
-    private toastr:ToastrService, private http: DeploymentsService, private router:Router
+    private toastr:ToastrService, private http: SettingsService, private router:Router
   ){
     const storedValue = this.shared.getCookie('project');
     if (storedValue) {

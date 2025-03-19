@@ -8,13 +8,13 @@ import {
 } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
-import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { DefaultHeaderComponent } from '../../../shared/components/layout';
+import { SecretsService } from '../secrets.service';
 
 
 interface DataFormGroup {
@@ -33,7 +33,7 @@ type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
         FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, ConfirmationModalComponent, LoaderComponent],
     templateUrl: './create-secret.component.html',
     styleUrls: ['./create-secret.component.scss'],
-    providers: [DeploymentsService]
+    providers: [SecretsService]
 })
 export class CreateSecretComponent implements OnInit, OnDestroy {
   secretForm!: FormGroup;
@@ -44,7 +44,7 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: DeploymentsService, private sharedService:SharedService,
+    private toaster: ToastrService, private http: SecretsService, private sharedService:SharedService,
     private modalService: NgbModal
 
   ) {

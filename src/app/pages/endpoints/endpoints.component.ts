@@ -6,13 +6,13 @@ import {
   FormControlDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { DefaultHeaderComponent } from '../../shared/components/layout';
+import { EndpointsService } from './endpoints.service';
 
 @Component({
     selector: 'app-endpoints',
@@ -25,7 +25,7 @@ import { DefaultHeaderComponent } from '../../shared/components/layout';
     ],
     templateUrl: './endpoints.component.html',
     styleUrls: ['./endpoints.component.scss'],
-    providers: [DeploymentsService]
+    providers: [EndpointsService]
 })
 export class EndpointsComponent implements OnInit, OnDestroy {
 
@@ -33,7 +33,7 @@ export class EndpointsComponent implements OnInit, OnDestroy {
   private subscription: Subscription | undefined;
 
   constructor(
-    private http: DeploymentsService,
+    private http: EndpointsService,
     private toaster: ToastrService,
     private router: Router,
     private sharedService: SharedService

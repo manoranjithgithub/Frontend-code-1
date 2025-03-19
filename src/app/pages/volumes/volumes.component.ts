@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { DeploymentsService } from '../../shared/services/deployments.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import {
@@ -9,6 +8,7 @@ import {
 } from '@coreui/angular';
 import { ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
+import { VolumesService } from './volumes.service';
 
 @Component({
   selector: 'app-volumes',
@@ -16,7 +16,7 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective,
     FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, AgGridTableComponent],
-  providers: [DeploymentsService],
+  providers: [VolumesService],
   templateUrl: './volumes.component.html',
   styleUrl: './volumes.component.scss'
 })
@@ -24,7 +24,7 @@ export class VolumesComponent implements OnInit, OnDestroy {
   env: string = '';
   rowData = [];
   subscription: Subscription = new Subscription();
-  constructor(private http: DeploymentsService, private sharedService: SharedService) {
+  constructor(private http: VolumesService, private sharedService: SharedService) {
     const  storedValue = this.sharedService.getCookie('environment');
     if (storedValue && storedValue !== "undefined") {
       this.env = JSON.parse(storedValue).id;

@@ -4,10 +4,10 @@ import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavIte
   FormCheckLabelDirective, FormDirective, FormCheckComponent
  } from '@coreui/angular';
 import {  FormsModule, ReactiveFormsModule, FormBuilder,FormGroup } from '@angular/forms';
-import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ProjectsService } from '../../projects/projects.service';
 import { CommonModule } from '@angular/common';
+import { SettingsService } from '../settings.service';
 
 @Component({
     selector: 'app-resource-quota',
@@ -16,7 +16,7 @@ import { CommonModule } from '@angular/common';
         TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, FormsModule,
         FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, ReactiveFormsModule,CommonModule
     ],
-    providers: [DeploymentsService, ProjectsService],
+    providers: [SettingsService, ProjectsService],
     templateUrl: './resource-quota.component.html',
     styleUrl: './resource-quota.component.scss'
 })
@@ -26,7 +26,7 @@ export class ResourceQuotaComponent implements OnInit{
   resourceQuotaForm!:FormGroup;
   @Input() showButton: boolean = false;
   
-  constructor(private http:DeploymentsService, private shared:SharedService, private fb:FormBuilder, private project:ProjectsService){
+  constructor(private http:SettingsService, private shared:SharedService, private fb:FormBuilder, private project:ProjectsService){
    
   }
 
@@ -35,7 +35,7 @@ export class ResourceQuotaComponent implements OnInit{
     this.getPlanLimits();
   }
 
-  initializeForm():void{
+  initializeForm(): void {
     this.resourceQuotaForm = this.fb.group({
       cpu:this.fb.group({
       current_cpu:[{value:'',disabled:true}],
@@ -55,7 +55,7 @@ export class ResourceQuotaComponent implements OnInit{
       max_storage:[''],
       unit:['']
       })
-      });
+    });
   }
 
   
@@ -83,30 +83,30 @@ export class ResourceQuotaComponent implements OnInit{
       });
   }
 
-  roundToOneDecimal(value:any) : number {
+  roundToOneDecimal(value: any): number {
     if (value % 1 !== 0) {
-        return parseFloat(value.toFixed(1)); 
+      return parseFloat(value.toFixed(1));
     }
-    return value; 
-}
+    return value;
+  }
 
   updateRAM(event: Event) {
     const value = (event.target as HTMLInputElement).value;
-    this.resourceQuotaForm.get('current_ram')?.patchValue(Number(value));     
+    this.resourceQuotaForm.get('current_ram')?.patchValue(Number(value));
   }
 
-    updateCPU(event: Event){
-      const value = (event.target as HTMLInputElement).value; 
-      this.resourceQuotaForm.get('current_cpu')?.patchValue(Number(value)); 
-   }
+  updateCPU(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.resourceQuotaForm.get('current_cpu')?.patchValue(Number(value));
+  }
 
-   updateStorage(event: Event){
-    const value = (event.target as HTMLInputElement).value; 
-      this.resourceQuotaForm.get('current_storage')?.patchValue(Number(value));
-    }
+  updateStorage(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.resourceQuotaForm.get('current_storage')?.patchValue(Number(value));
+  }
 
-    onSubmit():void{
-      console.log(this.resourceQuotaForm.value);
-    }
+  onSubmit(): void {
+    console.log(this.resourceQuotaForm.value);
+  }
 
 }

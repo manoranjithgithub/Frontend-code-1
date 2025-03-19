@@ -15,8 +15,8 @@ import { Subscription } from 'rxjs';
 import { DefaultHeaderComponent } from '../../../shared/components/layout';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { SharedService } from '../../../shared/services/shared.service';
+import { EndpointsService } from '../endpoints.service';
 
 @Component({
     selector: 'app-create-endpoints',
@@ -28,7 +28,7 @@ import { SharedService } from '../../../shared/services/shared.service';
         ConfirmationModalComponent, LoaderComponent],
     templateUrl: './create-endpoints.component.html',
     styleUrls: ['./create-endpoints.component.scss'],
-    providers: [DeploymentsService]
+    providers: [EndpointsService]
 })
 export class CreateEndpointsComponent implements OnInit, OnDestroy {
   endpointForm!: FormGroup;
@@ -69,7 +69,7 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
   ]
 
   constructor(private router: Router, private fb: FormBuilder,
-    private http: DeploymentsService, private activatedRoute: ActivatedRoute,
+    private http: EndpointsService, private activatedRoute: ActivatedRoute,
     private toaster: ToastrService, private sharedService: SharedService, 
     private modalService:NgbModal) {
     this.initializeForm();
