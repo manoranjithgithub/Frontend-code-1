@@ -105,6 +105,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       this.environments = res.data;
       this.hasEnvVar = this.environments.length > 0;
+    },
+    err => {
+      this.hasEnvVar = false;
     })
   }
 
