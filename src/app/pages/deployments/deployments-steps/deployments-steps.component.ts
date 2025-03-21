@@ -68,7 +68,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   githubRepos: any;
   selectedLabRepo: any;
   selectedHubRepo: any;
-  hubRepoDetails: any;
+  githubRepoDetails: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -226,7 +226,6 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
         this.reposList = data.data;
       }
       this.githubRepos = data;
-      console.log('GitHubRepoallData', this.githubRepos)
       // this.githubRepos = data;
       console.log(data)
     },
@@ -329,26 +328,18 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     if(this.selectedVCS === 'gitLab')
     {
       this.selectedLabRepo = event.value;
-      console.log('SelectedRepoId', this.selectedLabRepo);
       this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails:any)=>{
-        console.log('BranchallDetails', branchDetails);
         this.branches = branchDetails.data.map((branch:any) => branch.name);
-        console.log('BranchData', this.branches);
       })
     }
     else if(this.selectedVCS === 'gitHub')
     {
       this.selectedHubRepo = event.value; 
-      console.log('SelectedRepoId:', this.selectedHubRepo);
-      console.log('GitHubAllRepo', this.githubRepos.data);
-      this.hubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo === repo.id);
-      console.log('Selected Repository:', this.hubRepoDetails.full_name);
-      if (this.hubRepoDetails) 
+      this.githubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo === repo.id);
+      if (this.githubRepoDetails) 
       {
-          this.deploymentsService.getGitHubBranch(this.hubRepoDetails.full_name).subscribe((hubBranch:any)=>{
-            console.log('GitHubBranch', hubBranch);
+          this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name).subscribe((hubBranch:any)=>{
             this.branches = hubBranch.data.map((branch:any) => branch.name);
-            console.log('BranchData', this.branches);
           })
       } else {
         console.error('Selected Repository not found in the list.');

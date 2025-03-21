@@ -102,10 +102,10 @@ export class DeploymentsService {
   }
 
   getGitLabbranch(repoId:any){
-    return this.http.get(`https://api.dev.nimbuz.cloud/deployment-management/v1/gitlab/repos/${repoId}/branches`)
+    return this.http.get(`${this.deploymentManagement}/gitlab/repos/${repoId}/branches`)
   }
   
   getGitHubBranch(full_name: any){
-    return this.http.get(`https://api.dev.nimbuz.cloud/deployment-management/v1/github/repos/${full_name}/branches`)
+    return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
 }
