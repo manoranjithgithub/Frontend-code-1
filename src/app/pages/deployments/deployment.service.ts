@@ -100,4 +100,12 @@ export class DeploymentsService {
 
     return throwError('Something bad happened; please try again later.');
   }
+
+  getGitLabbranch(repoId:any){
+    return this.http.get(`https://api.dev.nimbuz.cloud/deployment-management/v1/gitlab/repos/${repoId}/branches`)
+  }
+  
+  getGitHubBranch(full_name: any){
+    return this.http.get(`https://api.dev.nimbuz.cloud/deployment-management/v1/github/repos/${full_name}/branches`)
+  }
 }

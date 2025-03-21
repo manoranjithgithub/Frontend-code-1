@@ -44,6 +44,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   stepOneForm: FormGroup;
   configForm: FormGroup;
   repoListForm: FormGroup;
+  branchListForm: FormGroup;
 
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'gitHub' },
@@ -63,6 +64,11 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   fileUploadForm !: FormGroup;
   allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
   fileError: string = '';
+  branches:any;
+  githubRepos: any;
+  selectedLabRepo: any;
+  selectedHubRepo: any;
+  hubRepoDetails: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -74,6 +80,10 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
     });
+    this.branchListForm = this._fb.group({
+      selectedBranch: ['', Validators.required]
+    });
+
 
     this.configForm = this._fb.group({
       name: ['', [Validators.required, this.shared.isValidName()]],
@@ -215,6 +225,8 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       if (data.status === 'success') {
         this.reposList = data.data;
       }
+      this.githubRepos = data;
+      console.log('GitHubRepoallData', this.githubRepos)
       // this.githubRepos = data;
       console.log(data)
     },
@@ -312,4 +324,36 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     }    
     return fileNameParts.join('.'); 
   }
+
+  selectedRepoBranch(event: any) {
+    if(this.selectedVCS === 'gitLab')
+    {
+      this.selectedLabRepo = event.value;
+      console.log('SelectedRepoId', this.selectedLabRepo);
+      this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails:any)=>{
+        console.log('BranchallDetails', branchDetails);
+        this.branches = branchDetails.data.map((branch:any) => branch.name);
+        console.log('BranchData', this.branches);
+      })
+    }
+    else if(this.selectedVCS === 'gitHub')
+    {
+      this.selectedHubRepo = event.value; 
+      console.log('SelectedRepoId:', this.selectedHubRepo);
+      console.log('GitHubAllRepo', this.githubRepos.data);
+      this.hubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo === repo.id);
+      console.log('Selected Repository:', this.hubRepoDetails.full_name);
+      if (this.hubRepoDetails) 
+      {
+          this.deploymentsService.getGitHubBranch(this.hubRepoDetails.full_name).subscribe((hubBranch:any)=>{
+            console.log('GitHubBranch', hubBranch);
+            this.branches = hubBranch.data.map((branch:any) => branch.name);
+            console.log('BranchData', this.branches);
+          })
+      } else {
+        console.error('Selected Repository not found in the list.');
+      }
+    }
+  }
+
 }
