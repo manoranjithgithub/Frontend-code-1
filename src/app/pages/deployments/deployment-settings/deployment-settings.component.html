@@ -1,0 +1,253 @@
+<div class="card-child">
+    <c-accordion>
+        <c-accordion-item #item0="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+              <i class="bi bi-gear mx-1"></i>  General
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <form cForm [formGroup]="generalSettingsForm">
+                <div class="d-flex gap-2">
+                  <div class="flex-fill mb-3">
+                    <label for="name" class="custom-label">Name
+                    </label>
+                    <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
+                  </div>
+                <div class="flex-fill mb-3">
+                  <label for="deploymentId" class="custom-label">Deployment ID
+                  </label>
+                  <input id="deploymentId" type="text" for="deploymentId" formControlName="deploymentId" class="form-control custom-values">
+                </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <div class="flex-fill mb-3">
+                    <label for="instanceType" class="custom-label">Instance Type
+                  </label>
+                  <input id="instanceType" type="text" for="instanceType" formControlName="instanceType" class="form-control custom-values">
+                </div>
+                  <div class="flex-fill mb-3">
+                    <label for="environmentId" class="custom-label">EnvironmentID
+                  </label>
+                  <input id="environmentId" type="text" for="environmentId" formControlName="environmentId" class="form-control custom-values">
+                </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <div class="flex-fill mb-3">
+                    <label for="region" class="custom-label">Region
+                  </label>
+                  <input id="region" type="text" for="region" formControlName="region" class="form-control custom-values">
+                </div>
+                <div class="flex-fill mb-3">
+                  <label for="replicas" class="custom-label">Replicas
+                  </label>
+                  <input id="replicas" type="text" for="replicas" formControlName="replicas" class="form-control custom-values">
+                </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                 
+                <div class="flex-fill mb-3">
+                  <label for="ephemeralStorage" class="custom-label">Ephemeral storage
+                  </label>
+                  <input id="ephemeralStorage" type="text" for="ephemeralStorage" formControlName="ephemeralStorage" class="form-control custom-values">
+                </div>
+                <div class="flex-fill mb-3">
+                  <label for="storage" class="custom-label">Storage
+                  </label>
+                  <input id="storage" type="text" for="storage" formControlName="storage" class="form-control custom-values">
+                </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                  <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                  </button>
+                </div>
+                </form>
+            </div>
+          </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+    <c-accordion>
+        <c-accordion-item #item1="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
+              <i class="bi bi-file-earmark-code  mx-1"></i> Source
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <form cForm [formGroup]="sourceSettingsForm">
+                <div class="d-flex gap-2">
+                  <div class="flex-fill mb-3">
+                    <label for="type" class="custom-label">Type
+                    </label>
+                    <input id="type" type="text" for="type" formControlName="type" class="form-control custom-values">
+                  </div>
+                  <div class="flex-fill mb-3">
+                    <label for="provider" class="custom-label">Provider
+                    </label>
+                    <input id="provider" type="text" for="provider" formControlName="provider" class="form-control custom-values">
+                  </div>
+              </div>
+              <div *ngIf="!zipUpload && vcsDeploy">
+                <div class="flex-fill mb-3">
+                  <div class="custom-heading">Connect Source</div>
+                  <div class="custom-content">Connect your service to a GitHub repo or Docker image</div>
+                  <div class="d-flex gap-2 mt-2">
+                  <button class="btn btn-primary custom-label "><i class="bi bi-github mx-1"></i>Connect Repo
+                  </button>
+                  <button class="btn btn-primary custom-label"> <i class="bi  bi-box  mx-1"></i>Connect Image
+                  </button>
+                </div>
+                </div>
+                
+                <div class="flex-fill mb-3">
+                  <label for="branchName" class="custom-label">Branch Name
+                  </label>
+                  <input id="branchName" type="text" for="branchName" formControlName="branchName" class="form-control custom-values">
+                </div>
+                
+                <div class="flex-fill mb-3">
+                  <label for="repoUrl" class="custom-label">RepoUrl
+                  </label>
+                  <input id="repoUrl" type="text" for="repoUrl" formControlName="repoUrl" class="form-control custom-values">
+                </div>
+                </div>
+                <div *ngIf="zipUpload && !vcsDeploy">
+                  <div class="flex-fill mb-3">
+                <label for="fileInput" class="custom-label">Select a file to upload(in .zip, .tar or .rar format) :</label>
+                <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                    [accept]="'.zip, .tar, .rar'"  (change)="onFileSelect($event)" />
+                <!-- <div *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
+                    class="alert alert-danger">
+                    Invalid file type. Only .zip, .tar, .rar files are allowed.
+                </div> -->
+              </div>
+              <div class="flex-fill mb-3">
+                <label for="fileName" class="custom-label">Zip Filename
+                </label>
+                <input id="fileName" type="text" for="fileName" formControlName="fileName" class="form-control custom-values">
+              </div>
+              </div>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                </button>
+              </div>
+              </form>
+            </div>
+          </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+    <c-accordion>
+        <c-accordion-item #item2="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item2.toggleItem()" [collapsed]="!item2.visible" cAccordionButton>
+              <i class="bi  bi-wifi  mx-1"></i>Networking
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <div class="mb-3">
+                <div class="custom-heading">Public Networking</div>
+                <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
+                <div class="d-flex gap-2" *ngIf="!isGenerateDomain && !isCustomDomain">
+                  <button class="btn btn-primary custom-label mt-2" (click)="isGenerateDomain = true"><i class="bi bi-lightning-charge mx-1"></i> Generate Domain
+                    </button>
+                    <button class="btn btn-primary custom-label mt-2" (click)="isCustomDomain = true"> <i class="bi  bi-plus  mx-1"></i>Custom Domain
+                    </button>
+                    <button class="btn btn-primary custom-label mt-2"> <i class="bi  bi-plus  mx-1"></i>TCP Proxy
+                    </button>
+                </div>
+                <div *ngIf="isGenerateDomain && !isCustomDomain">
+                  <c-callout color="light">
+                    <div class="custom-heading">Generate Service Domain</div>
+                    <div class="custom-content mt-2">Enter the port your app is listening on</div>
+                    <input type="text" placeholder="8080" class="form-control mt-2">
+                    <button class="btn btn-primary custom-label mt-2 mx-2"> Generate Domain</button>
+                    <button class="btn btn-outline-secondary custom-label mt-2" (click)="isGenerateDomain = false"> Cancel</button>
+                  </c-callout>
+                </div>
+                <div *ngIf="!isGenerateDomain && isCustomDomain">
+                  <c-callout color="light">
+                    <div class="custom-heading">Add Custom Domain</div>
+                    <div class="custom-content mt-2">Enter the port your app is listening on</div>
+                    <input type="text" placeholder="8080" class="form-control mt-2">
+                    <button class="btn btn-primary custom-label mt-2 mx-2"> Add Domain</button>
+                    <button class="btn btn-outline-secondary custom-label mt-2" (click)="isCustomDomain = false"> Cancel</button>
+                  </c-callout>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <div class="custom-heading">Private Networking</div>
+                <div class="custom-content">Access this service from within the network.</div>
+                <c-callout color="light">
+                  <div><i class="bi bi-clock-history"></i> nimbuz.private.internal
+                  </div>
+                  <div class="custom-content">This private URL will be functional after the next deployment of this service.</div>
+                </c-callout>
+              </div>
+              
+            </div>
+          </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+    <c-accordion>
+        <c-accordion-item #item3="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item3.toggleItem()" [collapsed]="!item3.visible" cAccordionButton>
+              <i class="bi bi-box  mx-1"></i> Build
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <div class="mb-3">
+                <div class="custom-heading">Build command</div>
+                <div class="custom-content">The default build command that is run when building your app.</div>
+                <input type="text" placeholder="npm run build" class="form-control custom-values">
+               
+               </div>
+               <div class="d-flex justify-content-end">
+                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                </button>
+              </div>
+               </div>
+          </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+    <c-accordion>
+        <c-accordion-item #item4="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
+              <i class="bi bi-cloud  mx-1"></i>Deploy
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <div class="mb-3">
+              <div class="custom-heading">Start command</div>
+              <div class="custom-content">Command that will be run to start new deployments.</div>
+              <input type="text" placeholder="npm run start" class="form-control custom-values">
+              </div>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                </button>
+              </div>
+              </div>
+          </ng-template>
+          
+        </c-accordion-item>
+    </c-accordion>
+    <div class="card">
+      <div class="custom-heading">Delete Service</div>
+      <div class="custom-content">Deleting this service will permanently delete all its deployments and remove it from this environment. This cannot be undone.</div>
+        <div class="mt-2">
+            <button class="btn btn-primary custom-label">
+              <i class="bi bi-trash"></i>   Delete Service
+              </button>
+        </div>
+    </div>
+</div>
+

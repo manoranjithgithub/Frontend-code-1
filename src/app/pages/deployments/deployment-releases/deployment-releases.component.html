@@ -1,0 +1,39 @@
+<div class="card-child">
+    <c-accordion>
+      <c-accordion-item #item0="cAccordionItem" [visible]="true">
+        <ng-template cTemplateId="accordionHeaderTemplate">
+          <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+            <i class="bi bi-activity mx-1"></i>Active
+          </button>
+        </ng-template>
+        <ng-template cTemplateId="accordionBodyTemplate">
+          <div class="accordion-body">
+           <p><small>No active deployments available in this service.</small></p>
+           <!-- <c-callout color="success">
+            <div class="d-flex gap-3">
+              <div class="flex-fill">
+                Active
+              </div>
+              <div class="flex-fill">
+                Mellow Analysis
+              </div>
+            </div>
+          </c-callout> -->
+          </div>
+        </ng-template>
+      </c-accordion-item>
+        <c-accordion-item #item1="cAccordionItem" [visible]="true">
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
+              <i class="bi bi-clock-history mx-1"></i>History
+            </button>
+          </ng-template>
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+             <p><small>No history of deployments yet.</small></p>
+            </div>
+          </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+</div>
+
