@@ -21,7 +21,14 @@ import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../core/models/list-item.model';
 import { DeploymentsStepsComponent } from './deployments-steps/deployments-steps.component';
 import { DeploymentsService } from './deployment.service';
-
+import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
+  FormControlDirective,  FormCheckInputDirective,
+  FormCheckLabelDirective, FormDirective, FormCheckComponent
+ } from '@coreui/angular';
+import {DeploymentReleasesComponent} from '../deployments/deployment-releases/deployment-releases.component';
+import {DeploymentSettingsComponent} from '../deployments/deployment-settings/deployment-settings.component';
+import {DeploymentSecretsComponent} from '../deployments/deployment-secrets/deployment-secrets.component';
+import {DeploymentConfigMapsComponent} from '../deployments/deployment-config-maps/deployment-config-maps.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -29,7 +36,10 @@ import { DeploymentsService } from './deployment.service';
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
-    MatInputModule,DeploymentsStepsComponent
+    MatInputModule,DeploymentsStepsComponent,CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,ModalComponent,
+    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentReleasesComponent, DeploymentSettingsComponent,
+    DeploymentSecretsComponent,DeploymentConfigMapsComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -39,6 +49,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
   @ViewChild('newDeployModel') private newDeployModel!: ModalComponent;
+  @ViewChild('showDeployModel') private showDeployModel!: ModalComponent;
 
   deployments: any[] = [];
   authUrl: string = '';
@@ -55,6 +66,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   public newDeployConfig: any = {
     modalTitle: 'New Project',
     width: '500px',
+    height: 'auto',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true
+  };
+
+  public showDeployConfig: any = {
+    modalTitle: 'Deployment details',
+    width: '800px',
     height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => true
@@ -276,5 +295,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
   goToNewDeployModel(){
     this.router.navigate(['/create-deployment'])
+  }
+  showDeploy(){
+    this.showDeployModel.open();
   }
 }
