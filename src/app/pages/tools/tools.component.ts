@@ -13,7 +13,7 @@ import { ConfirmationModalComponent } from '../../shared/components/modal/confir
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
-import { ToolsService } from './tool.service';
+import { ToolsService } from './tools.service';
 @Component({
     selector: 'app-tools',
     standalone:true,

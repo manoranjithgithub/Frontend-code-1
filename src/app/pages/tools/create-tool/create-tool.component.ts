@@ -11,7 +11,7 @@ import { SharedService } from '../../../shared/services/shared.service';
 import {MarkdownModule} from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
-import { ToolsService } from '../tool.service';
+import { ToolsService } from '../tools.service';
 
 @Component({
     selector: 'app-create-tool',

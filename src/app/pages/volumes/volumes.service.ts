@@ -1,18 +1,15 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
-import { environment } from '../../../environments/environment';
+import { catchError, throwError } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class VolumesService {
+
   private apiUrl = environment.apiUrl;
-  private legacyUrl = environment.legacyUrl;
-  private deploymentManagement = environment.deploymentManagement;
-  private userApiUrl = environment.usermanagementApiUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 

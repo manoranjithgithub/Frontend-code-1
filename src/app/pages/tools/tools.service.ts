@@ -11,16 +11,16 @@ import { environment } from '../../../environments/environment';
 export class ToolsService {
     private apiUrl = environment.apiUrl;
     private legacyUrl = environment.legacyUrl;
-    private deploymentManagement = environment.deploymentManagement;
-    private userApiUrl = environment.usermanagementApiUrl;
 
     constructor(public http: HttpClient, private toastr: ToastrService) { }
 
     getToolsList(env: string) {
-        return this.http.get(`${this.apiUrl}/${env}/tools`)
-            .pipe(
-                catchError(this.handleError)
-            );
+        return this.http.get(`${environment.apiUrl}/${env}/tools`).pipe(
+            catchError((error: HttpErrorResponse) => {
+                this.toastr.error(error.error?.error || 'Unknown error', 'Error');
+                return throwError(() => new Error('Something bad happened; please try again later.'));
+            })
+        );
     }
 
     getFormDetailsByTool(id: any) {
@@ -76,13 +76,13 @@ export class ToolsService {
     private handleError(error: HttpErrorResponse) {
         if (error.error instanceof ErrorEvent) {
             console.error('An error occurred:', error.error.message);
-            this.toastr.error(error.error?.error)
+            this.toastr.error(error.error?.message);
         } else {
             const errorMessage = error.error?.error || 'Please try again later';
-            //this.toastr.error(errorMessage, 'Error');
+            this.toastr.error(errorMessage, 'Error');
             console.error(errorMessage);
         }
-
-        return throwError('Something bad happened; please try again later.');
+        return throwError(() => new Error('Something bad happened; please try again later.'));
     }
+
 }

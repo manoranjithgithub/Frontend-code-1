@@ -10,9 +10,6 @@ import { environment } from '../../../environments/environment';
 })
 export class SecretsService {
   private apiUrl = environment.apiUrl;
-  private legacyUrl = environment.legacyUrl;
-  private deploymentManagement = environment.deploymentManagement;
-  private userApiUrl = environment.usermanagementApiUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 

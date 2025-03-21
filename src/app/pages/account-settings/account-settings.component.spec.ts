@@ -3,16 +3,17 @@ import { AccountComponent } from './account-settings.component';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ToastrService,ToastrModule  } from 'ngx-toastr';
 import { DeploymentsService } from '../../shared/services/deployments.service';
+import { AccountSettingsService } from './account-settings.service';
 describe('AccountComponent', () => {
   let component: AccountComponent;
   let fixture: ComponentFixture<AccountComponent>;
-  let service: DeploymentsService;
+  let service: AccountSettingsService;
   let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AccountComponent, HttpClientTestingModule,ToastrModule.forRoot()],
-      providers: [DeploymentsService]
+      providers: [AccountSettingsService]
     })
     .compileComponents();
     
@@ -20,7 +21,7 @@ describe('AccountComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-     service = TestBed.inject(DeploymentsService);
+     service = TestBed.inject(AccountSettingsService);
      httpMock = TestBed.inject(HttpTestingController);
   });
 
