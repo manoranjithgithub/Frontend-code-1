@@ -9,9 +9,6 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class AccountSettingsService {
-  private apiUrl = environment.apiUrl;
-  private legacyUrl = environment.legacyUrl;
-  private deploymentManagement = environment.deploymentManagement;
   private userApiUrl = environment.usermanagementApiUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
