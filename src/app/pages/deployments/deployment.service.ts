@@ -100,4 +100,12 @@ export class DeploymentsService {
 
     return throwError('Something bad happened; please try again later.');
   }
+
+  getGitLabbranch(repoId:any){
+    return this.http.get(`${this.deploymentManagement}/gitlab/repos/${repoId}/branches`)
+  }
+  
+  getGitHubBranch(full_name: any){
+    return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
+  }
 }

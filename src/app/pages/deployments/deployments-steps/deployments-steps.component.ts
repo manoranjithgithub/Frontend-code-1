@@ -44,6 +44,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   stepOneForm: FormGroup;
   configForm: FormGroup;
   repoListForm: FormGroup;
+  branchListForm: FormGroup;
 
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'gitHub' },
@@ -63,6 +64,11 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   fileUploadForm !: FormGroup;
   allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
   fileError: string = '';
+  branches:any;
+  githubRepos: any;
+  selectedLabRepo: any;
+  selectedHubRepo: any;
+  githubRepoDetails: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -74,6 +80,10 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
     });
+    this.branchListForm = this._fb.group({
+      selectedBranch: ['', Validators.required]
+    });
+
 
     this.configForm = this._fb.group({
       name: ['', [Validators.required, this.shared.isValidName()]],
@@ -215,6 +225,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
       if (data.status === 'success') {
         this.reposList = data.data;
       }
+      this.githubRepos = data;
       // this.githubRepos = data;
       console.log(data)
     },
@@ -312,4 +323,28 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
     }    
     return fileNameParts.join('.'); 
   }
+
+  selectedRepoBranch(event: any) {
+    if(this.selectedVCS === 'gitLab')
+    {
+      this.selectedLabRepo = event.value;
+      this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails:any)=>{
+        this.branches = branchDetails.data.map((branch:any) => branch.name);
+      })
+    }
+    else if(this.selectedVCS === 'gitHub')
+    {
+      this.selectedHubRepo = event.value; 
+      this.githubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo === repo.id);
+      if (this.githubRepoDetails) 
+      {
+          this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name).subscribe((hubBranch:any)=>{
+            this.branches = hubBranch.data.map((branch:any) => branch.name);
+          })
+      } else {
+        console.error('Selected Repository not found in the list.');
+      }
+    }
+  }
+
 }
