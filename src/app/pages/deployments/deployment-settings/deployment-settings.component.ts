@@ -1,15 +1,14 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
   AccordionComponent,
   AccordionItemComponent,
-  TemplateIdDirective
+  TemplateIdDirective,
+  CalloutComponent
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
 import { CommonModule } from '@angular/common';
-import { CalloutComponent } from '@coreui/angular';
-
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -25,13 +24,20 @@ export class DeploymentSettingsComponent implements OnInit {
   generalSettingsForm !: FormGroup;
   sourceSettingsForm!: FormGroup;
   networkSettingsForm !: FormGroup;
-  isFocused: boolean = false; 
+  buildSettingsForm !: FormGroup;
+  deploySettingsForm !: FormGroup;
 
   isGenerateDomain : boolean = false;
   isCustomDomain : boolean = false;
 
   zipUpload : boolean = false;
   vcsDeploy : boolean = true;
+  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+
+  type = [
+    { "id": 1, "name": "vcs" },
+    { "id": 2, "name": "zip" },
+  ]
 
   constructor(private fb:FormBuilder){
   }
@@ -53,36 +59,41 @@ export class DeploymentSettingsComponent implements OnInit {
       provider : ['GitHub'],
       repoUrl : ['https://github.com/username/repository.git'],
       branchName : ['Dev'],
-      file : [''],
+      fileInput : ['', [Validators.required,this.fileValidator.bind(this)]],
       fileName : ['spoon-main.tar']
     });
 
-    
+     this.networkSettingsForm = this.fb.group({
+      serviceDomainPort : [''],
+      customDomainPort : [''],
+      privateNetworkUrl : ['']
+    });
+
+    this.buildSettingsForm = this.fb.group({
+      buildCommand : ['']
+    });
+
+    this.deploySettingsForm = this.fb.group({
+      startCommand : ['']
+    });
   }
 
-  onFocus(): void {
-    this.isFocused = true;
-  }
-
-  // Hide icons when input loses focus
-  onBlur(): void {
-    this.isFocused = false;
-  }
-
-  onSave(): void {
-    
-  }
-
-  // Cancel action (clears the input)
-  onCancel(): void {
-   
+  fileValidator(control: any): { [key: string]: boolean } | null {
+    const file = control.value;
+    if (file) {
+      const fileExtension = file.split('.').pop()?.toLowerCase();
+      if (!this.allowedFileTypes.includes(`.${fileExtension}`)) {
+        return { invalidFileType: true };
+      }
+    }
+    return null; 
   }
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
-     // this.configForm.get('name')?.patchValue(fileNameWithoutExtension)
+      this.sourceSettingsForm.get('fileName')?.patchValue(fileNameWithoutExtension)
     }
   }
 
@@ -92,5 +103,40 @@ export class DeploymentSettingsComponent implements OnInit {
       fileNameParts.pop(); 
     }    
     return fileNameParts.join('.'); 
+  }
+
+  onTypeChange() : void {
+    const selectedValue = this.sourceSettingsForm.get('type')?.value;
+    console.log('Dropdown value changed:', selectedValue);
+    if(selectedValue === "vcs"){
+        this.zipUpload = false;
+        this.vcsDeploy = true;
+        this.sourceSettingsForm.get('provider')?.patchValue('GitLab');
+    }
+    else if(selectedValue === "zip"){
+      this.zipUpload = true;
+      this.vcsDeploy = false;
+      this.sourceSettingsForm.get('provider')?.patchValue('zip');
+    }
+  }
+
+  onGeneralSubmit() : void {
+    console.log (this.generalSettingsForm.value);
+  }
+
+  onSourceSubmit() : void {
+    console.log (this.sourceSettingsForm.value);
+  }
+
+  onNetworkingSubmit () : void {
+
+  }
+
+  onBuildSubmit() : void{
+
+  }
+
+  onDeploySubmit() : void{
+
   }
 }

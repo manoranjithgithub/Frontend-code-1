@@ -22,6 +22,8 @@
           </div>
         </ng-template>
       </c-accordion-item>
+      </c-accordion>
+      <c-accordion>
         <c-accordion-item #item1="cAccordionItem" [visible]="true">
           <ng-template cTemplateId="accordionHeaderTemplate">
             <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>

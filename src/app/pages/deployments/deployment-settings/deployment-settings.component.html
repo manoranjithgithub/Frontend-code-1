@@ -8,7 +8,7 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
-              <form cForm [formGroup]="generalSettingsForm">
+              <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
                 <div class="d-flex gap-2">
                   <div class="flex-fill mb-3">
                     <label for="name" class="custom-label">Name
@@ -61,7 +61,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end">
-                  <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                  <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
                   </button>
                 </div>
                 </form>
@@ -78,12 +78,14 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
-              <form cForm [formGroup]="sourceSettingsForm">
+              <form cForm [formGroup]="sourceSettingsForm" (ngSubmit)="onSourceSubmit()">
                 <div class="d-flex gap-2">
                   <div class="flex-fill mb-3">
                     <label for="type" class="custom-label">Type
                     </label>
-                    <input id="type" type="text" for="type" formControlName="type" class="form-control custom-values">
+                    <select id="type" formControlName="type" class="form-control custom-values" (change)="onTypeChange()">
+                      <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
+                    </select>
                   </div>
                   <div class="flex-fill mb-3">
                     <label for="provider" class="custom-label">Provider
@@ -116,15 +118,21 @@
                 </div>
                 </div>
                 <div *ngIf="zipUpload && !vcsDeploy">
-                  <div class="flex-fill mb-3">
+              <div class="d-flex gap-2">
+                <div class="flex-fill mb-3">
                 <label for="fileInput" class="custom-label">Select a file to upload(in .zip, .tar or .rar format) :</label>
                 <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
                     [accept]="'.zip, .tar, .rar'"  (change)="onFileSelect($event)" />
-                <!-- <div *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-                    class="alert alert-danger">
+                <div *ngIf="sourceSettingsForm.get('fileInput')?.hasError('invalidFileType') && sourceSettingsForm.get('fileInput')?.touched"
+                    class="text-danger">
                     Invalid file type. Only .zip, .tar, .rar files are allowed.
-                </div> -->
+                </div>
               </div>
+              <div class="flex-fill mt-4">
+                <button class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid"><i class="bi bi-upload"></i> Upload
+                </button>
+              </div>
+            </div>
               <div class="flex-fill mb-3">
                 <label for="fileName" class="custom-label">Zip Filename
                 </label>
@@ -132,7 +140,7 @@
               </div>
               </div>
               <div class="d-flex justify-content-end">
-                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
                 </button>
               </div>
               </form>
@@ -149,6 +157,7 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
+              <form cForm [formGroup]="networkSettingsForm" (ngSubmit)="onNetworkingSubmit()">
               <div class="mb-3">
                 <div class="custom-heading">Public Networking</div>
                 <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
@@ -164,7 +173,7 @@
                   <c-callout color="light">
                     <div class="custom-heading">Generate Service Domain</div>
                     <div class="custom-content mt-2">Enter the port your app is listening on</div>
-                    <input type="text" placeholder="8080" class="form-control mt-2">
+                    <input type="text" placeholder="8080" class="form-control mt-2" formControlName="serviceDomainPort">
                     <button class="btn btn-primary custom-label mt-2 mx-2"> Generate Domain</button>
                     <button class="btn btn-outline-secondary custom-label mt-2" (click)="isGenerateDomain = false"> Cancel</button>
                   </c-callout>
@@ -173,7 +182,7 @@
                   <c-callout color="light">
                     <div class="custom-heading">Add Custom Domain</div>
                     <div class="custom-content mt-2">Enter the port your app is listening on</div>
-                    <input type="text" placeholder="8080" class="form-control mt-2">
+                    <input type="text" placeholder="8080" class="form-control mt-2" formControlName="customDomainPort">
                     <button class="btn btn-primary custom-label mt-2 mx-2"> Add Domain</button>
                     <button class="btn btn-outline-secondary custom-label mt-2" (click)="isCustomDomain = false"> Cancel</button>
                   </c-callout>
@@ -184,12 +193,12 @@
                 <div class="custom-heading">Private Networking</div>
                 <div class="custom-content">Access this service from within the network.</div>
                 <c-callout color="light">
-                  <div><i class="bi bi-clock-history"></i> nimbuz.private.internal
+                  <div><i class="bi bi-clock-history"></i><label for="privateNetworkUrl" formContolName="privateNetworkUrl">nimbuz.private.internal</label>
                   </div>
                   <div class="custom-content">This private URL will be functional after the next deployment of this service.</div>
                 </c-callout>
               </div>
-              
+              </form>
             </div>
           </ng-template>
         </c-accordion-item>
@@ -203,16 +212,18 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
+              <form cForm [formGroup]="buildSettingsForm" (ngSubmit)="onBuildSubmit()">
               <div class="mb-3">
                 <div class="custom-heading">Build command</div>
                 <div class="custom-content">The default build command that is run when building your app.</div>
-                <input type="text" placeholder="npm run build" class="form-control custom-values">
+                <input type="text" placeholder="npm run build" class="form-control custom-values" formContolName="buildCommand">
                
                </div>
                <div class="d-flex justify-content-end">
-                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
                 </button>
               </div>
+              </form>
                </div>
           </ng-template>
         </c-accordion-item>
@@ -226,15 +237,17 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
+              <form cForm [formGroup]="deploySettingsForm" (ngSubmit)="onDeploySubmit()">
               <div class="mb-3">
               <div class="custom-heading">Start command</div>
               <div class="custom-content">Command that will be run to start new deployments.</div>
-              <input type="text" placeholder="npm run start" class="form-control custom-values">
+              <input type="text" placeholder="npm run start" class="form-control custom-values" formContolName="startCommand">
               </div>
               <div class="d-flex justify-content-end">
-                <button class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
                 </button>
               </div>
+              </form>
               </div>
           </ng-template>
           
