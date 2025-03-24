@@ -14,5 +14,5 @@ export const environment = {
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
-   wss: 'wss://api.dev.nimbuz.com/job-executor-service'
+  wss: 'wss://api.dev.nimbuz.com/job-executor'
 };
