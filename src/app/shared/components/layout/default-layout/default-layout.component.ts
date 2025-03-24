@@ -57,8 +57,8 @@ export class DefaultLayoutComponent implements OnInit {
   public navItems = navItems;
   isScrolled = false;
   userInfo: any;
-  constructor(private authService: AuthService, private deployemntService: DeploymentsService) { 
-    
+  constructor(private authService: AuthService, private deployemntService: DeploymentsService) {
+
   }
 
   @HostListener('window:scroll', [])
@@ -71,12 +71,13 @@ export class DefaultLayoutComponent implements OnInit {
 
   }
 
-   ngOnInit(): void {
-    this.deployemntService.getAccountInfo().subscribe((res:any) =>{
+  ngOnInit(): void {
+    this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
+      localStorage.setItem('userId', res.data?.id)
       console.log(res)
     })
-   }
+  }
   logout() {
     this.authService.logout();
   }

@@ -326,7 +326,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
       next: (res: any) => {
         if (res.status === 'success') {
           this.toaster.success(res?.message);
-          this.websocketService.sendMessage({ action: 'ping' });
+          this.websocketService.sendMessage({ messages: 'new message' });
         }
       },
       error: (err) => {
@@ -398,11 +398,6 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
       }
     }
 
-    // this.seletedRepoDetails.branchName = this.selectedVCS === 'gitLab'
-    //   ? branchDetails.web_url
-    //   : this.selectedVCS === 'gitHub'
-    //     ? branchDetails.url
-    //     : null;
   }
   goToConfigTab(event: any) {
     this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };

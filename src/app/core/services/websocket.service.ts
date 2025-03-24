@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -10,16 +10,31 @@ export class WebsocketService {
     private socket$: WebSocketSubject<any>;
 
     constructor() {
-        this.socket$ = webSocket(environment.wss);
+        this.socket$ = webSocket({
+            url: environment.wss,
+            deserializer: (msg) => {
+                try {
+                    return JSON.parse(msg.data);
+                } catch (e) {
+                    console.warn("Received non-JSON message:", msg.data);
+                    return msg.data; 
+                }
+            }
+        });
     }
 
     sendMessage(message: any) {
-        this.socket$.next(message);
+        const userId = localStorage.getItem('userId');
+        const payload = { userId, ...message };
+        this.socket$.next(payload);
     }
 
     getMessages(): Observable<any> {
-        return this.socket$.asObservable();
+        return this.socket$.asObservable().pipe(
+            tap(msg => console.log("Received:", msg))
+        );
     }
+
 
     closeConnection() {
         this.socket$.complete();
