@@ -179,8 +179,8 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
     this.getGitLabUserProfile()
   }
   goNext(stepper: MatStepper) {
-    if (this.selectedVCS === 'zip') {
-      this.stepper['_selectedIndex'] = 2;
+    if(this.selectedVCS === 'zip'){
+      this.stepper['_selectedIndex'] = 3;
     }
     else {
       stepper.next();
