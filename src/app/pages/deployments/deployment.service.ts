@@ -86,24 +86,35 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-  private handleError(error: HttpErrorResponse) {
-    if (error.error instanceof ErrorEvent) {
-      console.error('An error occurred:', error.error.message);
-      this.toastr.error(error.error?.error)
-    } else {
-      const errorMessage = error.error?.error || 'Please try again later';
-      //this.toastr.error(errorMessage, 'Error');
-      console.error(errorMessage);
-    }
 
-    return throwError('Something bad happened; please try again later.');
-  }
-
-  getGitLabbranch(repoId:any){
+  getGitLabbranch(repoId: any) {
     return this.http.get(`${this.deploymentManagement}/gitlab/repos/${repoId}/branches`)
   }
-  
-  getGitHubBranch(full_name: any){
+
+  getGitHubBranch(full_name: any) {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
+  }
+  createDeployement(req: any) {
+    return this.http.post(`${this.deploymentManagement}/deployment/`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  private handleError(error: HttpErrorResponse) {
+    let errorMessage = 'Something went wrong. Please try again later.';
+
+    if (error.error) {
+      if (error.error.error?.details) {
+        errorMessage = error.error.error.details; 
+      } else if (error.error.message) {
+        errorMessage = error.error.message;
+      }
+    }
+
+    this.toastr.error(errorMessage, 'Error');
+    // console.error('API Error:', errorMessage);
+
+    return throwError(() => new Error(errorMessage));
   }
 }
