@@ -32,7 +32,7 @@ export class DeploymentSettingsComponent implements OnInit {
 
   zipUpload : boolean = false;
   vcsDeploy : boolean = true;
-  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.rar'];
 
   type = [
     { "id": 1, "name": "vcs" },

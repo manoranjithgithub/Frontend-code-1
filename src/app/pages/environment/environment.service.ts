@@ -9,7 +9,7 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class EnvironmentService {
-  private apiUrl = environment.apiUrl;
+  private apiUrl = environment.projectsApiUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 

@@ -1,5 +1,5 @@
 <div class="card-child">
-    <c-accordion>
+    <c-accordion class="accordion-gap">
       <c-accordion-item #item0="cAccordionItem" [visible]="true">
         <ng-template cTemplateId="accordionHeaderTemplate">
           <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
