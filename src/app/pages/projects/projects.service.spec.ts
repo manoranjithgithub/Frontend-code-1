@@ -85,8 +85,8 @@ describe('ProjectsService', () => {
   });
 
   //GetProjectByName
-  it('should fetch project details by name and return project', () => {
-    const projectName = 'Diligen-tech-project-test12';
+  it('should fetch project details by id and return project', () => {
+    const projectId = '480189b7-eb3b-4caa-85d4-c3813511166f';
     const mockResponse = {
       status: 'success',
       data: {
@@ -105,7 +105,7 @@ describe('ProjectsService', () => {
       }
     };
 
-    service.getProjectDetailsByName(projectName).subscribe((response: any) => {
+    service.getProjectDetailsById(projectId).subscribe((response: any) => {
       // Assert the status
       expect(response.status).toBe('success');
       
@@ -123,7 +123,7 @@ describe('ProjectsService', () => {
     });
 
     // Mock the HTTP request
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectName}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}`);
     expect(reqMock.request.method).toBe('GET'); // Ensure the request method is GET
     reqMock.flush(mockResponse); // Return the mock response
   });

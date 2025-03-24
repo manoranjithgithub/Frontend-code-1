@@ -158,7 +158,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit {
   }
   goNext(stepper: MatStepper) {
     if(this.selectedVCS === 'zip'){
-      this.stepper['_selectedIndex'] = 2;
+      this.stepper['_selectedIndex'] = 3;
     }
     else{
     stepper.next();

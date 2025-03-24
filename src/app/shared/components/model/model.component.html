@@ -1,4 +1,4 @@
-<ng-template #modal [style.width]="modalConfig.width">
+<ng-template #modal>
   <div class="modal-content" [ngStyle]="{'width': modalConfig.width}">
   <div class="modal-header" [ngClass]="{'border-bottom': header === 'true'}" *ngIf="modalConfig.modalTitle">
     <h5 class="modal-title">{{ modalConfig.modalTitle }}</h5>

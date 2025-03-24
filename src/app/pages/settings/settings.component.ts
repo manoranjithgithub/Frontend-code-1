@@ -93,7 +93,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   getProjectDetails(){
-    this.projectService.getProjectDetailsByName(this.projectName).subscribe((res: any) => {
+    this.projectService.getProjectDetailsById(this.projectId).subscribe((res: any) => {
      if(res.status === "success"){
       this.generalProjectForm.get('projectName')?.setValue(res.data.name);
       this.generalProjectForm.get('description')?.setValue(res.data.description);

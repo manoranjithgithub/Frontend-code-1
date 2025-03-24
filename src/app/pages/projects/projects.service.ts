@@ -21,8 +21,8 @@ export class ProjectsService {
       );
   }
 
-  getProjectDetailsByName(projectName: string) {
-    return this.http.get(`${this.apiUrl}/${projectName}`)
+  getProjectDetailsById(projectId: string) {
+    return this.http.get(`${this.apiUrl}/${projectId}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
