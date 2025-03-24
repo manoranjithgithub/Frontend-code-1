@@ -95,7 +95,7 @@ export class DeploymentsService {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
   createDeployement(req: any) {
-    return this.http.post(`${this.deploymentManagement}/deployment/`, req)
+    return this.http.post(`${this.deploymentManagement}/deployments/`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
