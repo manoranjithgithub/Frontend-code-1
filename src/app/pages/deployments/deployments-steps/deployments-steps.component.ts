@@ -65,7 +65,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
   resources = RESOURCES;
   selectedResource: any;
   fileUploadForm !: FormGroup;
-  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.rar'];
   fileError: string = '';
   branches: any;
   githubRepos: any;
