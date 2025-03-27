@@ -1,4 +1,4 @@
-import { Component, computed, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, computed, inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   AvatarComponent,
   ColorModeService,
@@ -29,6 +29,7 @@ import { ProjectsService } from '../../../../../pages/projects/projects.service'
 import { ListItem } from '../../../../../core/models/list-item.model';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { CasdoorService } from '../../../../../core/services/casdoor.service';
+import { ModalComponent } from '../../../model/model.component';
 
 @Component({
   selector: 'app-default-header',
@@ -39,9 +40,10 @@ import { CasdoorService } from '../../../../../core/services/casdoor.service';
     IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
     RouterLinkActive, NgTemplateOutlet, ThemeDirective,
     DropdownComponent, DropdownToggleDirective, TextColorDirective,
-    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule],
-  providers: [DeploymentsService, ProjectsService]
+    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule , ModalComponent],
+  providers: [DeploymentsService, ProjectsService ]
 })
+
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit, OnDestroy {
 
   readonly #colorModeService = inject(ColorModeService);
@@ -56,6 +58,8 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     const currentMode = this.colorMode();
     return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
+
+  public showEnvironmentConfig: any;
   private projectSubscription: Subscription | undefined;
   private envSubscription: Subscription | undefined;
   listOfEnviroinments: ListItem[] = [];
@@ -78,6 +82,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   }
 
   @Input() sidebarId: string = 'sidebar1';
+  @ViewChild('showEnvironmentModel') private showEnvironmentModel!: ModalComponent;
 
   ngOnInit(): void {
     if (window.location.href.indexOf('code') !== -1) {
@@ -134,6 +139,14 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
         this.selectedEnvironment = '';
       }
      });
+
+     this.showEnvironmentConfig = {
+      modalTitle: 'Switch project and environment',
+      width: '800px',
+      height: '200px',
+      hideDismissButton: () => true,
+      hideCloseButton: () => true
+    };
   }
 
   private getRouteName(route: ActivatedRoute): string {
@@ -146,7 +159,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
       return route.snapshot.data['title'];
   }
 
-
   setTheme(color: any) {
     this.sharedService.setCookie('theme', color, 10)
     this.colorMode.set(color);
@@ -157,6 +169,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     if (env) {
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     this.selectedEnvironment = env?.name;
+    console.log(this.selectedEnvironment);
     this.sharedService.emitEnvValueChange(env);
     } 
   }
@@ -168,6 +181,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     this.selectedProject = project?.name;
     this.projectId = project?.id;
     this.getEnvironment();  // Load environment list for selected project
+    console.log(this.selectedProject);
     }
   }
 
@@ -217,5 +231,9 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   ngOnDestroy(): void {
     this.projectSubscription?.unsubscribe();
     this.envSubscription?.unsubscribe();
+  }
+
+  showEnvironment(){
+     this.showEnvironmentModel.open();
   }
 }

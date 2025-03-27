@@ -4,11 +4,20 @@
       style="margin-inline-start: -14px;">
       <svg cIcon name="cilMenu" size="lg"></svg>
     </button>
-    <c-header-nav class="d-none d-md-flex">
+    <c-header-nav class="d-none d-md-flex m-0 align-items-center">
       <!-- <c-nav-item>
         <a cNavLink routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
         <h4 class="mb-0">{{routeName}}</h4> 
       </c-nav-item> -->
+        <ul class="list-unstyled d-flex gap-2 pt-0 m-0 align-items-center">
+        <li><a class="text-decoration-none text-body"> {{ selectedProject }} </a></li>
+        <li>
+          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+        </li>
+        <li><a class="text-decoration-none text-body"> {{ selectedEnvironment }} </a></li>
+        <li class="opacity-75"> - </li>
+        <li class="change-env"><a class=" text-decoration-none text-body" (click)="showEnvironment()"> change </a></li>
+        </ul>
     </c-header-nav>
 
     <c-header-nav class="d-none d-md-flex ms-auto">
@@ -22,7 +31,6 @@
             <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
             <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)"
               (click)="getSelectedProject(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
-            
           </ul>
         </c-dropdown>
         <div class="nav-item py-1">
@@ -109,3 +117,38 @@
     </div>
   </c-dropdown>
 </ng-template>
+
+<app-modal  #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
+  <div class="container">
+    <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your preference</h6>
+    <div class="d-flex">
+    <!-- List of Projects -->
+    <div class="projects-section pe-3 border-end">
+      <h5 class="section-title">Projects</h5>
+      <ul class="projects-list p-0 list-unstyled overflow-auto">
+        <li 
+          *ngFor="let project of listOfProjects" 
+          (click)="getSelectedProject(project)" 
+          [class.active]="isSelectedProject(project)"
+          class="project-item fw-medium fs-4">
+          {{ project.name }}
+        </li>
+      </ul>
+    </div>
+
+    <!-- List of Environments -->
+    <div class="environments-section">
+      <h4 class="section-title">Environments</h4>
+      <div class="environments-grid">
+        <div 
+          *ngFor="let environment of listOfEnviroinments" 
+          (click)="getSelectedEnv(environment)" 
+          [class.active]="isSelectedEnv(environment)"
+          class="environment-card">
+            <p class="env-name fs-4">{{ environment.name }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</app-modal>
