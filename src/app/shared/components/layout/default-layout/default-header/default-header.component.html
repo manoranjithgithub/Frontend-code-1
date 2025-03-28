@@ -123,14 +123,14 @@
     <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your preference</h6>
     <div class="d-flex">
     <!-- List of Projects -->
-    <div class="projects-section pe-3 border-end">
-      <h5 class="section-title">Projects</h5>
+    <div class="pe-3 border-end">
+      <h5 class="section-title mt-2 mb-4">Projects</h5>
       <ul class="projects-list p-0 list-unstyled overflow-auto">
         <li 
           *ngFor="let project of listOfProjects" 
           (click)="getSelectedProject(project)" 
           [class.active]="isSelectedProject(project)"
-          class="project-item fw-medium fs-4">
+          class="project-item fw-medium  p-2 mb-1 rounded-2">
           {{ project.name }}
         </li>
       </ul>
@@ -138,13 +138,13 @@
 
     <!-- List of Environments -->
     <div class="environments-section">
-      <h4 class="section-title">Environments</h4>
+      <h4 class="section-title mt-2 mb-4">Environments</h4>
       <div class="environments-grid">
         <div 
           *ngFor="let environment of listOfEnviroinments" 
           (click)="getSelectedEnv(environment)" 
           [class.active]="isSelectedEnv(environment)"
-          class="environment-card">
+          class="environment-card rounded-4 p-2">
             <p class="env-name fs-4">{{ environment.name }}</p>
         </div>
       </div>
