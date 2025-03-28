@@ -28,6 +28,17 @@ export class ProjectsService {
       );
   }
 
+  getProjectById(projectId: string,includeRegions:boolean){
+    //To get associated regions and environment of a project
+    const params = new HttpParams()
+      .set('includeRegions', includeRegions);
+    return this.http.get(`${this.apiUrl}/${projectId}`,{ params })
+    //return this.http.get(`https://96855e6f-fcef-405a-8e3f-6b4cf48f7a4b.mock.pstmn.io/project-management/v1/projects/8910b3b1-d25e-4191-80f1-5d8fa5a66db6?includeRegions=true`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   getEnvironmentsByProject(projectId: string) {
     return this.http.get(`${this.apiUrl}/${projectId}/environments`)
       .pipe(

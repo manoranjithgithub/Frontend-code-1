@@ -15,22 +15,10 @@
                     </label>
                     <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
                   </div>
-                <div class="flex-fill mb-3">
-                  <label for="deploymentId" class="custom-label">Deployment ID
-                  </label>
-                  <input id="deploymentId" type="text" for="deploymentId" formControlName="deploymentId" class="form-control custom-values">
-                </div>
-                </div>
-                <div class="d-flex gap-2">
                   <div class="flex-fill mb-3">
                     <label for="instanceType" class="custom-label">Instance Type
                   </label>
                   <input id="instanceType" type="text" for="instanceType" formControlName="instanceType" class="form-control custom-values">
-                </div>
-                  <div class="flex-fill mb-3">
-                    <label for="environmentId" class="custom-label">EnvironmentID
-                  </label>
-                  <input id="environmentId" type="text" for="environmentId" formControlName="environmentId" class="form-control custom-values">
                 </div>
                 </div>
                 <div class="d-flex gap-2">
@@ -118,6 +106,11 @@
                 </div>
                 </div>
                 <div *ngIf="zipUpload && !vcsDeploy">
+                  <div class="flex-fill mb-3">
+                    <label for="fileName" class="custom-label">Zip Filename
+                    </label>
+                    <input id="fileName" type="text" for="fileName" formControlName="fileName" class="form-control custom-values">
+                  </div>
               <div class="d-flex gap-2">
                 <div class="flex-fill mb-3">
                 <label for="fileInput" class="custom-label">Select a file to upload(in .zip or .rar format) :</label>
@@ -133,11 +126,7 @@
                 </button>
               </div>
             </div>
-              <div class="flex-fill mb-3">
-                <label for="fileName" class="custom-label">Zip Filename
-                </label>
-                <input id="fileName" type="text" for="fileName" formControlName="fileName" class="form-control custom-values">
-              </div>
+              
               </div>
               <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes

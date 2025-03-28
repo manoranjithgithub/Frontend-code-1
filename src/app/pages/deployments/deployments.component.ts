@@ -54,6 +54,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   deployments: any[] = [];
   authUrl: string = '';
   showconfig: boolean = false;
+  renderProjects: boolean = false;
 
   public deployGitHubReposConfig: any = {
     modalTitle: 'Deploy GitHub Repository',
@@ -121,9 +122,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getEnvironment(JSON.parse(storedEnvironment));
     }
-    //  if(!storedProject){
-    //    this.router.navigate(['/project']);
-    //  }
+
     this.deployForm = this.fb.group({
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
@@ -151,6 +150,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       startWith(''),
       map(value => this._filter(value || ''))
     );
+    
+    this.active.queryParams.subscribe(params => {
+     if(params['fromProject'] === "true"){
+      this.renderProjects = false;
+     }
+    });
   }
   private _filter(value: string): any[] {
     return this.deployOptions.filter(option => option.name === value);
@@ -298,5 +303,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
   showDeploy(){
     this.showDeployModel.open();
+  }
+
+  goToProjects(){
+    this.router.navigate(['/deployment/project']);
+    this.renderProjects = true;
   }
 }
