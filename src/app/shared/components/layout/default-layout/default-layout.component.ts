@@ -1,5 +1,5 @@
 import { Component, HostListener, OnInit } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
 import { IconDirective } from '@coreui/icons-angular';
@@ -21,6 +21,10 @@ import { DefaultFooterComponent } from './default-footer/default-footer.componen
 import { DefaultHeaderComponent } from './default-header/default-header.component';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DeploymentsService } from '../../../services/deployments.service';
+import { BreadCrumbComponent } from '../../bread-crumb/bread-crumb.component';
+import { pageHeaders } from '../../../../core/constants/resource';
+import { Title } from '@angular/platform-browser';
+import { filter } from 'rxjs/operators';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -49,7 +53,8 @@ import { DeploymentsService } from '../../../services/deployments.service';
     ShadowOnScrollDirective,
     ContainerComponent,
     RouterOutlet,
-    DefaultFooterComponent, NgIf, CommonModule
+    DefaultFooterComponent, NgIf, CommonModule,
+    BreadCrumbComponent
   ],
   providers: [DeploymentsService]
 })
@@ -57,8 +62,18 @@ export class DefaultLayoutComponent implements OnInit {
   public navItems = navItems;
   isScrolled = false;
   userInfo: any;
-  constructor(private authService: AuthService, private deployemntService: DeploymentsService) {
+  pageHeaders = pageHeaders;
+  pageTitle: string = 'Dashboard';
+  subText: string = 'Dashboard';
 
+  constructor(private authService: AuthService, private deployemntService: DeploymentsService,
+    private router: Router, private titleService: Title, private ac: ActivatedRoute
+  ) {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      this.updateTitle();
+    });
   }
 
   @HostListener('window:scroll', [])
@@ -78,6 +93,20 @@ export class DefaultLayoutComponent implements OnInit {
       console.log(res)
     })
   }
+
+  updateTitle(): void {
+    const currentUrl = this.router.url.split('?')[0];
+    const matchedTitle = this.pageHeaders.find((title: any) => title.url === currentUrl);
+    if (matchedTitle) {
+      this.titleService.setTitle(matchedTitle.title);
+      this.pageTitle = matchedTitle.title;
+      this.subText = matchedTitle.subText
+    } else {
+      this.titleService.setTitle('Dashboard');
+      this.pageTitle = 'Dashboard';
+    }
+  }
+
   logout() {
     this.authService.logout();
   }

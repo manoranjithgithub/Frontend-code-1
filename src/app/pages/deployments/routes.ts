@@ -7,6 +7,11 @@ export const routes: Routes = [
     data: {
       title: $localize`Deployments`
     }
-  }
+  },
+  // {
+  //   path: 'create-deployment',
+  //   loadChildren: () =>
+  //     import('./deployments-steps/routes').then((m) => m.routes)
+  // }
 ];
 
