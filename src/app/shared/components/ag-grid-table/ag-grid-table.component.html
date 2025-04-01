@@ -12,7 +12,8 @@
     [paginationPageSize]="paginationPageSize"
     [defaultColDef]="{ resizable: true }" 
     (gridReady)="onGridReady($event)" 
-    [gridOptions]="gridOptions">
+    [gridOptions]="gridOptions"
+    overlayNoRowsTemplate="You do not have a project, please click 'New Project' to create one.">
   </ag-grid-angular>
 
   <app-loader></app-loader>

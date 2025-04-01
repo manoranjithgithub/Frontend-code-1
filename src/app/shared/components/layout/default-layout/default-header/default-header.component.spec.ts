@@ -16,6 +16,8 @@ import {
 import { IconModule, IconSetService } from '@coreui/icons-angular';
 import { iconSubset } from '../../../../../core/icons/icon-subset';
 import { DefaultHeaderComponent } from './default-header.component';
+import { HttpClientModule } from '@angular/common/http';
+import { ToastrService,ToastrModule  } from 'ngx-toastr';
 
 describe('DefaultHeaderComponent', () => {
   let component: DefaultHeaderComponent;
@@ -24,8 +26,8 @@ describe('DefaultHeaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-    imports: [GridModule, HeaderModule, IconModule, NavModule, BadgeModule, AvatarModule, DropdownModule, BreadcrumbModule, RouterTestingModule, SidebarModule, ProgressModule, ButtonGroupModule, ReactiveFormsModule, DefaultHeaderComponent],
-    providers: [IconSetService]
+    imports: [GridModule, HeaderModule, IconModule, NavModule, BadgeModule, AvatarModule, DropdownModule, BreadcrumbModule, RouterTestingModule, SidebarModule, ProgressModule, ButtonGroupModule, ReactiveFormsModule, DefaultHeaderComponent, HttpClientModule, ToastrModule.forRoot()],
+    providers: [IconSetService, ToastrService]
 })
       .compileComponents();
   });

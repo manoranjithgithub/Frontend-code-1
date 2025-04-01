@@ -19,10 +19,26 @@
             {{selectedProject}}
           </button>
           <ul cDropdownMenu>
-            <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
             <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)"
               (click)="getSelectedProject(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
             
+          </ul>
+        </c-dropdown>
+        <div class="nav-item py-1">
+          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+        </div>
+      </ng-container>
+    </c-header-nav>
+    <c-header-nav>
+      <ng-container>
+        <c-dropdown>
+          <button cButton cDropdownToggle class="btn btn-drop-down">
+            {{selectedRegion}}
+          </button>
+          <ul cDropdownMenu>
+            <li *ngFor="let list of listOfRegions" [class.active]="isSelectedRegion(list)"
+            (click)="getSelectedRegion(list)"
+              ><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
           </ul>
         </c-dropdown>
         <div class="nav-item py-1">
