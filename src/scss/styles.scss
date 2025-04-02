@@ -237,7 +237,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 }
 
 .sidebar {
-  background-color: #fff;
+  background-color: #F4F4F4;
 }
 
 .container-lg {
@@ -575,7 +575,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 }
 
 input:checked+.slider {
-  background-color: #f1f1f1;
+  background-color: #999999;
 }
 
 input:checked+.slider .icon-moon {

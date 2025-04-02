@@ -21,14 +21,9 @@ import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../core/models/list-item.model';
 import { DeploymentsService } from './deployment.service';
 import {
-  CardBodyComponent, CardComponent, CardGroupComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
   FormControlDirective, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
 } from '@coreui/angular';
-import { DeploymentReleasesComponent } from '../deployments/deployment-releases/deployment-releases.component';
-import { DeploymentSettingsComponent } from '../deployments/deployment-settings/deployment-settings.component';
-import { DeploymentSecretsComponent } from '../deployments/deployment-secrets/deployment-secrets.component';
-import { DeploymentConfigMapsComponent } from '../deployments/deployment-config-maps/deployment-config-maps.component';
 import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 @Component({
   selector: 'app-deployments',
@@ -37,10 +32,8 @@ import { DeploymentDetailsComponent } from './deployment-details/deployment-deta
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
-    MatInputModule, CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, ModalComponent,
-    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentReleasesComponent, DeploymentSettingsComponent,
-    DeploymentSecretsComponent, DeploymentConfigMapsComponent, DeploymentDetailsComponent
+    MatInputModule, FormControlDirective, ModalComponent,
+    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentDetailsComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -163,11 +156,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       startWith(''),
       map(value => this._filter(value || ''))
     );
-    
+
     this.active.queryParams.subscribe(params => {
-     if(params['fromProject'] === "true"){
-      this.renderProjects = false;
-     }
+      if (params['fromProject'] === "true") {
+        this.renderProjects = false;
+      }
     });
   }
   private _filter(value: string): any[] {
@@ -181,7 +174,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   getEnvironment(env: any): void {
     this.tableData = [
-      {"id":"6be443bb-1007-4cfb-a42a-85248d352f4f","user_id":"6be443bb-1007-4cfb-a42a-85248d352f4f","name":"testin-deploy","environment_id":"env-p9dvrs","type":"vcs","provider":"github","repo_url":null,"branch_name":null,"zip_file_name":null,"replicas":"1","instance_type":"atto.r","build_command":null,"start_command":null,"ephemeral_storage":null,"storage":null,"created_at":"2025-01-12T00:00:00+05:30","created_by":"test","updated_by":"test","updated_at":"2025-01-12T00:00:00+05:30","deleted_at":null,"status":"active","health_endpoint":null}
+      { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
     ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
@@ -201,7 +194,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   columnDefs: ColDef[] = [
     {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,width:100,
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
       cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
@@ -214,9 +207,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       filter: false,
       flex: 1,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
-      width:50
+      width: 50
     },
-    { headerName: 'Id',  field: 'id', sortable: true, filter: false, flex: 1, width:200 },
+    { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
     //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {
       headerName: 'Date',
@@ -224,7 +217,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1,
-      width:100,
+      width: 100,
       //sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
@@ -234,7 +227,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       field: 'status',
       sortable: true,
       filter: false,
-      flex: 1,width:50,
+      flex: 1, width: 50,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     {
@@ -258,13 +251,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     //     : { text: 'Down', class: 'badge-danger' };
 
     //return `<span class="badge ${status.class}">${status.text}</span>`;
-    const  status  = params.value;
-    if(status === "active")
-      return `<span class='badge-success'>Active</span>`;
-    else if(status === "failed")
-      return `<span class='badge-danger'>${status}</span>`;
+    const status = params.value;
+    if (status === "active")
+      return `<span>Active</span>`;
+    else if (status === "failed")
+      return `<span'>${status}</span>`;
     else
-    return `<span class='badge-warning'>${status}</span>`;
+      return `<span>${status}</span>`;
   }
 
   gotoAction(params: any) {
@@ -341,10 +334,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.showDeployModel.open();
   }
 
-  openDetailsModal(data:any) {
+  openDetailsModal(data: any) {
     this.deployementDetailsModel.open('right');
   }
-  goToProjects(){
+  goToProjects() {
     this.router.navigate(['/deployment/project']);
     this.renderProjects = true;
   }
