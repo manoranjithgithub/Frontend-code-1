@@ -103,6 +103,10 @@ export const routes: Routes = [
         data: {
           title:  $localize `:account-settings:Account Settings`
         }
+      },
+      {
+        path: 'review-screen',
+        loadComponent: () => import('./pages/review-screen/review-screen.component').then((m) => m.ReviewScreenComponent),
       }
 
     ]
