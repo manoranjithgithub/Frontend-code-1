@@ -19,16 +19,17 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../core/models/list-item.model';
-import { DeploymentsStepsComponent } from './deployments-steps/deployments-steps.component';
 import { DeploymentsService } from './deployment.service';
-import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
-  FormControlDirective,  FormCheckInputDirective,
+import {
+  CardBodyComponent, CardComponent, CardGroupComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
+  FormControlDirective, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
- } from '@coreui/angular';
-import {DeploymentReleasesComponent} from '../deployments/deployment-releases/deployment-releases.component';
-import {DeploymentSettingsComponent} from '../deployments/deployment-settings/deployment-settings.component';
-import {DeploymentSecretsComponent} from '../deployments/deployment-secrets/deployment-secrets.component';
-import {DeploymentConfigMapsComponent} from '../deployments/deployment-config-maps/deployment-config-maps.component';
+} from '@coreui/angular';
+import { DeploymentReleasesComponent } from '../deployments/deployment-releases/deployment-releases.component';
+import { DeploymentSettingsComponent } from '../deployments/deployment-settings/deployment-settings.component';
+import { DeploymentSecretsComponent } from '../deployments/deployment-secrets/deployment-secrets.component';
+import { DeploymentConfigMapsComponent } from '../deployments/deployment-config-maps/deployment-config-maps.component';
+import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -36,10 +37,10 @@ import {DeploymentConfigMapsComponent} from '../deployments/deployment-config-ma
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
-    MatInputModule,DeploymentsStepsComponent,CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,ModalComponent,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentReleasesComponent, DeploymentSettingsComponent,
-    DeploymentSecretsComponent,DeploymentConfigMapsComponent
+    MatInputModule, CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent, FormControlDirective, ModalComponent,
+    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentReleasesComponent, DeploymentSettingsComponent,
+    DeploymentSecretsComponent, DeploymentConfigMapsComponent, DeploymentDetailsComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -50,6 +51,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
   @ViewChild('newDeployModel') private newDeployModel!: ModalComponent;
   @ViewChild('showDeployModel') private showDeployModel!: ModalComponent;
+  @ViewChild('deployementDetailsModel') private deployementDetailsModel!: ModalComponent;
 
   deployments: any[] = [];
   authUrl: string = '';
@@ -74,11 +76,20 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   public showDeployConfig: any = {
     modalTitle: 'Deployment details',
-    width: '800px',
+    width: 'auto',
     height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => true
   };
+
+  public modalConfig: any = {
+    modalTitle: 'Deployment details',
+    width: 'auto',
+    height: 'auto',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true
+  };
+
 
   environmentForm!: FormGroup;
   submitted = false;
@@ -95,7 +106,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   selectedDeployType!: DeploymentOptions;
 
   searchControl = new FormControl('');
-  
+
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'gitHub' },
     { icon: 'bi-gitlab', name: 'Deploy from GitLab repo', color: 'orange', value: 'gitLab' },
@@ -169,6 +180,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   getEnvironment(env: any): void {
+    this.tableData = [
+      {"id":"6be443bb-1007-4cfb-a42a-85248d352f4f","user_id":"6be443bb-1007-4cfb-a42a-85248d352f4f","name":"testin-deploy","environment_id":"env-p9dvrs","type":"vcs","provider":"github","repo_url":null,"branch_name":null,"zip_file_name":null,"replicas":"1","instance_type":"atto.r","build_command":null,"start_command":null,"ephemeral_storage":null,"storage":null,"created_at":"2025-01-12T00:00:00+05:30","created_by":"test","updated_by":"test","updated_at":"2025-01-12T00:00:00+05:30","deleted_at":null,"status":"active","health_endpoint":null}
+    ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
@@ -320,13 +334,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   closeNewDeployModel() {
     this.newDeployModel.close();
   }
-  goToNewDeployModel(){
+  goToNewDeployModel() {
     this.router.navigate(['/create-deployment'])
   }
-  showDeploy(){
+  showDeploy() {
     this.showDeployModel.open();
   }
 
+  openDetailsModal(data:any) {
+    this.deployementDetailsModel.open('right');
+  }
   goToProjects(){
     this.router.navigate(['/deployment/project']);
     this.renderProjects = true;

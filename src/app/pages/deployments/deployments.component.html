@@ -6,7 +6,7 @@
     <button class="btn btn-primary mx-2" (click)="goToProjects()"><i class="bi bi-plus"></i> New
       Project</button>
     <button class="btn btn-primary" (click)="goToNewDeployModel()"><i class="bi bi-plus"></i> New
-      Deploy</button>
+      Deploy</button>    
   </div>
   <div class="card border-0 shadow-none position-relative overflow-hidden mb-2">
     <div class="card-body px-4 py-3">
@@ -48,6 +48,7 @@
       </div>
     </div>
   </div> -->
+
 
 <app-modal #deployGitHubReposModel [modalConfig]="deployGitHubReposConfig">
   <div class="container">
@@ -238,4 +239,9 @@
     </c-tab-content>
     <app-loader></app-loader>
   </div>
+</app-modal>
+
+
+<app-modal #deployementDetailsModel [modalConfig]="modalConfig">
+  <app-deployment-details></app-deployment-details>
 </app-modal>

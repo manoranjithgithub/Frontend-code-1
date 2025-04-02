@@ -1,7 +1,65 @@
-
 ::ng-deep .modal-centered {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh; 
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+::ng-deep .modal-right .modal-dialog {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  // max-width: 400px;
+  /* Adjust width */
+}
+
+::ng-deep .modal-right .modal-content {
+  height: 100%;
+  border-radius: 0;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
   }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+::ng-deep .modal-right .modal-dialog {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  // max-width: 400px;
+  transform: translateX(100%);
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+::ng-deep .modal-right.show .modal-dialog {
+  animation: slideInRight 0.3s forwards;
+  margin-top: 100px;
+}
+
+::ng-deep .modal-right.hide .modal-dialog {
+  animation: slideOutRight 0.3s forwards;
+}
