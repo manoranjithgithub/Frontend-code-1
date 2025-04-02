@@ -1,6 +1,7 @@
 .card-child {
     width: 100%;
-    height: 350px; 
+    // height: 350px; 
+    max-height: calc(100vh - 100px);
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
