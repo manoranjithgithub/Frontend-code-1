@@ -22,21 +22,21 @@ export const navItems: INavData[] = [
     url: '/endpoints',
     icon: 'bi bi-diagram-3'
   },
-  {
-    name: 'Configs',
-    url: '/configs',
-    icon: 'bi bi-wrench'
-  },
-  {
-    name: 'Secrets',
-    url: '/secrets',
-    icon: 'bi bi-lock'
-  },
-  {
-    name: 'Volumes',
-    url: '/volumes',
-    icon: 'bi bi-hdd'
-  },
+  // {
+  //   name: 'Configs',
+  //   url: '/configs',
+  //   icon: 'bi bi-wrench'
+  // },
+  // {
+  //   name: 'Secrets',
+  //   url: '/secrets',
+  //   icon: 'bi bi-lock'
+  // },
+  // {
+  //   name: 'Volumes',
+  //   url: '/volumes',
+  //   icon: 'bi bi-hdd'
+  // },
   {
     name: 'Settings',
     url: '/settings',

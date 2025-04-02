@@ -29,8 +29,8 @@ export class ModalComponent implements OnInit {
     const ngbModalOptions: NgbModalOptions = {
       backdrop: 'static',
       keyboard: false,
-      windowClass: position === 'right' ? 'modal-right' : '',
-      size: 'lg'
+      windowClass: position === 'right' ? 'modal-right' : 'modal-centered',
+      size: position === 'right'? 'lg' : ''
     };
     this.modalRef = this.modalService.open(this.modalContent, ngbModalOptions,);
     // this.modalRef.result.then();
