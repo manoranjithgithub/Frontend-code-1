@@ -195,7 +195,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     return this.selectedProject === item.name;
   }
 
-  private getRegionsAndEnvironment() {
+  public getRegionsAndEnvironment() {
     if (!this.projectId) return;
   
     this.projectService.getProjectById(this.projectId, true).subscribe((res: any) => {

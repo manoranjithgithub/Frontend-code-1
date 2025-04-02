@@ -67,6 +67,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
   fileUploadForm !: FormGroup;
   allowedFileTypes: string[] = ['.zip', '.rar'];
   fileError: string = '';
+  fileName: string = '';
   branches: any;
   githubRepos: any;
   selectedLabRepo: any;
@@ -313,7 +314,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
       provider: this.selectedVCS === 'zip' ? null : this.selectedVCS,
       repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
       branchName: this.selectedRepoDetails?.branchName ?? null,
-      zipFileName: null,
+      zipFileName: this.selectedVCS === 'zip' ? this.fileName : null,
       replicas,
       instanceType: instance_type,
       buildCommand: build_command ?? null,
@@ -365,6 +366,7 @@ export class DeploymentsStepsComponent implements OnInit, AfterViewInit, OnDestr
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.fileName = file?.name;
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
       this.configForm.get('name')?.patchValue(fileNameWithoutExtension)
     }
