@@ -269,7 +269,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   gotoAction(params: any) {
     //this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
-    this.showDeploy();
+    this.openDetailsModal(params);
   }
 
   integrateWithGit() {
