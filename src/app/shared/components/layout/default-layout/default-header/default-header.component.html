@@ -134,14 +134,14 @@
       }
     </div>
   </c-dropdown>
-</ng-template>
+</ng-template> -->
 
 <app-modal  #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
   <div class="container">
     <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your preference</h6>
-    <div class="d-flex">
-    <!-- List of Projects -->
-    <div class="pe-3 border-end">
+    <div class="d-flex p-3 rounded-3" style="max-height: 500px; overflow: hidden">
+
+    <div class="pe-3 border-end flex-shrink-0" style="width: 250px; overflow-y: auto;">
       <h5 class="section-title mt-2 mb-4">Projects</h5>
       <ul class="projects-list p-0 list-unstyled overflow-auto">
         <li 
@@ -154,7 +154,6 @@
       </ul>
     </div>
 
-    <!-- List of Environments -->
     <div class="environments-section">
       <h4 class="section-title mt-2 mb-4">Environments</h4>
       <div class="environments-grid">
@@ -170,4 +169,3 @@
   </div>
   </div>
 </app-modal>
-</ng-template> -->

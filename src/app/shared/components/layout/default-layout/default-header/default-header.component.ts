@@ -151,6 +151,24 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     };
   }
 
+  private getEnvironment() {
+    if (!this.projectId) return;
+    this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
+      if (res?.data && res.data.length > 0) {
+        this.getSelectedEnv(res.data[0]);
+        this.listOfEnviroinments = res?.data;
+        this.selectedEnvironment = res.data[0]?.name;
+      } else {
+        this.selectedEnvironment = '';
+        this.listOfEnviroinments = [];
+      }
+    },
+    (err) => {
+      this.selectedEnvironment = '';
+        this.listOfEnviroinments = [];
+    });
+  }
+
   private getRouteName(route: ActivatedRoute): string {
     if (route.firstChild) {
       return this.getRouteName(route.firstChild);
@@ -191,7 +209,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     this.sharedService.emitProjectValueChange(project);  // Notify other components
     this.selectedProject = project?.name;
     this.projectId = project?.id;
-    // this.getEnvironment();  // Load environment list for selected project
+    this.getEnvironment(); 
     console.log(this.selectedProject);
     this.getRegionsAndEnvironment();  // Load environment list for selected project
     }
