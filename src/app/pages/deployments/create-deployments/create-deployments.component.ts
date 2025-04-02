@@ -17,6 +17,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { Subscription } from 'rxjs';
+import { auto } from '@popperjs/core';
 
 @Component({
   selector: 'app-create-deployments',
@@ -37,7 +38,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: '500px',
+    width: 'auto',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => true
@@ -65,8 +66,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   resources = RESOURCES;
   selectedResource: any;
   fileUploadForm !: FormGroup;
-  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.rar'];
   fileError: string = '';
+  fileExtension: string = '';
+  selectedFile: File | null = null;
   branches: any;
   githubRepos: any;
   selectedLabRepo: any;
@@ -100,6 +103,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ephemeral_storage: [''],
       storage: [''],
       health_endpoint: [''],
+      zipFilename:[{value: '', disabled: true}]
     });
 
 
@@ -189,7 +193,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   goBack(stepper: MatStepper) {
     if (this.selectedVCS === 'zip') {
-      this.stepper['_selectedIndex'] = 0;
+      stepper.selectedIndex = 0;
     }
   }
 
@@ -314,7 +318,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       provider: this.selectedVCS === 'zip' ? null : this.selectedVCS,
       repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
       branchName: this.selectedRepoDetails?.branchName ?? null,
-      zipFileName: null,
+      zipFileName: this.selectedVCS === 'zip' ? this.selectedFile?.name : null,
       replicas,
       instanceType: instance_type,
       buildCommand: build_command ?? null,
@@ -356,16 +360,44 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.fileError = 'Please select a valid file to upload.';
     }
     else {
-      this.fileError = '';
-      this.zipDeploymentModel.dismiss();
-      //Call backend method to upload zip file to S3 bucket
-      this.toaster.success('File uploaded successfully');
-    }
+      const environment = this.shared.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+    if (this.selectedFile && this.fileExtension && envId) {
+    const formData = new FormData();
+      
+      if (this.selectedFile) {
+      formData.append('file', this.selectedFile, this.selectedFile.name);
+      }
+      formData.append('type', this.fileExtension);
+      formData.append('environmentId', envId);
+    
+      this.deploymentsService.uploadZipDeployment(formData).subscribe((res: any) => {
+        if (res.status === 'Success') {
+        this.fileError = '';
+        this.zipDeploymentModel.dismiss();
+        this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+        this.toaster.success('File uploaded successfully');
+        }
+    },
+    err => {
+      if (err instanceof Error) {
+        console.error('Error message:', err.message);
+        console.error('Stack trace:', err.stack);
+      } else {
+        console.error('Error:', JSON.stringify(err, null, 2));  
+      }
+      this.configForm.get('zipFilename')?.patchValue('');
+      this.configForm.get('name')?.patchValue('');
+      this.toaster.error('Error in uploading zip file');
+    })
   }
+}
+}
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.selectedFile = file;
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
       this.configForm.get('name')?.patchValue(fileNameWithoutExtension)
     }
@@ -374,7 +406,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   removeFileExtension(fileName: string): string {
     const fileNameParts = fileName.split('.');
     if (fileNameParts.length > 1) {
-      fileNameParts.pop();
+      this.fileExtension = fileNameParts.pop()!;
     }
     return fileNameParts.join('.');
   }

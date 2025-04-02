@@ -151,6 +151,15 @@
                                     <label class="form-label">Ephemeral Storage</label>
                                     <input type="text" class="form-control" formControlName="ephemeral_storage">
                                 </div>
+                                <div *ngIf="selectedVCS === 'zip'">
+                                <div class="col-md-6">
+                                    <label class="form-label">Zip filename</label>
+                                    <input type="text" class="form-control" formControlName="zipFilename">
+                                </div>
+                                <div class="col-md-6">
+                                    
+                                </div>
+                                </div>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between my-3">
@@ -176,12 +185,12 @@
     <div class="file-upload-container">
         <form [formGroup]="fileUploadForm">
             <div class="form-group">
-                <label for="fileInput">Select a file to upload(in .zip, .tar or .rar format) :</label>
+                <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
                 <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
-                    [accept]="'.zip, .tar, .rar'"  (change)="onFileSelect($event)" />
+                    [accept]="'.zip, .rar'"  (change)="onFileSelect($event)" />
                 <div *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
                     class="alert alert-danger">
-                    Invalid file type. Only .zip, .tar, .rar files are allowed.
+                    Invalid file type. Only .zip, .rar files are allowed.
                 </div>
             </div>
             <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
