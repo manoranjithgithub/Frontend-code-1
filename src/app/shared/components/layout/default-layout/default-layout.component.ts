@@ -1,9 +1,10 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, computed, HostListener, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
 import { IconDirective } from '@coreui/icons-angular';
 import {
+  ColorModeService,
   ContainerComponent,
   ShadowOnScrollDirective,
   SidebarBrandComponent,
@@ -25,6 +26,7 @@ import { BreadCrumbComponent } from '../../bread-crumb/bread-crumb.component';
 import { pageHeaders } from '../../../../core/constants/resource';
 import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
+import { SharedService } from '../../../services/shared.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -66,14 +68,19 @@ export class DefaultLayoutComponent implements OnInit {
   pageTitle: string = 'Dashboard';
   subText: string = 'Dashboard';
 
+  readonly #colorModeService = inject(ColorModeService);
+  readonly colorMode = this.#colorModeService.colorMode;
+
+
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
-    private router: Router, private titleService: Title, private ac: ActivatedRoute
+    private router: Router, private titleService: Title, private ac: ActivatedRoute, private sharedService: SharedService
   ) {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
       this.updateTitle();
     });
+    
   }
 
   @HostListener('window:scroll', [])
@@ -105,6 +112,13 @@ export class DefaultLayoutComponent implements OnInit {
       this.titleService.setTitle('Dashboard');
       this.pageTitle = 'Dashboard';
     }
+  }
+  setTheme(event: Event) {
+    const color = (event.target as HTMLInputElement).checked ? 'light' : 'dark';
+    this.sharedService.setCookie('theme', color, 10)
+    this.colorMode.set(color);
+    this.sharedService.emitValueChange(color);
+    this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
 
   logout() {

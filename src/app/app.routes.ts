@@ -24,24 +24,24 @@ export const routes: Routes = [
       },
       {
         path: 'deployment',
-        canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes)
+        canActivate: [AuthGuard], 
+        loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes),  
       },
       {
         path: 'create-deployment',
         canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/deployments/deployments-steps/routes').then((m) => m.routes)
-      },
-      // {
-      //   path: 'create-deployment',
-      //   canActivate: [AuthGuard],
-      //   loadChildren: () => import('./pages/deployments/setup-deployments/routes').then((m) => m.routes)
-      // },
-      {
-        path: 'edit-deployment',
-        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
       },
+      // {
+      //   path: 'deployment-details',
+      //   canActivate: [AuthGuard],
+      //   loadChildren: () => import('./pages/deployments/deployment-details/routes').then((m) => m.routes)
+      // },
+      // {
+      //   path: 'edit-deployment',
+      //   canActivate: [AuthGuard],
+      //   loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
+      // },
       {
         path: 'deployment-logs',
         canActivate: [AuthGuard],
@@ -101,7 +101,7 @@ export const routes: Routes = [
         path: 'account-settings',
         loadChildren: () => import('./pages/account-settings/routes').then((m) => m.routes),
         data: {
-          title:  $localize `:account-settings:Account Settings`
+          title: $localize`:account-settings:Account Settings`
         }
       }
 

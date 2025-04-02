@@ -1,11 +1,43 @@
-.select-width {
-    width: 255px; 
+.deployOptions {
+    list-style: none;
+
+    li {
+        cursor: pointer;
+        margin: 5px auto;
+    }
+
+    i {
+        margin-right: 10px;
+    }
+}
+
+.full-width {
+    width: 100%;
+}
+
+.max-w-50 {
+    max-width: 50%;
+    margin: auto;
+}
+
+.mat-horizontal-stepper-header-container {
+    display: none !important;
+}
+
+
+.file-upload-container {
+    width: 470px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #f9f9f9;
   }
-
-.custom-width{
-    width:130%;
-}
-
-.label-width{
-    width: 180px;
-}
+  
+  .file-upload-container .form-group {
+    margin-bottom: 15px;
+  }
+  
+  .file-upload-container .btn {
+    width: 100%;
+  }

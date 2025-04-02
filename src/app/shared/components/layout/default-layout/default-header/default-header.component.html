@@ -49,13 +49,13 @@
         </div>
       </ng-container>
     </c-header-nav>
-    <c-header-nav class="ms-auto ms-md-0">
+    <!-- <c-header-nav class="ms-auto ms-md-0">
       
       <ng-container *ngTemplateOutlet="themeDropdown" />
       <div class="nav-item py-1">
         <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
       </div>
-    </c-header-nav>
+    </c-header-nav> -->
 
     <c-header-nav class="mx-0">
       <ng-container *ngTemplateOutlet="userDropdown" />
@@ -93,7 +93,7 @@
   </c-dropdown>
 </ng-template>
 
-<ng-template #themeDropdown>
+<!-- <ng-template #themeDropdown>
   <c-dropdown alignment="end" variant="nav-item">
     <button [caret]="false" cDropdownToggle>
       <svg cIcon [name]="icons()" size="lg"></svg>
@@ -108,4 +108,4 @@
       }
     </div>
   </c-dropdown>
-</ng-template>
+</ng-template> -->

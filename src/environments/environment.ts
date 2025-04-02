@@ -15,12 +15,12 @@ export const environment = {
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
 
-  apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
+  apiUrl: 'http://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.dev.nimbuz.cloud',
   projectsApiUrl: 'https://api.dev.nimbuz.cloud/project-management/v1/projects',
   projectsBaseUrl: 'https://api.dev.nimbuz.cloud/project-management/v1',
   usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
-  deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
+  deploymentManagement: 'http://localhost:80/deployment-management/v1',
   wss:'wss://api.dev.nimbuz.cloud/job-executor'
 };
