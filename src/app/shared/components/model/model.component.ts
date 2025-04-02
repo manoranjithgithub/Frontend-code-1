@@ -4,11 +4,11 @@ import { NgbModal, NgbModalOptions, NgbModalRef  } from '@ng-bootstrap/ng-bootst
 import { ModalConfig } from './modal.config';
 
 @Component({
-    selector: 'app-modal',
-    imports: [CommonModule],
-    standalone:true,
-    templateUrl: './model.component.html',
-    styleUrls: ['./model.component.scss']
+  selector: 'app-modal',
+  imports: [CommonModule],
+  standalone: true,
+  templateUrl: './model.component.html',
+  styleUrls: ['./model.component.scss']
 })
 export class ModalComponent implements OnInit {
   @Input() public modalConfig!: ModalConfig;
@@ -17,11 +17,11 @@ export class ModalComponent implements OnInit {
   private modalRef!: NgbModalRef;
 
   constructor(public modalService: NgbModal) { }
-// eslint-disable-next-line @angular-eslint/no-empty-lifecycle-method
+  // eslint-disable-next-line @angular-eslint/no-empty-lifecycle-method
   ngOnInit(): void {
 
   }
-  open(): void {
+  open(position?: string): void {
     if (!this.modalContent) {
       console.error('Modal content template is missing!');
       return;
@@ -29,7 +29,8 @@ export class ModalComponent implements OnInit {
     const ngbModalOptions: NgbModalOptions = {
       backdrop: 'static',
       keyboard: false,
-      windowClass: 'modal-centered',
+      windowClass: position === 'right' ? 'modal-right' : '',
+      size: 'lg'
     };
     this.modalRef = this.modalService.open(this.modalContent, ngbModalOptions,);
     // this.modalRef.result.then();

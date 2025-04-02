@@ -1,5 +1,5 @@
 .ag-header-row {
-  background: #fff;
+  background: #F0F0F0;
 }
 
 .ag-root-wrapper {
@@ -16,4 +16,11 @@
 }
 .ag-header-cell:not(.ag-header-cell-auto-height) .ag-header-cell-comp-wrapper{
   border-right: 1px solid #ebf1f6;
+}
+.ag-row-even {
+  background-color:  #FFF7F2  
+}
+
+.ag-row-odd {
+  background-color: white
 }

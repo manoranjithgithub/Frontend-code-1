@@ -1,10 +1,12 @@
 <ng-container>
   <c-container [fluid]="true" class="px-4">
-    <button [cSidebarToggle]="sidebarId" cHeaderToggler class="btn side-bar-toggler rounded-circle" toggle="visible"
+    <!-- <button [cSidebarToggle]="sidebarId" cHeaderToggler class="btn side-bar-toggler rounded-circle" toggle="visible"
       style="margin-inline-start: -14px;">
       <svg cIcon name="cilMenu" size="lg"></svg>
     </button>
     <c-header-nav class="d-none d-md-flex m-0 align-items-center">
+    </button> -->
+    <c-header-nav class="d-none d-md-flex">
       <!-- <c-nav-item>
         <a cNavLink routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
         <h4 class="mb-0">{{routeName}}</h4> 
@@ -28,9 +30,25 @@
             {{selectedProject}}
           </button>
           <ul cDropdownMenu>
-            <li><a [routerLink]="['/project']" cDropdownItem> + New Project</a></li>
             <li *ngFor="let list of listOfProjects" [class.active]="isSelectedProject(list)"
               (click)="getSelectedProject(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
+          </ul>
+        </c-dropdown>
+        <div class="nav-item py-1">
+          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+        </div>
+      </ng-container>
+    </c-header-nav>
+    <c-header-nav>
+      <ng-container>
+        <c-dropdown>
+          <button cButton cDropdownToggle class="btn btn-drop-down">
+            {{selectedRegion}}
+          </button>
+          <ul cDropdownMenu>
+            <li *ngFor="let list of listOfRegions" [class.active]="isSelectedRegion(list)"
+            (click)="getSelectedRegion(list)"
+              ><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
           </ul>
         </c-dropdown>
         <div class="nav-item py-1">
@@ -57,13 +75,13 @@
         </div>
       </ng-container>
     </c-header-nav>
-    <c-header-nav class="ms-auto ms-md-0">
+    <!-- <c-header-nav class="ms-auto ms-md-0">
       
       <ng-container *ngTemplateOutlet="themeDropdown" />
       <div class="nav-item py-1">
         <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
       </div>
-    </c-header-nav>
+    </c-header-nav> -->
 
     <c-header-nav class="mx-0">
       <ng-container *ngTemplateOutlet="userDropdown" />
@@ -101,7 +119,7 @@
   </c-dropdown>
 </ng-template>
 
-<ng-template #themeDropdown>
+<!-- <ng-template #themeDropdown>
   <c-dropdown alignment="end" variant="nav-item">
     <button [caret]="false" cDropdownToggle>
       <svg cIcon [name]="icons()" size="lg"></svg>
@@ -152,3 +170,4 @@
   </div>
   </div>
 </app-modal>
+</ng-template> -->

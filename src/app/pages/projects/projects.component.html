@@ -1,69 +1,82 @@
-<div class="modal">
-    <article class="modal-container" [ngClass]="tableTheme === 'dark' ? 'background-grey' : 'background-lightgrey'">
-        <header class="modal-container-header">
-            <h3 class="modal-container-title">New Project</h3>
-            <button type="button" class="btn-close" (click)="cancel()"></button>
-        </header>
-        <section class="modal-container-body rtf envmo">
-            <form [formGroup]="projectForm">
-                <div class="section-border" *ngIf="!isConfigure">
-                    <b>Project</b>
-                    <div class="d-flex gap-2 mt-3">
-                        <label for="projectName" class="flex-fill">Name
-                            <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
-                            </span>
-                        </label>
-                        <input type="text" id="projectName" name="projectName" placeholder="Optional"
-                            formControlName="projectName" class="flex-fill form-control">
-                    </div>
-                    <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
-                        class="text-danger right-text">
-                        Project name is invalid
-                    </div>
-                    <div class="d-flex gap-2 mt-2">
-                        <label for="projectDesc" class="flex-fill">Description </label>
-                        <input type="text" id="projectDesc" name="projectDesc" placeholder="Optional"
-                            formControlName="projectDesc" class=" flex-fill form-control">
-                    </div>
+<div class="container mt-2">
+   
+    <c-card-group>
+        <c-card class="p-4">
+            <c-card-body>
+                <header>
+                    <h3 class="font-custom">Create Project</h3>
+                </header>
+                <div class="text-format-small">
+                    Create and configure your project within minutes to deploy your application.
                 </div>
-                <div class="section-border" *ngIf="!isConfigure">
-                    <b>Environment</b>
-                    <div class="d-flex gap-2 mt-3">
-                        <label for="environmentName" class="flex-fill">Name
-                            <span class="cursor"  title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
-                            </span>
-                        </label>
-                        <input type="text" id="environmentName" name="environmentName" placeholder="Optional"
-                            formControlName="environmentName" class=" flex-fill form-control">
+                <hr>
 
-                    </div>
-                    <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
-                        class="text-danger right-text">
-                        Environment name is invalid
-                    </div>
-                    <div class="d-flex gap-2 mt-2">
-                        <label for="region" class="flex-fill">Region</label>
-                        <select formControlName="region" class=" flex-fill form-control">
-                            <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-                <div class="section-border" *ngIf="isConfigure">
-                    <app-resource-quota [showButton]="showButtonInChild"></app-resource-quota>
-                    <div class="d-flex gap-2 mt-5">
-                        <a class="my-link">Upgrade to Nimbuz Business to enable the resource limits.</a>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-center mt-4" *ngIf="isConfigure">
-                    <button type="submit" class="btn btn-primary" (click)="toggleConfigure()">Done</button>
-                </div>
-                <div class="d-flex justify-content-end  mt-4" *ngIf="!isConfigure">
-                    <button type="button" class="btn btn-primary mx-2" (click)="configure()">Configure</button>
-                    <button type="submit" class="btn btn-primary" (click)="createProject()" [disabled]="projectForm.invalid">Create project</button>
-                </div>
+                <form [formGroup]="projectForm">
+                    <div *ngIf="!isConfigure">
+                        <div class="mb-4" *ngIf="!isConfigure">
+                            <div class="text-format"><b>Project</b></div>
+                            <div class="d-flex gap-2 mt-3">
+                                <label for="projectName" class="text-format mt-2">Name
+                                    <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+                                    </span>
+                                </label>
+                                <input type="text" id="projectName" name="projectName" placeholder="Optional"
+                                    formControlName="projectName" class="textbox-width form-control text-format">
+                            </div>
+                            <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
+                                class="text-danger right-text">
+                                Project name is invalid
+                            </div>
+                            <div class="d-flex gap-2 mt-2">
+                                <label for="projectDesc" class="text-format mt-2">Description </label>
+                                <input type="text" id="projectDesc" name="projectDesc" placeholder="Optional"
+                                    formControlName="projectDesc" class="textbox-width form-control text-format">
+                            </div>
+                        </div>
+                        <hr *ngIf="!isConfigure">
+                        <div *ngIf="!isConfigure">
+                            <div class="text-format"><b>Environment</b></div>
+                            <div class="d-flex gap-2 mt-3">
+                                <label for="environmentName" class="text-format mt-2">Name
+                                    <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+                                    </span>
+                                </label>
+                                <input type="text" id="environmentName" name="environmentName" placeholder="Optional"
+                                    formControlName="environmentName" class="textbox-width form-control text-format">
 
-            </form>
-        </section>
-    </article>
+                            </div>
+                            <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
+                                class="text-danger right-text">
+                                Environment name is invalid
+                            </div>
+                            <div class="d-flex gap-2 mt-2">
+                                <label for="region" class="text-format mt-2">Region</label>
+                                <select formControlName="region" class="textbox-width form-control text-format">
+                                    <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="section-border" *ngIf="isConfigure">
+                        <app-resource-quota [showButton]="showButtonInChild"></app-resource-quota>
+                        <div class="d-flex gap-2 mt-5">
+                            <a class="my-link">Upgrade to Nimbuz Business to enable the resource limits.</a>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-center mt-4" *ngIf="isConfigure">
+                        <button type="submit" class="btn button-format" (click)="toggleConfigure()">Done</button>
+                    </div>
+                    <div class="d-flex justify-content-end  mt-4" *ngIf="!isConfigure">
+                        <button type="button" class="btn button-format2 mx-2" (click)="goToBack()">Cancel</button>
+                        <button type="button" class="btn button-format mx-2" (click)="configure()">Configure</button>
+                        <button type="submit" class="btn button-format" (click)="createProject()"
+                            [disabled]="projectForm.invalid">Create project</button>
+                    </div>
+
+                </form>
+            
+            </c-card-body>
+        </c-card>
+    </c-card-group>
 </div>

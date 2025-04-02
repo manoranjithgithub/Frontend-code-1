@@ -1,0 +1,13 @@
+@import "../../../../scss/variables";
+
+.breadcrumb {
+    background: transparent;
+    padding: 8px 0;
+    margin: 10px auto 30px;
+    .breadcrumb-item{
+      a,span{
+        color: $link-color;
+        font-size: 14px;
+      }
+    }
+  }
