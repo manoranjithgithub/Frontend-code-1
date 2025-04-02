@@ -32,7 +32,7 @@ export class DeploymentSettingsComponent implements OnInit {
 
   zipUpload : boolean = false;
   vcsDeploy : boolean = true;
-  allowedFileTypes: string[] = ['.zip', '.tar', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.rar'];
 
   type = [
     { "id": 1, "name": "vcs" },
@@ -48,15 +48,15 @@ export class DeploymentSettingsComponent implements OnInit {
       name : ['Deployment1'],
       instanceType :['atto.r'],
       environmentId : ['tryOne'],
-      region :['ap-south-1'],
+      region :[{value: 'ap-south-1', disabled: true}],
       replicas : ['2'],
       ephemeralStorage : ['5GB'],
       storage : ['2GB']
     })
     
     this.sourceSettingsForm = this.fb.group({
-      type : ['vcs'],
-      provider : ['GitHub'],
+      type : [{value: 'vcs', disabled: true}],
+      provider : [{value: 'GitHub', disabled: true}],
       repoUrl : ['https://github.com/username/repository.git'],
       branchName : ['Dev'],
       fileInput : ['', [Validators.required,this.fileValidator.bind(this)]],
@@ -116,7 +116,7 @@ export class DeploymentSettingsComponent implements OnInit {
     else if(selectedValue === "zip"){
       this.zipUpload = true;
       this.vcsDeploy = false;
-      this.sourceSettingsForm.get('provider')?.patchValue('zip');
+      this.sourceSettingsForm.get('provider')?.patchValue('');
     }
   }
 

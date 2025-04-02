@@ -60,8 +60,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   private envSubscription: Subscription | undefined;
   listOfEnviroinments: ListItem[] = [];
   listOfProjects: ListItem[] = [];
+  listOfRegions: ListItem[] = [];
   selectedEnvironment: string = '';
   selectedProject: string = '';
+  selectedRegion: string = '';
   projectId:string = '';
   routeName: any =
     localStorage.getItem('routeName') === "Login Page" ||
@@ -160,6 +162,15 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     this.sharedService.emitEnvValueChange(env);
     } 
   }
+
+  getSelectedRegion(region: any){
+    if(region){
+    this.sharedService.setCookie('region', JSON.stringify(region), 10);
+    this.selectedRegion = region?.name;
+    this.selectedEnvironment = region.environments[0]?.name;
+    this.listOfEnviroinments = region.environments;
+    }
+  }
   
   getSelectedProject(project: any) {
     if (project) {
@@ -167,7 +178,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     this.sharedService.emitProjectValueChange(project);  // Notify other components
     this.selectedProject = project?.name;
     this.projectId = project?.id;
-    this.getEnvironment();  // Load environment list for selected project
+    this.getRegionsAndEnvironment();  // Load environment list for selected project
     }
   }
 
@@ -177,24 +188,35 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   isSelectedEnv(item: any): boolean {
     return this.selectedEnvironment === item.name;
   }
+  isSelectedRegion(item: any): boolean {
+    return this.selectedRegion === item.name;
+  }
   isSelectedProject(item: any): boolean {
     return this.selectedProject === item.name;
   }
 
-  private getEnvironment() {
+  public getRegionsAndEnvironment() {
     if (!this.projectId) return;
   
-    this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
-      if (res?.data && res.data.length > 0) {
-        this.getSelectedEnv(res.data[0]);
-        this.listOfEnviroinments = res?.data;
-        this.selectedEnvironment = res.data[0]?.name;
+    this.projectService.getProjectById(this.projectId, true).subscribe((res: any) => {
+      if (res?.data) {
+        if(res.data.regions?.length > 0){
+          this.listOfRegions = res.data.regions;
+          this.selectedRegion = res.data.regions[0]?.name;
+          if(res.data.regions[0]?.environments?.length > 0){
+            this.getSelectedRegion(res.data.regions[0]);
+          }
+        }
       } else {
+        this.selectedRegion = '';
+        this.listOfRegions = [];
         this.selectedEnvironment = '';
         this.listOfEnviroinments = [];
       }
     },
     (err) => {
+      this.selectedRegion = '';
+        this.listOfRegions = [];
       this.selectedEnvironment = '';
         this.listOfEnviroinments = [];
     });
@@ -207,7 +229,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
       if (project && this.listOfProjects.find(item => item.name === JSON.parse(project)?.name) !== undefined) {
         this.selectedProject = JSON.parse(project)?.name;
         this.projectId = JSON.parse(project)?.id;
-        this.getEnvironment();
+        this.getRegionsAndEnvironment();
       } else {
         this.getSelectedProject(res?.data[0]);
       }

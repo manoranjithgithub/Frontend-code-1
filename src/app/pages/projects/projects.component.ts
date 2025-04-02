@@ -6,11 +6,14 @@ import { ToastrService } from 'ngx-toastr';
 import {ProjectsService} from './projects.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { ResourceQuotaComponent } from '../settings/resource-quota/resource-quota.component';
+import {
+ CardGroupComponent, CardComponent, CardBodyComponent
+} from '@coreui/angular';
 
 @Component({
     selector: 'app-projects',
     standalone:true,
-    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent],
+    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent,CardGroupComponent, CardComponent, CardBodyComponent],
     providers: [ProjectsService],
     templateUrl: './projects.component.html',
     styleUrl: './projects.component.scss'
@@ -55,7 +58,7 @@ export class ProjectsComponent implements OnInit{
         })
       }
 
-     
+ 
 
   configure(){
     this.isConfigure = true;
@@ -98,6 +101,10 @@ export class ProjectsComponent implements OnInit{
       this.toastr.error(error);
     });
   
+  }
+
+  goToBack(){
+    this.route.navigate(['/deployment'],{ queryParams: { fromProject: true} });
   }
 
 }

@@ -146,12 +146,5 @@ export const routes: Routes = [
       title: 'Environment Page'
     }
   },
-  {
-    path: 'project',
-    loadComponent: () => import('../app/pages/projects/projects.component').then(m => m.ProjectsComponent),
-    data: {
-      title: 'Projects'
-    }
-  },
   { path: '**', redirectTo: 'dashboard' }
 ];

@@ -56,6 +56,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   deployments: any[] = [];
   authUrl: string = '';
   showconfig: boolean = false;
+  renderProjects: boolean = false;
 
   public deployGitHubReposConfig: any = {
     modalTitle: 'Deploy GitHub Repository',
@@ -132,9 +133,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getEnvironment(JSON.parse(storedEnvironment));
     }
-    //  if(!storedProject){
-    //    this.router.navigate(['/project']);
-    //  }
+
     this.deployForm = this.fb.group({
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
@@ -147,6 +146,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeForms();
+    //For testing purpose, to be removed
+    this.getEnvironment('env-pkas3u');
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
@@ -162,6 +163,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       startWith(''),
       map(value => this._filter(value || ''))
     );
+    
+    this.active.queryParams.subscribe(params => {
+     if(params['fromProject'] === "true"){
+      this.renderProjects = false;
+     }
+    });
   }
   private _filter(value: string): any[] {
     return this.deployOptions.filter(option => option.name === value);
@@ -178,7 +185,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
-        if (res.success) {
+        if (res.status === "Success") {
           this.tableData = res.data;
         }
       });
@@ -194,29 +201,41 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   columnDefs: ColDef[] = [
     {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,width:100,
       cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
     {
       headerName: 'Status',
-      field: 'availableReplicas',
+      //field: 'availableReplicas',
+      field: 'status',
       sortable: true,
       filter: false,
       flex: 1,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
-      cellStyle: { textAlign: 'center' }
+      width:50
     },
-    { headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
+    { headerName: 'Id',  field: 'id', sortable: true, filter: false, flex: 1, width:200 },
+    //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {
-      headerName: 'Created At',
-      field: 'createdAt',
+      headerName: 'Date',
+      field: 'created_at',
       sortable: true,
       filter: false,
       flex: 1,
-      sort: 'desc',
+      width:100,
+      //sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+    {
+      headerName: 'Status',
+      //field: 'availableReplicas',
+      field: 'status',
+      sortable: true,
+      filter: false,
+      flex: 1,width:50,
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     {
       headerName: "",
@@ -231,18 +250,26 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   ];
 
   statusCellRenderer(params: any): string {
-    const { availableReplicas, replicas } = params.data;
-    const status = availableReplicas === replicas
-      ? { text: 'Running', class: 'badge-success' }
-      : availableReplicas > 0
-        ? { text: 'Degraded', class: 'badge-warning' }
-        : { text: 'Down', class: 'badge-danger' };
+    // const { availableReplicas, replicas } = params.data;
+    // const status = availableReplicas === replicas
+    //   ? { text: 'Running', class: 'badge-success' }
+    //   : availableReplicas > 0
+    //     ? { text: 'Degraded', class: 'badge-warning' }
+    //     : { text: 'Down', class: 'badge-danger' };
 
-    return `<span class="badge ${status.class}">${status.text}</span>`;
+    //return `<span class="badge ${status.class}">${status.text}</span>`;
+    const  status  = params.value;
+    if(status === "active")
+      return `<span class='badge-success'>Active</span>`;
+    else if(status === "failed")
+      return `<span class='badge-danger'>${status}</span>`;
+    else
+    return `<span class='badge-warning'>${status}</span>`;
   }
 
   gotoAction(params: any) {
-    this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
+    //this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
+    this.showDeploy();
   }
 
   integrateWithGit() {
@@ -316,5 +343,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   openDetailsModal(data:any) {
     this.deployementDetailsModel.open('right');
+  }
+  goToProjects(){
+    this.router.navigate(['/deployment/project']);
+    this.renderProjects = true;
   }
 }
