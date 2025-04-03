@@ -101,6 +101,13 @@ export class DeploymentsService {
       );
   }
 
+  uploadZipDeployment(req: any){
+    return this.http.post(`${this.deploymentManagement}/deployments/uploadzip`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 
