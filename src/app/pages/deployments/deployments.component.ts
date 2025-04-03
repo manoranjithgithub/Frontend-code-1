@@ -139,8 +139,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeForms();
-    //For testing purpose, to be removed
-    this.getEnvironment('env-pkas3u');
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
@@ -173,14 +171,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   getEnvironment(env: any): void {
-    this.tableData = [
-      { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
-    ]
+    // this.tableData = [
+    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
+    // ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
           this.tableData = res.data;
         }
+      },
+      err => {
+        this.tableData = [];
       });
     }
   }
