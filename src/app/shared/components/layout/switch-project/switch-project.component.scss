@@ -1,0 +1,52 @@
+.change-env:hover a {
+    text-decoration: underline !important;
+    color: #EA7131 !important;
+}
+    
+/* Projects Section */
+
+.section-title{
+  color: #A3A3A3;
+}
+
+.projects-list {
+  margin-right: 20px;
+}
+
+.project-item {
+  color: #232323;
+  cursor: pointer;
+}
+
+.project-item.active {
+  background: #001225;
+  border-radius: 10;
+  color: white;
+  font-weight: bold;
+  padding-left: 20px;
+}
+
+/* Environments Section */
+.environments-section {
+  width: 70%;
+  padding-left : 20px;
+}
+
+.environments-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.environment-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid #ddd;
+  cursor: pointer;
+}
+
+.environment-card.active {
+  border-color: #FF5E00;
+  border-width: 2;
+}

@@ -15,9 +15,7 @@ import { SecretsService } from './secrets.service';
 @Component({
     selector: 'app-secrets',
     standalone:true,
-    imports: [RouterLink, DefaultHeaderComponent,
-        ContainerComponent, ShadowOnScrollDirective, CardGroupComponent,
-        CardComponent, CardBodyComponent, CommonModule, AgGridTableComponent, LoaderComponent],
+    imports: [CommonModule, AgGridTableComponent],
     templateUrl: './secrets.component.html',
     styleUrl: './secrets.component.scss',
     providers: [SecretsService]
