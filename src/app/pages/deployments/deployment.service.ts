@@ -68,7 +68,7 @@ export class DeploymentsService {
   }
 
   getDeployments(env: string) {
-    return this.http.get(`${this.deploymentManagement}/env-pkas3u/deployments`)
+    return this.http.get(`${this.deploymentManagement}/${env}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -96,6 +96,13 @@ export class DeploymentsService {
   }
   createDeployement(req: any) {
     return this.http.post(`${this.deploymentManagement}/deployments/`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  uploadZipDeployment(req: any){
+    return this.http.post(`${this.deploymentManagement}/deployments/uploadzip`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );

@@ -141,8 +141,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeForms();
-    //For testing purpose, to be removed
-    this.getEnvironment('env-pkas3u');
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getEnvironment(value);
     });
@@ -184,6 +182,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         if (res.status === "Success") {
           this.tableData = res.data;
         }
+      },
+      err => {
+        this.tableData = [];
       });
     }
   }
