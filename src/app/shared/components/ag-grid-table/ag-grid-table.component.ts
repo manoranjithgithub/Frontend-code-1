@@ -23,6 +23,7 @@ export class AgGridTableComponent implements OnInit {
   @Input() showButtons: boolean = false;
   @Output() goToProjects = new EventEmitter<boolean>();
   @Output() goToNewDeployModel = new EventEmitter<boolean>();
+  @Output() rowClicked = new EventEmitter<boolean>();
 
   private gridApi!: GridApi;
 
@@ -32,7 +33,7 @@ export class AgGridTableComponent implements OnInit {
 
 
   gridOptions: GridOptions = {
-
+    rowHeight: 50,
     onGridReady: (params) => this.onGridReady(params),
   };
 
@@ -62,5 +63,8 @@ export class AgGridTableComponent implements OnInit {
   }
   newDeploy() {
     this.goToNewDeployModel.emit(true);
+  }
+  getSeletedRow(data:any){
+    this.rowClicked.emit(data.data)
   }
 }

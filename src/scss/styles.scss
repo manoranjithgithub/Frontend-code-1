@@ -37,7 +37,21 @@ body {
 }
 
 @font-face {
+  font-family: 'poppins-light';
+  src: url('../assets/fonts/Poppins/Poppins-Light.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
   font-family: 'poppins';
+  src: url('../assets/fonts/Poppins/Poppins-Regular.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'poppins-medium';
   src: url('../assets/fonts/Poppins/Poppins-Medium.ttf');
   font-weight: normal;
   font-style: normal;
@@ -220,7 +234,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
   // background: rgba(233, 131, 29, 0.1) !important;
   // color: #EA7131;
   background: $dark-background;
-  color:$white-text ;
+  color: $white-text ;
   font-weight: 500;
   border-color: transparent !important;
   border-radius: 20px;
@@ -232,7 +246,8 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
     border-radius: 20px;
   }
 }
-.btn-sm{
+
+.btn-sm {
   font-size: 13px;
 }
 
@@ -587,22 +602,38 @@ input:checked+.slider .icon-sun {
   font-weight: 400;
   font-family: 'opensans';
 }
-.page-title{
+
+.page-title {
   color: #232323;
   font-weight: 300;
   font-size: 32px;
-  font-family: 'poppins';
+  font-family: 'poppins-medium';
 }
-.subtitle{
+
+.subtitle {
   color: #8C8C8C;
   font-weight: 300;
   font-size: 12px;
   font-family: 'poppins';
 }
-.header{
-  background:$bg-gray !important;
+
+.header {
+  background: $bg-gray !important;
   border-bottom: 0 !important;
 }
-.sidebar-header{
-  background:$bg-gray !important;
+
+.sidebar-header {
+  background: $bg-gray !important;
+}
+
+.btn:disabled,
+.btn.disabled,
+fieldset:disabled .btn {
+  background: #212529;
+}
+
+.nav-underline-border .nav-link.active,
+.nav-underline-border .show>.nav-link {
+  color: #FF6600;
+  border-color: #FF6600;
 }

@@ -17,7 +17,8 @@
   [ngClass]="tableTheme === 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
   [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
   [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions"
-  overlayNoRowsTemplate="You do not have a project, please click 'New Project' to create one.">
+  overlayNoRowsTemplate="You do not have a project, please click 'New Project' to create one."
+  (cellClicked)="getSeletedRow($event)">
 </ag-grid-angular>
 
 <app-loader></app-loader>
