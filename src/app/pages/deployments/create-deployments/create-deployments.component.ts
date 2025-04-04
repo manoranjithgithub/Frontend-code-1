@@ -8,7 +8,7 @@ import { DeploymentOptions } from '../../../core/models/list-item.model';
 import { MatButtonModule } from '@angular/material/button';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RESOURCES } from '../../../core/constants/resource';
 import { SharedService } from '../../../shared/services/shared.service';
@@ -79,7 +79,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   messages: any[] = [];
   private wsSubscription!: Subscription;
 
-  constructor(private _fb: FormBuilder, private route: ActivatedRoute,
+  constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
     private shared: SharedService, private websocketService: WebsocketService
   ) {
@@ -151,34 +151,40 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.repoSelect.open();
     });
     this.route.queryParams.subscribe(params => {
-      const step = params['step'];
+
+      const provider = params['provider'] || 'gitlab';
+      const state = params['state'];
+      const code = params['code'];
+      const step = code ? 2 : 1;
+      console.log(params['provider'])
+      this.selectedVCS = provider;
+
       if (step) {
         if (this.stepper) {
           this.stepper['_selectedIndex'] = Number(step) - 1;
-          setTimeout(() => {
-            this.deployTypeSelect.close();
-            this.repoSelect.open();
-          }, 100)
+          // setTimeout(() => {
+          //   this.deployTypeSelect.close();
+          //   this.repoSelect.open();
+          // }, 100);
         }
       }
-      if (params['code']) {
-        console.log(params['code'])
-        this.deploymentsService.getCallback(params['code']).subscribe((res: any) => {
-          console.log(res)
-          if (res && res.status === 'success') {
-            this.getGitHubRepos();
-          }
-        })
-        this.deploymentsService.getGitLabCallback(params['code']).subscribe((res: any) => {
-          console.log(res)
-          if (res && res.status === 'success') {
-            this.getGitLabRepos();
-          }
-        })
-        // this.getGitHubRepos();
-        // this.exchangeCodeForToken(params['code']);
+      if (code) {
+        if (provider === 'github') {
+          this.deploymentsService.getCallback(code).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitHubRepos();
+            }
+          });
+        } else {
+          this.deploymentsService.getGitLabCallback(code).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitLabRepos();
+            }
+          });
+        }
       }
     });
+
     this.getUserProfile()
     this.getGitLabUserProfile()
   }
@@ -329,7 +335,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     };
     this.deploymentsService.createDeployement(req).subscribe({
       next: (res: any) => {
-        if (res.status === 'success') {
+        if (res.status?.toLowerCase() === 'success') {
           this.toaster.success(res?.message);
           this.websocketService.sendMessage({ messages: 'new message' });
         }

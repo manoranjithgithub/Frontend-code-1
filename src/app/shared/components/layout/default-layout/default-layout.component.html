@@ -14,7 +14,7 @@
     <p class="mb-0">project-switch-section</p>
   </div>
 </header>
-<c-sidebar #sidebar1="cSidebar" class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
+<c-sidebar #sidebar1="cSidebar"  class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
   <ng-scrollbar #scrollbar="ngScrollbar" (updated)="onScrollbarUpdate(scrollbar.state)" class="overflow"
     pointerEventsMethod="scrollbar" visibility="hover">
     <c-sidebar-nav #overflow [navItems]="navItems" dropdownMode="close" compact />
