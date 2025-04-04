@@ -9,11 +9,13 @@ import { ProjectsService } from '../../../../pages/projects/projects.service';
 import { DeploymentsService } from '../../../services/deployments.service';
 import { SharedService } from '../../../services/shared.service';
 import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DropdownComponent } from '@coreui/angular';
 
 @Component({
   selector: 'app-switch-project',
   standalone: true,
-  imports: [ ModalComponent,CommonModule],
+  imports: [ ModalComponent,CommonModule,FormsModule,DropdownComponent,ReactiveFormsModule, FormsModule],
   templateUrl: './switch-project.component.html',
   styleUrl: './switch-project.component.scss',
   providers: [DeploymentsService, ProjectsService ]
@@ -34,7 +36,7 @@ export class SwitchProjectComponent implements OnInit {
 
   constructor(private authService: AuthService,
     private sharedService: SharedService, private activatedRout: ActivatedRoute, private route: Router,
-    private projectService: ProjectsService, private casdoorService: CasdoorService,
+    private projectService: ProjectsService, private casdoorService: CasdoorService
   ) {
   }
 

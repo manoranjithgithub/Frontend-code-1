@@ -13,20 +13,25 @@
 <app-modal  #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
     <div class="container">
       <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your preference</h6>
+      
       <div class="d-flex p-3 rounded-3" style="max-height: 500px; overflow: hidden">
-  
-      <div class="pe-3 border-end flex-shrink-0" style="width: 250px; overflow-y: auto;">
+      <div class="pe-3 border-end flex-shrink-0" style="width: 250px; height: 400px; overflow-y: auto;">
+
         <h5 class="section-title mt-2 mb-4">Projects</h5>
-        <select>
-          <option *ngFor="let project of listOfProjects" [value]="project.id" [selected]="isSelectedProject(project)">
-          {{ project.name }}</option>
+        <select class="form-select" [(ngModel)]="selectedProject" (change)="getSelectedProject(selectedProject)">
+          <option *ngFor="let list of listOfProjects" [ngValue]="list">
+            {{ list.name }}
+          </option>
         </select>
 
-        <h5 class="section-title mt-2 mb-4">Region</h5>
-        <select>
-          <option *ngFor="let project of listOfRegions" [value]="project.id" [selected]="isSelectedRegion(project)">
-          {{ project.name }}</option>
-        </select>
+        <div mt-3>
+          <h5 class="section-title mt-2 mb-4">Region</h5>
+          <select class="form-select" [(ngModel)]="selectedRegion" (change)="getSelectedRegion(selectedRegion)">
+            <option *ngFor="let region of listOfRegions" [ngValue]="region">
+              {{ region.name }}
+            </option>
+          </select>
+        </div>
       </div>
 
       <div class="environments-section">
