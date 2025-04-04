@@ -5,14 +5,14 @@ import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deploym
 import { DeploymentReleasesComponent } from '../deployment-releases/deployment-releases.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { DeploymentSettingsComponent } from '../deployment-settings/deployment-settings.component';
-
+import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 @Component({
   selector: 'app-deployment-details',
   standalone: true,
   imports: [CardGroupComponent, CardComponent, CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent,
     DeploymentReleasesComponent, DeploymentSettingsComponent,
-    DeploymentSecretsComponent, DeploymentConfigMapsComponent,],
+    DeploymentSecretsComponent, DeploymentConfigMapsComponent, EnvironmentVariablesComponent],
   templateUrl: './deployment-details.component.html',
   styleUrl: './deployment-details.component.scss'
 })
