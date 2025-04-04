@@ -1,4 +1,4 @@
-import { Component, computed, HostListener, inject, OnInit } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
@@ -27,6 +27,7 @@ import { pageHeaders } from '../../../../core/constants/resource';
 import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
+import { SidebarService } from '../../../services/sidebar.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -70,10 +71,11 @@ export class DefaultLayoutComponent implements OnInit {
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
-
+  @ViewChild('sidebar1', { read: ElementRef }) sidebarRef!: ElementRef;
 
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
-    private router: Router, private titleService: Title, private ac: ActivatedRoute, private sharedService: SharedService
+    private router: Router, private titleService: Title, private ac: ActivatedRoute,
+     private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2
   ) {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -98,7 +100,20 @@ export class DefaultLayoutComponent implements OnInit {
       this.userInfo = res.data;
       localStorage.setItem('userId', res.data?.id)
       console.log(res)
-    })
+    });
+    this.sidebarService.sidebarToggle$.subscribe((visible) => {
+      const sidebarEl = this.sidebarRef.nativeElement;
+  
+      if (sidebarEl) {
+        if (visible) {
+          this.renderer.addClass(sidebarEl, 'show');
+          this.renderer.removeClass(sidebarEl, 'hide');
+        } else {
+          this.renderer.addClass(sidebarEl, 'hide');
+          this.renderer.removeClass(sidebarEl, 'show');
+        }
+      }
+    });
   }
 
   updateTitle(): void {

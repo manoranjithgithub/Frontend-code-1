@@ -1,16 +1,8 @@
 <div class="container mt-2">
-   
+
     <c-card-group>
         <c-card class="p-4">
             <c-card-body>
-                <header>
-                    <h3 class="font-custom">Create Project</h3>
-                </header>
-                <div class="text-format-small">
-                    Create and configure your project within minutes to deploy your application.
-                </div>
-                <hr>
-
                 <form [formGroup]="projectForm">
                     <div *ngIf="!isConfigure">
                         <div class="mb-4" *ngIf="!isConfigure">
@@ -75,7 +67,7 @@
                     </div>
 
                 </form>
-            
+
             </c-card-body>
         </c-card>
     </c-card-group>
