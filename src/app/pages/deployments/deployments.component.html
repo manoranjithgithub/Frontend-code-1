@@ -16,7 +16,8 @@
   </div> -->
   <div>
     <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showButtons]="true"
-      (goToProjects)="goToProjects()" (goToNewDeployModel)="goToNewDeployModel()"></app-ag-grid-table>
+      (goToProjects)="goToProjects()" (goToNewDeployModel)="goToNewDeployModel()"
+      (rowClicked)="this.gotoAction($event)"></app-ag-grid-table>
   </div>
 </div>
 

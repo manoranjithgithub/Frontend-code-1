@@ -11,16 +11,29 @@
   font-size: 13px !important;
   font-weight: 600 !important;
 }
-.ag-header, .ag-paging-panel{
+
+.ag-header,
+.ag-paging-panel {
   border-color: #ebf1f6;
 }
-.ag-header-cell:not(.ag-header-cell-auto-height) .ag-header-cell-comp-wrapper{
+
+.ag-header-cell:not(.ag-header-cell-auto-height) .ag-header-cell-comp-wrapper {
   border-right: 1px solid #ebf1f6;
 }
-.ag-row-even {
-  background-color:  #FFF7F2  
-}
 
-.ag-row-odd {
-  background-color: white
+// .ag-row-even {
+//   background-color:  #FFF7F2  
+// }
+
+// .ag-row-odd {
+//   background-color: white
+// }
+
+
+.ag-header-cell,
+.ag-cell {
+  font-family: 'poppins';
+  cursor: pointer;
+  text-transform: capitalize;
+  padding: 8px 15px;
 }
