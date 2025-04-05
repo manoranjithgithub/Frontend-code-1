@@ -36,11 +36,10 @@ import { ModalComponent } from '../../../model/model.component';
   templateUrl: './default-header.component.html',
   styleUrls: ['./default-header.component.scss'],
   standalone: true,
-  imports: [ContainerComponent, HeaderTogglerDirective, SidebarToggleDirective, AvatarComponent,
-    IconDirective, HeaderNavComponent, NavItemComponent, NavLinkDirective, RouterLink,
-    RouterLinkActive, NgTemplateOutlet, ThemeDirective,
+  imports: [ContainerComponent, AvatarComponent,
+    IconDirective, HeaderNavComponent, RouterLink, NgTemplateOutlet, ThemeDirective,
     DropdownComponent, DropdownToggleDirective, TextColorDirective,
-    DropdownMenuDirective, DropdownHeaderDirective, DropdownItemDirective, DropdownDividerDirective, CommonModule , ModalComponent],
+    DropdownMenuDirective, DropdownItemDirective, CommonModule],
   providers: [DeploymentsService, ProjectsService ]
 })
 
@@ -59,7 +58,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     return this.colorModes.find(mode => mode.name === currentMode)?.icon ?? 'cilSun';
   });
 
-  public showEnvironmentConfig: any;
   private projectSubscription: Subscription | undefined;
   private envSubscription: Subscription | undefined;
   listOfEnviroinments: ListItem[] = [];
@@ -80,11 +78,9 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     private projectService: ProjectsService, private casdoorService: CasdoorService,
   ) {
     super();
-
   }
 
   @Input() sidebarId: string = 'sidebar1';
-  @ViewChild('showEnvironmentModel') private showEnvironmentModel!: ModalComponent;
 
   ngOnInit(): void {
     if (window.location.href.indexOf('code') !== -1) {
@@ -141,14 +137,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
         this.selectedEnvironment = '';
       }
      });
-
-     this.showEnvironmentConfig = {
-      modalTitle: 'Switch project and environment',
-      width: '800px',
-      height: '200px',
-      hideDismissButton: () => true,
-      hideCloseButton: () => true
-    };
   }
 
   private getEnvironment() {
@@ -272,9 +260,5 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   ngOnDestroy(): void {
     this.projectSubscription?.unsubscribe();
     this.envSubscription?.unsubscribe();
-  }
-
-  showEnvironment(){
-     this.showEnvironmentModel.open();
   }
 }
