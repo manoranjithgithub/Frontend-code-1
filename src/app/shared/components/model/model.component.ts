@@ -43,7 +43,7 @@ export class ModalComponent implements OnInit {
   }
 
   public dismiss() {
-    this.sidebarService.showSidebar();
+    // this.sidebarService.showSidebar();
     this.modalRef.dismiss();
   }
 }

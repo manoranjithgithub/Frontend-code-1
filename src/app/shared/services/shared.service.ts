@@ -7,7 +7,7 @@ import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
   providedIn: 'root'
 })
 export class SharedService {
-  
+
   private valueChangeSource = new Subject<string>();
   valueChange$ = this.valueChangeSource.asObservable();
 
@@ -15,23 +15,26 @@ export class SharedService {
   envValueChange$ = this.envValueChangeSource.asObservable();
 
   private projectValueChangeSource = new Subject<string>();
- projectValueChange$ = this.projectValueChangeSource.asObservable();
+  projectValueChange$ = this.projectValueChangeSource.asObservable();
 
- private envDDChangeSource = new BehaviorSubject<any[]>([]); 
- envDDChange$ = this.envDDChangeSource.asObservable();
+  private envDDChangeSource = new BehaviorSubject<any[]>([]);
+  envDDChange$ = this.envDDChangeSource.asObservable();
 
- private projectDDChangeSource = new BehaviorSubject<any[]>([]);
- projectDDChange$ = this.projectDDChangeSource.asObservable();
+  private projectDDChangeSource = new BehaviorSubject<any[]>([]);
+  projectDDChange$ = this.projectDDChangeSource.asObservable();
 
- emitEnvDDChange(value: any[]) {
-   this.envDDChangeSource.next(value); 
- }
+  private deploymentDataSubject = new BehaviorSubject<any>(null);
+  deploymentData$ = this.deploymentDataSubject.asObservable();
 
- emitProjectDDChange(value: any[]) {
-   this.projectDDChangeSource.next(value); 
- }
+  emitEnvDDChange(value: any[]) {
+    this.envDDChangeSource.next(value);
+  }
 
-  private isLoading = new BehaviorSubject<boolean>(false); 
+  emitProjectDDChange(value: any[]) {
+    this.projectDDChangeSource.next(value);
+  }
+
+  private isLoading = new BehaviorSubject<boolean>(false);
   public isLoading$ = this.isLoading.asObservable();
 
   constructor(private cookieService: CookieService) { }
@@ -43,10 +46,10 @@ export class SharedService {
     this.envValueChangeSource.next(value);
   }
 
-   emitProjectValueChange(value: string) {
-     this.projectValueChangeSource.next(value);
-   }
- 
+  emitProjectValueChange(value: string) {
+    this.projectValueChangeSource.next(value);
+  }
+
   show() {
     this.isLoading.next(true);
   }
@@ -77,11 +80,14 @@ export class SharedService {
   isValidName(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) {
-        return null; 
+        return null;
       }
       const regex = /^[a-zA-Z0-9-]+$/;
       const valid = regex.test(control.value);
       return valid ? null : { invalidName: 'Name must contain only letters, numbers and hyphens' };
     };
+  }
+  setData(data: any) {
+    this.deploymentDataSubject.next(data);
   }
 }

@@ -374,7 +374,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       if (this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile.name);
       }
-      formData.append('type', this.fileExtension);
+      formData.append('type', 'ZIP');
       formData.append('environmentId', envId);
     
       this.deploymentsService.uploadZipDeployment(formData).subscribe((res: any) => {
