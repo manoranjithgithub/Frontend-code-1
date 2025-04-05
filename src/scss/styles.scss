@@ -245,6 +245,10 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
     color: #fff;
     border-radius: 20px;
   }
+
+  &:focus {
+    background: $dark-background;
+  }
 }
 
 .btn-sm {

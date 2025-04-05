@@ -31,7 +31,7 @@ import { SidebarService } from '../../shared/services/sidebar.service';
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
+    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
     MatInputModule, FormControlDirective, ModalComponent,
     FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentDetailsComponent
@@ -81,7 +81,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     width: 'auto',
     height: 'auto',
     hideDismissButton: () => true,
-    hideCloseButton: () => true
+    hideCloseButton: () => false
   };
 
 
@@ -121,7 +121,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private router: Router,
     private active: ActivatedRoute,
     private toaster: ToastrService,
-    private sidebarService: SidebarService
+    private sidebarService: SidebarService,
   ) {
     const storedEnvironment = this.sharedService.getCookie('environment');
     const storedProject = this.sharedService.getCookie('project');
@@ -173,20 +173,20 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   getEnvironment(env: any): void {
-    // this.tableData = [
-    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null },
-    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
-    // ]
-    if (env) {
-      this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
-        if (res.status === "Success") {
-          this.tableData = res.data;
-        }
-      },
-      err => {
-        this.tableData = [];
-      });
-    }
+    this.tableData = [
+      { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null },
+      { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
+    ]
+    // if (env) {
+    //   this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
+    //     if (res.status === "Success") {
+    //       this.tableData = res.data;
+    //     }
+    //   },
+    //   err => {
+    //     this.tableData = [];
+    //   });
+    // }
   }
 
   closeModal(): void {
@@ -340,7 +340,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   openDetailsModal(data: any) {
-    console.log(data)
+    console.log(data);
+    this.sharedService.setData(data);
     this.modalConfig.modalTitle = data.name;
     this.deployementDetailsModel.open('right');
   }
