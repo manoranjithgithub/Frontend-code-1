@@ -101,8 +101,21 @@ export class DeploymentsService {
       );
   }
 
-  uploadZipDeployment(req: any){
+  uploadZipDeployment(req: any) {
     return this.http.post(`${this.deploymentManagement}/deployments/uploadzip`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getConfigList(env: string) {
+    return this.http.get(`${this.deploymentManagement}/${env}/configs`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createConfigdata(env: string, req:any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/configs`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -113,7 +126,7 @@ export class DeploymentsService {
 
     if (error.error) {
       if (error.error.error?.details) {
-        errorMessage = error.error.error.details; 
+        errorMessage = error.error.error.details;
       } else if (error.error.message) {
         errorMessage = error.error.message;
       }
@@ -124,4 +137,6 @@ export class DeploymentsService {
 
     return throwError(() => new Error(errorMessage));
   }
+
+
 }
