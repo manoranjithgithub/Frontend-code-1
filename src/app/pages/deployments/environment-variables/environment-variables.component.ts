@@ -5,8 +5,8 @@ import { DeploymentsService } from '../deployment.service';
 import { CommonModule } from '@angular/common';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-editor.component';
-import { SharedService } from 'src/app/shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
+import { SharedService } from '../../../shared/services/shared.service';
 
 @Component({
   selector: 'app-environment-variables',

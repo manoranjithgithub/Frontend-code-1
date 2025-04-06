@@ -57,12 +57,12 @@
                         </div>
                     </div>
                     <div class="d-flex justify-content-center mt-4" *ngIf="isConfigure">
-                        <button type="submit" class="btn button-format" (click)="toggleConfigure()">Done</button>
+                        <button type="submit" class="btn button-format-solid" (click)="toggleConfigure()">Done</button>
                     </div>
                     <div class="d-flex justify-content-end  mt-4" *ngIf="!isConfigure">
-                        <button type="button" class="btn button-format2 mx-2" (click)="goToBack()">Cancel</button>
-                        <button type="button" class="btn button-format mx-2" (click)="configure()">Configure</button>
-                        <button type="submit" class="btn button-format" (click)="createProject()"
+                        <button type="button" class="btn button-format-outline mx-2" (click)="goToBack()">Cancel</button>
+                        <button type="button" class="btn button-format-solid mx-2" (click)="configure()">Configure</button>
+                        <button type="submit" class="btn button-format-solid" (click)="createProject()"
                             [disabled]="projectForm.invalid">Create project</button>
                     </div>
 

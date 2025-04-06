@@ -145,3 +145,48 @@
 ::ng-deep .json-value {
     color: green;
 }
+
+.copy-button {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+
+    .popover-message {
+        position: absolute;
+        top: -1.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #333;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: nowrap;
+        z-index: 10;
+        animation: fadeInOut 2s ease-in-out;
+    }
+
+    .popover-message.right {
+        left: 100px;
+        margin-left: 8px;
+        top: 0;
+    }
+}
+
+@keyframes fadeInOut {
+    0% {
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

@@ -17,11 +17,11 @@ export const navItems: INavData[] = [
     url: '/tools',
     icon: 'bi bi-tools'
   },
-  {
-    name: 'Endpoints',
-    url: '/endpoints',
-    icon: 'bi bi-diagram-3'
-  },
+  // {
+  //   name: 'Endpoints',
+  //   url: '/endpoints',
+  //   icon: 'bi bi-diagram-3'
+  // },
   // {
   //   name: 'Configs',
   //   url: '/configs',

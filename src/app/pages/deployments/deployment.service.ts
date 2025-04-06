@@ -120,6 +120,12 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  createSecretsdata(env: string, req:any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/secrets`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';

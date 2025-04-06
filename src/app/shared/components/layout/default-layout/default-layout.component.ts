@@ -28,6 +28,7 @@ import { Title } from '@angular/platform-browser';
 import { filter } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
 import { SidebarService } from '../../../services/sidebar.service';
+import { SwitchProjectComponent } from "../switch-project/switch-project.component";
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -46,7 +47,6 @@ import { SidebarService } from '../../../services/sidebar.service';
     SidebarHeaderComponent,
     SidebarBrandComponent,
     RouterLink,
-    IconDirective,
     NgScrollbar,
     SidebarNavComponent,
     SidebarFooterComponent,
@@ -56,9 +56,10 @@ import { SidebarService } from '../../../services/sidebar.service';
     ShadowOnScrollDirective,
     ContainerComponent,
     RouterOutlet,
-    DefaultFooterComponent, NgIf, CommonModule,
-    BreadCrumbComponent
-  ],
+    CommonModule,
+    BreadCrumbComponent,
+    SwitchProjectComponent
+],
   providers: [DeploymentsService]
 })
 export class DefaultLayoutComponent implements OnInit {
