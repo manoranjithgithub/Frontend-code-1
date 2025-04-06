@@ -18,7 +18,10 @@
     </div>
 
     <div class="button-container">
-        <span class="copy-button" (click)="copyToClipboard()"> Copy ENV</span>
+        <span class="copy-button" (click)="copyToClipboard()">
+            Copy ENV
+            <span *ngIf="copied" class="popover-message right">Copied!</span>
+          </span>
         <div class="action-buttons">
             <button class="cancel-button" (click)="closeRawEditor()">Cancel</button>
             <button class="btn btn-primary" (click)="updateVariables()"

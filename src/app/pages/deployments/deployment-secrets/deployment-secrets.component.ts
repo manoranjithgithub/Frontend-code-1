@@ -1,35 +1,146 @@
-import { Component } from '@angular/core';
-import { CardBodyComponent,CardComponent,CardGroupComponent} from '@coreui/angular';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, ViewChild } from '@angular/core';
+import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { ToastrService } from 'ngx-toastr';
+import { SharedService } from '../../../shared/services/shared.service';
+import { DeploymentsService } from '../deployment.service';
+import { ModalComponent } from '../../../shared/components/model/model.component';
+import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-editor.component';
+import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
 
 @Component({
   selector: 'app-deployment-secrets',
   standalone: true,
-  imports: [CardBodyComponent,CardComponent,CardGroupComponent, ReactiveFormsModule],
+  imports: [CardBodyComponent, CardComponent, CardGroupComponent, ReactiveFormsModule, CommonModule,
+    CalloutComponent, ModalComponent, RawEditorComponent, MaskPasswordPipe
+  ],
   templateUrl: './deployment-secrets.component.html',
   styleUrl: './deployment-secrets.component.scss'
 })
 
 export class DeploymentSecretsComponent {
 
-  secretForm: FormGroup;
-  secretsList: { name: string; value: string }[] = [];
+  secretForm!: FormGroup;
+  showSecretForm: boolean = false;
+  storedEnvironment: any;
+  deploymentdetails: any;
 
-  constructor(private fb: FormBuilder) {
+  secretList = [
+    { EnvVariable: 'env', Value: '12344' },
+    { EnvVariable: 'token', Value: 'abcd1234' }
+  ];
+
+  @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
+
+  public modalConfig: any = {
+    modalTitle: 'Raw Editor',
+    width: '780px',
+    height: 'auto',
+    hideDismissButton: () => false,
+    hideCloseButton: () => true
+  };
+
+  showPasswordSet = new Set<number>();
+
+  constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
+    private sharedService: SharedService, private toaster: ToastrService
+  ) {
+    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+    // if(this.storedEnvironment){
+    //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
+    //     console.log(res)
+    //   })
+    // }
+  }
+
+  ngOnInit() {
     this.secretForm = this.fb.group({
-      variableName: ['', Validators.required],
-      variableValue: ['', Validators.required]
+      rules: this.fb.array([]),
+    });
+    this.sharedService.deploymentData$.subscribe(data => {
+      console.log('Data from super parent:', data);
+      this.deploymentdetails = data;
+    });
+
+  }
+
+  get rulesFormArray(): FormArray {
+    return this.secretForm.get('rules') as FormArray;
+  }
+
+  createRule(): FormGroup {
+    return this.fb.group({
+      name: ['', Validators.required],
+      value: ['', Validators.required],
     });
   }
 
-  addSecret() {
-    if (this.secretForm.valid) {
-      this.secretsList.push({
-        name: this.secretForm.value.variableName,
-        value: this.secretForm.value.variableValue
-      });
-      this.secretForm.reset(); 
-    }
-    console.log(this.secretsList);
+  addRule(): void {
+    this.rulesFormArray.push(this.createRule());
   }
+
+  removeRule(index: number): void {
+    this.rulesFormArray.removeAt(index);
+  }
+
+  addNewSecretForm(): void {
+    this.showSecretForm = !this.showSecretForm;
+    if (this.showSecretForm) {
+      this.rulesFormArray.clear();
+      this.addRule();
+    }
+  }
+
+  addSecret() {
+    this.showSecretForm = false;
+    if (this.secretForm.valid) {
+      this.secretForm.value.rules.forEach((rule: any) => {
+        const newVar = {
+          EnvVariable: rule.name,
+          Value: rule.value
+        };
+        this.secretList = [...this.secretList, { ...newVar }];
+      });
+      this.addEnvVariables(this.secretList);
+    }
+  }
+  openRawEditor() {
+    this.rawEditorModel.open();
+  }
+  closeModal(data: any) {
+    this.rawEditorModel.dismiss();
+  }
+
+  onVariablesUpdated(updated: { EnvVariable: string; Value: string }[]) {
+    this.secretList = updated;
+    this.addEnvVariables(this.secretList);
+  }
+  addEnvVariables(data: any) {
+    const req = {
+      name: this.deploymentdetails?.name,
+      data: data.reduce((acc: any, item: any) => {
+        acc[item.EnvVariable] = item.Value;
+        return acc;
+      }, {} as { [key: string]: string })
+    }
+    this.deploymentsService.createSecretsdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
+      console.log(res);
+      if (res?.status == 'Success') {
+        this.toaster.success(res.message)
+      }
+    })
+  }
+  togglePassword(index: number): void {
+    if (this.showPasswordSet.has(index)) {
+      this.showPasswordSet.delete(index);
+    } else {
+      this.showPasswordSet.add(index);
+    }
+  }
+
+  isPasswordVisible(index: number): boolean {
+    return this.showPasswordSet.has(index);
+  }
+
 }

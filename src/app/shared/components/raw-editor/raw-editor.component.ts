@@ -22,7 +22,7 @@ export class RawEditorComponent implements OnChanges {
   @Output() closeModal = new EventEmitter<boolean>();
   @Output() variablesUpdated = new EventEmitter<{ EnvVariable: string; Value: string }[]>();
   highlightedText = '';
-
+  copied = false;
 
   constructor(private clipboard: Clipboard) { }
 
@@ -44,7 +44,10 @@ export class RawEditorComponent implements OnChanges {
   copyToClipboard() {
     const dataToCopy = this.activeTab === 'env' ? this.envData : this.jsonData;
     this.clipboard.copy(dataToCopy);
-    alert('Copied to clipboard!');
+    this.copied = true;
+    setTimeout(() => {
+      this.copied = false;
+    }, 2000);
   }
 
   updateVariables() {
@@ -154,9 +157,9 @@ export class RawEditorComponent implements OnChanges {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
-  
-   return escaped.replace(/(\w+)\s*=\s*"([^"]*)"/g, (_match, key, val) => {
-    return `<span class="key">${key}</span>=<span class="value">"${val}"</span>`;
-  });
+
+    return escaped.replace(/(\w+)\s*=\s*"([^"]*)"/g, (_match, key, val) => {
+      return `<span class="key">${key}</span>=<span class="value">"${val}"</span>`;
+    });
   }
 }

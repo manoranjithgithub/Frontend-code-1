@@ -1,18 +1,3 @@
-<!-- <c-accordion class="accordion-gap">
-    <c-accordion-item #item2="cAccordionItem" [visible]="true">
-        <ng-template cTemplateId="accordionHeaderTemplate">
-            <button (click)="item2.toggleItem()" [collapsed]="!item2.visible" cAccordionButton>
-                <i class="bi bi-file-earmark-text mx-1"></i> Variables
-            </button>
-        </ng-template>
-        <ng-template cTemplateId="accordionBodyTemplate">
-            <div class="accordion-body">
-               
-            </div>
-        </ng-template>
-    </c-accordion-item>
-</c-accordion> -->
-
 <form cForm [formGroup]="newVariableForm">
     <div class="card-child">
         <div class="mb-2">
@@ -35,13 +20,12 @@
                         </div>
                         <div class="flex-fill">
                             <label class="custom-label">Value</label>
-                            <input type="text" formControlName="value"
-                                class="form-control custom-values" placeholder="VALUE or REF">
+                            <input type="text" formControlName="value" class="form-control custom-values"
+                                placeholder="VALUE or REF">
                         </div>
-                        <div
-                            class="icon-group d-flex flex-column justify-content-center align-items-center">
+                        <div class="icon-group d-flex flex-column justify-content-center align-items-center">
                             <button class="btn" *ngIf="isLast" (click)="addRule()"><i class="bi bi-plus"></i></button>
-                            <button  class="btn" *ngIf="rulesFormArray.length > 1" (click)="removeRule(i)"><i
+                            <button class="btn" *ngIf="rulesFormArray.length > 1" (click)="removeRule(i)"><i
                                     class="bi bi-dash"></i></button>
                         </div>
 
@@ -57,11 +41,13 @@
             <div *ngIf="envList.length > 0">
                 <div *ngFor="let variable of envList" class="variable-container">
                     <div class="variable-name">{{ variable.EnvVariable }}</div>
-                    <div class="variable-value">
-                        <input type="password" [value]="variable.Value" class="password-field"
-                            readonly />
+                    <div class="variable-value font-sm">
+                        <!-- <input type="password" [value]="variable.Value" class="password-field" readonly /> -->
+                        {{variable.Value}}
                     </div>
-                    <div class="variable-option">⋮</div>
+                    <div class="variable-option text-muted">
+                        <i class="bi bi-three-dots-vertical"></i>
+                    </div>
                 </div>
             </div>
             <hr class="light-line">
@@ -77,5 +63,5 @@
 
 <app-modal #rawEditorModel [modalConfig]="modalConfig">
     <app-raw-editor (closeModal)="closeModal($event)" [data]="envList"
-    (variablesUpdated)="onVariablesUpdated($event)"></app-raw-editor>
+        (variablesUpdated)="onVariablesUpdated($event)"></app-raw-editor>
 </app-modal>

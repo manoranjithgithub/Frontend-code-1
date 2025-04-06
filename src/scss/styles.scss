@@ -641,3 +641,19 @@ fieldset:disabled .btn {
   color: #FF6600;
   border-color: #FF6600;
 }
+
+.button-format-outline {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16;
+  background-color: white;
+  color: #232323;
+  border: 2px solid #232323;
+
+}
+
+.button-format-solid {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16;
+  background-color: #232323;
+  color: white
+}

@@ -1,51 +1,72 @@
 <div>
-    <ul class="list-unstyled d-flex gap-2 pt-0 m-0 align-items-center">
-        <li><a class="text-decoration-none text-body">{{ selectedProject }}</a></li>
-        <li>
-          <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
-        </li>
-        <li><a class="text-decoration-none text-body">{{ selectedEnvironment }}</a></li>
-        <li class="opacity-75"> - </li>
-        <li class="change-env"><a class=" text-decoration-none text-body" (click)="showEnvironment()"> change </a></li>
+  <nav>
+    <ul class="list-unstyled d-flex m-0 align-items-center gap-2">
+      <li *ngFor="let item of [selectedProject, selectedRegion, selectedEnvironment]; let last = last">
+        <a class="text-decoration-none text-body fw-medium">{{ item }}</a>
+        <span *ngIf="!last" class="text-warning mx-1">›</span>
+      </li>
+
+      <li>
+        <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+      </li>
+
+      <li class="change-env">
+        <a class="text-decoration-none text-warning fw-medium d-flex align-items-center gap-1"
+          (click)="showEnvironment()">
+          <i class="bi bi-arrow-left-right"></i> <span class="px-2">Switch</span>
+        </a>
+      </li>
     </ul>
+  </nav>
+
 </div>
 
-<app-modal  #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
-    <div class="container">
-      <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your preference</h6>
-      
-      <div class="d-flex p-3 rounded-3" style="max-height: 500px; overflow: hidden">
-      <div class="pe-3 border-end flex-shrink-0" style="width: 250px; height: 400px; overflow-y: auto;">
+<app-modal #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
+  <div class="container">
+    <!-- <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your
+      preference</h6> -->
+    <form class="border-bottom py-4 my-4" [formGroup]="form">
+      <div class="d-flex justify-content-between gap-3">
+        <div class=" w-100">
+          <label class="form-label">Projects</label>
+          <select class="form-select" formControlName="project">
+            <option *ngFor="let list of listOfProjects" [ngValue]="list">
+              {{ list.name }}
+            </option>
+          </select>
+        </div>
 
-        <h5 class="section-title mt-2 mb-4">Projects</h5>
-        <select class="form-select" [(ngModel)]="selectedProject" (change)="getSelectedProject(selectedProject)">
-          <option *ngFor="let list of listOfProjects" [ngValue]="list">
-            {{ list.name }}
-          </option>
-        </select>
-
-        <div mt-3>
-          <h5 class="section-title mt-2 mb-4">Region</h5>
-          <select class="form-select" [(ngModel)]="selectedRegion" (change)="getSelectedRegion(selectedRegion)">
+        <div class=" w-100">
+          <label class="form-label">Region</label>
+          <select class="form-select" formControlName="region">
             <option *ngFor="let region of listOfRegions" [ngValue]="region">
               {{ region.name }}
             </option>
           </select>
         </div>
       </div>
-
-      <div class="environments-section">
-        <h4 class="section-title mt-2 mb-4">Environments</h4>
-        <div class="environments-grid">
-          <div 
-            *ngFor="let environment of listOfEnviroinments" 
-            (click)="getSelectedEnv(environment)" 
-            [class.active]="isSelectedEnv(environment)"
-            class="environment-card rounded-4 p-2">
-              <p class="env-name fs-4">{{ environment.name }}</p>
+    </form>
+    <div class="env-section">
+      <label class="form-label">Environments</label>
+      <div class="environments-grid">
+        <div *ngFor="let environment of listOfEnviroinments" (click)="getSelectedEnv(environment)"
+          [class.active]="isSelectedEnv(environment)" class="environment-card rounded-4 p-2">
+          <div class="env-icon">
+            <img [src]="isSelectedEnv(environment)
+                  ? 'assets/images/icons/env-logo-active.png'
+                  : 'assets/images/icons/env-logo.png'" alt="env-icon" />
+          </div>
+          <div class="env-content">
+            <div class="env-name">{{ environment.name }}</div>
+            <div class="env-date text-muted">{{ environment.created_at | date: 'dd MMM yyyy' }}</div>
           </div>
         </div>
       </div>
     </div>
+    <div class="d-flex justify-content-end gap-2 m-4">
+      <button class="btn button-format-outline mx-2" (click)="closeModal()">Cancel</button>
+      <button class="btn button-format-solid" (click)="updateEnvSelection()">Proceed</button>
     </div>
-  </app-modal>
+
+  </div>
+</app-modal>
