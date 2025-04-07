@@ -26,7 +26,6 @@ export class DeploymentSecretsComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  envList = [];
   secretList = [
     { EnvVariable: 'env', Value: '12344' },
     { EnvVariable: 'token', Value: 'abcd1234' }
