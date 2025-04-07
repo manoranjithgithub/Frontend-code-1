@@ -41,7 +41,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     width: 'auto',
     height: '1500px',
     hideDismissButton: () => true,
-    hideCloseButton: () => true
+    hideCloseButton: () => false
   };
 
 
@@ -375,9 +375,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       formData.append('file', this.selectedFile, this.selectedFile.name);
       }
       formData.append('type', 'ZIP');
-      formData.append('environmentId', envId);
     
-      this.deploymentsService.uploadZipDeployment(formData).subscribe((res: any) => {
+      this.deploymentsService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
         if (res.status === 'Success') {
         this.fileError = '';
         this.zipDeploymentModel.dismiss();
