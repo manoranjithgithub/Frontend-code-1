@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -19,7 +19,7 @@ import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
   styleUrl: './deployment-secrets.component.scss'
 })
 
-export class DeploymentSecretsComponent {
+export class DeploymentSecretsComponent implements OnInit {
 
   secretForm!: FormGroup;
   showSecretForm: boolean = false;
