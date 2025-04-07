@@ -1,0 +1,132 @@
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray } from '@angular/forms';
+import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent } from '@coreui/angular';
+import { DeploymentsService } from '../deployment.service';
+import { CommonModule } from '@angular/common';
+import { ModalComponent } from '../../../shared/components/model/model.component';
+import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-editor.component';
+import { ToastrService } from 'ngx-toastr';
+import { SharedService } from '../../../shared/services/shared.service';
+
+@Component({
+  selector: 'app-environment-variables',
+  standalone: true,
+  imports: [AccordionButtonDirective, AccordionComponent, AccordionItemComponent,
+    TemplateIdDirective, CommonModule, ReactiveFormsModule, FormsModule, CalloutComponent, RawEditorComponent,
+    ModalComponent],
+  templateUrl: './environment-variables.component.html',
+  styleUrl: './environment-variables.component.scss'
+})
+export class EnvironmentVariablesComponent implements OnInit {
+  newVariableForm!: FormGroup;
+  showNewVariableForm: boolean = false;
+  storedEnvironment: any;
+  deploymentdetails: any;
+
+  envList = [
+    { EnvVariable: 'env', Value: '12344' },
+    { EnvVariable: 'token', Value: 'abcd1234' }
+  ];
+
+  @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
+
+  public modalConfig: any = {
+    modalTitle: 'Raw Editor',
+    width: '780px',
+    height: 'auto',
+    hideDismissButton: () => false,
+    hideCloseButton: () => true
+  };
+
+
+  constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
+    private sharedService: SharedService, private toaster: ToastrService
+  ) {
+    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+    // if(this.storedEnvironment){
+    //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
+    //     console.log(res)
+    //   })
+    // }
+  }
+
+  ngOnInit() {
+    this.newVariableForm = this.fb.group({
+      rules: this.fb.array([]),
+    });
+    this.sharedService.deploymentData$.subscribe(data => {
+      console.log('Data from super parent:', data);
+      this.deploymentdetails = data;
+    });
+
+  }
+
+  get rulesFormArray(): FormArray {
+    return this.newVariableForm.get('rules') as FormArray;
+  }
+
+  createRule(): FormGroup {
+    return this.fb.group({
+      name: ['', Validators.required],
+      value: ['', Validators.required],
+    });
+  }
+
+  addRule(): void {
+    this.rulesFormArray.push(this.createRule());
+  }
+
+  removeRule(index: number): void {
+    this.rulesFormArray.removeAt(index);
+  }
+
+  addNewVariableForm(): void {
+    this.showNewVariableForm = !this.showNewVariableForm;
+    if (this.showNewVariableForm) {
+      this.rulesFormArray.clear();
+      this.addRule();
+    }
+  }
+
+  addVariable() {
+    this.showNewVariableForm = false;
+    if (this.newVariableForm.valid) {
+      this.newVariableForm.value.rules.forEach((rule: any) => {
+        const newVar = {
+          EnvVariable: rule.name,
+          Value: rule.value
+        };
+        this.envList = [...this.envList, { ...newVar }];
+      });
+      this.addEnvVariables(this.envList);
+    }
+  }
+  openRawEditor() {
+    this.rawEditorModel.open();
+  }
+  closeModal(data: any) {
+    this.rawEditorModel.dismiss();
+  }
+
+  onVariablesUpdated(updated: { EnvVariable: string; Value: string }[]) {
+    console.log('Received from child:', updated);
+    this.envList = updated;
+    this.addEnvVariables(this.envList);
+  }
+  addEnvVariables(data: any) {
+    const req = {
+      name: this.deploymentdetails?.name,
+      data: data.reduce((acc: any, item: any) => {
+        acc[item.EnvVariable] = item.Value;
+        return acc;
+      }, {} as { [key: string]: string })
+    }
+    this.deploymentsService.createConfigdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
+      console.log(res);
+      if (res?.status == 'Success') {
+        this.toaster.success(res.message)
+      }
+    })
+  }
+
+}

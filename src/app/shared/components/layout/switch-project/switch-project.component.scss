@@ -1,0 +1,48 @@
+.section-info {
+  font-size: 14px;
+}
+
+.environments-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.environment-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background-color: #f5f5f5;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 16px 20px;
+  width: 250px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.environment-card:hover {
+  border-color: #ddd;
+}
+
+.environment-card.active {
+  background-color: #fff;
+  border: 2px solid #ff6600;
+}
+
+.environment-card .env-name {
+  margin: 0;
+  // font-weight: 500;
+  color: #333;
+}
+
+.form-label {
+  margin-bottom: 8px;
+  color: #ADADAD;
+}
+
+select.form-select {
+  border-radius: 12px;
+  padding: 10px;
+}

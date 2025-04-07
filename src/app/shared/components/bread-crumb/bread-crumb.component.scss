@@ -1,0 +1,25 @@
+@import "../../../../scss/variables";
+
+.breadcrumb {
+  background: transparent;
+  padding: 8px 0;
+  margin: 10px auto 15px;
+
+  .breadcrumb-item {
+    a {
+      color: $link-color;
+      font-size: 14px;
+    }
+
+    span {
+      font-size: 14px;
+      color: #8C8C8C;
+    }
+  }
+
+  .breadcrumb-item+.breadcrumb-item::before {
+    content: ">";
+    color: #8C8C8C;
+    padding: 0 8px;
+  }
+}

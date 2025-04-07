@@ -19,27 +19,22 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DeploymentOptions } from '../../core/models/list-item.model';
-import { DeploymentsStepsComponent } from './deployments-steps/deployments-steps.component';
 import { DeploymentsService } from './deployment.service';
-import { CardBodyComponent,CardComponent,CardGroupComponent,NavComponent, NavItemComponent, NavLinkDirective, TabContentRefDirective, TabContentComponent, RoundedDirective, TabPaneComponent,
-  FormControlDirective,  FormCheckInputDirective,
+import {
+  FormControlDirective, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent
- } from '@coreui/angular';
-import {DeploymentReleasesComponent} from '../deployments/deployment-releases/deployment-releases.component';
-import {DeploymentSettingsComponent} from '../deployments/deployment-settings/deployment-settings.component';
-import {DeploymentSecretsComponent} from '../deployments/deployment-secrets/deployment-secrets.component';
-import {DeploymentConfigMapsComponent} from '../deployments/deployment-config-maps/deployment-config-maps.component';
+} from '@coreui/angular';
+import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
+import { SidebarService } from '../../shared/services/sidebar.service';
 @Component({
   selector: 'app-deployments',
   standalone: true,
   imports: [
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, ModalComponent,
+    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
-    MatInputModule,DeploymentsStepsComponent,CardGroupComponent, CardComponent, CardBodyComponent, NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,ModalComponent,
-    FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentReleasesComponent, DeploymentSettingsComponent,
-    DeploymentSecretsComponent,DeploymentConfigMapsComponent
+    MatInputModule, FormControlDirective, ModalComponent,
+    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentDetailsComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -50,6 +45,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
   @ViewChild('newDeployModel') private newDeployModel!: ModalComponent;
   @ViewChild('showDeployModel') private showDeployModel!: ModalComponent;
+  @ViewChild('deployementDetailsModel') private deployementDetailsModel!: ModalComponent;
 
   deployments: any[] = [];
   authUrl: string = '';
@@ -74,11 +70,20 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   public showDeployConfig: any = {
     modalTitle: 'Deployment details',
-    width: '800px',
+    width: 'auto',
     height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => true
   };
+
+  public modalConfig: any = {
+    modalTitle: 'Deployment details',
+    width: 'auto',
+    height: 'auto',
+    hideDismissButton: () => true,
+    hideCloseButton: () => false
+  };
+
 
   environmentForm!: FormGroup;
   submitted = false;
@@ -95,7 +100,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   selectedDeployType!: DeploymentOptions;
 
   searchControl = new FormControl('');
-  
+
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'gitHub' },
     { icon: 'bi-gitlab', name: 'Deploy from GitLab repo', color: 'orange', value: 'gitLab' },
@@ -115,12 +120,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private sharedService: SharedService,
     private router: Router,
     private active: ActivatedRoute,
-    private toaster: ToastrService
+    private toaster: ToastrService,
+    private sidebarService: SidebarService,
   ) {
     const storedEnvironment = this.sharedService.getCookie('environment');
     const storedProject = this.sharedService.getCookie('project');
     if (storedEnvironment && storedEnvironment !== "undefined") {
-      this.getEnvironment(JSON.parse(storedEnvironment));
+      this.getDeployment(JSON.parse(storedEnvironment));
     }
 
     this.deployForm = this.fb.group({
@@ -135,10 +141,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.initializeForms();
-    //For testing purpose, to be removed
-    this.getEnvironment('env-pkas3u');
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-      this.getEnvironment(value);
+      this.getDeployment(value);
     });
     this.buttonText = "Integrate with GitHub";
     this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
@@ -152,11 +156,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       startWith(''),
       map(value => this._filter(value || ''))
     );
-    
+
     this.active.queryParams.subscribe(params => {
-     if(params['fromProject'] === "true"){
-      this.renderProjects = false;
-     }
+      if (params['fromProject'] === "true") {
+        this.renderProjects = false;
+      }
     });
   }
   private _filter(value: string): any[] {
@@ -168,12 +172,19 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     });
   }
 
-  getEnvironment(env: any): void {
+  getDeployment(env: any): void {
+    // this.tableData = [
+    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null },
+    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
+    // ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
           this.tableData = res.data;
         }
+      },
+      err => {
+        this.tableData = [];
       });
     }
   }
@@ -187,10 +198,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   columnDefs: ColDef[] = [
     {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,width:100,
-      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
-      onCellClicked: (event: CellClickedEvent) =>
-        this.gotoAction(event.data)
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
+      // cellStyle: { cursor: 'pointer', textDecoration: 'underline', },
+      // onCellClicked: (event: CellClickedEvent) =>
+      //   this.gotoAction(event.data)
     },
     {
       headerName: 'Status',
@@ -200,9 +211,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       filter: false,
       flex: 1,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
-      width:50
+      width: 50
     },
-    { headerName: 'Id',  field: 'id', sortable: true, filter: false, flex: 1, width:200 },
+    { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
     //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {
       headerName: 'Date',
@@ -210,7 +221,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1,
-      width:100,
+      width: 100,
       //sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
@@ -220,7 +231,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       field: 'status',
       sortable: true,
       filter: false,
-      flex: 1,width:50,
+      flex: 1, width: 50,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     {
@@ -244,18 +255,19 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     //     : { text: 'Down', class: 'badge-danger' };
 
     //return `<span class="badge ${status.class}">${status.text}</span>`;
-    const  status  = params.value;
-    if(status === "active")
-      return `<span class='badge-success'>Active</span>`;
-    else if(status === "failed")
-      return `<span class='badge-danger'>${status}</span>`;
+    const status = params.value;
+    if (status === "active")
+      return `<span>Active</span>`;
+    else if (status === "failed")
+      return `<span'>${status}</span>`;
     else
-    return `<span class='badge-warning'>${status}</span>`;
+      return `<span>${status}</span>`;
   }
 
   gotoAction(params: any) {
     //this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
-    this.showDeploy();
+    this.sidebarService.hideSidebar();
+    this.openDetailsModal(params);
   }
 
   integrateWithGit() {
@@ -320,14 +332,20 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   closeNewDeployModel() {
     this.newDeployModel.close();
   }
-  goToNewDeployModel(){
+  goToNewDeployModel() {
     this.router.navigate(['/create-deployment'])
   }
-  showDeploy(){
+  showDeploy() {
     this.showDeployModel.open();
   }
 
-  goToProjects(){
+  openDetailsModal(data: any) {
+    console.log(data);
+    this.sharedService.setData(data);
+    this.modalConfig.modalTitle = data.name;
+    this.deployementDetailsModel.open('right');
+  }
+  goToProjects() {
     this.router.navigate(['/deployment/project']);
     this.renderProjects = true;
   }

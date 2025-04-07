@@ -68,7 +68,7 @@ export class DeploymentsService {
   }
 
   getDeployments(env: string) {
-    return this.http.get(`${this.deploymentManagement}/env-pkas3u/deployments`)
+    return this.http.get(`${this.deploymentManagement}/${env}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -101,12 +101,38 @@ export class DeploymentsService {
       );
   }
 
+  uploadZipDeployment(envId:string, req: any) {
+    return this.http.post(`${this.deploymentManagement}/${envId}/deployments/uploadzip`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getConfigList(env: string) {
+    return this.http.get(`${this.deploymentManagement}/${env}/configs`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createConfigdata(env: string, req:any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/configs`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createSecretsdata(env: string, req:any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/secrets`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 
     if (error.error) {
       if (error.error.error?.details) {
-        errorMessage = error.error.error.details; 
+        errorMessage = error.error.error.details;
       } else if (error.error.message) {
         errorMessage = error.error.message;
       }
@@ -117,4 +143,6 @@ export class DeploymentsService {
 
     return throwError(() => new Error(errorMessage));
   }
+
+
 }

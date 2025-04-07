@@ -1,12 +1,20 @@
-<c-sidebar #sidebar1="cSidebar" class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
-  <c-sidebar-header>
-    <c-sidebar-brand [routerLink]="[]">
-      <img src="assets/images/pass-logo.png" class="sidebar-brand-narrow" height="40" style="border-radius: 50%;" />
-      <img src="assets/images/pass-logo.png" class="sidebar-brand-full" height="40" style="border-radius: 50%;" />
-      <span class="logo-title sidebar-brand-full">NIMBUZ</span>
-    </c-sidebar-brand>
-  </c-sidebar-header>
-
+<header class="fixed-header-section">
+  <div class="d-flex justify-content-between w-100 bg-gray-800 px-4">
+    <c-sidebar-header>
+      <c-sidebar-brand [routerLink]="[]">
+        <img src="assets/images/pass-logo.png" class="sidebar-brand-narrow" height="40" style="border-radius: 50%;" />
+        <img src="assets/images/pass-logo.png" class="sidebar-brand-full" height="40" style="border-radius: 50%;" />
+        <span class="logo-title sidebar-brand-full">NIMBUZ</span>
+      </c-sidebar-brand>
+    </c-sidebar-header>
+    <app-default-header [cShadowOnScroll]="'sm'" class="d-print-none header header-sticky p-0" position="sticky"
+      sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" />
+  </div>
+  <div class="border project-switch-section">
+    <app-switch-project></app-switch-project>
+  </div>
+</header>
+<c-sidebar #sidebar1="cSidebar"  class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
   <ng-scrollbar #scrollbar="ngScrollbar" (updated)="onScrollbarUpdate(scrollbar.state)" class="overflow"
     pointerEventsMethod="scrollbar" visibility="hover">
     <c-sidebar-nav #overflow [navItems]="navItems" dropdownMode="close" compact />
@@ -16,34 +24,38 @@
     <button cSidebarToggler></button>
   </c-sidebar-footer>
   }
-  <div class="fixed-profile p-3 mx-4 mb-2 bg-primary-subtle rounded mt-3">
-    <div class="hstack gap-3">
-      <div class="john-img">
-        <img src="assets/images/avatars/avatar.jpg" class="rounded-circle" width="40" height="40" alt="modernize-img">
-      </div>
+  <div class="fixed-profile mx-4 mb-2 rounded mt-3 mb-4">
+    <div class="hstack gap-4">
+      <div class="text-dark mode-type">{{ colorMode() === 'light' ? 'Light Mode' : 'Dark Mode' }}</div>
       <div class="john-title">
-        <h6 class="mb-0 fs-4 fw-semibold">{{userInfo?.userName}}</h6>
-        <span class="fs-2 text-gray">Role</span>
+        <div class="theme-toggle">
+          <label class="switch">
+            <input type="checkbox" [checked]="colorMode() === 'light'" (change)="setTheme($event)">
+            <span class="slider">
+              <i class="bi bi-moon icon-moon"></i>
+              <i class="bi bi-sun icon-sun"></i>
+            </span>
+          </label>
+        </div>
       </div>
-      <button class="border-0 bg-transparent text-primary ms-auto" tabindex="0" type="button" aria-label="logout"
-        data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="logout" (click)="logout()">
-        <i class="bi bi-power fs-6"></i>
-      </button>
     </div>
   </div>
 </c-sidebar>
 
 <div class="wrapper d-flex flex-column min-vh-100">
 
-  <app-default-header [cShadowOnScroll]="'sm'" class="d-print-none header header-sticky p-0" position="sticky"
-    sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" />
 
-  <ul *ngIf="navItems?.length" class="navs mb-4 ">
+  <!-- <ul *ngIf="navItems?.length" class="navs mb-4 ">
     <li *ngFor="let list of navItems">{{ list?.name }}</li>
-  </ul>
+  </ul> -->
 
-  <div class="body flex-grow-1">
-    <c-container breakpoint="lg" class="h-auto px-4">
+  <div class="body flex-grow-1 main-container">
+    <app-breadcrumb></app-breadcrumb>
+    <div class="my-4">
+      <h2 class="page-title">{{ pageTitle }}</h2>
+      <p class="subtitle mb-0">{{subText}}</p>
+    </div>
+    <c-container breakpoint="lg" class="h-auto px-0">
       <router-outlet />
     </c-container>
   </div>

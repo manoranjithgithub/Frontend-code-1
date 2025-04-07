@@ -1,0 +1,50 @@
+<div class="container">
+    <c-nav variant="underline-border">
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="p-4">
+          Releases
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="p-4">
+          Environment Variables
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="p-4">
+          Secrets
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="p-4">
+          Code as config
+        </a>
+      </c-nav-item>
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="4" cNavLink class="p-4">
+          Settings
+        </a>
+      </c-nav-item>
+    </c-nav>
+    <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <app-deployment-releases></app-deployment-releases>
+      </c-tab-pane>
+
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <app-environment-variables></app-environment-variables>
+      </c-tab-pane>
+
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <app-deployment-secrets></app-deployment-secrets>
+      </c-tab-pane>
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <app-deployment-config-maps></app-deployment-config-maps>
+      </c-tab-pane>
+
+      <c-tab-pane class="p-3 preview" role="tabpanel">
+        <app-deployment-settings></app-deployment-settings>
+      </c-tab-pane>
+    </c-tab-content>
+    <!-- <app-loader></app-loader> -->
+  </div>
