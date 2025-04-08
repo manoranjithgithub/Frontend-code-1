@@ -15,8 +15,7 @@ import { SharedService } from '../../shared/services/shared.service';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../../shared/components/loader/loader.component';
-import { CasdoorService } from '../../core/services/casdoor.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { DashboardsService } from './dashboard.service';
 
 Chart.register(...registerables);
@@ -88,7 +87,7 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   constructor(private http: DashboardsService, private sharedService: SharedService,
-    private casdoorService: CasdoorService, private route: ActivatedRoute, private router:Router
+     private router: Router
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue && storedValue !== "undefined") {
@@ -104,11 +103,12 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       this.fetchCounts(value.id);
       this.fetchData(this.activeFilter)
     });
+    
   }
 
   ngAfterViewInit() {
     this.initializeChart();
-    
+
   }
 
   ngOnDestroy(): void {
@@ -260,18 +260,18 @@ export class DashboardComponent implements OnInit, OnDestroy, AfterViewInit {
       data: {
         labels: ['Used Memory Cost', 'Remaining'],
         datasets: [{
-          data: [this.cumulativeMemoryCost, 100 - this.cumulativeMemoryCost], 
-          backgroundColor: [gradient, '#E5E5E5'], 
+          data: [this.cumulativeMemoryCost, 100 - this.cumulativeMemoryCost],
+          backgroundColor: [gradient, '#E5E5E5'],
           borderWidth: 0
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '90%' as const, 
+        cutout: '90%' as const,
         plugins: {
           legend: { display: false },
-          tooltip: { enabled: false } 
+          tooltip: { enabled: false }
         }
       } as ChartOptions<'doughnut'>,
       plugins: [centerTextPlugin]

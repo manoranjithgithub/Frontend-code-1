@@ -33,7 +33,7 @@ export class SwitchProjectComponent implements OnInit {
 
   form!: FormGroup;
   projectId = '';
-  selectedProject = '';
+  selectedProject: string = '';
   selectedRegion = '';
   selectedEnvironment = '';
   listOfProjects: ListItem[] = [];
@@ -68,7 +68,17 @@ export class SwitchProjectComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.initAuth();
+    if (this.authService.isTokenReady()) {
+      this.getBasicInfo();
+    } else {
+      this.authService.tokenReady$.subscribe((ready) => {
+        if (ready) {
+          this.getBasicInfo();
+        }
+      });
+    }
+
+
     this.projectSubscription = this.sharedService.projectDDChange$.subscribe((projects: any[]) => {
       this.listOfProjects = projects || [];
       this.getSelectedProject(projects[0]);
@@ -83,28 +93,6 @@ export class SwitchProjectComponent implements OnInit {
     this.form.get('region')?.valueChanges.subscribe(val => this.getSelectedRegion(val));
   }
 
-  private initAuth(): void {
-    const token = localStorage.getItem('casdoor_token');
-
-    if (window.location.href.includes('code')) {
-      this.activatedRoute.queryParams.subscribe(params => {
-        if (!token) {
-          this.casdoorService.getCasdoorToken(params['code']).subscribe((res: any) => {
-            res.status === 'success' ? this.handleAuthSuccess(res.data) : this.authService.logout();
-          });
-        } else {
-          this.getBasicInfo();
-        }
-      });
-    } else {
-      token ? this.getBasicInfo() : window.location.href = this.casdoorService.getLoginUrl();
-    }
-  }
-
-  private handleAuthSuccess(token: string): void {
-    this.authService.setAccessToken(token);
-    this.getBasicInfo();
-  }
 
   private getBasicInfo(): void {
     const savedProject = this.sharedService.getCookie('project');

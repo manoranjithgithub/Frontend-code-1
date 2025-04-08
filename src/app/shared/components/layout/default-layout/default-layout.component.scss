@@ -10,7 +10,7 @@
 
 
 .logo-title {
-  color: #000;
+  color: #fff;
   padding-left: 15px;
   font-size: 20px;
   vertical-align: middle;
@@ -84,15 +84,16 @@
 .main-container {
   margin: auto 35px;
   position: relative;
-  top: 100;
+  top: 115;
 }
 
 .bg-gray-800 {
-  background: #F4F4F4;
+  background: #001225;
+  // background: #F4F4F4;
 }
 
 .sidebar-fixed {
-  top: 105;
+  top: 117;
 }
 
 .fixed-header-section {
@@ -102,6 +103,6 @@
 }
 
 .project-switch-section {
-  padding: 7px 20px;
+  padding: 5px 20px;
   background: #fff;
 }
