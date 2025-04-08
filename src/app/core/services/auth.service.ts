@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of } from 'rxjs';
 import * as jwt_decode from 'jwt-decode';
 import { CasdoorService } from './casdoor.service';
 
@@ -13,6 +13,10 @@ interface JwtPayload {
   providedIn: 'root'
 })
 export class AuthService {
+
+  private tokenReadySubject = new BehaviorSubject<boolean>(false);
+  tokenReady$ = this.tokenReadySubject.asObservable();
+
   constructor(private router: Router, private casdoorService: CasdoorService) { }
 
   isAuthenticated(): boolean {
@@ -33,11 +37,14 @@ export class AuthService {
   }
   setAccessToken(token: string) {
     localStorage.setItem('casdoor_token', token);
+    this.tokenReadySubject.next(true);
   }
   getAccessToken(): string | null {
     return localStorage.getItem('casdoor_token');
   }
-
+  isTokenReady(): boolean {
+    return !!localStorage.getItem('casdoor_token');
+  }
 
   private base64UrlDecode(base64Url: string): string {
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');

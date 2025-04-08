@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'poppins';
+  src: url('../../../../../assets/fonts/Poppins/Poppins-Medium.ttf');
+  font-weight: normal;
+  font-style: normal;
+}
+
 .section-info {
   font-size: 14px;
 }
@@ -17,7 +24,7 @@
   border: 2px solid transparent;
   border-radius: 16px;
   padding: 16px 20px;
-  width: 250px;
+  min-width: 230px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
@@ -46,12 +53,37 @@ select.form-select {
   border-radius: 12px;
   padding: 10px;
 }
-.change-env{
-  .text-theme{
-    span{
+
+.change-env {
+  .text-theme {
+    span {
       cursor: pointer;
-      &:hover{
+
+      &:hover {
         color: #ff5800;
+      }
+    }
+  }
+}
+
+.project-switch-nav {
+  ul {
+    li {
+      a {
+        color: #232343;
+        font-family: 'Poppins';
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 150%;
+        span {
+          cursor: pointer;
+          color: #F60;
+          padding-top: 5px;
+          &:hover {
+            color: #F60;
+          }
+        }
       }
     }
   }

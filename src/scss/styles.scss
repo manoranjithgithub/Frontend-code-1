@@ -622,13 +622,14 @@ input:checked+.slider .icon-sun {
 }
 
 .header {
-  background: $bg-gray !important;
+  // background: $bg-gray !important;
+  background: transparent;
   border-bottom: 0 !important;
 }
 
-.sidebar-header {
-  background: $bg-gray !important;
-}
+// .sidebar-header {
+//   background: $bg-gray !important;
+// }
 
 .btn:disabled,
 .btn.disabled,

@@ -1,26 +1,22 @@
-<div>
-  <nav>
-    <ul class="list-unstyled d-flex m-0 align-items-center gap-2">
-      <li *ngFor="let item of [selectedProject, selectedRegion, selectedEnvironment]; let last = last">
-        <a class="text-decoration-none text-body fw-medium">{{ item }}</a>
-        <span *ngIf="!last" class="text-theme mx-1"><i class="bi bi-arrow-left"></i></span>
-      </li>
+<nav class="project-switch-nav">
+  <ul class="list-unstyled d-flex m-0 align-items-center gap-2">
+    <li *ngFor="let item of [selectedProject, selectedRegion, selectedEnvironment]; let last = last">
+      <a class="text-decoration-none text-body fw-medium">{{ item }}</a>
+      <span *ngIf="!last" class="text-theme mx-1"> > </span>
+    </li>
 
-      <li>
-        <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
-      </li>
+    <li>
+      <div class="vr h-100 mx-2 text-body text-opacity-75"></div>
+    </li>
 
-      <li class="change-env">
-        <a class="text-decoration-none text-theme fw-medium d-flex align-items-center gap-1"
-          (click)="showEnvironment()">
-          <img src="assets/images/icons/project-swap-icon.svg" width="42px"/>  <span class="px-2">Switch</span>
-        </a>
-      </li>
-    </ul>
-  </nav>
+    <li class="change-env">
+      <a class="text-decoration-none text-theme fw-medium d-flex align-items-center gap-1" (click)="showEnvironment()">
+        <img src="assets/images/swap-arrow.svg" /> <span class="px-2">Switch</span>
 
-</div>
-
+      </a>
+    </li>
+  </ul>
+</nav>
 <app-modal #showEnvironmentModel [modalConfig]="showEnvironmentConfig">
   <div class="container">
     <!-- <h6 class="section-info text-secondary mb-3 fw-medium">Please choose you projecct and environment based on your
@@ -46,9 +42,9 @@
         </div>
       </div>
     </form>
-    <div class="env-section">
+    <div class="env-section ">
       <label class="form-label">Environments</label>
-      <div class="environments-grid">
+      <div class="d-flex gap-3 flex-wrap">
         <div *ngFor="let environment of listOfEnviroinments" (click)="getSelectedEnv(environment)"
           [class.active]="isSelectedEnv(environment)" class="environment-card rounded-4 p-2">
           <div class="env-icon">
