@@ -174,6 +174,7 @@ export class SwitchProjectComponent implements OnInit {
     if (!env) return;
     console.log(env)
     this.selectedEnvironmentObj = env;
+    this.selectedEnvironment = this.selectedEnvironmentObj?.name;
   }
 
   showEnvironment(): void {
