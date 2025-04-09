@@ -215,6 +215,39 @@ describe('ProjectsService', () => {
     reqMock.flush(mockResponse); 
   });
 
+  //UpdateEnvironment
+  it('should update an environment and return success response', () => {
+    const projectId = '8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c';
+    const environmentId = 'env-update';
+    const mockResponse = {
+      "status": "Success",
+      "message": "Environment updated successfully.",
+      "data": {
+          "id": "8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c",
+          "name": "env-update",
+          "cluster_id": "91c58a65-4f24-4b2d-a491-a2521f5c2056",
+          "user_id": "91c58a65-4f24-4b2d-a491-a2521f5c2056",
+          "project_id": "8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c"
+      }
+  }
+    const requestPayload =    {
+      "name" : "env-update"
+  }
+
+    service.updateEnvironment(projectId, environmentId, requestPayload).subscribe((response: any) => {
+      expect(response.status).toBe('Success');
+      expect(response.message).toBe('Environment updated successfully.');
+      expect(response.data.id).toBe('8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c');
+      expect(response.data.name).toBe('env-update');
+      expect(response.data.cluster_id).toBe('91c58a65-4f24-4b2d-a491-a2521f5c2056');
+      expect(response.data.user_id).toBe('91c58a65-4f24-4b2d-a491-a2521f5c2056');
+      expect(response.data.project_id).toBe('8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c');
+    });
+
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}/environments/${environmentId}`);
+    expect(reqMock.request.method).toBe('PUT'); 
+    reqMock.flush(mockResponse); 
+  });
 
   //DeleteEnvironment
   it('should delete a environment and return a success message', () => {

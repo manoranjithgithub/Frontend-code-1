@@ -60,17 +60,17 @@
                   </form>
               </div>
               <div *ngIf="activeTab === 'danger'">
-                <div class="section-border mt-4 text-danger small-text"><span ><i class="bi bi-exclamation-triangle-fill mx-2"></i></span>Deleting services from a project will permanently delete all data and deployments for that service in all environments.</div>
-                <div class="table-container">
+                <!-- <div class="section-border mt-4 text-danger small-text"><span ><i class="bi bi-exclamation-triangle-fill mx-2"></i></span>Deleting services from a project will permanently delete all data and deployments for that service in all environments.</div> -->
+                <div class="table-container mt-4">
                   <table border="1">
                     <thead>
                         <tr>
-                            <th >Services deployed</th>
+                            <th >Deployments</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr  *ngFor="let service of services">
-                          <td>{{ service.name }}</td>
+                        <tr  *ngFor="let deployment of deployments">
+                          <td>{{ deployment.name }}</td>
                         </tr>
                     </tbody>
                 </table>

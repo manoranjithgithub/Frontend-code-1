@@ -19,6 +19,7 @@ import { ModalComponent } from '../../shared/components/model/model.component';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { SettingsService } from './settings.service';
+import { DeploymentsService } from '../deployments/deployment.service';
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -26,7 +27,7 @@ import { SettingsService } from './settings.service';
     TabContentRefDirective, TabContentComponent, TabPaneComponent,FormControlDirective,ModalComponent,
     FormCheckInputDirective,FormCheckLabelDirective, FormDirective, FormCheckComponent,ReactiveFormsModule,RouterLink,
     ResourceQuotaComponent,ServiceQuotaComponent,ObservabilityLoggingComponent,LoaderComponent,CommonModule, ConfirmationModalComponent,FormsModule ],
-  providers :[ProjectsService, SettingsService],
+  providers :[ProjectsService, SettingsService, DeploymentsService],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss'
 })
@@ -39,14 +40,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
   environments:any ;
   private subscription:Subscription = new Subscription();
 
- services : any = [
-    { "id": 1, "name": "Web Hosting" },
-    { "id": 2, "name": "Domain Registration" }
-  ]
-
-
+  deployments : any = [];
   projectName: string = '';
   projectId:string = '';
+  envId:string = '';
 
   @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
   
@@ -60,12 +57,16 @@ export class SettingsComponent implements OnInit, OnDestroy {
   hasEnvVar: boolean = false;
 
   constructor(private fb:FormBuilder, private shared: SharedService, private modalService: NgbModal, private projectService:ProjectsService,
-    private toastr:ToastrService, private http: SettingsService, private router:Router
+    private toastr:ToastrService, private http: SettingsService, private router:Router, private deploymentService:DeploymentsService
   ){
     const storedValue = this.shared.getCookie('project');
     if (storedValue) {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
+    }
+    const env = this.shared.getCookie('environment');
+    if(env){
+      this.envId = JSON.parse(env).id;
     }
   }
 
@@ -80,6 +81,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
     });
     this.getProjectDetails();
     this.getEnvironments();
+    this.getDeploymentsByProject();
     
       this.subscription = this.shared.projectValueChange$.subscribe((value:any) => {
         this.projectId = value.id;
@@ -87,14 +89,13 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
         this.getProjectDetails();
         this.getEnvironments();
+        this.getDeploymentsByProject();
      });
-    
-    //this.getDeploymentsByProject();
   }
 
   getProjectDetails(){
     this.projectService.getProjectDetailsById(this.projectId).subscribe((res: any) => {
-     if(res.status === "success"){
+     if(res.status === "Success"){
       this.generalProjectForm.get('projectName')?.setValue(res.data.name);
       this.generalProjectForm.get('description')?.setValue(res.data.description);
      }
@@ -111,10 +112,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
     })
   }
 
-  //TODO
-  // getDeploymentsByProject(){
+  getDeploymentsByProject() : void{
+    this.deploymentService.getDeployments(this.envId).subscribe((res: any) => {
+      if (res.status === "Success") {
+        this.deployments = res.data;
+      }
+  });
+  }
 
-  // }
   onOptionSelected(event: Event, env: any): void {
     const moreOptions = event.target as HTMLSelectElement;
     const selectedValue = moreOptions.value;
@@ -137,6 +142,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   editEnvironment(env: any) : void{
+    this.envId = env.id;
     this.environmentForm.patchValue({
       envName: env.name
     });
@@ -144,9 +150,22 @@ export class SettingsComponent implements OnInit, OnDestroy {
   }
 
   updateEnvironment() : void{
-    //Call update env api, Validate for duplicate name
-    this.editEnvironmentsModel.close();
-    this.toastr.success("Updated successfully");
+    const req = {
+      name: this.environmentForm.get('envName')?.value,
+    }
+    this.projectService.updateEnvironment(this.projectId,this.envId, req).subscribe((res: any) => {
+      if(res.status === 'Success'){
+        this.toastr.success("Updated successfully");
+        this.projectService.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
+          this.shared.emitEnvDDChange(envRes.data);
+          this.environments = envRes.data;
+        });
+      }
+    },
+    err => {
+      console.error("Updated failed");
+    });
+   this.editEnvironmentsModel.close();
   }
 
   closeModal() : void{
@@ -162,7 +181,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
       (result) => {
         if (result) {
           this.projectService.deleteEnvironment(this.projectId,env.id).subscribe((res: any) => {
-            if(res.status === 'success'){
+            if(res.status === 'Success'){
               this.toastr.success(res.message);
               this.projectService.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
                 this.shared.emitEnvDDChange(envRes.data);
@@ -180,12 +199,10 @@ export class SettingsComponent implements OnInit, OnDestroy {
   updateProject():void{
     if(this.generalProjectForm.value.projectName == "")
       this.generalProjectForm.value.projectName = 'default';
-    //Validate duplicate project name
-    console.log(this.generalProjectForm.value);
     const req = {  
       name:this.generalProjectForm.value.projectName,    
       description:this.generalProjectForm.value.description
-  }
+    }
     this.projectService.updateProject(this.projectId,req).subscribe((res: any) => {
         if(res.status == 'success')
         {
