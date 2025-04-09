@@ -29,6 +29,7 @@ import { filter } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
 import { SidebarService } from '../../../services/sidebar.service';
 import { SwitchProjectComponent } from "../switch-project/switch-project.component";
+import { CasdoorService } from 'src/app/core/services/casdoor.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -59,7 +60,7 @@ import { SwitchProjectComponent } from "../switch-project/switch-project.compone
     CommonModule,
     BreadCrumbComponent,
     SwitchProjectComponent
-],
+  ],
   providers: [DeploymentsService]
 })
 export class DefaultLayoutComponent implements OnInit {
@@ -76,14 +77,15 @@ export class DefaultLayoutComponent implements OnInit {
 
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
     private router: Router, private titleService: Title, private ac: ActivatedRoute,
-     private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2
+    private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2,
+    private casdoorService: CasdoorService
   ) {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
       this.updateTitle();
     });
-    
+
   }
 
   @HostListener('window:scroll', [])
@@ -97,14 +99,32 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.deployemntService.getAccountInfo().subscribe((res: any) => {
-      this.userInfo = res.data;
-      localStorage.setItem('userId', res.data?.id)
-      console.log(res)
-    });
+    if (window.location.href.includes('code')) {
+      this.ac.queryParams.subscribe(params => {
+        this.casdoorService.getCasdoorToken(params['code']).subscribe((res: any) => {
+          if (res.status === 'success') {
+            this.authService.setAccessToken(res.data);
+          } else {
+            this.authService.logout();
+          }
+        });
+      });
+    }
+
+    if (this.authService.isTokenReady()) {
+      this.initApp();
+    } else {
+      this.authService.tokenReady$.subscribe((ready) => {
+        if (ready) {
+          this.initApp();
+        }
+      });
+    }
+
+
     this.sidebarService.sidebarToggle$.subscribe((visible) => {
       const sidebarEl = this.sidebarRef.nativeElement;
-  
+
       if (sidebarEl) {
         if (visible) {
           this.renderer.addClass(sidebarEl, 'show');
@@ -135,6 +155,15 @@ export class DefaultLayoutComponent implements OnInit {
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);
+  }
+
+  initApp(): void {
+    this.deployemntService.getAccountInfo().subscribe((res: any) => {
+      this.userInfo = res.data;
+      localStorage.setItem('userId', res.data?.id);
+      console.log('User info loaded:', res);
+    });
+
   }
 
   logout() {

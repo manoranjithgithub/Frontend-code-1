@@ -37,14 +37,14 @@ export const navItems: INavData[] = [
   //   url: '/volumes',
   //   icon: 'bi bi-hdd'
   // },
-  {
-    name: 'Settings',
-    url: '/settings',
-    icon: 'bi bi-gear'
-  },
-  {
-    name: 'Review Screen',
-    url: '/review-screen',
-    iconComponent: { name: 'cil-star' },
-  }
+  // {
+  //   name: 'Settings',
+  //   url: '/settings',
+  //   icon: 'bi bi-gear'
+  // },
+  // {
+  //   name: 'Review Screen',
+  //   url: '/review-screen',
+  //   iconComponent: { name: 'cil-star' },
+  // }
 ]
