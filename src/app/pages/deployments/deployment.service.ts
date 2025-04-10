@@ -73,6 +73,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  getDeploymentById(deploymentId: string){
+    return this.http.get(`${this.deploymentManagement}/deployments/${deploymentId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getUserRepos() {
     return this.http.get(`${this.deploymentManagement}/github/repos`)
       .pipe(

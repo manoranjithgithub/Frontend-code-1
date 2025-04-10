@@ -113,7 +113,7 @@ describe('DefaultHeaderComponent', () => {
 
     // Set the projectId and call the method
     component.projectId = mockProjectId;
-    component.getRegionsAndEnvironment();  // This method will trigger the HTTP request
+    //component.getRegionsAndEnvironment();  // This method will trigger the HTTP request
 
     // Mock the HTTP request
     const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${mockProjectId}?includeRegions=true`);
