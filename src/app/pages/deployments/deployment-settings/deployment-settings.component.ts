@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
+import { DEPLOYMENT_TYPES } from 'src/app/shared/constants/nimbuz.constant';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -40,11 +41,7 @@ export class DeploymentSettingsComponent implements OnInit {
   fileError: string = '';
   selectedFile: File | null = null;
 
-  type = [
-    { "id": 1, "name": "gitLab" },
-    { "id": 2, "name": "gitHub" },
-    { "id": 3, "name": "zip" },
-  ]
+  type = DEPLOYMENT_TYPES;
 
   constructor(private fb:FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
     private toaster: ToastrService,
@@ -96,33 +93,37 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
         if(res.status === "Success"){
           //General settings
-          this.generalSettingsForm.get('name')?.setValue(res.data.name);
-          this.generalSettingsForm.get('instanceType')?.setValue(res.data.instance_type);
-          this.generalSettingsForm.get('region')?.setValue('ap-south-1');
-          this.generalSettingsForm.get('replicas')?.setValue(res.data.replicas);
-          this.generalSettingsForm.get('ephemeralStorage')?.setValue(res.data.ephemeral_storage);
-          this.generalSettingsForm.get('storage')?.setValue(res.data.storage);
+          this.generalSettingsForm.setValue({
+            name: res.data.name,
+            instanceType: res.data.instance_type,
+            region: 'ap-south-1',
+            replicas: res.data.replicas,
+            ephemeralStorage: res.data.ephemeral_storage,
+            storage: res.data.storage
+          });
 
           //Source
-          this.sourceSettingsForm.get('type')?.setValue(res.data.type);
-          if(this.sourceSettingsForm.get('type')?.value === "gitLab" || this.sourceSettingsForm.get('type')?.value === "gitHub"){
-                   this.zipUpload = false;
-                   this.vcsDeploy = true;
+              this.sourceSettingsForm.setValue({
+                type : res.data.type,
+                provider: res.data.provider,
+                repoUrl : res.data.repo_url,
+                branchName : res.data.branch_name,
+                fileName : res.data.zip_file_name,
+                fileInput : ''
+              });  
+              if(this.sourceSettingsForm.get('type')?.value === "gitLab" || this.sourceSettingsForm.get('type')?.value === "gitHub"){
+                this.zipUpload = false;
+                this.vcsDeploy = true;
               }
-              else if(this.sourceSettingsForm.get('type')?.value === "zip"){
+                else if(this.sourceSettingsForm.get('type')?.value === "zip"){
                 this.zipUpload = true;
                 this.vcsDeploy = false;
               }
-          this.sourceSettingsForm.get('provider')?.setValue(res.data.provider);
-          this.sourceSettingsForm.get('repoUrl')?.setValue(res.data.repo_url);
-          this.sourceSettingsForm.get('branchName')?.setValue(res.data.branch_name);
-          this.sourceSettingsForm.get('fileName')?.setValue(res.data.zip_file_name);
-
           //Build
-          this.buildSettingsForm.get('build_command')?.setValue(res.data.build_command);
+          this.buildSettingsForm.setValue({build_command : res.data.build_command});
 
           //Deploy
-          this.deploySettingsForm.get('start_command')?.setValue(res.data.start_command);
+          this.deploySettingsForm.setValue({start_command : res.data.start_command});
         }
     });
   }
