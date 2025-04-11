@@ -1,74 +1,129 @@
 <div class="container mt-2">
 
-    <c-card-group>
+    <!-- <c-card-group>
         <c-card class="p-4">
-            <c-card-body>
+            <c-card-body> -->
+                <hr>
                 <form [formGroup]="projectForm">
-                    <div *ngIf="!isConfigure">
-                        <div class="mb-4" *ngIf="!isConfigure">
-                            <div class="text-format"><b>Project</b></div>
+                        <div class="mb-4">
+                            <div class="header-text-format">Project</div>
                             <div class="d-flex gap-2 mt-3">
-                                <label for="projectName" class="text-format mt-2">Name
-                                    <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+                                <div class="flex-fill">
+                                <label for="projectName" class="text-format mt-2 d-flex align-items-center mx-2">Name
+                                    <span 
+                                    [cTooltip]="nameValidation" cTooltipPlacement="top"
+                                    class="text-warning mx-2 cursor">
+                                    <i class="bi bi-exclamation-circle"></i>
                                     </span>
                                 </label>
-                                <input type="text" id="projectName" name="projectName" placeholder="Optional"
-                                    formControlName="projectName" class="textbox-width form-control text-format">
+                                <input type="text" id="projectName" name="projectName" placeholder="Enter project name"
+                                    formControlName="projectName" class=" form-control text-format textbox-width-sm">
+                                    <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
+                                    class="text-danger text-format">
+                                    Project name is invalid
+                                </div>
                             </div>
-                            <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
-                                class="text-danger right-text">
-                                Project name is invalid
-                            </div>
-                            <div class="d-flex gap-2 mt-2">
-                                <label for="projectDesc" class="text-format mt-2">Description </label>
-                                <input type="text" id="projectDesc" name="projectDesc" placeholder="Optional"
-                                    formControlName="projectDesc" class="textbox-width form-control text-format">
+                            <div class="flex-fill">
+                                <label for="projectDesc" class="text-format mt-2">Description (optional)</label>
+                                <input type="text" id="projectDesc" name="projectDesc" placeholder="Enter description"
+                                    formControlName="projectDesc" class="form-control text-format textbox-width">
                             </div>
                         </div>
-                        <hr *ngIf="!isConfigure">
-                        <div *ngIf="!isConfigure">
-                            <div class="text-format"><b>Environment</b></div>
+                          
+                        </div>
+                        <hr >
+                        <div class="mb-4">
+                            <div class="header-text-format">Environment</div>
                             <div class="d-flex gap-2 mt-3">
-                                <label for="environmentName" class="text-format mt-2">Name
-                                    <span class="cursor" title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+                                <div class="flex-fill">
+                                <label for="environmentName" class=" text-format mt-2 d-flex align-items-center mx-2">Name
+                                    <span 
+                                    [cTooltip]="nameValidation" cTooltipPlacement="top"
+                                    class="text-warning mx-2 cursor">
+                                    <i class="bi bi-exclamation-circle"></i>
                                     </span>
                                 </label>
-                                <input type="text" id="environmentName" name="environmentName" placeholder="Optional"
-                                    formControlName="environmentName" class="textbox-width form-control text-format">
-
-                            </div>
-                            <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
-                                class="text-danger right-text">
+                                <input type="text" id="environmentName" name="environmentName" placeholder="Enter environment name"
+                                    formControlName="environmentName" class="form-control  text-format textbox-width">
+                                
+                                <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
+                                class="text-danger text-format">
                                 Environment name is invalid
-                            </div>
-                            <div class="d-flex gap-2 mt-2">
-                                <label for="region" class="text-format mt-2">Region</label>
-                                <select formControlName="region" class="textbox-width form-control text-format">
+                                </div>
+                                </div>
+                                <div class="flex-fill">
+                                    <label for="region" class="text-format mt-2 d-flex align-items-center">Region (optional)</label>
+                                <select formControlName="region" class="form-control text-format textbox-width">
                                     <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
                                     </option>
                                 </select>
-                            </div>
+                                </div>
+                            </div> 
                         </div>
-                    </div>
-                    <div class="section-border" *ngIf="isConfigure">
-                        <app-resource-quota [showButton]="showButtonInChild"></app-resource-quota>
-                        <div class="d-flex gap-2 mt-5">
-                            <a class="my-link">Upgrade to Nimbuz Business to enable the resource limits.</a>
-                        </div>
-                    </div>
-                    <div class="d-flex justify-content-center mt-4" *ngIf="isConfigure">
-                        <button type="submit" class="btn button-format-solid" (click)="toggleConfigure()">Done</button>
-                    </div>
-                    <div class="d-flex justify-content-end  mt-4" *ngIf="!isConfigure">
-                        <button type="button" class="btn button-format-outline mx-2" (click)="goToBack()">Cancel</button>
-                        <button type="button" class="btn button-format-solid mx-2" (click)="configure()">Configure</button>
+                        <c-accordion>
+                            <c-accordion-item #item0="cAccordionItem" [visible]="false">
+                              <ng-template cTemplateId="accordionHeaderTemplate">
+                                <button class="header-text-format" (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+                                 Configure (Resource limits)
+                                </button>
+                              </ng-template>
+                              <ng-template cTemplateId="accordionBodyTemplate">
+                                <div class="accordion-body">
+                                    <div class="row">
+                                        <div class="col-4 my-2">
+                                          <div class="card h-100 outline-blue">
+                                            <div class="card-body d-flex flex-column p-0">
+                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
+                                                <div class="mh-100">
+                                                    
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      
+                                        <div class="col-4 my-2">
+                                          <div class="card h-100 outline-green">
+                                            <div class="card-body d-flex flex-column p-0">
+                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
+                                                <div class="mh-100">
+                                                  <!-- Content for Card 2 -->
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      
+                                        <div class="col-4 my-2">
+                                          <div class="card h-100 outline-orange">
+                                            <div class="card-body d-flex flex-column p-0">
+                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
+                                                <div class="mh-100">
+                                                  <!-- Content for Card 3 -->
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                   
+                                <div class="d-flex gap-2 mt-5">
+                                    <a class="link">Upgrade to Nimbuz Business to enable the resource limits.</a>
+                                </div>
+                                </div>
+                            </ng-template>
+                          </c-accordion-item>
+                        </c-accordion>
+                   
+                    <div class="d-flex justify-content-end  mt-4">
+                        <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
                         <button type="submit" class="btn button-format-solid" (click)="createProject()"
                             [disabled]="projectForm.invalid">Create project</button>
                     </div>
 
                 </form>
-
+<!-- 
             </c-card-body>
         </c-card>
-    </c-card-group>
+    </c-card-group> -->
 </div>
