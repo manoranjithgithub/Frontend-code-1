@@ -116,6 +116,13 @@ export class DeploymentsService {
       );
   }
 
+  updateDeployment(deploymentId:string, req:any){
+    return this.http.put(`${this.deploymentManagement}/deployments/${deploymentId}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getConfigList(env: string) {
     return this.http.get(`${this.deploymentManagement}/${env}/configs`)
       .pipe(

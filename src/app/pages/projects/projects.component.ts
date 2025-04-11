@@ -7,13 +7,20 @@ import {ProjectsService} from './projects.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { ResourceQuotaComponent } from '../settings/resource-quota/resource-quota.component';
 import {
- CardGroupComponent, CardComponent, CardBodyComponent
+ CardGroupComponent, CardComponent, CardBodyComponent, AccordionButtonDirective,
+ AccordionComponent,
+ AccordionItemComponent,
+ TemplateIdDirective,
+ TooltipDirective 
 } from '@coreui/angular';
+import { REGION_OPTIONS } from '../../shared/constants/nimbuz.constant';
 
 @Component({
     selector: 'app-projects',
     standalone:true,
-    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent,CardGroupComponent, CardComponent, CardBodyComponent],
+    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent,CardGroupComponent, CardComponent, CardBodyComponent,
+      AccordionButtonDirective, AccordionComponent,AccordionItemComponent, TemplateIdDirective, TooltipDirective 
+    ],
     providers: [ProjectsService],
     templateUrl: './projects.component.html',
     styleUrl: './projects.component.scss'
@@ -22,23 +29,11 @@ export class ProjectsComponent implements OnInit{
    
     projectForm !: FormGroup;
     isConfigure:boolean = false;
-    nameValidation:string = "Name must be alphanumeric & may contain hyphen.No special characters allowed.";
+    nameValidation:string = "Name must be alphanumeric & may contain hyphen. No special characters allowed.";
     tableTheme = 'ag-theme-alpine';
     showButtonInChild = false;
-
-    regionOptions = [
-      {
-        name: 'ap-south-1 (Mumbai) - Default',
-        value: 'ap-south-1'
-      },
-      {
-        name: 'ap-southeast-1(Singapore)',
-        value: 'ap-southeast-1'
-      }, {
-        name: 'us-central-1 (US)',
-        value: 'us-central-1'
-      }]
-
+    regionOptions : any = REGION_OPTIONS;
+   
      constructor(
         private fb: FormBuilder, 
         private route:Router, 
@@ -57,20 +52,6 @@ export class ProjectsComponent implements OnInit{
           region: [this.regionOptions[0].name],
         })
       }
-
- 
-
-  configure(){
-    this.isConfigure = true;
-  }
-
-  toggleConfigure(){
-    this.isConfigure = false;
-  }
-
-  cancel(){
-    this.route.navigate(['/deployment']);
-  }
 
   createProject(){
     if(this.projectForm.value.region == "ap-south-1 (Mumbai) - Default"){
@@ -103,7 +84,7 @@ export class ProjectsComponent implements OnInit{
   
   }
 
-  goToBack(){
+  goBack(){
     this.route.navigate(['/deployment'],{ queryParams: { fromProject: true} });
   }
 

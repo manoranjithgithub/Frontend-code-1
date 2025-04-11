@@ -188,10 +188,29 @@ export class DeploymentSettingsComponent implements OnInit {
 
   onGeneralSubmit() : void {
     console.log (this.generalSettingsForm.value);
+    const formValue = this.generalSettingsForm.value;
+    const req ={
+      ...formValue,
+      region : 'ap-south-1',
+      stage: "Deploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+    });
   }
 
   onSourceSubmit() : void {
     console.log (this.sourceSettingsForm.value);
+    const formValue = this.sourceSettingsForm.value;
+    const req ={
+      ...formValue,
+      type: this.deploymentdetails?.type,
+      provider: this.deploymentdetails?.provider,
+      stage: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+    });
   }
 
   onNetworkingSubmit () : void {
@@ -199,10 +218,26 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   onBuildSubmit() : void{
-
+    console.log (this.buildSettingsForm.value);
+    const formValue = this.buildSettingsForm.value;
+    const req ={
+      ...formValue,
+      stage: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+    });
   }
 
   onDeploySubmit() : void{
-
+    console.log (this.deploySettingsForm.value);
+    const formValue = this.deploySettingsForm.value;
+    const req ={
+      ...formValue,
+      stage: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+    });
   }
 }

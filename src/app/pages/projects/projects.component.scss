@@ -1,134 +1,47 @@
-.btn-container {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 100%;
-	margin-top: calc(40vh - 20px);
-}
-
  label {
  	width: 10%
  }
 
-.small-label {
-	width: 50px;
-}
-
-.big-label {
-	width: 70px;
-}
-
-.section-border {
-	border: 1px solid #ddd;
-	border-radius: 0.25rem;
-	padding: 1rem;
-	margin-bottom: 1rem;
-}
-
-.my-link {
+.link {
 	color: blue;
 	font-size: 14px;
 	text-align: center;
 	cursor: pointer;
-}
-
-.modal {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background-color: rgba(#000, 0.25);
-}
-
-.modal-container {
-	max-height: 90vh;
-	max-width: 500px;
-	margin-left: auto;
-	margin-right: auto;
-	background-color: #fff;
-	border-radius: 16px;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	box-shadow: 0 15px 30px 0 rgba(#000, 0.25);
-
-	@media (max-width: 600px) {
-		width: 90%;
-	}
-}
-
-.modal-container-header {
-	padding: 16px 32px;
-	border-bottom: 1px solid #ddd;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-}
-
-.modal-container-title {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	line-height: 1;
-	font-weight: 700;
-	font-size: 1.125rem;
-
-	svg {
-		width: 32px;
-		height: 32px;
-		color: #750550;
-	}
-}
-
-.modal-container-body {
-	padding: 24px 32px 51px;
-	overflow-y: auto;
-}
-
-.right-text {
-	text-align: right;
-}
-
-.background-grey {
-	background-color: #222222;
-}
-
-.background-lightgrey {
-	background-color: white;
-}
-
-
-.font-custom{
-	font-family: 'Poppins', sans-serif;
-	font-size: 25;
-	font-weight: 500; 
-	
+	padding-left: 300px;
 }
 
 .textbox-width{
-	width:50%;
+	width:90%;
+}
+
+.textbox-width-sm{
+	width:85%;
 }
 
 .cursor{
 	cursor: pointer;
 }
-
-
+.header-text-format{
+	font-family: 'Poppins', sans-serif;
+	font-size: 16;
+	white-space: nowrap;
+	font-weight: bold;
+}
 
 .text-format{
 	font-family: 'Poppins', sans-serif;
 	font-size: 14;
+	white-space: nowrap;
 }
 
-.text-format-small{
-	font-family: 'Poppins', sans-serif;
-	font-size: 10;
+.outline-blue{
+	border: 2px solid #0095FF;
 }
 
-::ng-deep app-resource-quota {
-	font-family: 'Poppins', sans-serif;
-  }
+.outline-green{
+	border: 2px solid #02B145
+}
+
+.outline-orange{
+	border: 2px solid #FF8F0D
+}
