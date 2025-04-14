@@ -51,9 +51,9 @@ export class DeploymentSettingsComponent implements OnInit {
   ngOnInit(): void {
     this.generalSettingsForm = this.fb.group({
       name : [''],
-      instanceType :[''],
+      instanceType :['',Validators.required],
       region :[{value: '', disabled: true}],
-      replicas : [''],
+      replicas : ['',Validators.required],
       ephemeralStorage : [''],
       storage : ['']
     })
