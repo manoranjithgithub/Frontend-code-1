@@ -307,44 +307,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.toaster.error('Error in getting user profile');
       })
   }
-  submitChanges(setpper: MatStepper) {
-    if (this.configForm.invalid) {
-      this.configForm.markAllAsTouched();
-      return;
-    }
-    const environment = this.shared.getCookie('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
 
-    const { name, replicas, instance_type, build_command, start_command, health_endpoint, storage, ephemeral_storage } = this.configForm.value;
-
-    const req = {
-      envId,
-      name,
-      type: this.selectedVCS,
-      provider: this.selectedVCS === 'zip' ? null : this.selectedVCS,
-      repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
-      branchName: this.selectedRepoDetails?.branchName ?? null,
-      zipFileName: this.selectedVCS === 'zip' ? this.selectedFile?.name : null,
-      replicas,
-      instanceType: instance_type,
-      buildCommand: build_command ?? null,
-      startCommand: start_command ?? null,
-      healthEndpoint: health_endpoint ?? null,
-      storage,
-      ephemeralStorage: ephemeral_storage ?? null
-    };
-    this.deploymentsService.createDeployement(req).subscribe({
-      next: (res: any) => {
-        if (res.status?.toLowerCase() === 'success') {
-          this.toaster.success(res?.message);
-          this.websocketService.sendMessage({ messages: 'new message' });
-        }
-      },
-      error: (err) => {
-        // this.toaster.error(err);
-      }
-    })
-  }
   isError(controlName: string, errorType: string): boolean {
     const control = this.configForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
@@ -444,5 +407,19 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ngOnDestroy() {
     this.wsSubscription.unsubscribe();
     this.websocketService.closeConnection();
+  }
+
+  reviewOpen() {
+    this.router.navigate(['/review-screen']);
+    const reviewForm = {
+      stepOne: this.stepOneForm.value,
+      repo: this.repoListForm.value,
+      branch: this.branchListForm.value,      
+      config: this.configForm.value,
+      repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
+    };
+    console.log('review Form Data:', reviewForm);
+    this.shared.setReviewForm(reviewForm);
+     
   }
 }
