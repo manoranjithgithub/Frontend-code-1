@@ -3,7 +3,6 @@ import { DeploymentsService } from '../deployments/deployment.service';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { SharedService } from '../../shared/services/shared.service';
-
 import { ToastrService } from 'ngx-toastr';
 import { WebsocketService } from '../../core/services/websocket.service';
 @Component({
