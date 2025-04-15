@@ -14,15 +14,6 @@ export const routes: Routes = [
     //     import('./deployments-steps/routes').then((m) => m.routes)
     // }
     // },
-    children: [
-      {
-        path: 'project',
-        // canActivate: [AuthGuard],
-        loadComponent: () => import('../projects/projects.component').then(m => m.ProjectsComponent),
-        data: {
-          title: $localize`Create Project`
-        },
-      }]
   }
 ];
 

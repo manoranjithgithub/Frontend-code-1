@@ -51,9 +51,9 @@ export class DeploymentSettingsComponent implements OnInit {
   ngOnInit(): void {
     this.generalSettingsForm = this.fb.group({
       name : [''],
-      instanceType :[''],
+      instanceType :['',Validators.required],
       region :[{value: '', disabled: true}],
-      replicas : [''],
+      replicas : ['',Validators.required],
       ephemeralStorage : [''],
       storage : ['']
     })
@@ -179,7 +179,7 @@ export class DeploymentSettingsComponent implements OnInit {
         }
     },
     err => {
-      this.toaster.success('Error uploading file');
+      this.toaster.error('Error uploading file');
       console.error(err);
     })
   }
@@ -192,10 +192,17 @@ export class DeploymentSettingsComponent implements OnInit {
     const req ={
       ...formValue,
       region : 'ap-south-1',
-      stage: "Deploy",
+      stageToExecute: "Deploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating general settings in deployment');
+      console.error(err);
     });
   }
 
@@ -206,10 +213,17 @@ export class DeploymentSettingsComponent implements OnInit {
       ...formValue,
       type: this.deploymentdetails?.type,
       provider: this.deploymentdetails?.provider,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating source settings in deployment');
+      console.error(err);
     });
   }
 
@@ -222,10 +236,17 @@ export class DeploymentSettingsComponent implements OnInit {
     const formValue = this.buildSettingsForm.value;
     const req ={
       ...formValue,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating build settings in deployment');
+      console.error(err);
     });
   }
 
@@ -234,10 +255,17 @@ export class DeploymentSettingsComponent implements OnInit {
     const formValue = this.deploySettingsForm.value;
     const req ={
       ...formValue,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating deploy settings in deployment');
+      console.error(err);
     });
   }
 }
