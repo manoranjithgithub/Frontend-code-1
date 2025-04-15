@@ -57,8 +57,7 @@ export class DeploymentReleasesComponent implements OnInit{
 
   redeployDeployment() : void{
     const req ={
-      stage: "Redeploy",
-      status: this.deploymentdetails?.status,
+      stageToExecute: "Redeploy",
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
       if(res.status === "Success"){

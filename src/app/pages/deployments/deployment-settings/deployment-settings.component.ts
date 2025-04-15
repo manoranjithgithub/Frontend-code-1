@@ -192,7 +192,7 @@ export class DeploymentSettingsComponent implements OnInit {
     const req ={
       ...formValue,
       region : 'ap-south-1',
-      stage: "Deploy",
+      stageToExecute: "Deploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
@@ -213,7 +213,7 @@ export class DeploymentSettingsComponent implements OnInit {
       ...formValue,
       type: this.deploymentdetails?.type,
       provider: this.deploymentdetails?.provider,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
@@ -236,7 +236,7 @@ export class DeploymentSettingsComponent implements OnInit {
     const formValue = this.buildSettingsForm.value;
     const req ={
       ...formValue,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
@@ -255,7 +255,7 @@ export class DeploymentSettingsComponent implements OnInit {
     const formValue = this.deploySettingsForm.value;
     const req ={
       ...formValue,
-      stage: "BuildDeploy",
+      stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
