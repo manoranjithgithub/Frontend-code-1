@@ -8,7 +8,11 @@
         </ng-template>
         <ng-template cTemplateId="accordionBodyTemplate">
           <div class="accordion-body">
-           <p><small>No active deployments available in this service.</small></p>
+           <!-- <p><small>No active deployments available in this service.</small></p> -->
+           <div>
+            <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showButtons]="false"
+              ></app-ag-grid-table>
+          </div>
            <!-- <c-callout color="success">
             <div class="d-flex gap-3">
               <div class="flex-fill">

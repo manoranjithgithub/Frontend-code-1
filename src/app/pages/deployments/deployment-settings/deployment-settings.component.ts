@@ -179,7 +179,7 @@ export class DeploymentSettingsComponent implements OnInit {
         }
     },
     err => {
-      this.toaster.success('Error uploading file');
+      this.toaster.error('Error uploading file');
       console.error(err);
     })
   }
@@ -196,6 +196,13 @@ export class DeploymentSettingsComponent implements OnInit {
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating general settings in deployment');
+      console.error(err);
     });
   }
 
@@ -210,6 +217,13 @@ export class DeploymentSettingsComponent implements OnInit {
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating source settings in deployment');
+      console.error(err);
     });
   }
 
@@ -226,6 +240,13 @@ export class DeploymentSettingsComponent implements OnInit {
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating build settings in deployment');
+      console.error(err);
     });
   }
 
@@ -238,6 +259,13 @@ export class DeploymentSettingsComponent implements OnInit {
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating deploy settings in deployment');
+      console.error(err);
     });
   }
 }

@@ -50,7 +50,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   deployments: any[] = [];
   authUrl: string = '';
   showconfig: boolean = false;
-  renderProjects: boolean = false;
 
   public deployGitHubReposConfig: any = {
     modalTitle: 'Deploy GitHub Repository',
@@ -156,12 +155,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       startWith(''),
       map(value => this._filter(value || ''))
     );
-
-    this.active.queryParams.subscribe(params => {
-      if (params['fromProject'] === "true") {
-        this.renderProjects = false;
-      }
-    });
   }
   private _filter(value: string): any[] {
     return this.deployOptions.filter(option => option.name === value);
@@ -173,10 +166,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   getDeployment(env: any): void {
-    // this.tableData = [
-    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "testin-deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null },
-    //   { "id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "user_id": "6be443bb-1007-4cfb-a42a-85248d352f4f", "name": "deploy", "environment_id": "env-p9dvrs", "type": "vcs", "provider": "github", "repo_url": null, "branch_name": null, "zip_file_name": null, "replicas": "1", "instance_type": "atto.r", "build_command": null, "start_command": null, "ephemeral_storage": null, "storage": null, "created_at": "2025-01-12T00:00:00+05:30", "created_by": "test", "updated_by": "test", "updated_at": "2025-01-12T00:00:00+05:30", "deleted_at": null, "status": "active", "health_endpoint": null }
-    // ]
     if (env) {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
@@ -344,9 +333,5 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.sharedService.setData(data);
     this.modalConfig.modalTitle = data.name;
     this.deployementDetailsModel.open('right');
-  }
-  goToProjects() {
-    this.router.navigate(['/deployment/project']);
-    this.renderProjects = true;
   }
 }
