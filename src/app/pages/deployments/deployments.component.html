@@ -1,5 +1,4 @@
-<router-outlet *ngIf="renderProjects"></router-outlet>
-<div *ngIf="!renderProjects">
+<div>
   <!-- <div class="d-flex justify-content-end align-items-center mb-2 btn-section">
     <button class="btn btn-primary mx-2" (click)="goToProjects()"><i class="bi bi-plus"></i> New
       Project</button>
@@ -16,7 +15,7 @@
   </div> -->
   <div>
     <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showButtons]="true"
-      (goToProjects)="goToProjects()" (goToNewDeployModel)="goToNewDeployModel()"
+      (goToNewDeployModel)="goToNewDeployModel()" 
       (rowClicked)="this.gotoAction($event)"></app-ag-grid-table>
   </div>
 </div>

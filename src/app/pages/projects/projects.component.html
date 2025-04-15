@@ -1,129 +1,89 @@
-<div class="container mt-2">
+<hr>
+<label class="header-format">Projects and regions</label>
+<div class="scrollable-row-wrapper mt-4">
+<div class="row">
+    <div class="col-4 my-2">
+        <div class="card custom-card-height dotted-outline">
+          <div class="card-body d-flex flex-column p-0">
+            <div class="d-flex justify-content-between align-items-start w-100 h-100">
+              <div  class="d-flex justify-content-center align-items-center w-100 h-100">
+                  <a [routerLink]="['/create-project']" class="b-0"> + Create project</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <div class="col-4 my-2" *ngFor="let project of projectList">
+      <div class="card custom-card-height solid-outline">
+        <div class="card-body d-flex flex-column p-0">
+          <div class="d-flex justify-content-between align-items-start w-100 h-100">
+            <div class="mh-100">
+            <div class="d-flex align-items-center mx-2">
+                <input type="radio" name="projectRadio" [value]="project.id" class="orange-radio"
+                [(ngModel)]="selectedProjectId" (change)="filterEnvironments()"/>
+               <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ project.name }}</p>
+            </div>
+               <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ project.created_at| date  }}</p>
+            </div>
 
-    <!-- <c-card-group>
-        <c-card class="p-4">
-            <c-card-body> -->
-                <hr>
-                <form [formGroup]="projectForm">
-                        <div class="mb-4">
-                            <div class="header-text-format">Project</div>
-                            <div class="d-flex gap-2 mt-3">
-                                <div class="flex-fill">
-                                <label for="projectName" class="text-format mt-2 d-flex align-items-center mx-2">Name
-                                    <span 
-                                    [cTooltip]="nameValidation" cTooltipPlacement="top"
-                                    class="text-warning mx-2 cursor">
-                                    <i class="bi bi-exclamation-circle"></i>
-                                    </span>
-                                </label>
-                                <input type="text" id="projectName" name="projectName" placeholder="Enter project name"
-                                    formControlName="projectName" class=" form-control text-format textbox-width-sm">
-                                    <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
-                                    class="text-danger text-format">
-                                    Project name is invalid
-                                </div>
-                            </div>
-                            <div class="flex-fill">
-                                <label for="projectDesc" class="text-format mt-2">Description (optional)</label>
-                                <input type="text" id="projectDesc" name="projectDesc" placeholder="Enter description"
-                                    formControlName="projectDesc" class="form-control text-format textbox-width">
-                            </div>
-                        </div>
-                          
-                        </div>
-                        <hr >
-                        <div class="mb-4">
-                            <div class="header-text-format">Environment</div>
-                            <div class="d-flex gap-2 mt-3">
-                                <div class="flex-fill">
-                                <label for="environmentName" class=" text-format mt-2 d-flex align-items-center mx-2">Name
-                                    <span 
-                                    [cTooltip]="nameValidation" cTooltipPlacement="top"
-                                    class="text-warning mx-2 cursor">
-                                    <i class="bi bi-exclamation-circle"></i>
-                                    </span>
-                                </label>
-                                <input type="text" id="environmentName" name="environmentName" placeholder="Enter environment name"
-                                    formControlName="environmentName" class="form-control  text-format textbox-width">
-                                
-                                <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
-                                class="text-danger text-format">
-                                Environment name is invalid
-                                </div>
-                                </div>
-                                <div class="flex-fill">
-                                    <label for="region" class="text-format mt-2 d-flex align-items-center">Region (optional)</label>
-                                <select formControlName="region" class="form-control text-format textbox-width">
-                                    <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
-                                    </option>
-                                </select>
-                                </div>
-                            </div> 
-                        </div>
-                        <c-accordion>
-                            <c-accordion-item #item0="cAccordionItem" [visible]="false">
-                              <ng-template cTemplateId="accordionHeaderTemplate">
-                                <button class="header-text-format" (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
-                                 Configure (Resource limits)
-                                </button>
-                              </ng-template>
-                              <ng-template cTemplateId="accordionBodyTemplate">
-                                <div class="accordion-body">
-                                    <div class="row">
-                                        <div class="col-4 my-2">
-                                          <div class="card h-100 outline-blue">
-                                            <div class="card-body d-flex flex-column p-0">
-                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
-                                                <div class="mh-100">
-                                                    
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      
-                                        <div class="col-4 my-2">
-                                          <div class="card h-100 outline-green">
-                                            <div class="card-body d-flex flex-column p-0">
-                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
-                                                <div class="mh-100">
-                                                  <!-- Content for Card 2 -->
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      
-                                        <div class="col-4 my-2">
-                                          <div class="card h-100 outline-orange">
-                                            <div class="card-body d-flex flex-column p-0">
-                                              <div class="d-flex justify-content-between align-items-start w-100 h-100">
-                                                <div class="mh-100">
-                                                  <!-- Content for Card 3 -->
-                                                </div>
-                                              </div>
-                                            </div>
-                                          </div>
-                                        </div>
-                                      </div>
-                                   
-                                <div class="d-flex gap-2 mt-5">
-                                    <a class="link">Upgrade to Nimbuz Business to enable the resource limits.</a>
-                                </div>
-                                </div>
-                            </ng-template>
-                          </c-accordion-item>
-                        </c-accordion>
-                   
-                    <div class="d-flex justify-content-end  mt-4">
-                        <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
-                        <button type="submit" class="btn button-format-solid" (click)="createProject()"
-                            [disabled]="projectForm.invalid">Create project</button>
-                    </div>
-
-                </form>
-<!-- 
-            </c-card-body>
-        </c-card>
-    </c-card-group> -->
+            <div class="me-2 mt-2">
+                <i class="bi bi-gear fs-4 text-secondary" style="cursor: pointer;"></i>
+              </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+  <div class="mt-5">
+    <div *ngFor="let region of regionList">
+      <label class="d-inline-flex align-items-center gap-2 header-format">
+        <input
+          type="radio"
+          class="orange-radio"
+          [value]="region" (change)="filterEnvironments()"
+          [(ngModel)]="selectedRegion"
+          name="regionSelection" />
+        {{ region }}
+      </label>
+    </div>
+  </div>
+
+  <hr>
+  <label class="header-format">Environments</label>
+  <div class="scrollable-row-wrapper mt-4">
+  <div class="row">
+    <div class="col-4 my-2">
+        <div class="card custom-card-height dotted-outline">
+          <div class="card-body d-flex flex-column p-0">
+            <div class="d-flex justify-content-between align-items-start w-100 h-100">
+              <div class="d-flex justify-content-center align-items-center w-100 h-100">
+                  <a [routerLink]="['/environment']" class="b-0"> + Create environment</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4 my-2" *ngFor="let env of environmentsList">
+        <div class="card custom-card-height solid-outline">
+          <div class="card-body d-flex flex-column p-0">
+            <div class="d-flex justify-content-between align-items-start w-100 h-100">
+              <div class="mh-100">
+                <div class="d-flex align-items-center mx-2">
+                <input type="radio" name="envRadio" [value]="env.id"
+                [(ngModel)]="selectedEnvId" class="orange-radio"/>
+                 <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ env.name }}</p>
+                </div>
+                 <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ env.created_at| date }}</p> 
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+    <hr>
+    <div class="d-flex justify-content-end  mt-4 mb-2">
+        <button type="submit" class="btn button-format-solid">Proceed</button>
+    </div>
+    

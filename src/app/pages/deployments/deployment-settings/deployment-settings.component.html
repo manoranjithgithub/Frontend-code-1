@@ -19,6 +19,10 @@
                     <label for="instanceType" class="custom-label">Instance Type
                   </label>
                   <input id="instanceType" type="text" for="instanceType" formControlName="instanceType" class="form-control custom-values">
+                  <div *ngIf="generalSettingsForm.get('instanceType')?.invalid && generalSettingsForm.get('instanceType')?.touched"
+                        class="text-danger text-format">
+                        <small>Instance type is required</small>
+                    </div>
                 </div>
                 </div>
                 <div class="d-flex gap-2">
@@ -31,6 +35,10 @@
                   <label for="replicas" class="custom-label">Replicas
                   </label>
                   <input id="replicas" type="text" for="replicas" formControlName="replicas" class="form-control custom-values">
+                  <div *ngIf="generalSettingsForm.get('replicas')?.invalid && generalSettingsForm.get('replicas')?.touched"
+                        class="text-danger text-format">
+                        <small>Replicas is required</small>
+                    </div>
                 </div>
                 </div>
 
@@ -49,7 +57,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end">
-                  <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                  <button type="submit" class="btn btn-primary custom-label mt-2" [disabled]="generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
                   </button>
                 </div>
                 </form>
@@ -244,11 +252,11 @@
         </c-accordion-item>
     </c-accordion>
     <div class="card">
-      <div class="custom-heading">Delete Service</div>
-      <div class="custom-content">Deleting this service will permanently delete all its deployments and remove it from this environment. This cannot be undone.</div>
+      <div class="custom-heading">Delete Application</div>
+      <div class="custom-content">Deleting this application will permanently delete all its deployments and remove it from this environment. This cannot be undone.</div>
         <div class="mt-2">
             <button class="btn btn-primary custom-label">
-              <i class="bi bi-trash"></i>   Delete Service
+              <i class="bi bi-trash"></i>   Delete Application
               </button>
         </div>
     </div>

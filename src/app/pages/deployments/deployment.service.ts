@@ -102,6 +102,11 @@ export class DeploymentsService {
   getGitHubBranch(full_name: any) {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
+
+  getReleasesByDeploymentId(){
+    return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
+  }
+
   createDeployement(req: any) {
     return this.http.post(`${this.deploymentManagement}/deployments/`, req)
       .pipe(

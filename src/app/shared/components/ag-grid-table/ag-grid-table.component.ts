@@ -21,8 +21,7 @@ export class AgGridTableComponent implements OnInit {
   tableData = [];
   paginationPageSize = 20;
   @Input() showButtons: boolean = false;
-  @Output() goToProjects = new EventEmitter<boolean>();
-  @Output() goToNewDeployModel = new EventEmitter<boolean>();
+   @Output() goToNewDeployModel = new EventEmitter<boolean>();
   @Output() rowClicked = new EventEmitter<boolean>();
 
   private gridApi!: GridApi;
@@ -58,9 +57,7 @@ export class AgGridTableComponent implements OnInit {
       (document.getElementById("filter-text-box") as HTMLInputElement).value,
     );
   }
-  createProject() {
-    this.goToProjects.emit(true);
-  }
+ 
   newDeploy() {
     this.goToNewDeployModel.emit(true);
   }

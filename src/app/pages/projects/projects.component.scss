@@ -1,47 +1,32 @@
- label {
- 	width: 10%
- }
+.dotted-outline {
+    border: 2px dashed lightgrey; 
+    border-radius: 1px;       
+  }
 
-.link {
-	color: blue;
-	font-size: 14px;
-	text-align: center;
-	cursor: pointer;
-	padding-left: 300px;
+  .scrollable-row-wrapper {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: hidden;   
+    padding-right: 8px; 
+  }
+
+  .header-format{
+    color: #232323;
+    font-weight: 200;
+    font-size: 20px;
+    font-family: "poppins-medium";
 }
 
-.textbox-width{
-	width:90%;
+.custom-card-height {
+  height: 100px; 
 }
 
-.textbox-width-sm{
-	width:85%;
+.solid-outline {
+  border: 1px dotted lightgrey; 
+  border-radius: 8px;       
 }
 
-.cursor{
-	cursor: pointer;
-}
-.header-text-format{
-	font-family: 'Poppins', sans-serif;
-	font-size: 16;
-	white-space: nowrap;
-	font-weight: bold;
-}
-
-.text-format{
-	font-family: 'Poppins', sans-serif;
-	font-size: 14;
-	white-space: nowrap;
-}
-
-.outline-blue{
-	border: 2px solid #0095FF;
-}
-
-.outline-green{
-	border: 2px solid #02B145
-}
-
-.outline-orange{
-	border: 2px solid #FF8F0D
+.orange-radio {
+  accent-color: orange;
+  transform: scale(1.5);  
 }

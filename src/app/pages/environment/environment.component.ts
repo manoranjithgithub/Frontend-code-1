@@ -74,7 +74,7 @@ export class EnvironmentComponent implements OnInit {
           });
           this.shared.setCookie('environment', JSON.stringify(res?.data),10);
           this.shared.emitEnvValueChange(res?.data);
-          this.router.navigate(['/deployment']);
+          this.router.navigate(['/project']);
         }
         else {
           this.toaster.error("Environment creation failed");
@@ -86,6 +86,6 @@ export class EnvironmentComponent implements OnInit {
 
   cancel(){
     this.isOpen = false;
-    this.router.navigate(['/deployment']);
+    this.router.navigate(['/project']);
   }
 }
