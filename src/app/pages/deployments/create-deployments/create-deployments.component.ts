@@ -76,6 +76,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   selectedHubRepo: any;
   githubRepoDetails: any;
   selectedRepoDetails!: SelectedRepoDetails;
+  provider: any;
   messages: any[] = [];
   private wsSubscription!: Subscription;
 
@@ -103,7 +104,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ephemeral_storage: [''],
       storage: [''],
       health_endpoint: [''],
-      zipFilename:[{value: '', disabled: true}]
+      zipFilename: [{ value: '', disabled: true }]
     });
 
 
@@ -330,37 +331,37 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
     else {
       const environment = this.shared.getCookie('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-    if (this.selectedFile && this.fileExtension && envId) {
-    const formData = new FormData();
-      
-      if (this.selectedFile) {
-      formData.append('file', this.selectedFile, this.selectedFile.name);
-      }
-      formData.append('type', 'ZIP');
-    
-      this.deploymentsService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
-        if (res.status === 'Success') {
-        this.fileError = '';
-        this.zipDeploymentModel.dismiss();
-        this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
-        this.toaster.success('File uploaded successfully');
+      const envId = environment ? JSON.parse(environment).id : null;
+      if (this.selectedFile && this.fileExtension && envId) {
+        const formData = new FormData();
+
+        if (this.selectedFile) {
+          formData.append('file', this.selectedFile, this.selectedFile.name);
         }
-    },
-    err => {
-      if (err instanceof Error) {
-        console.error('Error message:', err.message);
-        console.error('Stack trace:', err.stack);
-      } else {
-        console.error('Error:', JSON.stringify(err, null, 2));  
+        formData.append('type', 'ZIP');
+
+        this.deploymentsService.uploadZipDeployment(envId, formData).subscribe((res: any) => {
+          if (res.status === 'Success') {
+            this.fileError = '';
+            this.zipDeploymentModel.dismiss();
+            this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+            this.toaster.success('File uploaded successfully');
+          }
+        },
+          err => {
+            if (err instanceof Error) {
+              console.error('Error message:', err.message);
+              console.error('Stack trace:', err.stack);
+            } else {
+              console.error('Error:', JSON.stringify(err, null, 2));
+            }
+            this.configForm.get('zipFilename')?.patchValue('');
+            this.configForm.get('name')?.patchValue('');
+            this.toaster.error('Error in uploading zip file');
+          })
       }
-      this.configForm.get('zipFilename')?.patchValue('');
-      this.configForm.get('name')?.patchValue('');
-      this.toaster.error('Error in uploading zip file');
-    })
+    }
   }
-}
-}
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
@@ -414,12 +415,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     const reviewForm = {
       stepOne: this.stepOneForm.value,
       repo: this.repoListForm.value,
-      branch: this.branchListForm.value,      
+      branch: this.branchListForm.value,
       config: this.configForm.value,
-      repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
+      repoUrl: this.selectedRepoDetails?.repoUrl ?? null
     };
     console.log('review Form Data:', reviewForm);
     this.shared.setReviewForm(reviewForm);
-     
+
   }
 }
