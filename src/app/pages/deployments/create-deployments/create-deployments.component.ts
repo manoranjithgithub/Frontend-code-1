@@ -374,8 +374,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       if (this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile.name);
       }
-      formData.append('type', 'ZIP');
-    
       this.deploymentsService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
         if (res.status === 'Success') {
         this.fileError = '';
@@ -403,8 +401,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
+      if (file.size > 500_000_000) {
+        this.toaster.error('File size too large.');
+        this.fileError =  'File size large';
+      }
+      else {
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
-      this.configForm.get('name')?.patchValue(fileNameWithoutExtension)
+      this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
+      this.fileError = '';
+      }
     }
   }
 

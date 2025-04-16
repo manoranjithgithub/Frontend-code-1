@@ -10,7 +10,7 @@
     <app-default-header [cShadowOnScroll]="'sm'" class="d-print-none header header-sticky p-0" position="sticky"
       sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" />
   </div>
-  <div class="border project-switch-section">
+  <div class="border project-switch-section" *ngIf="!isProjectsPage()">
     <app-switch-project></app-switch-project>
   </div>
 </header>

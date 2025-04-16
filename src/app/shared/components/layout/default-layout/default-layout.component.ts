@@ -68,8 +68,9 @@ export class DefaultLayoutComponent implements OnInit {
   isScrolled = false;
   userInfo: any;
   pageHeaders = pageHeaders;
-  pageTitle: string = 'Dashboard';
-  subText: string = 'Dashboard';
+  pageTitle: string = 'Project';
+  subText: string = 'Project';
+  currentUrl: string = '';
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
@@ -86,6 +87,9 @@ export class DefaultLayoutComponent implements OnInit {
       this.updateTitle();
     });
 
+    this.router.events.subscribe(() => {
+      this.currentUrl = this.router.url;
+    });
   }
 
   @HostListener('window:scroll', [])
@@ -96,6 +100,10 @@ export class DefaultLayoutComponent implements OnInit {
   onScrollbarUpdate($event: any) {
     console.log($event.verticalUsed)
 
+  }
+
+  isProjectsPage(): boolean {
+    return this.currentUrl.includes('/project');
   }
 
   ngOnInit(): void {
@@ -145,8 +153,8 @@ export class DefaultLayoutComponent implements OnInit {
       this.pageTitle = matchedTitle.title;
       this.subText = matchedTitle.subText
     } else {
-      this.titleService.setTitle('Dashboard');
-      this.pageTitle = 'Dashboard';
+      this.titleService.setTitle('Project');
+      this.pageTitle = 'Project';
     }
   }
   setTheme(event: Event) {

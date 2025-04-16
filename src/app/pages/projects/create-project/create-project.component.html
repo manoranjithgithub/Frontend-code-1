@@ -20,7 +20,7 @@
                 <div class="flex-fill">
                     <label for="projectDesc" class="text-format mt-2">Description (optional)</label>
                     <input type="text" id="projectDesc" name="projectDesc" placeholder="Enter description"
-                        formControlName="projectDesc" class="form-control text-format textbox-width">
+                        formControlName="projectDesc" class="form-control text-format">
                 </div>
             </div>
 
@@ -36,16 +36,16 @@
                         </span>
                     </label>
                     <input type="text" id="environmentName" name="environmentName" placeholder="Enter environment name"
-                        formControlName="environmentName" class="form-control  text-format textbox-width">
+                        formControlName="environmentName" class="form-control  text-format">
 
                     <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
                         class="text-danger text-format">
                         Environment name is invalid
                     </div>
                 </div>
-                <div class="flex-fill">
+                <div class="flex-fill spacing-left">
                     <label for="region" class="text-format mt-2 d-flex align-items-center">Region (optional)</label>
-                    <select formControlName="region" class="form-control text-format textbox-width">
+                    <select formControlName="region" class="form-control text-format">
                         <option *ngFor="let region of regionOptions" [value]="region.name">{{region?.name}}
                         </option>
                     </select>
