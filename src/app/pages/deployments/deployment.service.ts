@@ -121,6 +121,13 @@ export class DeploymentsService {
       );
   }
 
+  deleteDeployment(deploymentId:string){
+    return this.http.delete(`${this.deploymentManagement}/deployments/${deploymentId}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   updateDeployment(deploymentId:string, req:any){
     return this.http.put(`${this.deploymentManagement}/deployments/${deploymentId}`, req)
       .pipe(
