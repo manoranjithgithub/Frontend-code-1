@@ -143,8 +143,14 @@ export class DeploymentSettingsComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
+      if (file.size > 500_000_000) {
+        this.toaster.error('File size too large.');
+        this.fileError =  'File size large';
+      }
+      else {
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
       this.sourceSettingsForm.get('fileName')?.patchValue(fileNameWithoutExtension)
+      }
     }
   }
 
@@ -169,7 +175,6 @@ export class DeploymentSettingsComponent implements OnInit {
       if (this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile.name);
       }
-      formData.append('type', 'ZIP');
     
       this.deploymentService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
         if (res.status === 'Success') {
