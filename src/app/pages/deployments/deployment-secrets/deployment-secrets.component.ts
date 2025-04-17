@@ -26,10 +26,7 @@ export class DeploymentSecretsComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  secretList = [
-    { EnvVariable: 'env', Value: '12344' },
-    { EnvVariable: 'token', Value: 'abcd1234' }
-  ];
+  secretList: any;
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 

@@ -23,10 +23,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  envList = [
-    { EnvVariable: 'env', Value: '12344' },
-    { EnvVariable: 'token', Value: 'abcd1234' }
-  ];
+  envList :any;
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 
