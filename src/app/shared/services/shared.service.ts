@@ -90,4 +90,11 @@ export class SharedService {
   setData(data: any) {
     this.deploymentDataSubject.next(data);
   }
+
+  private deploymentReview = new BehaviorSubject<any>(null);
+  reviewFormData$ = this.deploymentReview.asObservable();
+
+  setReviewForm(data: any) {
+    this.deploymentReview.next(data);
+  }
 }
