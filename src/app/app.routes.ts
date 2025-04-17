@@ -49,17 +49,17 @@ export const routes: Routes = [
       },
       {
         path: 'project',
-        canActivate: [AuthGuard],
+        // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/projects/routes').then((m) => m.routes)
       },
       {
         path: 'create-project',
-        canActivate: [AuthGuard],
+        // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/projects/create-project/routes').then((m) => m.routes)
       },
       {
         path: 'endpoints',
-        canActivate: [AuthGuard],
+        // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/endpoints/routes').then((m) => m.routes)
       },
       {
