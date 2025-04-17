@@ -76,6 +76,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   selectedHubRepo: any;
   githubRepoDetails: any;
   selectedRepoDetails!: SelectedRepoDetails;
+  provider: any;
   messages: any[] = [];
   private wsSubscription!: Subscription;
 
@@ -103,7 +104,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ephemeral_storage: [''],
       storage: [''],
       health_endpoint: [''],
-      zipFilename:[{value: '', disabled: true}]
+      zipFilename: [{ value: '', disabled: true }]
     });
 
 
@@ -307,44 +308,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.toaster.error('Error in getting user profile');
       })
   }
-  submitChanges(setpper: MatStepper) {
-    if (this.configForm.invalid) {
-      this.configForm.markAllAsTouched();
-      return;
-    }
-    const environment = this.shared.getCookie('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
 
-    const { name, replicas, instance_type, build_command, start_command, health_endpoint, storage, ephemeral_storage } = this.configForm.value;
-
-    const req = {
-      envId,
-      name,
-      type: this.selectedVCS,
-      provider: this.selectedVCS === 'zip' ? null : this.selectedVCS,
-      repoUrl: this.selectedRepoDetails?.repoUrl ?? null,
-      branchName: this.selectedRepoDetails?.branchName ?? null,
-      zipFileName: this.selectedVCS === 'zip' ? this.selectedFile?.name : null,
-      replicas,
-      instanceType: instance_type,
-      buildCommand: build_command ?? null,
-      startCommand: start_command ?? null,
-      healthEndpoint: health_endpoint ?? null,
-      storage,
-      ephemeralStorage: ephemeral_storage ?? null
-    };
-    this.deploymentsService.createDeployement(req).subscribe({
-      next: (res: any) => {
-        if (res.status?.toLowerCase() === 'success') {
-          this.toaster.success(res?.message);
-          this.websocketService.sendMessage({ messages: 'new message' });
-        }
-      },
-      error: (err) => {
-        // this.toaster.error(err);
-      }
-    })
-  }
   isError(controlName: string, errorType: string): boolean {
     const control = this.configForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
@@ -382,21 +346,30 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
         this.toaster.success('File uploaded successfully');
         }
-    },
-    err => {
-      if (err instanceof Error) {
-        console.error('Error message:', err.message);
-        console.error('Stack trace:', err.stack);
-      } else {
-        console.error('Error:', JSON.stringify(err, null, 2));  
+        formData.append('type', 'ZIP');
+
+        this.deploymentsService.uploadZipDeployment(envId, formData).subscribe((res: any) => {
+          if (res.status === 'Success') {
+            this.fileError = '';
+            this.zipDeploymentModel.dismiss();
+            this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+            this.toaster.success('File uploaded successfully');
+          }
+        },
+          err => {
+            if (err instanceof Error) {
+              console.error('Error message:', err.message);
+              console.error('Stack trace:', err.stack);
+            } else {
+              console.error('Error:', JSON.stringify(err, null, 2));
+            }
+            this.configForm.get('zipFilename')?.patchValue('');
+            this.configForm.get('name')?.patchValue('');
+            this.toaster.error('Error in uploading zip file');
+          })
       }
-      this.configForm.get('zipFilename')?.patchValue('');
-      this.configForm.get('name')?.patchValue('');
-      this.toaster.error('Error in uploading zip file');
-    })
+    }
   }
-}
-}
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
@@ -450,5 +423,19 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ngOnDestroy() {
     this.wsSubscription.unsubscribe();
     this.websocketService.closeConnection();
+  }
+
+  reviewOpen() {
+    this.router.navigate(['/review-screen']);
+    const reviewForm = {
+      stepOne: this.stepOneForm.value,
+      repo: this.repoListForm.value,
+      branch: this.branchListForm.value,
+      config: this.configForm.value,
+      repoUrl: this.selectedRepoDetails?.repoUrl ?? null
+    };
+    console.log('review Form Data:', reviewForm);
+    this.shared.setReviewForm(reviewForm);
+
   }
 }
