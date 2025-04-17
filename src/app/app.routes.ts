@@ -6,7 +6,7 @@ import '@angular/localize/init';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'dashboard',
+    redirectTo: 'project',
     pathMatch: 'full',
   },
   {
@@ -160,5 +160,5 @@ export const routes: Routes = [
       title: 'Environment Page'
     }
   },
-  { path: '**', redirectTo: 'dashboard' }
+  { path: '**', redirectTo: 'project' }
 ];

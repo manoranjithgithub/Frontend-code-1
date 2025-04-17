@@ -115,10 +115,17 @@ export class DeploymentsService {
   }
 
   uploadZipDeployment(envId:string, req: any) {
-    return this.http.post(`${this.deploymentManagement}/${envId}/deployments/uploadzip`, req)
+    return this.http.post(`${this.deploymentManagement}/environments/${envId}/deployments`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  deleteDeployment(deploymentId:string){
+    return this.http.delete(`${this.deploymentManagement}/deployments/${deploymentId}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   updateDeployment(deploymentId:string, req:any){

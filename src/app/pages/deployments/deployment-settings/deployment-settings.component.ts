@@ -9,16 +9,19 @@ import {
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
 import { CommonModule } from '@angular/common';
-import { SharedService } from 'src/app/shared/services/shared.service';
+import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
-import { DEPLOYMENT_TYPES } from 'src/app/shared/constants/nimbuz.constant';
+import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
+import { ModalComponent } from '../../../shared/components/model/model.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
   imports: [AccordionComponent,
     AccordionItemComponent,
-    TemplateIdDirective,
+    TemplateIdDirective,ModalComponent,
     AccordionButtonDirective,ReactiveFormsModule,ResourceQuotaComponent,CommonModule, CalloutComponent],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
@@ -44,7 +47,7 @@ export class DeploymentSettingsComponent implements OnInit {
   type = DEPLOYMENT_TYPES;
 
   constructor(private fb:FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
-    private toaster: ToastrService,
+    private toaster: ToastrService, private modalService:NgbModal
   ){
   }
 
@@ -64,7 +67,7 @@ export class DeploymentSettingsComponent implements OnInit {
       repoUrl : [''],
       branchName : [''],
       fileInput : ['', [Validators.required,this.fileValidator.bind(this)]],
-      fileName : ['']
+      fileName : [{value: '', disabled: true}]
     });
 
      this.networkSettingsForm = this.fb.group({
@@ -143,8 +146,14 @@ export class DeploymentSettingsComponent implements OnInit {
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
+      if (file.size > 500_000_000) {
+        this.toaster.error('File size too large.');
+        this.fileError =  'File size large';
+      }
+      else {
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
       this.sourceSettingsForm.get('fileName')?.patchValue(fileNameWithoutExtension)
+      }
     }
   }
 
@@ -170,7 +179,7 @@ export class DeploymentSettingsComponent implements OnInit {
       formData.append('file', this.selectedFile, this.selectedFile.name);
       }
       formData.append('type', 'ZIP');
-    
+
       this.deploymentService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
         if (res.status === 'Success') {
         this.fileError = '';
@@ -268,4 +277,26 @@ export class DeploymentSettingsComponent implements OnInit {
       console.error(err);
     });
   }
-}
+
+  deleteDeployment() :void{
+     const modalRef = this.modalService.open(ConfirmationModalComponent);
+        modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+    
+        modalRef.result.then(
+          (result) => {
+            if (result) {
+              this.deploymentService.deleteDeployment(this.deploymentdetails?.id).subscribe((res: any) => {
+                if(res.status === "Success"){
+                  this.toaster.success(res.message);
+                }
+                });
+              }
+            else {
+              console.log('Cancelled delete environment!');
+            }
+            
+          });
+      }
+    }
+  
+

@@ -20,7 +20,7 @@
             <div class="mh-100">
             <div class="d-flex align-items-center mx-2">
                 <input type="radio" name="projectRadio" [value]="project.id" class="orange-radio"
-                [(ngModel)]="selectedProjectId" (change)="filterEnvironments()"/>
+                [(ngModel)]="selectedProjectId" (change)="onProjectChange(project)"/>
                <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ project.name }}</p>
             </div>
                <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ project.created_at| date  }}</p>
@@ -41,7 +41,7 @@
         <input
           type="radio"
           class="orange-radio"
-          [value]="region" (change)="filterEnvironments()"
+          [value]="region" (change)="onRegionChange(region)"
           [(ngModel)]="selectedRegion"
           name="regionSelection" />
         {{ region }}
@@ -71,7 +71,7 @@
               <div class="mh-100">
                 <div class="d-flex align-items-center mx-2">
                 <input type="radio" name="envRadio" [value]="env.id"
-                [(ngModel)]="selectedEnvId" class="orange-radio"/>
+                [(ngModel)]="selectedEnvId" class="orange-radio" (change)="onEnvironmentChange(env)"/>
                  <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ env.name }}</p>
                 </div>
                  <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ env.created_at| date }}</p> 
@@ -84,6 +84,6 @@
 </div>
     <hr>
     <div class="d-flex justify-content-end  mt-4 mb-2">
-        <button type="submit" class="btn button-format-solid">Proceed</button>
+        <button type="submit" class="btn button-format-solid" [routerLink]="['/deployment']">Proceed</button>
     </div>
     

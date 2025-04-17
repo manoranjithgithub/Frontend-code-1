@@ -1,5 +1,5 @@
 <div class="card-child">
-    <c-accordion class="accordion-gap">
+    <c-accordion class="accordion-gap  mb-4">
       <c-accordion-item #item0="cAccordionItem" [visible]="true">
         <ng-template cTemplateId="accordionHeaderTemplate">
           <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
@@ -8,26 +8,17 @@
         </ng-template>
         <ng-template cTemplateId="accordionBodyTemplate">
           <div class="accordion-body">
-           <!-- <p><small>No active deployments available in this service.</small></p> -->
            <div>
             <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showButtons]="false"
               ></app-ag-grid-table>
           </div>
-           <!-- <c-callout color="success">
-            <div class="d-flex gap-3">
-              <div class="flex-fill">
-                Active
-              </div>
-              <div class="flex-fill">
-                Mellow Analysis
-              </div>
-            </div>
-          </c-callout> -->
+         
           </div>
         </ng-template>
       </c-accordion-item>
       </c-accordion>
-      <c-accordion>
+
+      <c-accordion class="accordion-gap">
         <c-accordion-item #item1="cAccordionItem" [visible]="true">
           <ng-template cTemplateId="accordionHeaderTemplate">
             <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
