@@ -73,6 +73,14 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  getDeploymentById(deploymentId: string){
+    return this.http.get(`${this.deploymentManagement}/deployments/${deploymentId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getUserRepos() {
     return this.http.get(`${this.deploymentManagement}/github/repos`)
       .pipe(
@@ -94,6 +102,11 @@ export class DeploymentsService {
   getGitHubBranch(full_name: any) {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
+
+  getReleasesByDeploymentId(){
+    return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
+  }
+
   createDeployement(req: any) {
     return this.http.post(`${this.deploymentManagement}/deployments/`, req)
       .pipe(
@@ -102,7 +115,21 @@ export class DeploymentsService {
   }
 
   uploadZipDeployment(envId:string, req: any) {
-    return this.http.post(`${this.deploymentManagement}/${envId}/deployments/uploadzip`, req)
+    return this.http.post(`${this.deploymentManagement}/environments/${envId}/deployments`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  deleteDeployment(deploymentId:string){
+    return this.http.delete(`${this.deploymentManagement}/deployments/${deploymentId}`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  updateDeployment(deploymentId:string, req:any){
+    return this.http.put(`${this.deploymentManagement}/deployments/${deploymentId}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );

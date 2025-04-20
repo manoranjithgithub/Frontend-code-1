@@ -81,19 +81,17 @@
   }
 }
 
-.main-container {
-  margin: auto 35px;
-  position: relative;
-  top: 115;
-}
-
 .bg-gray-800 {
   background: #001225;
   // background: #F4F4F4;
 }
 
 .sidebar-fixed {
-  top: 117;
+  top: 65;
+}
+
+.project-switch-section~.sidebar-fixed {
+  top: 118;
 }
 
 .fixed-header-section {
@@ -102,7 +100,27 @@
   z-index: 11;
 }
 
+.wrapper  {
+  margin: auto;
+  position: relative;
+  top: 65;
+}
+
+.project-switch-section~.wrapper {
+  top: 118
+}
+
 .project-switch-section {
+  border-width: 1px 0;
+  border-color: #999;
+  border-style: solid;
   padding: 5px 20px;
   background: #fff;
+  position: fixed;
+  width: 100%;
+  top: 65;
+  z-index: 111;
+}
+.main-container{
+  margin: auto 25px;
 }

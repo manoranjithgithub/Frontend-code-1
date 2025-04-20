@@ -7,74 +7,68 @@
         </div>
 
         <hr class="mb-4">
-
         <h6 class="fw-bold mb-3">General</h6>
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Deployment type</label>
-                <span class="d-block">Deploy from Github repo</span>
+                <span class="d-block">{{ review.stepOne.type }}</span>
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Deployment from</label>
-                <span class="d-block">Github repo - Cloud project</span>
+                <span class="d-block">{{ review.config.name }} </span>
             </div>
         </div>
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Branch</label>
-                <span class="d-block">basic-code</span>
+                <span class="d-block">{{ review.branch.selectedBranch }}</span>
             </div>
         </div>
 
         <hr class="mb-4">
-
         <h6 class="fw-bold mb-3">Configuration</h6>
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Name</label>
-                <span class="d-block">Sample name</span>
+                <span class="d-block">{{ review.config.name }}</span>
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Replicas</label>
-                <span class="d-block">2</span>
+                <span class="d-block">{{ review.config.replicas }}</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Instance type</label>
-                <span class="d-block">Sample name</span>
+                <span class="d-block">{{ review.config.instance_type }}</span>
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Build command</label>
-                <span class="d-block">Sample text</span>
+                <span class="d-block">{{ review.config.build_command }}</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Start command</label>
-                <span class="d-block">Sample name</span>
+                <span class="d-block">{{ review.config.start_command }}</span>
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Health endpoint</label>
-                <span class="d-block">Sample text</span>
+                <span class="d-block">{{ review.config.health_endpoint }}</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Storage</label>
-                <span class="d-block">5mb</span>
+                <span class="d-block">{{ review.config.storage }}</span>
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Emphemeral storage</label>
-                <span class="d-block">Sample text</span>
+                <span class="d-block">{{ review.config.ephemeral_storage }}</span>
             </div>
         </div>
 
         <hr class="mb-4">
-
         <h6 class="fw-bold mb-3">Environment variables</h6>
         <div class="row mb-4">
             <div class="col-md-6">
@@ -86,7 +80,6 @@
                 <span class="d-block">Sample name</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Start command</label>
@@ -97,7 +90,6 @@
                 <span class="d-block">Sample text</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Storage</label>
@@ -110,7 +102,6 @@
         </div>
 
         <hr class="mb-4">
-
         <h6 class="fw-bold mb-3">Secrets</h6>
         <div class="row mb-4">
             <div class="col-md-6">
@@ -122,7 +113,6 @@
                 <span class="d-block">Sample text</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Start command</label>
@@ -133,7 +123,6 @@
                 <span class="d-block">Sample text</span>
             </div>
         </div>
-
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Storage</label>
@@ -146,10 +135,9 @@
         </div>
 
         <hr class="mb-4">
-
-        <div class="d-flex justify-content-end gap-2 mt-3">
-            <button class="btn btn-outline-dark px-4 py-2">Cancel</button>
-            <button class="btn btn-dark px-4 py-2">Submit</button>
+        <div class="d-flex justify-content-between my-3">
+            <button class="btn btn-primary" (click)="goBack()">Back</button>
+            <button class="btn btn-primary" (click)="submitChanges()">Submit</button>
         </div>
     </div>
 </div>

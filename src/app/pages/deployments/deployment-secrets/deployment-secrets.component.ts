@@ -26,7 +26,7 @@ export class DeploymentSecretsComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  secretList: any;
+  secretList: any =[];
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 
@@ -43,7 +43,7 @@ export class DeploymentSecretsComponent implements OnInit {
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService
   ) {
-    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+    // this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
     // if(this.storedEnvironment){
     //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
     //     console.log(res)

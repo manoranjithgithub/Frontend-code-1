@@ -8,6 +8,11 @@ export const navItems: INavData[] = [
     icon: 'bi bi-speedometer'
   },
   {
+    name: 'Projects',
+    url: '/project',
+    icon: 'bi bi-folder'
+  },
+  {
     name: 'Deployments',
     url: '/deployment',
     icon: 'bi bi-cloud-upload'
@@ -37,11 +42,11 @@ export const navItems: INavData[] = [
   //   url: '/volumes',
   //   icon: 'bi bi-hdd'
   // },
-  // {
-  //   name: 'Settings',
-  //   url: '/settings',
-  //   icon: 'bi bi-gear'
-  // },
+  //  {
+  //    name: 'Settings',
+  //    url: '/settings',
+  //    icon: 'bi bi-gear'
+  //  }
   // {
   //   name: 'Review Screen',
   //   url: '/review-screen',

@@ -1,134 +1,81 @@
-.btn-container {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	height: 100%;
-	margin-top: calc(40vh - 20px);
+.dotted-outline {
+  border: 2px dashed lightgrey;
+  border-radius: 1px;
 }
 
- label {
- 	width: 10%
- }
-
-.small-label {
-	width: 50px;
+.scrollable-row-wrapper {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
 }
 
-.big-label {
-	width: 70px;
+.header-format {
+  color: #232323;
+  font-weight: 200;
+  font-size: 18px;
+  font-family: "poppins-medium";
 }
 
-.section-border {
-	border: 1px solid #ddd;
-	border-radius: 0.25rem;
-	padding: 1rem;
-	margin-bottom: 1rem;
+.custom-card-height {
+  height: 100px;
 }
 
-.my-link {
-	color: blue;
-	font-size: 14px;
-	text-align: center;
-	cursor: pointer;
+.solid-outline {
+  border: 1px dotted lightgrey;
+  border-radius: 8px;
 }
 
-.modal {
-	position: absolute;
-	top: 0;
-	left: 0;
-	right: 0;
-	bottom: 0;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	background-color: rgba(#000, 0.25);
+// .orange-radio {
+//   accent-color: orange;
+//   transform: scale(1.5);  
+// }
+.custom-radio {
+  display: inline-block;
+  position: relative;
+  padding-left: 24px;
+  cursor: pointer;
+  user-select: none;
 }
 
-.modal-container {
-	max-height: 90vh;
-	max-width: 500px;
-	margin-left: auto;
-	margin-right: auto;
-	background-color: #fff;
-	border-radius: 16px;
-	overflow: hidden;
-	display: flex;
-	flex-direction: column;
-	box-shadow: 0 15px 30px 0 rgba(#000, 0.25);
-
-	@media (max-width: 600px) {
-		width: 90%;
-	}
+.custom-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
 }
 
-.modal-container-header {
-	padding: 16px 32px;
-	border-bottom: 1px solid #ddd;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 17px;
+  width: 17px;
+  background-color: #fff;
+  border: 2px solid #001225;
+  border-radius: 50%;
 }
 
-.modal-container-title {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	line-height: 1;
-	font-weight: 700;
-	font-size: 1.125rem;
-
-	svg {
-		width: 32px;
-		height: 32px;
-		color: #750550;
-	}
+.custom-radio input:checked~.checkmark::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background-color: #FF6600;
+  border-radius: 50%;
 }
 
-.modal-container-body {
-	padding: 24px 32px 51px;
-	overflow-y: auto;
+.radio-label {
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: bold;
+  line-height: 13px;
+  margin-left: 25px;
 }
-
-.right-text {
-	text-align: right;
-}
-
-.background-grey {
-	background-color: #222222;
-}
-
-.background-lightgrey {
-	background-color: white;
-}
-
-
-.font-custom{
-	font-family: 'Poppins', sans-serif;
-	font-size: 25;
-	font-weight: 500; 
-	
-}
-
-.textbox-width{
-	width:50%;
-}
-
-.cursor{
-	cursor: pointer;
-}
-
-
-
-.text-format{
-	font-family: 'Poppins', sans-serif;
-	font-size: 14;
-}
-
-.text-format-small{
-	font-family: 'Poppins', sans-serif;
-	font-size: 10;
-}
-
-::ng-deep app-resource-quota {
-	font-family: 'Poppins', sans-serif;
+.project-list, .environments-list {
+  .card-title{
+    font-size: 14px !important;
+    font-weight: bold;
   }
+}

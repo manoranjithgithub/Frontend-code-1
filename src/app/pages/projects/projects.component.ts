@@ -1,110 +1,112 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup,ReactiveFormsModule } from '@angular/forms';
+import { ProjectsService } from './projects.service';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { ToastrService } from 'ngx-toastr';
-import {ProjectsService} from './projects.service';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
-import { ResourceQuotaComponent } from '../settings/resource-quota/resource-quota.component';
-import {
- CardGroupComponent, CardComponent, CardBodyComponent
-} from '@coreui/angular';
+import { AuthService } from 'src/app/core/services/auth.service';
 
 @Component({
-    selector: 'app-projects',
-    standalone:true,
-    imports: [ReactiveFormsModule, CommonModule, ResourceQuotaComponent,CardGroupComponent, CardComponent, CardBodyComponent],
-    providers: [ProjectsService],
-    templateUrl: './projects.component.html',
-    styleUrl: './projects.component.scss'
+  selector: 'app-projects',
+  standalone: true,
+  imports: [CommonModule, RouterModule, FormsModule],
+  providers: [ProjectsService],
+  templateUrl: './projects.component.html',
+  styleUrl: './projects.component.scss'
 })
-export class ProjectsComponent implements OnInit{
-   
-    projectForm !: FormGroup;
-    isConfigure:boolean = false;
-    nameValidation:string = "Name must be alphanumeric & may contain hyphen.No special characters allowed.";
-    tableTheme = 'ag-theme-alpine';
-    showButtonInChild = false;
+export class ProjectsComponent implements OnInit {
+  projectList: any;
+  regionList: any;
+  environmentList: any;
+  environmentsList: any;
+  selectedProjectId: string = '';
+  selectedEnvId: string = '';
+  selectedRegion: string = '';
 
-    regionOptions = [
-      {
-        name: 'ap-south-1 (Mumbai) - Default',
-        value: 'ap-south-1'
-      },
-      {
-        name: 'ap-southeast-1(Singapore)',
-        value: 'ap-southeast-1'
-      }, {
-        name: 'us-central-1 (US)',
-        value: 'us-central-1'
-      }]
+  constructor(private projectService: ProjectsService, private sharedService: SharedService,
+    private authService: AuthService
+  ) { }
 
-     constructor(
-        private fb: FormBuilder, 
-        private route:Router, 
-        private toastr : ToastrService,
-        private shared: SharedService,
-        private project:ProjectsService)
-        {
-          this.tableTheme = this.shared.getCookie('theme');
+  ngOnInit(): void {
+
+    if (this.authService.isTokenReady()) {
+      this.getAllProjects();
+    } else {
+      this.authService.tokenReady$.subscribe((ready) => {
+        if (ready) {
+          this.getAllProjects();
         }
+      });
+    }
 
-     ngOnInit(): void {
-        this.projectForm = this.fb.group({
-          projectName: ['',this.shared.isValidName()],
-          projectDesc: [''],
-          environmentName: ['',this.shared.isValidName()],
-          region: [this.regionOptions[0].name],
-        })
-      }
-
- 
-
-  configure(){
-    this.isConfigure = true;
   }
 
-  toggleConfigure(){
-    this.isConfigure = false;
-  }
+  getAllProjects(): void {
+    this.projectService.getAllProjects().subscribe((res: any) => {
+      this.projectList = res?.data || [];
+      if (!this.projectList.length) return;
 
-  cancel(){
-    this.route.navigate(['/deployment']);
-  }
+      const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
 
-  createProject(){
-    if(this.projectForm.value.region == "ap-south-1 (Mumbai) - Default"){
-      this.projectForm.value.region = 'ap-south-1';
-    }
-    if(this.projectForm.value.projectName == ""){
-      this.projectForm.value.projectName = 'default';
-    }
-    if(this.projectForm.value.environmentName == ""){
-      this.projectForm.value.environmentName = 'default';
-    }
-    const req={
-      name:this.projectForm.value.projectName,
-      description:this.projectForm.value.projectDesc,
-      envName:this.projectForm.value.environmentName,
-      region:this.projectForm.value.region
-    }
-    this.project.createProject(req).subscribe((res: any) => {
-      if (res.status == 'success') {
-        this.toastr.success(res.message);
-        this.project.getAllProjects().subscribe((projectRes: any) => {
-          this.shared.emitProjectDDChange(projectRes.data);
-        });
-      }
-      this.route.navigate(['/deployment']);
-    },
-    error => {
-      this.toastr.error(error);
+      const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
+      this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
+
+      this.extractRegions(this.projectList);
+
+      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
+      this.filterEnvironments();
     });
-  
   }
 
-  goToBack(){
-    this.route.navigate(['/deployment'],{ queryParams: { fromProject: true} });
+
+  private safeParseJSON(json: string | null): any {
+    try {
+      return json ? JSON.parse(json) : null;
+    } catch {
+      return null;
+    }
   }
 
+  extractRegions(data: any[]) {
+    const regions = new Set<string>();
+    data.forEach(project => {
+      project.environments?.forEach((env: any) => {
+        if (env?.region) {
+          regions.add(env?.region);
+        }
+      });
+    });
+
+    this.regionList = Array.from(regions);
+
+    const regionFromCookie = this.sharedService.getCookie('region');
+    this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
+  }
+
+  onProjectChange(project: any) {
+    this.selectedProjectId = project.id;
+    this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    this.filterEnvironments();
+  }
+
+  onRegionChange(region: string) {
+    this.selectedRegion = region;
+    this.sharedService.setCookie('region', region, 10);
+    this.filterEnvironments();
+  }
+
+  onEnvironmentChange(env: any) {
+    this.selectedEnvId = env.id;
+    this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+    this.filterEnvironments();
+  }
+
+  filterEnvironments() {
+    const copiedList = [...this.environmentList];
+    this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
+    const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
+
+    const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
+    this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
+  }
 }

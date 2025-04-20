@@ -4,12 +4,15 @@
     <input type="text" id="filter-text-box" placeholder="Filter..." (input)="onFilterTextBoxChanged()"
       class="form-control" />
   </div>
-  <div class="d-flex justify-content-end align-items-center mb-2 btn-section" *ngIf="showButtons">
-    <button class="btn btn-primary mx-2" (click)="createProject()"><i class="bi bi-plus"></i> New
-      Project</button>
-    <button class="btn btn-primary" (click)="newDeploy()"><i class="bi bi-plus"></i> New
-      Deploy</button>
-  </div>
+  <ng-container *ngIf="showButtons">
+    <div class="d-flex justify-content-end align-items-center mb-2 btn-section gap-2">
+      <button class="btn btn-primary" (click)="newProject()"><i class="bi bi-plus"></i> New
+        Project</button>
+      <button class="btn btn-primary" (click)="newDeploy()"><i class="bi bi-plus"></i> New
+        Deploy</button>
+    </div>
+  </ng-container>
+
 </div>
 
 
@@ -17,7 +20,7 @@
   [ngClass]="tableTheme === 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
   [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
   [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions"
-  overlayNoRowsTemplate="You do not have a deployment please click 'New Deploy' to create one."
+  overlayNoRowsTemplate="You do not have a deployment, please click 'New Deploy' to create one."
   (cellClicked)="getSeletedRow($event)">
 </ag-grid-angular>
 

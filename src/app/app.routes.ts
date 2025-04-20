@@ -6,7 +6,7 @@ import '@angular/localize/init';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'dashboard',
+    redirectTo: 'project',
     pathMatch: 'full',
   },
   {
@@ -48,8 +48,18 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/deployments/deployment-logs/routes').then((m) => m.routes)
       },
       {
-        path: 'endpoints',
+        path: 'project',
+        // canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/routes').then((m) => m.routes)
+      },
+      {
+        path: 'create-project',
         canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/create-project/routes').then((m) => m.routes)
+      },
+      {
+        path: 'endpoints',
+        // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/endpoints/routes').then((m) => m.routes)
       },
       {
@@ -150,5 +160,5 @@ export const routes: Routes = [
       title: 'Environment Page'
     }
   },
-  { path: '**', redirectTo: 'dashboard' }
+  { path: '**', redirectTo: 'project' }
 ];

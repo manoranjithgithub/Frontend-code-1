@@ -36,17 +36,15 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.deploySettingsForm.get('startCommand')?.value).toBe('');
   });
 
-  it('should update flags and provider on type change (vcs)', () => {
-    component.sourceSettingsForm.get('type')?.setValue('vcs');
-    component.onTypeChange();
-
+  it('should update flags and provider on type change (gitLab)', () => {
+    component.sourceSettingsForm.get('type')?.setValue('gitLab');
     expect(component.zipUpload).toBeFalse();
     expect(component.vcsDeploy).toBeTrue();
-    expect(component.sourceSettingsForm.get('provider')?.value).toBe('GitLab');
+    expect(component.sourceSettingsForm.get('provider')?.value).toBe('gitLab');
   });
 
      it('should return null for valid file types', () => {
-        const validFiles = ['file.zip', 'file.tar', 'file.rar'];
+        const validFiles = ['file.zip', 'file.rar'];
     
         validFiles.forEach(file => {
           const control = new FormControl(file);

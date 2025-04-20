@@ -9,15 +9,23 @@ import {
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
 import { CommonModule } from '@angular/common';
+import { SharedService } from '../../../shared/services/shared.service';
+import { DeploymentsService } from '../deployment.service';
+import { ToastrService } from 'ngx-toastr';
+import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
+import { ModalComponent } from '../../../shared/components/model/model.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
   imports: [AccordionComponent,
     AccordionItemComponent,
-    TemplateIdDirective,
+    TemplateIdDirective,ModalComponent,
     AccordionButtonDirective,ReactiveFormsModule,ResourceQuotaComponent,CommonModule, CalloutComponent],
   templateUrl: './deployment-settings.component.html',
-  styleUrl: './deployment-settings.component.scss'
+  styleUrl: './deployment-settings.component.scss',
+  providers:[DeploymentsService]
 })
 export class DeploymentSettingsComponent implements OnInit {
 
@@ -26,41 +34,40 @@ export class DeploymentSettingsComponent implements OnInit {
   networkSettingsForm !: FormGroup;
   buildSettingsForm !: FormGroup;
   deploySettingsForm !: FormGroup;
-
+  deploymentdetails: any;
   isGenerateDomain : boolean = false;
   isCustomDomain : boolean = false;
 
   zipUpload : boolean = false;
-  vcsDeploy : boolean = true;
+  vcsDeploy : boolean = false;
   allowedFileTypes: string[] = ['.zip', '.rar'];
+  fileError: string = '';
+  selectedFile: File | null = null;
 
-  type = [
-    { "id": 1, "name": "vcs" },
-    { "id": 2, "name": "zip" },
-  ]
+  type = DEPLOYMENT_TYPES;
 
-  constructor(private fb:FormBuilder){
+  constructor(private fb:FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
+    private toaster: ToastrService, private modalService:NgbModal
+  ){
   }
 
   ngOnInit(): void {
     this.generalSettingsForm = this.fb.group({
-      deploymentId : ['093bb1a7-4cdd-4f3a-a582-efa296793c7d'],
-      name : ['Deployment1'],
-      instanceType :['atto.r'],
-      environmentId : ['tryOne'],
-      region :[{value: 'ap-south-1', disabled: true}],
-      replicas : ['2'],
-      ephemeralStorage : ['5GB'],
-      storage : ['2GB']
+      name : [''],
+      instanceType :['',Validators.required],
+      region :[{value: '', disabled: true}],
+      replicas : ['',Validators.required],
+      ephemeralStorage : [''],
+      storage : ['']
     })
     
     this.sourceSettingsForm = this.fb.group({
-      type : [{value: 'vcs', disabled: true}],
-      provider : [{value: 'GitHub', disabled: true}],
-      repoUrl : ['https://github.com/username/repository.git'],
-      branchName : ['Dev'],
+      type : [{value: '', disabled: true}],
+      provider : [{value: '', disabled: true}],
+      repoUrl : [''],
+      branchName : [''],
       fileInput : ['', [Validators.required,this.fileValidator.bind(this)]],
-      fileName : ['spoon-main.tar']
+      fileName : [{value: '', disabled: true}]
     });
 
      this.networkSettingsForm = this.fb.group({
@@ -75,6 +82,52 @@ export class DeploymentSettingsComponent implements OnInit {
 
     this.deploySettingsForm = this.fb.group({
       startCommand : ['']
+    });
+
+    this.sharedService.deploymentData$.subscribe(data => {
+      this.deploymentdetails = data;
+      if(this.deploymentdetails){
+        this.getDeploymentById();
+      }
+    });
+  }
+
+  getDeploymentById():void{
+    this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
+        if(res.status === "Success"){
+          //General settings
+          this.generalSettingsForm.setValue({
+            name: res.data.name,
+            instanceType: res.data.instance_type,
+            region: 'ap-south-1',
+            replicas: res.data.replicas,
+            ephemeralStorage: res.data.ephemeral_storage,
+            storage: res.data.storage
+          });
+
+          //Source
+              this.sourceSettingsForm.setValue({
+                type : res.data.type,
+                provider: res.data.provider,
+                repoUrl : res.data.repo_url,
+                branchName : res.data.branch_name,
+                fileName : res.data.zip_file_name,
+                fileInput : ''
+              });  
+              if(this.sourceSettingsForm.get('type')?.value === "gitLab" || this.sourceSettingsForm.get('type')?.value === "gitHub"){
+                this.zipUpload = false;
+                this.vcsDeploy = true;
+              }
+                else if(this.sourceSettingsForm.get('type')?.value === "zip"){
+                this.zipUpload = true;
+                this.vcsDeploy = false;
+              }
+          //Build
+          this.buildSettingsForm.setValue({build_command : res.data.build_command});
+
+          //Deploy
+          this.deploySettingsForm.setValue({start_command : res.data.start_command});
+        }
     });
   }
 
@@ -92,8 +145,15 @@ export class DeploymentSettingsComponent implements OnInit {
   onFileSelect(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.selectedFile = file;
+      if (file.size > 500_000_000) {
+        this.toaster.error('File size too large.');
+        this.fileError =  'File size large';
+      }
+      else {
       const fileNameWithoutExtension = this.removeFileExtension(file.name);
       this.sourceSettingsForm.get('fileName')?.patchValue(fileNameWithoutExtension)
+      }
     }
   }
 
@@ -105,27 +165,75 @@ export class DeploymentSettingsComponent implements OnInit {
     return fileNameParts.join('.'); 
   }
 
-  onTypeChange() : void {
-    const selectedValue = this.sourceSettingsForm.get('type')?.value;
-    console.log('Dropdown value changed:', selectedValue);
-    if(selectedValue === "vcs"){
-        this.zipUpload = false;
-        this.vcsDeploy = true;
-        this.sourceSettingsForm.get('provider')?.patchValue('GitLab');
+  onZipUpload(): void {
+    if (this.sourceSettingsForm.invalid) {
+      this.fileError = 'Please select a valid file to upload.';
     }
-    else if(selectedValue === "zip"){
-      this.zipUpload = true;
-      this.vcsDeploy = false;
-      this.sourceSettingsForm.get('provider')?.patchValue('');
-    }
+    else {
+    const environment = this.sharedService.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+    if (this.selectedFile && envId) {
+    const formData = new FormData();
+      
+      if (this.selectedFile) {
+      formData.append('file', this.selectedFile, this.selectedFile.name);
+      }
+      formData.append('type', 'ZIP');
+
+      this.deploymentService.uploadZipDeployment(envId,formData).subscribe((res: any) => {
+        if (res.status === 'Success') {
+        this.fileError = '';
+        this.sourceSettingsForm.get('fileName')?.patchValue(this.selectedFile?.name);
+        this.toaster.success('File uploaded successfully');
+        }
+    },
+    err => {
+      this.toaster.error('Error uploading file');
+      console.error(err);
+    })
   }
+}
+}
 
   onGeneralSubmit() : void {
     console.log (this.generalSettingsForm.value);
+    const formValue = this.generalSettingsForm.value;
+    const req ={
+      ...formValue,
+      region : 'ap-south-1',
+      stageToExecute: "Deploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating general settings in deployment');
+      console.error(err);
+    });
   }
 
   onSourceSubmit() : void {
     console.log (this.sourceSettingsForm.value);
+    const formValue = this.sourceSettingsForm.value;
+    const req ={
+      ...formValue,
+      type: this.deploymentdetails?.type,
+      provider: this.deploymentdetails?.provider,
+      stageToExecute: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating source settings in deployment');
+      console.error(err);
+    });
   }
 
   onNetworkingSubmit () : void {
@@ -133,10 +241,62 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   onBuildSubmit() : void{
-
+    console.log (this.buildSettingsForm.value);
+    const formValue = this.buildSettingsForm.value;
+    const req ={
+      ...formValue,
+      stageToExecute: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating build settings in deployment');
+      console.error(err);
+    });
   }
 
   onDeploySubmit() : void{
-
+    console.log (this.deploySettingsForm.value);
+    const formValue = this.deploySettingsForm.value;
+    const req ={
+      ...formValue,
+      stageToExecute: "BuildDeploy",
+      status: this.deploymentdetails?.status,
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }
+    },
+    err => {
+      this.toaster.error('Error updating deploy settings in deployment');
+      console.error(err);
+    });
   }
-}
+
+  deleteDeployment() :void{
+     const modalRef = this.modalService.open(ConfirmationModalComponent);
+        modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+    
+        modalRef.result.then(
+          (result) => {
+            if (result) {
+              this.deploymentService.deleteDeployment(this.deploymentdetails?.id).subscribe((res: any) => {
+                if(res.status === "Success"){
+                  this.toaster.success(res.message);
+                }
+                });
+              }
+            else {
+              console.log('Cancelled delete environment!');
+            }
+            
+          });
+      }
+    }
+  
+

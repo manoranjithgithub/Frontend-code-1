@@ -19,6 +19,10 @@
                     <label for="instanceType" class="custom-label">Instance Type
                   </label>
                   <input id="instanceType" type="text" for="instanceType" formControlName="instanceType" class="form-control custom-values">
+                  <div *ngIf="generalSettingsForm.get('instanceType')?.invalid && generalSettingsForm.get('instanceType')?.touched"
+                        class="text-danger text-format">
+                        <small>Instance type is required</small>
+                    </div>
                 </div>
                 </div>
                 <div class="d-flex gap-2">
@@ -31,6 +35,10 @@
                   <label for="replicas" class="custom-label">Replicas
                   </label>
                   <input id="replicas" type="text" for="replicas" formControlName="replicas" class="form-control custom-values">
+                  <div *ngIf="generalSettingsForm.get('replicas')?.invalid && generalSettingsForm.get('replicas')?.touched"
+                        class="text-danger text-format">
+                        <small>Replicas is required</small>
+                    </div>
                 </div>
                 </div>
 
@@ -49,7 +57,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end">
-                  <button type="submit" class="btn btn-primary custom-label mt-2"><i class="bi bi-save"></i> Save changes
+                  <button type="submit" class="btn btn-primary custom-label mt-2" [disabled]="generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
                   </button>
                 </div>
                 </form>
@@ -71,11 +79,12 @@
                   <div class="flex-fill mb-3">
                     <label for="type" class="custom-label">Type
                     </label>
-                    <select id="type" formControlName="type" class="form-control custom-values" (change)="onTypeChange()">
+                    <select id="type" formControlName="type" class="form-control custom-values">
                       <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
                     </select>
                   </div>
-                  <div class="flex-fill mb-3">
+                  <div class="flex-fill mb-3" *ngIf="zipUpload && !vcsDeploy"></div>
+                  <div class="flex-fill mb-3" *ngIf="!zipUpload && vcsDeploy">
                     <label for="provider" class="custom-label">Provider
                     </label>
                     <input id="provider" type="text" for="provider" formControlName="provider" class="form-control custom-values">
@@ -109,12 +118,12 @@
                   <div class="flex-fill mb-3">
                     <label for="fileName" class="custom-label">Zip Filename
                     </label>
-                    <input id="fileName" type="text" for="fileName" formControlName="fileName" class="form-control custom-values">
+                    <input id="fileName" type="text" for="fileName" formControlName="fileName" class="form-control custom-values custom-width">
                   </div>
               <div class="d-flex gap-2">
                 <div class="flex-fill mb-3">
                 <label for="fileInput" class="custom-label">Select a file to upload(in .zip or .rar format) :</label>
-                <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label "
                     [accept]="'.zip,.rar'"  (change)="onFileSelect($event)" />
                 <div *ngIf="sourceSettingsForm.get('fileInput')?.hasError('invalidFileType') && sourceSettingsForm.get('fileInput')?.touched"
                     class="text-danger">
@@ -122,7 +131,7 @@
                 </div>
               </div>
               <div class="flex-fill mt-4">
-                <button class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid"><i class="bi bi-upload"></i> Upload
+                <button class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid" (click)="onZipUpload()"><i class="bi bi-upload"></i> Upload
                 </button>
               </div>
             </div>
@@ -243,11 +252,11 @@
         </c-accordion-item>
     </c-accordion>
     <div class="card">
-      <div class="custom-heading">Delete Service</div>
-      <div class="custom-content">Deleting this service will permanently delete all its deployments and remove it from this environment. This cannot be undone.</div>
+      <div class="custom-heading">Delete Application</div>
+      <div class="custom-content">Deleting this application will permanently delete all its deployments and remove it from this environment. This cannot be undone.</div>
         <div class="mt-2">
-            <button class="btn btn-primary custom-label">
-              <i class="bi bi-trash"></i>   Delete Service
+            <button class="btn btn-primary custom-label" (click)="deleteDeployment()">
+              <i class="bi bi-trash"></i>   Delete Application
               </button>
         </div>
     </div>

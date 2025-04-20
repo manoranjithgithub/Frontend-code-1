@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { LoaderComponent } from '../loader/loader.component';
 import { SharedService } from '../../services/shared.service';
 import { ActionCellRendererComponent } from '../action-cell-renderer/action-cell-renderer.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-ag-grid-table',
@@ -21,8 +22,7 @@ export class AgGridTableComponent implements OnInit {
   tableData = [];
   paginationPageSize = 20;
   @Input() showButtons: boolean = false;
-  @Output() goToProjects = new EventEmitter<boolean>();
-  @Output() goToNewDeployModel = new EventEmitter<boolean>();
+   @Output() goToNewDeployModel = new EventEmitter<boolean>();
   @Output() rowClicked = new EventEmitter<boolean>();
 
   private gridApi!: GridApi;
@@ -38,7 +38,7 @@ export class AgGridTableComponent implements OnInit {
   };
 
 
-  constructor(private sharedService: SharedService) {
+  constructor(private sharedService: SharedService, private router:Router) {
     this.tableTheme = this.sharedService.getCookie('theme');
   }
 
@@ -58,13 +58,14 @@ export class AgGridTableComponent implements OnInit {
       (document.getElementById("filter-text-box") as HTMLInputElement).value,
     );
   }
-  createProject() {
-    this.goToProjects.emit(true);
-  }
+ 
   newDeploy() {
     this.goToNewDeployModel.emit(true);
   }
   getSeletedRow(data:any){
     this.rowClicked.emit(data.data)
+  }
+  newProject(){
+    this.router.navigate(['/create-project'])
   }
 }
