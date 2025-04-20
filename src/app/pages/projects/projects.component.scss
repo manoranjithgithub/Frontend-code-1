@@ -1,32 +1,81 @@
 .dotted-outline {
-    border: 2px dashed lightgrey; 
-    border-radius: 1px;       
-  }
+  border: 2px dashed lightgrey;
+  border-radius: 1px;
+}
 
-  .scrollable-row-wrapper {
-    max-height: 300px;
-    overflow-y: auto;
-    overflow-x: hidden;   
-    padding-right: 8px; 
-  }
+.scrollable-row-wrapper {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 8px;
+}
 
-  .header-format{
-    color: #232323;
-    font-weight: 200;
-    font-size: 20px;
-    font-family: "poppins-medium";
+.header-format {
+  color: #232323;
+  font-weight: 200;
+  font-size: 18px;
+  font-family: "poppins-medium";
 }
 
 .custom-card-height {
-  height: 100px; 
+  height: 100px;
 }
 
 .solid-outline {
-  border: 1px dotted lightgrey; 
-  border-radius: 8px;       
+  border: 1px dotted lightgrey;
+  border-radius: 8px;
 }
 
-.orange-radio {
-  accent-color: orange;
-  transform: scale(1.5);  
+// .orange-radio {
+//   accent-color: orange;
+//   transform: scale(1.5);  
+// }
+.custom-radio {
+  display: inline-block;
+  position: relative;
+  padding-left: 24px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkmark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 17px;
+  width: 17px;
+  background-color: #fff;
+  border: 2px solid #001225;
+  border-radius: 50%;
+}
+
+.custom-radio input:checked~.checkmark::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background-color: #FF6600;
+  border-radius: 50%;
+}
+
+.radio-label {
+  font-size: 14px !important;
+  font-style: normal;
+  font-weight: bold;
+  line-height: 13px;
+  margin-left: 25px;
+}
+.project-list, .environments-list {
+  .card-title{
+    font-size: 14px !important;
+    font-weight: bold;
+  }
 }

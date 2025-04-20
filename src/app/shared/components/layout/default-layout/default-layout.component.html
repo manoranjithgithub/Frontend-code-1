@@ -10,10 +10,11 @@
     <app-default-header [cShadowOnScroll]="'sm'" class="d-print-none header header-sticky p-0" position="sticky"
       sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" />
   </div>
-  <div class="border project-switch-section" *ngIf="!isProjectsPage()">
-    <app-switch-project></app-switch-project>
-  </div>
+  
 </header>
+<div class="project-switch-section" *ngIf="!isProjectsPage()">
+  <app-switch-project></app-switch-project>
+</div>
 <c-sidebar #sidebar1="cSidebar"  class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
   <ng-scrollbar #scrollbar="ngScrollbar" (updated)="onScrollbarUpdate(scrollbar.state)" class="overflow"
     pointerEventsMethod="scrollbar" visibility="hover">
@@ -51,7 +52,7 @@
 
   <div class="body flex-grow-1 main-container">
     <app-breadcrumb></app-breadcrumb>
-    <div class="my-4">
+    <div class="my-2">
       <h2 class="page-title">{{ pageTitle }}</h2>
       <p class="subtitle mb-0">{{subText}}</p>
     </div>

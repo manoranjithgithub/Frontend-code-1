@@ -4,10 +4,15 @@
     <input type="text" id="filter-text-box" placeholder="Filter..." (input)="onFilterTextBoxChanged()"
       class="form-control" />
   </div>
-  <div class="d-flex justify-content-end align-items-center mb-2 btn-section" *ngIf="showButtons">
-    <button class="btn btn-primary" (click)="newDeploy()"><i class="bi bi-plus"></i> New
-      Deploy</button>
-  </div>
+  <ng-container *ngIf="showButtons">
+    <div class="d-flex justify-content-end align-items-center mb-2 btn-section gap-2">
+      <button class="btn btn-primary" (click)="newProject()"><i class="bi bi-plus"></i> New
+        Project</button>
+      <button class="btn btn-primary" (click)="newDeploy()"><i class="bi bi-plus"></i> New
+        Deploy</button>
+    </div>
+  </ng-container>
+
 </div>
 
 

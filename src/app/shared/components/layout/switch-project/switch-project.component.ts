@@ -103,9 +103,8 @@ export class SwitchProjectComponent implements OnInit {
       this.listOfProjects = res?.data || [];
       const projectFromCookie = this.listOfProjects.find(p => p.name === JSON.parse(savedProject || '{}')?.name);
       this.selectedProject = projectFromCookie?.name || this.listOfProjects[0]?.name;
-      this.selectedRegion = JSON.parse(savedRegion).name;
-      this.selectedEnvironment = JSON.parse(savedEnvironment).name;
-
+      if (savedRegion) { this.selectedRegion = JSON.parse(savedRegion)?.name; }
+      if (savedEnvironment) { this.selectedEnvironment = JSON.parse(savedEnvironment)?.name; }
       this.getSelectedProject(projectFromCookie || this.listOfProjects[0]);
     });
   }
@@ -142,17 +141,15 @@ export class SwitchProjectComponent implements OnInit {
 
   getSelectedProject(project: any): void {
     if (!project) return;
-
     this.projectId = project.id;
     this.form.get('project')?.setValue(project, { emitEvent: false });
-
-
     this.getEnvironment();
     this.getRegionsAndEnvironment();
   }
 
   getSelectedRegion(region: any): void {
     if (!region) return;
+    this.selectedRegion = region.name;
     this.form.get('region')?.setValue(region, { emitEvent: false });
     this.listOfEnviroinments = region.environments || [];
     this.getSelectedEnv(region.environments?.[0]);
@@ -160,7 +157,6 @@ export class SwitchProjectComponent implements OnInit {
 
   getSelectedEnv(env: any): void {
     if (!env) return;
-    console.log(env)
     this.selectedEnvironmentObj = env;
     this.selectedEnvironment = this.selectedEnvironmentObj?.name;
   }

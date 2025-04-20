@@ -29,7 +29,7 @@ import { filter } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
 import { SidebarService } from '../../../services/sidebar.service';
 import { SwitchProjectComponent } from "../switch-project/switch-project.component";
-import { CasdoorService } from 'src/app/core/services/casdoor.service';
+import { CasdoorService } from '../../../../core/services/casdoor.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -117,6 +117,11 @@ export class DefaultLayoutComponent implements OnInit {
           }
         });
       });
+    } else {
+      const token = this.authService.getAccessToken();
+      if (!token) {
+        this.authService.logout();
+      }
     }
 
     if (this.authService.isTokenReady()) {

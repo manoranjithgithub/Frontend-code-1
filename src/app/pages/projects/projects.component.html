@@ -1,89 +1,106 @@
 <hr>
-<label class="header-format">Projects and regions</label>
-<div class="scrollable-row-wrapper mt-4">
-<div class="row">
-    <div class="col-4 my-2">
-        <div class="card custom-card-height dotted-outline">
-          <div class="card-body d-flex flex-column p-0">
-            <div class="d-flex justify-content-between align-items-start w-100 h-100">
-              <div  class="d-flex justify-content-center align-items-center w-100 h-100">
-                  <a [routerLink]="['/create-project']" class="b-0"> + Create project</a>
-              </div>
+<label class="header-format">Projects</label>
+<div class="scrollable-row-wrapper mt-2">
+  <div class="row">
+    <div class="col-3 my-2">
+      <div class="card custom-card-height dotted-outline">
+        <div class="card-body d-flex flex-column p-0">
+          <div class="d-flex justify-content-between align-items-start w-100 h-100">
+            <div class="d-flex justify-content-center align-items-center w-100 h-100">
+              <a [routerLink]="['/create-project']" class="b-0"> + Create project</a>
             </div>
           </div>
         </div>
       </div>
-    <div class="col-4 my-2" *ngFor="let project of projectList">
+    </div>
+    <div class="col-3 my-2 project-list" *ngFor="let project of projectList">
       <div class="card custom-card-height solid-outline">
         <div class="card-body d-flex flex-column p-0">
           <div class="d-flex justify-content-between align-items-start w-100 h-100">
-            <div class="mh-100">
             <div class="d-flex align-items-center mx-2">
-                <input type="radio" name="projectRadio" [value]="project.id" class="orange-radio"
-                [(ngModel)]="selectedProjectId" (change)="onProjectChange(project)"/>
-               <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ project.name }}</p>
-            </div>
-               <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ project.created_at| date  }}</p>
-            </div>
+              <!-- <input type="radio" name="projectRadio" [value]="project.id" class="orange-radio"
+                [(ngModel)]="selectedProjectId" (change)="onProjectChange(project)"/> -->
+              <label class="custom-radio">
+                <input type="radio" name="option" name="projectRadio" [value]="project.id"
+                  [(ngModel)]="selectedProjectId" (change)="onProjectChange(project)">
+                <span class="checkmark"></span>
+              </label>
+              <div class="text-left mx-2 mt-2">
+                <p class="card-title text-capitalize m-0 fs-6 ">{{ project.name }}</p>
+                <p class="m-0 text-start text-nowrap text-gray fs-12px"> {{ project.created_at| date }}</p>
+              </div>
 
+            </div>
             <div class="me-2 mt-2">
-                <i class="bi bi-gear fs-4 text-secondary" style="cursor: pointer;"></i>
-              </div>
+              <i class="bi bi-gear fs-4 text-secondary" style="cursor: pointer;"></i>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-  <div class="mt-5">
+<hr>
+<div class="my-4">
+  <label class="header-format">Regions</label>
+  <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList">
-      <label class="d-inline-flex align-items-center gap-2 header-format">
-        <input
-          type="radio"
-          class="orange-radio"
-          [value]="region" (change)="onRegionChange(region)"
-          [(ngModel)]="selectedRegion"
-          name="regionSelection" />
-        {{ region }}
+      <label class="custom-radio">
+        <input type="radio" name="option" [value]="region" (change)="onRegionChange(region)"
+          [(ngModel)]="selectedRegion" name="regionSelection">
+        <span class="checkmark"></span>
       </label>
+      <p class="card-title text-capitalize radio-label">{{ region }}</p>
+    </div>
+
+  </div>
+  <!-- <label class="d-inline-flex align-items-center gap-2 header-format">
+      <input type="radio" class="orange-radio" [value]="region" (change)="onRegionChange(region)"
+        [(ngModel)]="selectedRegion" name="regionSelection" />
+      {{ region }}
+    </label> -->
+
+</div>
+
+<hr>
+<label class="header-format">Environments</label>
+<div class="scrollable-row-wrapper mt-4">
+  <div class="row">
+    <div class="col-3 my-2">
+      <div class="card custom-card-height dotted-outline">
+        <div class="card-body d-flex flex-column p-0">
+          <div class="d-flex justify-content-between align-items-start w-100 h-100">
+            <div class="d-flex justify-content-center align-items-center w-100 h-100">
+              <a [routerLink]="['/environment']" class="b-0"> + Create environment</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-3 my-2 environments-list" *ngFor="let env of environmentsList">
+      <div class="card custom-card-height solid-outline">
+        <div class="card-body d-flex flex-column p-0">
+          <div class="d-flex justify-content-between align-items-start w-100 h-100">
+            <div class="d-flex align-items-center mx-2">
+              <!-- <input type="radio" name="envRadio" [value]="env.id" [(ngModel)]="selectedEnvId" class="orange-radio"
+                  (change)="onEnvironmentChange(env)" /> -->
+              <label class="custom-radio">
+                <input type="radio" name="envRadio" [value]="env.id" [(ngModel)]="selectedEnvId"
+                  (change)="onEnvironmentChange(env)">
+                <span class="checkmark"></span>
+              </label>
+              <div class="text-left mx-2 mt-2">
+                <p class="card-title text-capitalize m-0 fs-6">{{ env.name }}</p>
+                <p class="m-0 text-start text-nowrap text-gray fs-12px"> {{ env.created_at| date }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-
-  <hr>
-  <label class="header-format">Environments</label>
-  <div class="scrollable-row-wrapper mt-4">
-  <div class="row">
-    <div class="col-4 my-2">
-        <div class="card custom-card-height dotted-outline">
-          <div class="card-body d-flex flex-column p-0">
-            <div class="d-flex justify-content-between align-items-start w-100 h-100">
-              <div class="d-flex justify-content-center align-items-center w-100 h-100">
-                  <a [routerLink]="['/environment']" class="b-0"> + Create environment</a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-4 my-2" *ngFor="let env of environmentsList">
-        <div class="card custom-card-height solid-outline">
-          <div class="card-body d-flex flex-column p-0">
-            <div class="d-flex justify-content-between align-items-start w-100 h-100">
-              <div class="mh-100">
-                <div class="d-flex align-items-center mx-2">
-                <input type="radio" name="envRadio" [value]="env.id"
-                [(ngModel)]="selectedEnvId" class="orange-radio" (change)="onEnvironmentChange(env)"/>
-                 <p class="card-title text-capitalize m-0 fs-6 mx-2">{{ env.name }}</p>
-                </div>
-                 <p class="m-0 text-start text-nowrap text-gray fs-12px mx-4"> {{ env.created_at| date }}</p> 
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
 </div>
-    <hr>
-    <div class="d-flex justify-content-end  mt-4 mb-2">
-        <button type="submit" class="btn button-format-solid" [routerLink]="['/deployment']">Proceed</button>
-    </div>
-    
+<hr>
+<div class="d-flex justify-content-end  mt-4 mb-2">
+  <button type="submit" class="btn button-format-solid" [routerLink]="['/deployment']">Proceed</button>
+</div>

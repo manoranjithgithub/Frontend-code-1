@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, Output, EventEmitter, ViewEncapsulation, OnInit } from '@angular/core';
 import { DeploymentsService } from '../deployments/deployment.service';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -14,7 +14,7 @@ import { WebsocketService } from '../../core/services/websocket.service';
   providers: [DeploymentsService],
   encapsulation: ViewEncapsulation.None
 })
-export class ReviewScreenComponent {
+export class ReviewScreenComponent implements OnInit {
 
   review: any;
 

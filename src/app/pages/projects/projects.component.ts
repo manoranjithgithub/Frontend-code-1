@@ -4,48 +4,61 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
+import { AuthService } from 'src/app/core/services/auth.service';
 
 @Component({
-    selector: 'app-projects',
-    standalone:true,
-    imports: [CommonModule,RouterModule,FormsModule],
-    providers: [ProjectsService],
-    templateUrl: './projects.component.html',
-    styleUrl: './projects.component.scss'
+  selector: 'app-projects',
+  standalone: true,
+  imports: [CommonModule, RouterModule, FormsModule],
+  providers: [ProjectsService],
+  templateUrl: './projects.component.html',
+  styleUrl: './projects.component.scss'
 })
-export class ProjectsComponent implements OnInit{
-  projectList :any;
-  regionList : any;
-  environmentList : any;
-  environmentsList : any;
-  selectedProjectId : string = '';
-  selectedEnvId : string = '';
-  selectedRegion : string = '';
+export class ProjectsComponent implements OnInit {
+  projectList: any;
+  regionList: any;
+  environmentList: any;
+  environmentsList: any;
+  selectedProjectId: string = '';
+  selectedEnvId: string = '';
+  selectedRegion: string = '';
 
-  constructor(private projectService: ProjectsService, private sharedService:SharedService){}
-   
+  constructor(private projectService: ProjectsService, private sharedService: SharedService,
+    private authService: AuthService
+  ) { }
+
   ngOnInit(): void {
-    this.getAllProjects();
+
+    if (this.authService.isTokenReady()) {
+      this.getAllProjects();
+    } else {
+      this.authService.tokenReady$.subscribe((ready) => {
+        if (ready) {
+          this.getAllProjects();
+        }
+      });
+    }
+
   }
 
   getAllProjects(): void {
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
       if (!this.projectList.length) return;
-  
+
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
-      
+
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
- 
+
       this.extractRegions(this.projectList);
- 
+
       this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
       this.filterEnvironments();
     });
   }
 
-  
+
   private safeParseJSON(json: string | null): any {
     try {
       return json ? JSON.parse(json) : null;
@@ -53,36 +66,36 @@ export class ProjectsComponent implements OnInit{
       return null;
     }
   }
-  
+
   extractRegions(data: any[]) {
     const regions = new Set<string>();
     data.forEach(project => {
-      project.environments?.forEach((env:any) => {
+      project.environments?.forEach((env: any) => {
         if (env?.region) {
           regions.add(env?.region);
         }
       });
     });
-  
-    this.regionList = Array.from(regions); 
+
+    this.regionList = Array.from(regions);
 
     const regionFromCookie = this.sharedService.getCookie('region');
     this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
   }
 
-  onProjectChange(project : any){
+  onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
     this.filterEnvironments();
   }
 
-  onRegionChange(region : string){
+  onRegionChange(region: string) {
     this.selectedRegion = region;
     this.sharedService.setCookie('region', region, 10);
     this.filterEnvironments();
   }
 
-  onEnvironmentChange(env : any){
+  onEnvironmentChange(env: any) {
     this.selectedEnvId = env.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     this.filterEnvironments();
@@ -90,9 +103,9 @@ export class ProjectsComponent implements OnInit{
 
   filterEnvironments() {
     const copiedList = [...this.environmentList];
-    this.environmentsList = copiedList.filter((env:any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
+    this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
-      
+
     const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
     this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
   }
