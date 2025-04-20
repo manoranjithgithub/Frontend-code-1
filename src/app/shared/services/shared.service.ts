@@ -37,7 +37,7 @@ export class SharedService {
   private isLoading = new BehaviorSubject<boolean>(false);
   public isLoading$ = this.isLoading.asObservable();
 
-  constructor(private cookieService: CookieService) { }
+  constructor(private cookieService: CookieService, ) { }
 
   emitValueChange(value: string) {
     this.valueChangeSource.next(value);

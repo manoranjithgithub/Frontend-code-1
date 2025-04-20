@@ -13,7 +13,7 @@ export const RESOURCES = [
 export const pageHeaders = [
   { title: 'Dashboard', url: '/dashboard' , subText:'Page description goes here - eg. manage and track your deployments'},
   { title: 'Deployments', url: '/deployment', subText:'Manage and Track Your Deployments Efficiently' },
-  { title: 'New Project', url: '/create-deployment', subText:'Deploy your app to production effortlessly' },
+  { title: 'New Deployment', url: '/create-deployment', subText:'Deploy your app to production effortlessly' },
   { title: 'Tools', url: '/tools', subText:'' },
   { title: 'Endpoints', url: '/endpoints', subText:'' },
   { title: 'Configs', url: '/configs', subText:'' },
