@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
-import { AuthService } from 'src/app/core/services/auth.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-projects',
@@ -50,6 +50,10 @@ export class ProjectsComponent implements OnInit {
 
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
+      if (!projectCookie) {
+        this.onProjectChange(this.projectList[0])
+      }
+
 
       this.extractRegions(this.projectList);
 
@@ -80,6 +84,9 @@ export class ProjectsComponent implements OnInit {
     this.regionList = Array.from(regions);
 
     const regionFromCookie = this.sharedService.getCookie('region');
+    if (!regionFromCookie) {
+      this.onRegionChange(this.regionList[0])
+    }
     this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
   }
 
@@ -105,6 +112,9 @@ export class ProjectsComponent implements OnInit {
     const copiedList = [...this.environmentList];
     this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
+    if (!envCookie) {
+      this.onEnvironmentChange(this.environmentsList[0])
+    }
 
     const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
     this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;

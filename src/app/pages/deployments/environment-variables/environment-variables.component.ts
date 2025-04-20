@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray } from '@angular/forms';
 import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
@@ -23,7 +23,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  envList :any = [];
+  envList: any = [];
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 
@@ -35,11 +35,13 @@ export class EnvironmentVariablesComponent implements OnInit {
     hideCloseButton: () => true
   };
 
+  @Output() envDetails = new EventEmitter<boolean>();
+  @Input() deploymentData: any;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService
   ) {
-    // this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
     // if(this.storedEnvironment){
     //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
     //     console.log(res)
@@ -55,6 +57,9 @@ export class EnvironmentVariablesComponent implements OnInit {
       console.log('Data from super parent:', data);
       this.deploymentdetails = data;
     });
+    if (this.deploymentData) {
+      this.deploymentdetails = this.deploymentData;
+    }
 
   }
 
@@ -121,7 +126,8 @@ export class EnvironmentVariablesComponent implements OnInit {
     this.deploymentsService.createConfigdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
       console.log(res);
       if (res?.status == 'Success') {
-        this.toaster.success(res.message)
+        this.toaster.success(res.message);
+        this.envDetails.emit(true)
       }
     })
   }

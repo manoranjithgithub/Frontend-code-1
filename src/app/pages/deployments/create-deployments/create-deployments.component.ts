@@ -92,6 +92,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   provider: any;
   messages: any[] = [];
   private wsSubscription!: Subscription;
+  enviroinmentChanges: boolean = false;
+  secretsChanges: boolean = false;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -459,6 +461,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
+    if(this.currentStep == 3){
+      this.router.navigate(['/review-screen'])
+    }
   }
 
   prev() {
@@ -519,5 +524,26 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     console.log('review Form Data:', reviewForm);
     this.shared.setReviewForm(reviewForm);
 
+  }
+  canNavigateToStep(index: number): boolean {
+    if (index <= this.currentStep) return true;
+    if (this.currentStep === 0 && this.stepOneForm.invalid) return false;
+    return true;
+  }
+
+  getEnviroinmentList(event: boolean) {
+    this.enviroinmentChanges = event;
+  }
+  isStepCompleted(index: number): boolean {
+    switch (index) {
+      case 0:
+        return this.stepOneForm.valid;
+      case 1:
+        return this.enviroinmentChanges === true;
+      case 2:
+        return this.secretsChanges === true; // Optional if you want to track step 3
+      default:
+        return false;
+    }
   }
 }
