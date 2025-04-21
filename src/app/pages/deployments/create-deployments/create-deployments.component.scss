@@ -14,6 +14,7 @@
     color: #999;
     font-size: 14px;
     transition: color 0.3s ease;
+
     &.active {
       .circle {
         border: 2px solid #f39c12;
@@ -41,7 +42,7 @@
       width: auto;
     }
 
-   
+
   }
 
   .step.completed {
@@ -58,6 +59,18 @@
 
 }
 
+.step.completed.incomplete {
+  .circle {
+    background-color: #999;
+    color: white;
+    border: none;
+  }
+
+  .label {
+    color: #999;
+  }
+}
+
 .step-content {
   // text-align: center;
 
@@ -65,7 +78,21 @@
     text-align: right;
   }
 }
-.btn:disabled, .btn.disabled, fieldset:disabled .btn{
+
+
+
+.btn:disabled,
+.btn.disabled,
+fieldset:disabled .btn {
   background: transparent !important;
   cursor: not-allowed !important;
+}
+
+.form-label {
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.form-control {
+  font-size: 14px;
 }
