@@ -30,7 +30,8 @@ export class DeploymentReleasesComponent implements OnInit{
 
   tableData : any = [];
   deploymentdetails : any;
-  createdAt : string = '';
+  active : any = [];
+  history : any = [];
   constructor(private deploymentService:DeploymentsService, private sharedService:SharedService, private toaster: ToastrService,){}
 
   ngOnInit(): void {
@@ -96,8 +97,7 @@ export class DeploymentReleasesComponent implements OnInit{
 
   getReleasesByDeploymentId() :void{
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res:any) =>{
-        //this.tableData = res.data;
-        this.createdAt = res.data[0].created_at;
+        [this.active, ...this.history] = res.data;
     });
   }
 }

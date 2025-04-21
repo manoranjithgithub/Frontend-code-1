@@ -105,9 +105,13 @@ export class DeploymentsService {
   }
 
   getReleasesByDeploymentId(deploymentId: string){
+   // return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
     const params = new HttpParams()
     .set('deploymentId', deploymentId);
     return this.http.get(`${this.jobExecutorUrl}/releases`, { params })
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   createDeployement(req: any) {
