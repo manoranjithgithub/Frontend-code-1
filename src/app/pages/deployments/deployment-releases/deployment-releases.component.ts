@@ -12,6 +12,7 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ColDef } from 'ag-grid-community';
 import { SharedService } from 'src/app/shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -20,7 +21,7 @@ import { ToastrService } from 'ngx-toastr';
     AccordionItemComponent,
     TemplateIdDirective,
     AccordionButtonDirective,
-    CalloutComponent,AgGridModule, AgGridTableComponent],
+    CalloutComponent,AgGridModule, AgGridTableComponent,CommonModule],
   providers:[DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
@@ -29,13 +30,36 @@ export class DeploymentReleasesComponent implements OnInit{
 
   tableData : any = [];
   deploymentdetails : any;
+  createdAt : string = '';
   constructor(private deploymentService:DeploymentsService, private sharedService:SharedService, private toaster: ToastrService,){}
 
   ngOnInit(): void {
     this.sharedService.deploymentData$.subscribe(data => {
       this.deploymentdetails = data;
+      this.getReleasesByDeploymentId();
     });
-    this.getReleasesByDeploymentId();
+  }
+
+  onOptionSelected(event: Event): void {
+    const moreOptions = event.target as HTMLSelectElement;
+    const selectedValue = moreOptions.value;
+    this.onActionSelected(selectedValue);
+    if (selectedValue !== "three-dots") {
+      moreOptions.options[0].text = '⋮';
+      moreOptions.value = "three-dots";
+    }
+  }
+
+  onActionSelected(action: any): void {
+    switch (action) {
+      case 'view':
+        break;
+      case 'redeploy':
+        this.redeployDeployment();
+        break;
+      case 'pause':
+        break;
+    }
   }
 
   columnDefs: ColDef[] = [
@@ -71,8 +95,9 @@ export class DeploymentReleasesComponent implements OnInit{
   } 
 
   getReleasesByDeploymentId() :void{
-    this.deploymentService.getReleasesByDeploymentId().subscribe((res:any) =>{
-        this.tableData = res.data;
+    this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res:any) =>{
+        //this.tableData = res.data;
+        this.createdAt = res.data[0].created_at;
     });
   }
 }

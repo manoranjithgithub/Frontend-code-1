@@ -11,6 +11,7 @@ import { environment } from '../../../environments/environment';
 export class DeploymentsService {
   private apiUrl = environment.apiUrl;
   private deploymentManagement = environment.deploymentManagement;
+  private jobExecutorUrl = environment.jobExecutorBaseUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -103,8 +104,10 @@ export class DeploymentsService {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
 
-  getReleasesByDeploymentId(){
-    return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
+  getReleasesByDeploymentId(deploymentId: string){
+    const params = new HttpParams()
+    .set('deploymentId', deploymentId);
+    return this.http.get(`${this.jobExecutorUrl}/releases`, { params })
   }
 
   createDeployement(req: any) {

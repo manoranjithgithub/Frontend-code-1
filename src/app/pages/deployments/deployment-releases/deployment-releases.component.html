@@ -8,11 +8,28 @@
         </ng-template>
         <ng-template cTemplateId="accordionBodyTemplate">
           <div class="accordion-body">
-           <div>
+           <!-- <div>
             <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showButtons]="false"
               ></app-ag-grid-table>
+          </div> -->
+          <div>
+            <c-callout color="success">
+              <div class="custom-heading">{{this.deploymentdetails?.name}}</div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="custom-label fs-12px">{{ createdAt| date }}</div>
+                
+                <div>
+                  <select id="moreOptions" (change)="onOptionSelected($event)"> 
+                    <option value="three-dots" style="display: none;">⋮</option>
+                    <option value="view">View logs</option>
+                    <option value="redeploy">Redeploy</option>
+                    <option value="pause">Pause</option>
+                  </select>
+                </div>
+              </div>
+              
+            </c-callout>
           </div>
-         
           </div>
         </ng-template>
       </c-accordion-item>
@@ -27,7 +44,26 @@
           </ng-template>
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
-             <p><small>No history of deployments yet.</small></p>
+              <div>
+                <c-callout color="secondary">
+                  <p><small>No history of deployments yet.</small></p>
+                  <!-- <div class="custom-heading">{{this.deploymentdetails?.name}}</div>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="custom-label fs-12px">{{ createdAt| date }}</div>
+                    
+                    <div>
+                      <select id="moreOptions" (change)="onOptionSelected($event)"> 
+                        <option value="three-dots" style="display: none;">⋮</option>
+                        <option value="edit">View logs</option>
+                        <option value="delete">Redeploy</option>
+                        <option value="scale">Pause</option>
+                      </select>
+                    </div>
+                  </div> -->
+                  
+                </c-callout>
+              </div>
+            
             </div>
           </ng-template>
         </c-accordion-item>

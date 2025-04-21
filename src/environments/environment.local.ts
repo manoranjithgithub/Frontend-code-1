@@ -22,5 +22,6 @@ export const environment = {
     projectsBaseUrl: 'https://api.dev.nimbuz.cloud/project-management/v1',
     usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
     deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
+    jobExecutorBaseUrl: 'https://api.dev.nimbuz.cloud/job-executor/v1',
     wss: 'wss://api.dev.nimbuz.cloud/job-executor'
 };

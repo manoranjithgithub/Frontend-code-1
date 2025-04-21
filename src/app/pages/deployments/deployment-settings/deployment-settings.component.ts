@@ -53,12 +53,13 @@ export class DeploymentSettingsComponent implements OnInit {
 
   ngOnInit(): void {
     this.generalSettingsForm = this.fb.group({
-      name : [''],
+      name : [{value: '', disabled: true}],
       instanceType :['',Validators.required],
       region :[{value: '', disabled: true}],
       replicas : ['',Validators.required],
       ephemeralStorage : [''],
-      storage : ['']
+      storage : [''],
+      healthEndpoint : [''],
     })
     
     this.sourceSettingsForm = this.fb.group({
@@ -102,7 +103,8 @@ export class DeploymentSettingsComponent implements OnInit {
             region: 'ap-south-1',
             replicas: res.data.replicas,
             ephemeralStorage: res.data.ephemeral_storage,
-            storage: res.data.storage
+            storage: res.data.storage,
+            healthEndpoint : res.data.health_endpoint,
           });
 
           //Source
