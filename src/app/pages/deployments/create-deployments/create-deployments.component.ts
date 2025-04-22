@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -16,7 +16,7 @@ import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
-import { Subscription } from 'rxjs';
+import { catchError, Subscription } from 'rxjs';
 import { auto } from '@popperjs/core';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
@@ -111,7 +111,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ephemeral_storage: [''],
       storage: [''],
       health_endpoint: [''],
-      zipFilename: [{ value: '', disabled: true }]
+      zipFilename: [{ value: '', disabled: true }],
+      port: ['']
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
@@ -337,16 +338,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       })
   }
   submitChanges(setpper: MatStepper) {
-    if (this.configForm.invalid) {
-      this.configForm.markAllAsTouched();
+    if (this.stepOneForm.invalid) {
+      this.stepOneForm.markAllAsTouched();
       return;
     }
-    console.log(this.configForm.value)
+    console.log(this.stepOneForm.value)
     const environment = this.shared.getCookie('environment');
     const envId = environment ? JSON.parse(environment).id : null;
   }
   isError(controlName: string, errorType: string): boolean {
-    const control = this.configForm.controls[controlName];
+    const control = this.stepOneForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
   }
 
@@ -461,7 +462,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
-    if(this.currentStep == 3){
+    if (this.currentStep == 3) {
       this.router.navigate(['/review-screen'])
     }
   }
@@ -541,9 +542,35 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       case 1:
         return this.enviroinmentChanges === true;
       case 2:
-        return this.secretsChanges === true; // Optional if you want to track step 3
+        return this.secretsChanges === true;
       default:
         return false;
     }
+  }
+  checkAvailablity() {
+    if (this.stepOneForm.get('name')?.invalid) {
+      this.stepOneForm.markAllAsTouched();
+      return;
+    }
+    const environment = this.shared.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+    this.deploymentsService.checkDeployNameAvailability(envId, this.stepOneForm.get('name')?.value).subscribe((res: any) => {
+      console.log(res);
+      if (res?.status == 'Error') {
+        this.stepOneForm.get('name')?.setValidators(this.isNameAvailable(false));
+        this.stepOneForm.get('name')?.updateValueAndValidity();
+      }
+    }, catchError => {
+      this.stepOneForm.get('name')?.setValidators(this.isNameAvailable(false));
+      this.stepOneForm.get('name')?.updateValueAndValidity();
+    })
+  }
+  isNameAvailable(valid: boolean): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null;
+      }
+      return valid ? null : { nameValidation: 'Name must contain only letters, numbers and hyphens' };
+    };
   }
 }

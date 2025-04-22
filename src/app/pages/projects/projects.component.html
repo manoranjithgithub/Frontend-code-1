@@ -46,7 +46,7 @@
   <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList">
       <label class="custom-radio">
-        <input type="radio" name="option" [value]="region" (change)="onRegionChange(region); filterEnvironments()"
+        <input type="radio" [value]="region" (change)="onRegionChange(region); filterEnvironments()"
           [(ngModel)]="selectedRegion" name="regionSelection">
         <span class="checkmark"></span>
       </label>

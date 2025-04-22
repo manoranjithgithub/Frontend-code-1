@@ -75,7 +75,7 @@ export class DeploymentsService {
       );
   }
 
-  getDeploymentById(deploymentId: string){
+  getDeploymentById(deploymentId: string) {
     return this.http.get(`${this.deploymentManagement}/deployments/${deploymentId}`)
       .pipe(
         catchError(this.handleError.bind(this))
@@ -118,46 +118,57 @@ export class DeploymentsService {
       );
   }
 
-  uploadZipDeployment(envId:string, req: any) {
+  uploadZipDeployment(envId: string, req: any) {
     return this.http.post(`${this.deploymentManagement}/environments/${envId}/deployments`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  deleteDeployment(deploymentId:string){
+  deleteDeployment(deploymentId: string) {
     return this.http.delete(`${this.deploymentManagement}/deployments/${deploymentId}`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
-  updateDeployment(deploymentId:string, req:any){
+  updateDeployment(deploymentId: string, req: any) {
     return this.http.put(`${this.deploymentManagement}/deployments/${deploymentId}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getConfigList(env: string) {
-    return this.http.get(`${this.deploymentManagement}/${env}/configs`)
+  getConfigList(env: string, name: string) {
+    return this.http.get(`${this.deploymentManagement}/${env}/configs/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  createConfigdata(env: string, req:any) {
+  getSecreteList(env: string, name: string) {
+    return this.http.get(`${this.deploymentManagement}/${env}/secrets/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  createConfigdata(env: string, req: any) {
     return this.http.post(`${this.deploymentManagement}/${env}/configs`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-  createSecretsdata(env: string, req:any) {
+  createSecretsdata(env: string, req: any) {
     return this.http.post(`${this.deploymentManagement}/${env}/secrets`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
-
+  checkDeployNameAvailability(env: string, name: string) {
+    return this.http.get(`${this.deploymentManagement}/environments/${env}/deployments/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 

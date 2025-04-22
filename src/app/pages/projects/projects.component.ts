@@ -24,7 +24,7 @@ export class ProjectsComponent implements OnInit {
   selectedRegion: string = '';
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
-    private authService: AuthService
+    private authService: AuthService,
   ) { }
 
   ngOnInit(): void {
@@ -42,18 +42,21 @@ export class ProjectsComponent implements OnInit {
   }
 
   getAllProjects(): void {
+    this.sharedService.show();
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
       if (!this.projectList.length) return;
-      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
-      this.extractRegions(this.projectList);
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
-      if (!projectCookie) {
-           this.onProjectChange(this.projectList[0])
-        }
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
-      this.filterEnvironments();
+      if (!projectCookie && this.selectedProjectId) {
+        this.onProjectChange(this.projectList[0])
+      }
+      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
+      this.extractRegions(this.projectList);
+
+      // console.log( this.environmentList)
+      // this.filterEnvironments();
     });
   }
 
@@ -79,15 +82,18 @@ export class ProjectsComponent implements OnInit {
     this.regionList = Array.from(regions);
 
     const regionFromCookie = this.sharedService.getCookie('region');
+    this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
+
     if (!regionFromCookie) {
       this.onRegionChange(this.regionList[0])
-    }
-    this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
+    } else { this.filterEnvironments(); }
   }
 
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    this.onRegionChange(this.selectedRegion)
+    // this.filterEnvironments();
   }
 
   onRegionChange(region: string) {
@@ -96,25 +102,22 @@ export class ProjectsComponent implements OnInit {
   }
 
   onEnvironmentChange(env: any) {
-    this.selectedEnvId = env.id;
+    this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+    // this.filterEnvironments();
   }
 
   filterEnvironments() {
-    const copiedList = [...this.environmentList];
+    const copiedList = [...(this.environmentList ?? [])];
+    console.log(copiedList)
     this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
+
+    const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
+    this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
     if (!envCookie) {
       this.onEnvironmentChange(this.environmentsList[0]);
     }
 
-    const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
-    //this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
-    if(!matchedEnv){
-      this.onEnvironmentChange(this.environmentsList[0]);
-    }
-    else{
-      this.selectedEnvId = matchedEnv?.id;
-    }
   }
 }

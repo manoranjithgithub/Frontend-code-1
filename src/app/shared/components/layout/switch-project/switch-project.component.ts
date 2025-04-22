@@ -103,7 +103,7 @@ export class SwitchProjectComponent implements OnInit {
       this.listOfProjects = res?.data || [];
       const projectFromCookie = this.listOfProjects.find(p => p.name === JSON.parse(savedProject || '{}')?.name);
       this.selectedProject = projectFromCookie?.name || this.listOfProjects[0]?.name;
-      if (savedRegion) { this.selectedRegion = savedRegion; }
+      if (savedRegion) { this.selectedRegion = savedRegion }
       if (savedEnvironment) { this.selectedEnvironment = JSON.parse(savedEnvironment)?.name; }
       this.getSelectedProject(projectFromCookie || this.listOfProjects[0]);
     });

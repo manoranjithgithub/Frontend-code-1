@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -26,7 +26,8 @@ export class DeploymentSecretsComponent implements OnInit {
   storedEnvironment: any;
   deploymentdetails: any;
 
-  secretList: any =[];
+  secretList: any = [];
+  @Input() deploymentData: any;
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 
@@ -43,12 +44,8 @@ export class DeploymentSecretsComponent implements OnInit {
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService
   ) {
-    // this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
-    // if(this.storedEnvironment){
-    //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
-    //     console.log(res)
-    //   })
-    // }
+    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+    
   }
 
   ngOnInit() {
@@ -59,7 +56,14 @@ export class DeploymentSecretsComponent implements OnInit {
       console.log('Data from super parent:', data);
       this.deploymentdetails = data;
     });
-
+    if(this.deploymentData){
+      this.deploymentdetails = this.deploymentData;
+    }
+    // if (this.storedEnvironment) {
+      this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails?.name).subscribe(res => {
+        console.log(res)
+      })
+    // }
   }
 
   get rulesFormArray(): FormArray {
