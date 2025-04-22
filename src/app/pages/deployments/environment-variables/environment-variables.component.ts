@@ -42,11 +42,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     private sharedService: SharedService, private toaster: ToastrService
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
-    // if(this.storedEnvironment){
-    //   this.deploymentsService.getConfigList(this.storedEnvironment?.id).subscribe(res=>{
-    //     console.log(res)
-    //   })
-    // }
+
   }
 
   ngOnInit() {
@@ -59,6 +55,16 @@ export class EnvironmentVariablesComponent implements OnInit {
     });
     if (this.deploymentData) {
       this.deploymentdetails = this.deploymentData;
+    }
+    if (this.storedEnvironment) {
+      this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+        console.log(res);
+        const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+          EnvVariable: key,
+          Value: value
+        }));
+        this.envList = [...this.envList, ...envVariables];
+      })
     }
 
   }
@@ -127,6 +133,14 @@ export class EnvironmentVariablesComponent implements OnInit {
       console.log(res);
       if (res?.status == 'Success') {
         this.toaster.success(res.message);
+        this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+          console.log(res);
+          const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+            EnvVariable: key,
+            Value: value
+          }));
+          this.envList = [...this.envList, ...envVariables];
+        })
         this.envDetails.emit(true)
       }
     })

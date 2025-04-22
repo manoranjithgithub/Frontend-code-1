@@ -45,7 +45,7 @@ export class DeploymentSecretsComponent implements OnInit {
     private sharedService: SharedService, private toaster: ToastrService
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
-    
+
   }
 
   ngOnInit() {
@@ -56,13 +56,18 @@ export class DeploymentSecretsComponent implements OnInit {
       console.log('Data from super parent:', data);
       this.deploymentdetails = data;
     });
-    if(this.deploymentData){
+    if (this.deploymentData) {
       this.deploymentdetails = this.deploymentData;
     }
     // if (this.storedEnvironment) {
-      this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails?.name).subscribe(res => {
-        console.log(res)
-      })
+    this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+      console.log(res);
+      const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+        EnvVariable: key,
+        Value: value
+      }));
+      this.secretList = [...this.secretList, ...envVariables];
+    })
     // }
   }
 
@@ -128,7 +133,15 @@ export class DeploymentSecretsComponent implements OnInit {
     this.deploymentsService.createSecretsdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
       console.log(res);
       if (res?.status == 'Success') {
-        this.toaster.success(res.message)
+        this.toaster.success(res.message);
+        this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+          console.log(res);
+          const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+            EnvVariable: key,
+            Value: value
+          }));
+          this.secretList = [...this.secretList, ...envVariables];
+        })
       }
     })
   }
