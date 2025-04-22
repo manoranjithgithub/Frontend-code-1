@@ -45,19 +45,14 @@ export class ProjectsComponent implements OnInit {
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
       if (!this.projectList.length) return;
-
+      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
+      this.extractRegions(this.projectList);
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
-
+      if (!projectCookie) {
+           this.onProjectChange(this.projectList[0])
+        }
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
-      if (!projectCookie) {
-        this.onProjectChange(this.projectList[0])
-      }
-
-
-      this.extractRegions(this.projectList);
-
-      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
       this.filterEnvironments();
     });
   }
@@ -93,19 +88,16 @@ export class ProjectsComponent implements OnInit {
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
-    this.filterEnvironments();
   }
 
   onRegionChange(region: string) {
     this.selectedRegion = region;
     this.sharedService.setCookie('region', region, 10);
-    this.filterEnvironments();
   }
 
   onEnvironmentChange(env: any) {
     this.selectedEnvId = env.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
-    this.filterEnvironments();
   }
 
   filterEnvironments() {
@@ -113,10 +105,16 @@ export class ProjectsComponent implements OnInit {
     this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
     if (!envCookie) {
-      this.onEnvironmentChange(this.environmentsList[0])
+      this.onEnvironmentChange(this.environmentsList[0]);
     }
 
     const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
-    this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
+    //this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
+    if(!matchedEnv){
+      this.onEnvironmentChange(this.environmentsList[0]);
+    }
+    else{
+      this.selectedEnvId = matchedEnv?.id;
+    }
   }
 }

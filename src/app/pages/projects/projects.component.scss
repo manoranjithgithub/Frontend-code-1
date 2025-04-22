@@ -79,3 +79,8 @@
     font-weight: bold;
   }
 }
+
+.selected-card {
+  border: 2px solid orange;
+  background-color: #fff7e6; /* light orange background for extra visibility */
+}
