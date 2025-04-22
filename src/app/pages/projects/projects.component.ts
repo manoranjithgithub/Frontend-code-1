@@ -99,7 +99,6 @@ export class ProjectsComponent implements OnInit {
   onRegionChange(region: string) {
     this.selectedRegion = region;
     this.sharedService.setCookie('region', region, 10);
-    this.filterEnvironments();
   }
 
   onEnvironmentChange(env: any) {
@@ -117,7 +116,7 @@ export class ProjectsComponent implements OnInit {
     const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
     this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
     if (!envCookie) {
-      this.onEnvironmentChange(this.environmentsList[0])
+      this.onEnvironmentChange(this.environmentsList[0]);
     }
 
   }

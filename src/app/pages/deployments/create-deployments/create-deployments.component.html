@@ -147,3 +147,20 @@
       'Review' : 'Next'}}</button>
   </div>
 </div>
+<app-modal #zipDeploymentModel [modalConfig]="zipDeploymentConfig">
+  <div class="container">
+      <form [formGroup]="fileUploadForm">
+          <div class="form-group">
+              <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
+              <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
+                  [accept]="'.zip,.rar'"  (change)="onFileSelect($event)" />
+              <div *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
+                  class="alert alert-danger">
+                  Invalid file type. Only .zip, .rar files are allowed.
+              </div>
+          </div>
+          <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+      </form>
+  </div>
+</app-modal>
+

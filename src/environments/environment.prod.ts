@@ -7,6 +7,7 @@ export const environment = {
   projectsBaseUrl: 'https://api.prod.nimbuz.cloud/project-management/v1',
   usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
+  jobExecutorBaseUrl: 'https://api.dev.nimbuz.cloud/job-executor/v1',
 
   gitlab: {
     clientId: '66d8ed03ba256e0c95fb4c2384f5be16737636ca54c78446d427b3bd985bf884',
