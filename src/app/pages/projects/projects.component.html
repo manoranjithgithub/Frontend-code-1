@@ -46,8 +46,8 @@
   <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList">
       <label class="custom-radio">
-        <input type="radio" name="option" [value]="region" (change)="onRegionChange(region)"
-          [(ngModel)]="selectedRegion" name="regionSelection">
+        <input type="radio" [value]="region" [(ngModel)]="selectedRegion" name="regionSelection"
+          (change)="onRegionChange(region)" />
         <span class="checkmark"></span>
       </label>
       <p class="card-title text-capitalize radio-label">{{ region }}</p>

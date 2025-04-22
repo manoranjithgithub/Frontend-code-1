@@ -18,13 +18,15 @@ import { EnvironmentVariablesComponent } from '../environment-variables/environm
 })
 export class DeploymentDetailsComponent implements OnInit {
 
-
+  selectedTabIndex = 0;
 
   constructor() { }
 
   ngOnInit(): void {
     console.log('details')
   }
-
+  onTabChange(event: any) {
+    this.selectedTabIndex = event;
+  }
 
 }
