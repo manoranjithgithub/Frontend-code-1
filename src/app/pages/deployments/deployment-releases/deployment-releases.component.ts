@@ -28,7 +28,6 @@ import { CommonModule } from '@angular/common';
 })
 export class DeploymentReleasesComponent implements OnInit{
 
-  tableData : any = [];
   deploymentdetails : any;
   active : any = [];
   history : any = [];
@@ -59,30 +58,15 @@ export class DeploymentReleasesComponent implements OnInit{
         this.redeployDeployment();
         break;
       case 'pause':
+        this.pauseDeployment();
         break;
     }
   }
 
-  columnDefs: ColDef[] = [
-      {
-        headerName: 'Name', field: 'deployment_id', sortable: true, filter: true, flex: 1, width: 100,
-      
-      },
-      {
-        headerName: 'Actions',  sortable: true, filter: true, flex: 1, width: 100,
-        cellRenderer: (params: any) => {
-          return `<button class="btn btn-sm btn-primary">Redeploy</button>`;
-        },
-        onCellClicked: (params: any) => {
-          console.log('Row data:', params.data);
-          this.redeployDeployment();
-        }
-      },
-    ]
-
   redeployDeployment() : void{
     const req ={
-      stageToExecute: "Redeploy",
+      //stageToExecute: "Redeploy",
+      stageToExecute: "BuildDeploy",
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
       if(res.status === "Success"){
@@ -93,7 +77,23 @@ export class DeploymentReleasesComponent implements OnInit{
       this.toaster.error('Error redeploying deployment');
       console.error(err);
     });
-  } 
+  }
+  
+  pauseDeployment() : void{
+    const req ={
+      replica: 0,
+      stageToExecute: "Deploy",
+    }
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.toaster.success(res.message);
+      }  
+    },
+    err => {
+      this.toaster.error('Error in pause deployment');
+      console.error(err);
+    });
+  }
 
   getReleasesByDeploymentId() :void{
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res:any) =>{
