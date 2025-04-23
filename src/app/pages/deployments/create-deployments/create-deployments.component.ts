@@ -459,12 +459,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   next() {
-    this.reviewOpen();
+   // this.reviewOpen();
     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
     if (this.currentStep == 3) {
       this.router.navigate(['/review-screen'])
+      this.reviewOpen();
     }
   }
 
@@ -515,7 +516,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
   reviewOpen() {
-    this.router.navigate(['/review-screen']);
+    //this.router.navigate(['/review-screen']);
     const reviewForm = {
       stepOne: this.stepOneForm.value,
       repoUrl: this.selectedRepoDetails?.repoUrl ?? null
