@@ -39,6 +39,7 @@ export class ReviewScreenComponent implements OnInit {
   submitChanges() {
     const environment = this.shared.getCookie('environment');
     const envId = environment ? JSON.parse(environment).id : null;
+    console.log('EnvID data', envId);
     console.log('Reviewtype', this.review.stepOne.type);
 
     const {
@@ -50,22 +51,27 @@ export class ReviewScreenComponent implements OnInit {
       replicas,
       start_command,
       storage,
-    } = this.review.config;
+      type,
+      port,
+    } = this.review.stepOne;
 
     const req = {
       envId,
       name,
-      type: this.review.stepOne.type,
+      type,
       repoUrl: this.review.repoUrl,
-      branchName: this.review.config.branchName,
+      branchName: this.review.stepOne.selectedBranch,
       replicas,
       instanceType: instance_type,
       buildCommand: build_command ?? null,
       startCommand: start_command ?? null,
       healthEndpoint: health_endpoint ?? null,
       storage,
-      ephemeralStorage: ephemeral_storage ?? null
+      ephemeralStorage: ephemeral_storage ?? null,
+      port
     };
+
+    console.log('Request Data:', req);
 
     this.deploymentsService.createDeployement(req).subscribe({
       next: (res: any) => {

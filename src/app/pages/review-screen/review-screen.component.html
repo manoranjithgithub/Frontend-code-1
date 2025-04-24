@@ -15,13 +15,13 @@
             </div>
             <div class="col-md-6">
                 <label class="mb-1">Deployment from</label>
-                <span class="d-block">{{ review.config.name }} </span>
+                <span class="d-block">{{ review.stepOne.name }} </span>
             </div>
         </div>
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Branch</label>
-                <span class="d-block">{{ review.branch.selectedBranch }}</span>
+                <span class="d-block">{{ review.stepOne.selectedBranch }}</span>
             </div>
         </div>
 
@@ -30,41 +30,47 @@
         <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Name</label>
-                <span class="d-block">{{ review.config.name }}</span>
+                <span class="d-block">{{ review.stepOne.name }}</span>
             </div>
+            <div class="col-md-6">
+                <label class="mb-1">Port Number</label>
+                <span class="d-block">{{ review.stepOne.port }}</span>
+            </div>
+        </div>
+        <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Replicas</label>
-                <span class="d-block">{{ review.config.replicas }}</span>
+                <span class="d-block">{{ review.stepOne.replicas }}</span>
             </div>
-        </div>
-        <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Instance type</label>
-                <span class="d-block">{{ review.config.instance_type }}</span>
+                <span class="d-block">{{ review.stepOne.instance_type }}</span>
             </div>
+        </div>
+        <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Build command</label>
-                <span class="d-block">{{ review.config.build_command }}</span>
+                <span class="d-block">{{ review.stepOne.build_command }}</span>
             </div>
-        </div>
-        <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Start command</label>
-                <span class="d-block">{{ review.config.start_command }}</span>
-            </div>
+                <span class="d-block">{{ review.stepOne.start_command }}</span>
+            </div> 
+        </div>
+        <div class="row mb-4">
             <div class="col-md-6">
                 <label class="mb-1">Health endpoint</label>
-                <span class="d-block">{{ review.config.health_endpoint }}</span>
+                <span class="d-block">{{ review.stepOne.health_endpoint }}</span>
+            </div>
+            <div class="col-md-6">
+                <label class="mb-1">Storage</label>
+                <span class="d-block">{{ review.stepOne.storage }}</span>
             </div>
         </div>
         <div class="row mb-4">
             <div class="col-md-6">
-                <label class="mb-1">Storage</label>
-                <span class="d-block">{{ review.config.storage }}</span>
-            </div>
-            <div class="col-md-6">
                 <label class="mb-1">Emphemeral storage</label>
-                <span class="d-block">{{ review.config.ephemeral_storage }}</span>
+                <span class="d-block">{{ review.stepOne.ephemeral_storage }}</span>
             </div>
         </div>
 

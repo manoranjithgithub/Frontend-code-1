@@ -94,13 +94,14 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   getDeploymentById():void{
+    const regionCookie = this.sharedService.getCookie('region');
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
         if(res.status === "Success"){
           //General settings
           this.generalSettingsForm.setValue({
             name: res.data.name,
             instanceType: res.data.instance_type,
-            region: 'ap-south-1',
+            region: regionCookie,
             replicas: res.data.replicas,
             ephemeralStorage: res.data.ephemeral_storage,
             storage: res.data.storage,
@@ -116,7 +117,7 @@ export class DeploymentSettingsComponent implements OnInit {
                 fileName : res.data.zip_file_name,
                 fileInput : ''
               });  
-              if(this.sourceSettingsForm.get('type')?.value === "gitLab" || this.sourceSettingsForm.get('type')?.value === "gitHub"){
+              if(this.sourceSettingsForm.get('type')?.value?.toLowerCase() === "vcs"){
                 this.zipUpload = false;
                 this.vcsDeploy = true;
               }
@@ -199,10 +200,11 @@ export class DeploymentSettingsComponent implements OnInit {
 
   onGeneralSubmit() : void {
     console.log (this.generalSettingsForm.value);
+    const regionCookie = this.sharedService.getCookie('region');
     const formValue = this.generalSettingsForm.value;
     const req ={
       ...formValue,
-      region : 'ap-south-1',
+      region : regionCookie,
       stageToExecute: "Deploy",
       status: this.deploymentdetails?.status,
     }
@@ -219,14 +221,25 @@ export class DeploymentSettingsComponent implements OnInit {
 
   onSourceSubmit() : void {
     console.log (this.sourceSettingsForm.value);
-    const formValue = this.sourceSettingsForm.value;
-    const req ={
-      ...formValue,
+    let req: any = {
       type: this.deploymentdetails?.type,
-      provider: this.deploymentdetails?.provider,
       stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
-    }
+    };
+    if(this.zipUpload){
+      req = {
+        ...req,
+        fileName : this.sourceSettingsForm?.get('fileName')?.value,
+      };
+  }
+  else if(this.vcsDeploy){
+    req = {
+      ...req,
+      provider: this.deploymentdetails?.provider,
+      repoUrl : this.sourceSettingsForm.value.repoUrl,
+      branchName : this.sourceSettingsForm.value.branchName,
+    };
+  }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
       if(res.status === "Success"){
         this.toaster.success(res.message);
