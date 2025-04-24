@@ -258,7 +258,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         })
       }
 
-    } else if (this.selectedVCS === 'gitLab') {
+    } else if (this.selectedVCS === 'gitlab') {
       if (this.gitLabAuthenticated) {
         this.getGitLabRepos();
         stepper.next();

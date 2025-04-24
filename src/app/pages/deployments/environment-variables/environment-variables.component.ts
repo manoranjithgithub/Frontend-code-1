@@ -104,7 +104,7 @@ export class EnvironmentVariablesComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         };
-        this.envList = [...this.envList, { ...newVar }];
+        this.envList = [{ ...newVar } ];
       });
       this.addEnvVariables(this.envList);
     }
@@ -139,7 +139,7 @@ export class EnvironmentVariablesComponent implements OnInit {
             EnvVariable: key,
             Value: value
           }));
-          this.envList = [...this.envList, ...envVariables];
+          this.envList = [...envVariables];
         })
         this.envDetails.emit(true)
       }

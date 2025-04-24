@@ -66,7 +66,7 @@ export class DeploymentSecretsComponent implements OnInit {
         EnvVariable: key,
         Value: value
       }));
-      this.secretList = [...this.secretList, ...envVariables];
+      this.secretList = [...envVariables];
     })
     // }
   }
@@ -106,7 +106,7 @@ export class DeploymentSecretsComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         };
-        this.secretList = [...this.secretList, { ...newVar }];
+        this.secretList = [{...newVar}];
       });
       this.addEnvVariables(this.secretList);
     }
