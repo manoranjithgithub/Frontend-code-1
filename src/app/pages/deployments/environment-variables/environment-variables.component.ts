@@ -35,8 +35,10 @@ export class EnvironmentVariablesComponent implements OnInit {
     hideCloseButton: () => true
   };
 
-  @Output() envDetails = new EventEmitter<boolean>();
+  @Output() envDetails = new EventEmitter<any>();
   @Input() deploymentData: any;
+  @Input() canAddVariables: boolean = false;
+  @Input({ required: false }) envDataFromParent: any;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService
@@ -56,15 +58,19 @@ export class EnvironmentVariablesComponent implements OnInit {
     if (this.deploymentData) {
       this.deploymentdetails = this.deploymentData;
     }
-    if (this.storedEnvironment) {
-      this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-        console.log(res);
-        const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
-          EnvVariable: key,
-          Value: value
-        }));
-        this.envList = [...this.envList, ...envVariables];
-      })
+    if (this.storedEnvironment && this.canAddVariables) {
+      this.deploymentsService
+        .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
+        .subscribe((res: any) => {
+          console.log(res);
+          const envVariables = this.mapEnvVariables(res?.data?.data || {});
+          this.envList = [...this.envList, ...envVariables];
+        });
+    }
+
+    if (!this.canAddVariables && this.envDataFromParent?.data) {
+      const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
+      this.envList = [...this.envList, ...envVariables];
     }
 
   }
@@ -88,7 +94,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     this.rulesFormArray.removeAt(index);
   }
 
-  addNewVariableForm(): void {
+  cancelVariableForm(): void {
     this.showNewVariableForm = !this.showNewVariableForm;
     if (this.showNewVariableForm) {
       this.rulesFormArray.clear();
@@ -104,7 +110,7 @@ export class EnvironmentVariablesComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         };
-        this.envList = [{ ...newVar } ];
+        this.envList = [...this.envList, { ...newVar }];
       });
       this.addEnvVariables(this.envList);
     }
@@ -129,6 +135,10 @@ export class EnvironmentVariablesComponent implements OnInit {
         return acc;
       }, {} as { [key: string]: string })
     }
+    if (!this.canAddVariables) {
+      this.envDetails.emit(req);
+      return;
+    }
     this.deploymentsService.createConfigdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
       console.log(res);
       if (res?.status == 'Success') {
@@ -141,9 +151,14 @@ export class EnvironmentVariablesComponent implements OnInit {
           }));
           this.envList = [...envVariables];
         })
-        this.envDetails.emit(true)
+        // this.envDetails.emit(true)
       }
     })
   }
-
+  private mapEnvVariables(data: Record<string, any>): { EnvVariable: string; Value: any }[] {
+    return Object.entries(data).map(([key, value]) => ({
+      EnvVariable: key,
+      Value: value
+    }));
+  }
 }

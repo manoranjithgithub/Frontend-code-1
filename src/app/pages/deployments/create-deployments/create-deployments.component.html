@@ -7,141 +7,160 @@
       }" (click)="canNavigateToStep(i) && goToStep(i)">
     <div class="circle">
       <span *ngIf="i < currentStep">
-        <ng-container *ngIf="isStepCompleted(i); else incompleteIcon">&#10003;</ng-container>
-        <ng-template #incompleteIcon> <i class="bi bi-x"></i></ng-template>
+        <ng-container *ngIf="isStepCompleted(i)">&#10003;</ng-container>
+        <!-- <ng-template #incompleteIcon> <i class="bi bi-x"></i></ng-template> -->
       </span>
     </div>
     <div class="label" [innerHTML]="step.label"></div>
   </div>
 </div>
-
+<hr />
 <div class="step-content">
-  <ng-container *ngIf="steps[currentStep].label === 'General'">
-    <form [formGroup]="stepOneForm">
-      <div class="container">
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label">Choose a deployment type</label>
-            <select formControlName="type" id="deployOptions" class="form-control" (change)="selectedType($event)">
-              <option *ngFor="let option of deployOptions" [value]="option.value">
-                {{ option.name }}
-              </option>
-            </select>
-          </div>
-          <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
-            <div class="d-flex justify-content-between gap-2">
-              <div class="w-100">
-                <label class="form-label">Select {{selectedVCS | lowercase}} repo</label>
-                <select formControlName="selectedRepo" id="reposList" class="form-control">
-                  <option *ngFor="let option of reposList" [value]="option.id">
-                    {{ option.name }}
-                  </option>
-                </select>
-              </div>
-              <div class="w-100">
-                <label class="form-label">Select the branch</label>
-                <select formControlName="selectedBranch" id="selectedBranch" class="form-control">
-                  <option *ngFor="let option of branches" [value]="option">
-                    {{ option }}
-                  </option>
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="border-bottom mb-4">&nbsp;</div>
-        <!-- <h4>Deployment configuration</h4> -->
+  <div class="step-content-section">
+    <ng-container *ngIf="steps[currentStep].label === 'General'">
+      <form [formGroup]="stepOneForm">
         <div class="container">
           <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label">Name <span class="required text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()">
-              <div class="text-danger my-1" *ngIf="isError('name', 'required')">
-                This field is required.
-              </div>
-              <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Invalid name format</div>
-              <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Port</label>
-              <input type="number" class="form-control" formControlName="port">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Replicas <span class="required text-danger">*</span></label>
-              <input type="text" class="form-control" formControlName="replicas">
-              <div class="text-danger my-1" *ngIf="isError('replicas', 'required')">
-                This field is required.
-              </div>
-              <div class="text-danger my-1" *ngIf="isError('replicas', 'pattern') && !isError('replicas', 'required')">
-                Only numbers are allowed.
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label w-100">
-                <div class="d-flex justify-content-between align-items-center">
-                  <span>
-                    Instance Type <span class="required text-danger">*</span>
-                  </span>
-                  <span class="text-gray ml-auto">
-                    ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
-                    <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
-                    <span class="mx-1"><b>Price:</b> {{selectedResource?.price |
-                      currency}}</span> )
-                  </span>
-                </div>
-              </label>
-              <select formControlName="instance_type" id="resource" class="form-control">
-                <!-- <option value="">Select a Resource</option> -->
-                <option *ngFor="let resource of resources" [value]="resource.name + '.' + resource.class">
-                  {{ resource.name }}.{{ resource.class }}
+            <div class="col-md-4">
+              <label class="form-label">Choose a deployment type</label>
+              <select formControlName="type" id="deployOptions" class="form-select" (change)="selectedType($event)">
+                <option value="" disabled selected hidden>Choose a type to continue</option>
+                <option *ngFor="let option of deployOptions" [value]="option.value">
+                  {{ option.name }}
                 </option>
               </select>
-              <div class="text-danger my-1" *ngIf="isError('instance_type', 'required')">
-                This field is required.
+            </div>
+            <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
+              <div class="d-flex justify-content-between gap-2">
+                <div class="w-100">
+                  <label class="form-label">Select {{selectedVCS | lowercase}} repo</label>
+                  <select formControlName="selectedRepo" id="reposList" class="form-select">
+                    <option *ngFor="let option of reposList" [value]="option.id">
+                      {{ option.name }}
+                    </option>
+                  </select>
+                </div>
+                <div class="w-100">
+                  <label class="form-label">Select the branch</label>
+                  <select formControlName="selectedBranch" id="selectedBranch" class="form-select">
+                    <option *ngFor="let option of branches" [value]="option">
+                      {{ option }}
+                    </option>
+                  </select>
+                </div>
               </div>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Build Command</label>
-              <input type="text" class="form-control" formControlName="build_command">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Start Command</label>
-              <input type="text" class="form-control" formControlName="start_command">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Health Endpoint</label>
-              <input type="text" class="form-control" formControlName="health_endpoint">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Storage</label>
-              <input type="text" class="form-control" formControlName="storage">
-            </div>
-            <div class="col-md-6">
-              <label class="form-label">Ephemeral Storage</label>
-              <input type="text" class="form-control" formControlName="ephemeral_storage">
-            </div>
-            <div *ngIf="selectedVCS === 'zip'">
-              <div class="col-md-6">
-                <label class="form-label">Zip Filename</label>
-                <input type="text" class="form-control" formControlName="zipFilename">
+          </div>
+          <div class="border-bottom mb-4">&nbsp;</div>
+          <!-- <h4>Deployment configuration</h4> -->
+          <div class="container">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Name <span class="required text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()">
+                <div class="text-danger my-1" *ngIf="isError('name', 'required')">
+                  This field is required.
+                </div>
+                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Invalid name format</div>
+                <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
               </div>
-              <div class="col-md-6">
-
+              <div class="col-md-4">
+                <label class="form-label">Replicas <span class="required text-danger">*</span></label>
+                <input type="text" class="form-control" formControlName="replicas">
+                <div class="text-danger my-1" *ngIf="isError('replicas', 'required')">
+                  This field is required.
+                </div>
+                <div class="text-danger my-1"
+                  *ngIf="isError('replicas', 'pattern') && !isError('replicas', 'required')">
+                  Only numbers are allowed.
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label w-100">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span>
+                      Instance Type <span class="required text-danger">*</span>
+                    </span>
+                    <span class="text-gray ml-auto">
+                      ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
+                      <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
+                      <span class="mx-1"><b>Price:</b> {{selectedResource?.price |
+                        currency}}</span> )
+                    </span>
+                  </div>
+                </label>
+                <select formControlName="instance_type" id="resource" class="form-control">
+                  <!-- <option value="">Select a Resource</option> -->
+                  <option *ngFor="let resource of resources" [value]="resource.name + '.' + resource.class">
+                    {{ resource.name }}.{{ resource.class }}
+                  </option>
+                </select>
+                <div class="text-danger my-1" *ngIf="isError('instance_type', 'required')">
+                  This field is required.
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Port</label>
+                <input type="number" class="form-control" formControlName="port">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Build Command</label>
+                <input type="text" class="form-control" formControlName="build_command">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Start Command</label>
+                <input type="text" class="form-control" formControlName="start_command">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Health Endpoint</label>
+                <input type="text" class="form-control" formControlName="health_endpoint">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Storage</label>
+                <input type="text" class="form-control" formControlName="storage">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Ephemeral Storage</label>
+                <input type="text" class="form-control" formControlName="ephemeral_storage">
+              </div>
+              <div *ngIf="selectedVCS === 'zip'">
+                <div class="col-md-4">
+                  <label class="form-label">Zip Filename</label>
+                  <input type="text" class="form-control" formControlName="zipFilename">
+                </div>
               </div>
             </div>
           </div>
         </div>
+      </form>
+    </ng-container>
+    <ng-container *ngIf="steps[currentStep].label === 'Environment variable'">
+      <app-environment-variables (envDetails)="getEnviroinmentList($event)" [deploymentData]="stepOneForm.value"
+        [canAddVariables]="false" [envDataFromParent]="envData"></app-environment-variables>
+    </ng-container>
+    <ng-container *ngIf="steps[currentStep].label === 'Secrets'">
+      <app-deployment-secrets [deploymentData]="stepOneForm.value" [canAddVariables]="false"
+        [secretDataFromParent]="secretData" (secretDetails)="getSecretList($event)"></app-deployment-secrets>
+    </ng-container>
+    <ng-container *ngIf="steps[currentStep].label === 'Config as file'">
+      <div class="container w-50 my-4">
+        <form [formGroup]="fileUploadForm">
+          <div class="form-group">
+            <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
+            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.rar'"
+              (change)="onFileSelect($event)" />
+            <div
+              *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
+              class="alert alert-danger">
+              Invalid file type. Only .zip, .rar files are allowed.
+            </div>
+          </div>
+          <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+        </form>
       </div>
-    </form>
-  </ng-container>
-  <ng-container *ngIf="steps[currentStep].label === 'Environment variable'">
-    <app-environment-variables (envDetails)="getEnviroinmentList($event)"
-      [deploymentData]="stepOneForm.value"></app-environment-variables>
-  </ng-container>
-  <ng-container *ngIf="steps[currentStep].label === 'Secrets'">
-    <app-deployment-secrets [deploymentData]="stepOneForm.value"></app-deployment-secrets>
-  </ng-container>
-  <div class="stepper-footer d-flex gap-3 justify-content-end my-4">
+    </ng-container>
+  </div>
+  <div class="stepper-footer d-flex gap-3 justify-content-between my-4">
     <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0">Previous</button>
     <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">{{currentStep === 3 ?
       'Review' : 'Next'}}</button>
@@ -149,18 +168,18 @@
 </div>
 <app-modal #zipDeploymentModel [modalConfig]="zipDeploymentConfig">
   <div class="container">
-      <form [formGroup]="fileUploadForm">
-          <div class="form-group">
-              <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
-              <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
-                  [accept]="'.zip,.rar'"  (change)="onFileSelect($event)" />
-              <div *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-                  class="alert alert-danger">
-                  Invalid file type. Only .zip, .rar files are allowed.
-              </div>
-          </div>
-          <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
-      </form>
+    <form [formGroup]="fileUploadForm">
+      <div class="form-group">
+        <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
+        <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.rar'"
+          (change)="onFileSelect($event)" />
+        <div
+          *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
+          class="alert alert-danger">
+          Invalid file type. Only .zip, .rar files are allowed.
+        </div>
+      </div>
+      <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+    </form>
   </div>
 </app-modal>
-

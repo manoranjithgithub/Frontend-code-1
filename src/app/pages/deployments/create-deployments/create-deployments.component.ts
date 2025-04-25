@@ -94,6 +94,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   private wsSubscription!: Subscription;
   enviroinmentChanges: boolean = false;
   secretsChanges: boolean = false;
+  envData: any;
+  secretData: any;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -289,6 +291,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.reposList = data.data;
       }
       this.githubRepos = data;
+      this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0]?.id)
       // this.githubRepos = data;
       console.log(data)
     },
@@ -425,25 +428,24 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   selectedRepoBranch(event: any) {
-    // console.log(event.value)
     if (this.selectedVCS === 'gitlab') {
       this.selectedLabRepo = event;
       this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails: any) => {
         this.branches = branchDetails.data.map((branch: any) => branch.name);
-      })
-    }
-    else if (this.selectedVCS === 'github') {
+        this.stepOneForm.get('selectedBranch')?.setValue(this.branches[0]);
+      });
+    } else if (this.selectedVCS === 'github') {
       this.selectedHubRepo = event;
       this.githubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo == repo.id);
       if (this.githubRepoDetails) {
         this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name).subscribe((hubBranch: any) => {
           this.branches = hubBranch.data.map((branch: any) => branch.name);
-        })
+          this.stepOneForm.get('selectedBranch')?.setValue(this.branches[0]);
+        });
       } else {
         console.error('Selected Repository not found in the list.');
       }
     }
-
   }
   goToConfigTab(event: any) {
     this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
@@ -459,14 +461,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   next() {
-   // this.reviewOpen();
+    // this.reviewOpen();
     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
-    if (this.currentStep == 3) {
+    if (this.currentStep == 4) {
       this.router.navigate(['/review-screen'])
       this.reviewOpen();
     }
+    console.log(this.envData)
+    console.log(this.secretData)
   }
 
   prev() {
@@ -478,7 +482,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   selectedType(event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     this.selectedVCS = value;
-    this.reposList = [];
+    // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
       if (this.githubAuthenticated) {
@@ -531,17 +535,23 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     return true;
   }
 
-  getEnviroinmentList(event: boolean) {
-    this.enviroinmentChanges = event;
+  getEnviroinmentList(event: any) {
+    // this.enviroinmentChanges = event;
+    this.envData = event;
+  }
+  getSecretList(event: any) {
+    // this.enviroinmentChanges = event;
+    this.secretData = event;
   }
   isStepCompleted(index: number): boolean {
     switch (index) {
       case 0:
         return this.stepOneForm.valid;
       case 1:
-        return this.enviroinmentChanges === true;
+        return true;
+      // return this.enviroinmentChanges === true;
       case 2:
-        return this.secretsChanges === true;
+        return true;
       default:
         return false;
     }

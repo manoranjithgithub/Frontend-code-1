@@ -3,7 +3,9 @@
   justify-content: space-around;
   margin-bottom: 1rem;
   padding: 1rem 0;
-  border-bottom: 1px solid #e0e0e0;
+  // border-bottom: 1px solid #e0e0e0;
+  max-width: 680px;
+  margin:auto auto 20px;
 
   .step {
 
@@ -93,6 +95,10 @@ fieldset:disabled .btn {
   font-size: 13px;
 }
 
-.form-control {
+.form-control, .form-select {
   font-size: 14px;
+}
+.step-content-section{
+  min-height: 250px;
+  overflow-y: auto;
 }
