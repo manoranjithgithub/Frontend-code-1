@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -28,6 +28,9 @@ export class DeploymentSecretsComponent implements OnInit {
 
   secretList: any = [];
   @Input() deploymentData: any;
+  @Input() canAddVariables: boolean = false;
+  @Input({ required: false }) secretDataFromParent: any;
+  @Output() secretDetails = new EventEmitter<any>();
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
 
@@ -59,16 +62,17 @@ export class DeploymentSecretsComponent implements OnInit {
     if (this.deploymentData) {
       this.deploymentdetails = this.deploymentData;
     }
-    // if (this.storedEnvironment) {
-    this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-      console.log(res);
-      const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
-        EnvVariable: key,
-        Value: value
-      }));
-      this.secretList = [...this.secretList, ...envVariables];
-    })
-    // }
+    if (this.storedEnvironment && this.canAddVariables) {
+      this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+        console.log(res);
+        const envVariables = this.mapEnvVariables(res?.data?.data || {});
+        this.secretList = [...this.secretList, ...envVariables];
+      })
+    }
+    if (!this.canAddVariables && this.secretDataFromParent?.data) {
+      const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
+      this.secretList = [...this.secretList, ...newVariables];
+    }
   }
 
   get rulesFormArray(): FormArray {
@@ -106,7 +110,7 @@ export class DeploymentSecretsComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         };
-        this.secretList = [...this.secretList, { ...newVar }];
+        this.secretList = [{ ...newVar }];
       });
       this.addEnvVariables(this.secretList);
     }
@@ -129,6 +133,10 @@ export class DeploymentSecretsComponent implements OnInit {
         acc[item.EnvVariable] = item.Value;
         return acc;
       }, {} as { [key: string]: string })
+    }
+    if (!this.canAddVariables) {
+      this.secretDetails.emit(req);
+      return;
     }
     this.deploymentsService.createSecretsdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
       console.log(res);
@@ -156,5 +164,10 @@ export class DeploymentSecretsComponent implements OnInit {
   isPasswordVisible(index: number): boolean {
     return this.showPasswordSet.has(index);
   }
-
+  private mapEnvVariables(data: Record<string, any>): { EnvVariable: string; Value: any }[] {
+    return Object.entries(data).map(([key, value]) => ({
+      EnvVariable: key,
+      Value: value
+    }));
+  }
 }

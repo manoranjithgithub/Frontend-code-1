@@ -99,6 +99,7 @@ export class ProjectsComponent implements OnInit {
   onRegionChange(region: string) {
     this.selectedRegion = region;
     this.sharedService.setCookie('region', region, 10);
+    this.filterEnvironments();
   }
 
   onEnvironmentChange(env: any) {
