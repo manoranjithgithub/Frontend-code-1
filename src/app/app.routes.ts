@@ -117,8 +117,12 @@ export const routes: Routes = [
       {
         path: 'review-screen',
         loadComponent: () => import('./pages/review-screen/review-screen.component').then((m) => m.ReviewScreenComponent),
+      },
+      {
+        path: 'create-environment',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/create-environment/routes').then((m) => m.routes)
       }
-
     ]
   },
   {
