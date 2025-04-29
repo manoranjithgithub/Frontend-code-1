@@ -462,7 +462,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   next() {
     // this.reviewOpen();
-    if (this.currentStep < this.steps.length - 1) {
+    if (this.currentStep < this.steps.length - 0) {
       this.currentStep++;
     }
     if (this.currentStep == 4) {
