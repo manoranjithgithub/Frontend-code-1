@@ -1,0 +1,148 @@
+<hr>
+<div class="card-child">
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item0="cAccordionItem" [visible]="true">
+
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+             Project info
+            </button>
+          </ng-template>
+
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <div class="row mb-3">
+                <div class="col-md-6 ">
+                  <p class="text-secondary small">Project name</p>
+                  <p>CoreCredit</p>
+                </div>
+                <div class="col-md-6">
+                  <p class="text-secondary small">Project ID</p>
+                  <p>5749-fediirowi-3827-dddkdko</p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <p class="text-secondary small"> Description</p>
+                <p>Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.</p>
+              </div>
+            </div>
+          </ng-template>
+
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item1="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
+                Usage of xyz
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+                <div class="accordion-body">
+                  <div class="row">
+                    <!-- Current Usage -->
+                    <div class="col-md-6">
+                      <h6 class="fw-semi-bold text-dark mb-4">Current usage</h6>
+                      <ul class="list-unstyled">
+                        <li class="mb-4">
+                          <div class="text-secondary small">Memory usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">CPU usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">Network usage (Egress)</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">Volume usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                      </ul>
+                    </div>
+              
+                    <!-- Estimated Usage -->
+                    <div class="col-md-6">
+                      <h6 class="fw-semi-bold text-dark mb-4">Estimated usage</h6>
+                      <ul class="list-unstyled">
+                        <li class="mb-4">
+                          <div class="text-secondary small">CPU usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">Volume usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">Network usage (Egress)</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                        <li class="mb-4">
+                          <div class="text-secondary small">Volume usage</div>
+                          <div class="fw-bold">$0.00</div>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>                        
+
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item2="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item2.toggleItem()" [collapsed]="!item2.visible" cAccordionButton>
+                Workspace 
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+
+            </div>
+            </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item3="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item3.toggleItem()" [collapsed]="!item3.visible" cAccordionButton>
+                Manage services
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+
+            </div>
+            </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item4="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
+                Environment variables
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+
+            </div>
+            </ng-template>
+        </c-accordion-item>
+    </c-accordion>
+</div>

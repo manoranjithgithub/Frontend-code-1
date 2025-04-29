@@ -24,4 +24,5 @@ export const pageHeaders = [
   { title: 'Account Settings', url: '/account-settings', subText:'' },
   { title: 'Projects', url: '/project', subText:'' },
   { title: 'Create Project', url: '/create-project', subText:'Create and configure your project within minutes to deploy your application.' },
+  { title: 'Project Preference', url: '/project-preference', subText:'' },
 ];
