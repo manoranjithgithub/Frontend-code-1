@@ -22,13 +22,21 @@
         <div class="container">
           <div class="row g-3">
             <div class="col-md-4">
-              <label class="form-label">Choose a deployment type</label>
-              <select formControlName="type" id="deployOptions" class="form-select" (change)="selectedType($event)">
+              <!-- <label class="form-label">Choose a deployment type</label> -->
+              <!-- <select formControlName="type" id="deployOptions" class="form-select" (click)="selectedType($event)">
                 <option value="" disabled selected hidden>Choose a type to continue</option>
                 <option *ngFor="let option of deployOptions" [value]="option.value">
                   {{ option.name }}
                 </option>
-              </select>
+              </select>-->
+              <mat-label>Choose a deployment type</mat-label> 
+              <mat-select formControlName="type" id="deployOptions" class="form-control" >
+                <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
+                <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
+                  <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}
+                  </mat-option>
+                </mat-select>
+            
             </div>
             <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
               <div class="d-flex justify-content-between gap-2">
@@ -171,15 +179,17 @@
     <form [formGroup]="fileUploadForm">
       <div class="form-group">
         <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
-        <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.rar'"
+        <input type="file" id="fileInput" formControlName="fileInput" class="form-control mt-2" [accept]="'.zip,.rar'"
           (change)="onFileSelect($event)" />
         <div
           *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-          class="alert alert-danger">
+          class="alert alert-danger mt-4">
           Invalid file type. Only .zip, .rar files are allowed.
         </div>
       </div>
-      <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+      <div class="d-flex justify-content-center mt-2">
+      <button class="btn btn-primary btn-visible-disabled" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+    </div>
     </form>
   </div>
 </app-modal>
