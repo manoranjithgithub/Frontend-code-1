@@ -28,9 +28,10 @@
                 <option *ngFor="let option of deployOptions" [value]="option.value">
                   {{ option.name }}
                 </option>
-              </select> -->
+              </select>-->
+              <mat-label>Choose a deployment type</mat-label> 
               <mat-select formControlName="type" id="deployOptions" class="form-control" >
-                <mat-option value="" disabled selected hidden>Choose a deployment type</mat-option>
+                <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
                 <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
                   <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}
                   </mat-option>
