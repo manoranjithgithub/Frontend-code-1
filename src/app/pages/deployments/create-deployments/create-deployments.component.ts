@@ -51,7 +51,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: '500px',
+    width: 'auto',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -384,7 +384,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
           if (res.status === 'Success') {
             this.fileError = '';
             this.zipDeploymentModel.dismiss();
-            this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+            this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
             this.toaster.success('File uploaded successfully');
           }
         },
@@ -395,8 +395,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             } else {
               console.error('Error:', JSON.stringify(err, null, 2));
             }
-            this.stepOneForm.get('zipFilename')?.patchValue('');
-            this.stepOneForm.get('name')?.patchValue('');
+            this.configForm.get('zipFilename')?.patchValue('');
+            this.configForm.get('name')?.patchValue('');
             this.toaster.error('Error in uploading zip file');
           })
       }
@@ -405,16 +405,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
-    const fileInputControl = this.fileUploadForm.get('fileInput');
     if (file) {
       this.selectedFile = file;
       if (file.size > 500_000_000) {
         this.toaster.error('File size too large.');
         this.fileError = 'File size large';
       }
-      else if(!fileInputControl?.errors?.['invalidFileType'])  {
+      else {
         const fileNameWithoutExtension = this.removeFileExtension(file.name);
-        this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+        this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
         this.fileError = '';
       }
     }
@@ -463,7 +462,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   next() {
     // this.reviewOpen();
-    if (this.currentStep < this.steps.length - 1) {
+    if (this.currentStep < this.steps.length - 0) {
       this.currentStep++;
     }
     if (this.currentStep == 4) {
@@ -480,8 +479,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  selectedType(option: any) {
-    this.selectedVCS = option.value;
+  selectedType(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedVCS = value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {

@@ -1,0 +1,289 @@
+<hr>
+<div class="card-child">
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item0="cAccordionItem" [visible]="true">
+
+          <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+              General settings
+            </button>
+          </ng-template>
+
+          <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="row w-100">
+                  <div class="col-md-6">
+                    <p class="text-secondary small">Project name</p>
+                    <ng-container *ngIf="!isEditMode; else editName">
+                      <p>{{ projectName }}</p>
+                    </ng-container>
+                    <ng-template #editName>
+                      <input [(ngModel)]="projectName" class="form-control" placeholder="Enter project name" />
+                    </ng-template>
+                  </div>
+                  <div class="col-md-6">
+                    <p class="text-secondary small">Project ID</p>
+                    <ng-container *ngIf="!isEditMode; else editId">
+                      <p>{{ projectId }}</p>
+                    </ng-container>
+                    <ng-template #editId>
+                      <input [(ngModel)]="projectId" class="form-control" placeholder="Enter project ID" />
+                    </ng-template>
+                  </div>
+                </div>
+          
+                <div class="col-md-2 text-end">
+                  <button *ngIf="!isEditMode" class="btn btn-link p-0" (click)="isEditMode = true">
+                    <i class="bi bi-gear fs-5"></i>
+                  </button>
+                  <button *ngIf="isEditMode" class="btn btn-sm border border-2 border-black text-black" (click)="saveChanges()">
+                    Save
+                  </button>
+                </div>
+              </div>
+          
+              <div class="col-md-5">
+                <p class="text-secondary small">Description</p>
+                <ng-container *ngIf="!isEditMode; else editDesc">
+                  <p>{{ description }}</p>
+                </ng-container>
+                <ng-template #editDesc>
+                  <textarea [(ngModel)]="description" class="form-control" rows="3" placeholder="Enter description"></textarea>
+                </ng-template>
+              </div>
+            </div>
+          </ng-template>          
+          
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item1="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
+                Usage details
+            </button>
+            </ng-template>
+            
+            <ng-template cTemplateId="accordionBodyTemplate">
+              <div class="accordion-body">
+                <div class="row mb-4 align-items-start">
+                  <div class="col-md-5">
+                    <h6 class="fw-semi-bold text-dark mb-0">Current usage</h6>
+                  </div>
+                  <div class="col-md-5">
+                    <h6 class="fw-semi-bold text-dark mb-0">Estimated usage</h6>
+                  </div>
+                  <div class="col-md-2 text-end">
+                    <ng-container *ngIf="!isEditModeUsage; else saveBtn">
+                      <button class="btn btn-link p-0" (click)="isEditModeUsage = true">
+                        <i class="bi bi-gear fs-5"></i>
+                      </button>
+                    </ng-container>
+                    <ng-template #saveBtn>
+                      <button class="btn btn-sm border border-2 border-black text-black" (click)="saveUsageChanges()">
+                        Save
+                      </button>
+                    </ng-template>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Current Usage -->
+                  <div class="col-md-5">
+                    <ul class="list-unstyled">
+                      <li class="mb-4" *ngFor="let item of currentUsageFields">
+                        <div class="text-secondary small mb-2">{{ item.label }}</div>
+                        <ng-container *ngIf="isEditModeUsage; else currentStatic">
+                          <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" class="form-control" [(ngModel)]="usageValues[item.key]" />
+                          </div>
+                        </ng-container>
+                        <ng-template #currentStatic>
+                          <div class="fw-bold">$ {{ usageValues[item.key] }}</div>
+                        </ng-template>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <!-- Estimated Usage -->
+                  <div class="col-md-5">
+                    <ul class="list-unstyled">
+                      <li class="mb-4" *ngFor="let item of estimatedUsageFields">
+                        <div class="text-secondary small mb-2">{{ item.label }}</div>
+                        <ng-container *ngIf="isEditModeUsage; else estimatedStatic">
+                          <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="text" class="form-control" [(ngModel)]="usageValues[item.key]" />
+                          </div>
+                        </ng-container>
+                        <ng-template #estimatedStatic>
+                          <div class="fw-bold">$ {{ usageValues[item.key] }}</div>
+                        </ng-template>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+              </div>
+            </ng-template>                              
+
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item2="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item2.toggleItem()" [collapsed]="!item2.visible" cAccordionButton>
+                Environments
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+              
+            </div>
+            </ng-template>
+
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+        <c-accordion-item #item3="cAccordionItem" [visible]="true">
+
+            <ng-template cTemplateId="accordionHeaderTemplate">
+            <button (click)="item3.toggleItem()" [collapsed]="!item3.visible" cAccordionButton>
+                Notifications Settings
+            </button>
+            </ng-template>
+
+            <ng-template cTemplateId="accordionBodyTemplate">
+            <div class="accordion-body">
+          
+
+            </div>
+            </ng-template>
+
+        </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap mb-4">
+      <c-accordion-item #item4="cAccordionItem" [visible]="true">
+        <ng-template cTemplateId="accordionHeaderTemplate">
+          <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
+            Access Management
+          </button>
+        </ng-template>
+    
+        <ng-template cTemplateId="accordionBodyTemplate">
+          <div class="accordion-body">
+            <div class="d-flex justify-content-end mb-3">
+              <button class="btn btn-sm border border-2 border-black text-black">+ Add user</button>
+            </div>
+    
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead class="text-muted small">
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let user of userList" class="align-middle py-3">
+                    <td class="py-3">
+                      <i class="bi bi-check-circle-fill text-success me-2"></i>{{ user.name }}
+                    </td>
+                    <td class="py-3">{{ user.email }}</td>
+                    <td class="py-3">Role details</td>
+                    <td class="py-3 text-end">
+                      <div class="dropdown">
+                        <button class="btn btn-link p-0" data-bs-toggle="dropdown">
+                          <i class="bi bi-three-dots-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                          <li><a class="dropdown-item" href="#">Edit details</a></li>
+                          <li><a class="dropdown-item text-danger" href="#">Delete access</a></li>
+                        </ul>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </ng-template>
+      </c-accordion-item>
+    </c-accordion>
+
+    <c-accordion class="accordion-gap  mb-4">
+      <c-accordion-item #item5="cAccordionItem" [visible]="true">
+
+          <ng-template cTemplateId="accordionHeaderTemplate">
+          <button (click)="item5.toggleItem()" [collapsed]="!item5.visible" cAccordionButton>
+              Integrations
+          </button>
+          </ng-template>
+
+          <ng-template cTemplateId="accordionBodyTemplate">
+          <div class="accordion-body">
+            <div class="row g-3">
+              <div class="col-md-6" *ngFor="let integration of integrations">
+                <div class="border rounded p-3 d-flex align-items-center justify-content-between p-3"
+                     [ngClass]="{ 'border-primary': integration.selected }">
+                  <div class="d-flex align-items-center">
+                    <img [src]="integration.logo" alt="Logo" width="40" height="40" class="me-2" />
+                    <strong>{{ integration.name }}</strong>
+                  </div>
+            
+                  <ng-container *ngIf="integration.status === 'connected'; else connectBtn">
+                    <div class="dropdown">
+                      <button class="btn btn-outline-success btn-sm dropdown-toggle" type="button"
+                              data-bs-toggle="dropdown">
+                        Connected
+                      </button>
+                      <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">Disconnect</a></li>
+                      </ul>
+                    </div>
+                  </ng-container>
+                  <ng-template #connectBtn>
+                    <button class="btn btn-outline-secondary btn-sm">Connect</button>
+                  </ng-template>
+                </div>
+              </div>
+            
+              <!-- Add New Integration Card -->
+              <div class="col-md-6">
+                <div class="border border-dashed rounded d-flex align-items-center justify-content-center p-3"
+                     style="height: 80px;">
+                  <span class="text-muted">+ Add new integration</span>
+                </div>
+              </div>
+            </div>
+            
+          </div>
+          </ng-template>
+      </c-accordion-item>
+  </c-accordion>
+
+  <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
+    <button class="btn btn-outline-dark d-flex align-items-center">
+      &#8592; Projects
+    </button>
+
+    <div>
+      <button class="btn btn-outline-dark me-2">Cancel</button>
+      <button class="btn btn-dark">Submit</button>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,12 @@
+::ng-deep .accordion-button:not(.collapsed) {
+    background-color: rgba(233, 131, 29, 0.1);
+    color: #ea7131;
+}
+
+::ng-deep .accordion-button {
+    box-shadow: none !important;
+}
+
+bi-three-dots-vertical {
+    box-shadow: none !important;
+}
