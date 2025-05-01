@@ -79,7 +79,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   resources = RESOURCES;
   selectedResource: any;
   fileUploadForm !: FormGroup;
-  allowedFileTypes: string[] = ['.zip', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.tar'];
   fileError: string = '';
   fileExtension: string = '';
   selectedFile: File | null = null;
