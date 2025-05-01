@@ -207,15 +207,22 @@
                   <div *ngFor="let rule of rulesFormArray.controls; let i = index let isLast = last" [formGroupName]="i"
                     class="d-flex gap-2 mb-2 align-items-center">
                     <div class="d-flex align-items-center">
-                      <input type="email" placeholder="Enter email id" class="form-control" style="width: 400px;" />
-                      <button type="button" class="btn btn-outline-secondary rounded-circle ms-2 p-1" *ngIf="isLast"
-                        (click)="addEmail()">
-                        <i class="bi  bi-plus"></i>
-                      </button>
-                      <button type="button" class="btn btn-outline-secondary rounded-circle ms-2 p-1"
-                        *ngIf="rulesFormArray.length > 1" (click)="removeEmail(i)">
-                        <i class="bi bi-dash"></i>
-                      </button>
+                      <div class="flex-grow-1">
+                        <label class="form-label">Email id</label>
+                        <div class="d-flex align-items-center">
+                          <input type="email" placeholder="Enter email id" class="form-control"
+                            style="border: 1.5px solid #7a7878; border-radius: 0.75rem; width: 400px;" />
+
+                          <button type="button" class="btn btn-outline-secondary rounded-circle ms-2 p-1" *ngIf="isLast"
+                            (click)="addEmail()">
+                            <i class="bi  bi-plus"></i>
+                          </button>
+                          <button type="button" class="btn btn-outline-secondary rounded-circle ms-2 p-1"
+                            *ngIf="rulesFormArray.length > 1" (click)="removeEmail(i)">
+                            <i class="bi bi-dash"></i>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
