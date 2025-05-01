@@ -1,31 +1,51 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
 import {
   AccordionButtonDirective,
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  CalloutComponent
+  CalloutComponent,
+  DropdownComponent,
+  DropdownItemDirective,
+  DropdownMenuDirective,
+  DropdownToggleDirective,
+
 } from '@coreui/angular';
 
 @Component({
   selector: 'app-project-preference',
   standalone: true,
-  imports: [ RouterModule ,   AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent
-, CommonModule, FormsModule],
+  imports: [RouterModule, AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective,
+    CalloutComponent, CommonModule, FormsModule, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
+    DropdownToggleDirective, ReactiveFormsModule
+  ],
   templateUrl: './project-preference.component.html',
   styleUrl: './project-preference.component.scss'
 })
 export class ProjectPreferenceComponent {
-  isEditMode = false;
 
+  emailIDForm!: FormGroup;
+
+  isEditModeUsage = false;
+  isEditMode = false;
   projectName = 'CoreCredit';
+  premission = 'Data';
   projectId = '5749-fediirowi-3827-dddkdko';
   description = `Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.`;
 
-  isEditModeUsage = false;
+  constructor(private fb: FormBuilder) {
+
+  }
+
+  ngOnInit() {
+    this.emailIDForm = this.fb.group({
+      rules: this.fb.array([]),
+    });
+    this.addEmail();
+  }
 
   usageValues: { [key: string]: string } = {
     memoryUsage: '0.00',
@@ -38,7 +58,6 @@ export class ProjectPreferenceComponent {
     storageUsageEstimated: '0.00',
   };
 
-  // Define labels and keys for fields
   currentUsageFields = [
     { label: 'Memory usage', key: 'memoryUsage' },
     { label: 'CPU usage', key: 'cpuUsageCurrent' },
@@ -53,13 +72,44 @@ export class ProjectPreferenceComponent {
     { label: 'Storage usage', key: 'storageUsageEstimated' },
   ];
 
+  environments = [
+    { name: 'Pre-prod - Environment', status: 'active', resourceLimit: 'CPU', members: 14 },
+    { name: 'Prod - Environment', status: 'active', resourceLimit: 'CPU', members: 4 },
+    { name: 'Prod - Environment', status: 'inactive', resourceLimit: 'CPU', members: 4 },
+  ];
+
+  preferenceData = {
+    usage: false,
+    billing: false,
+    deployments: false,
+    errors: false
+  };
+
   saveUsageChanges() {
     this.isEditModeUsage = false;
-    // You can also call an API here to persist changes
     console.log('Saved usage values:', this.usageValues);
   }
 
   saveChanges() {
     this.isEditMode = false;
   }
+
+  get rulesFormArray(): FormArray {
+    return this.emailIDForm.get('rules') as FormArray;
+  }
+
+  createRule(): FormGroup {
+    return this.fb.group({
+      emailID: ['', Validators.required]
+    });
+  }
+
+  addEmail(): void {
+    this.rulesFormArray.push(this.createRule());
+  }
+
+  removeEmail(index: number): void {
+    this.rulesFormArray.removeAt(index);
+  }
+
 }
