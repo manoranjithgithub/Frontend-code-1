@@ -25,6 +25,7 @@ export class SharedService {
 
   private deploymentDataSubject = new BehaviorSubject<any>(null);
   deploymentData$ = this.deploymentDataSubject.asObservable();
+  
 
   emitEnvDDChange(value: any[]) {
     this.envDDChangeSource.next(value);
@@ -89,12 +90,5 @@ export class SharedService {
   }
   setData(data: any) {
     this.deploymentDataSubject.next(data);
-  }
-
-  private deploymentReview = new BehaviorSubject<any>(null);
-  reviewFormData$ = this.deploymentReview.asObservable();
-
-  setReviewForm(data: any) {
-    this.deploymentReview.next(data);
   }
 }

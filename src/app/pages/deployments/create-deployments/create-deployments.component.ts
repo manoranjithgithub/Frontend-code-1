@@ -16,17 +16,18 @@ import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
-import { catchError, Subscription } from 'rxjs';
+import { catchError, debounceTime, forkJoin, of, Subscription, switchMap } from 'rxjs';
 import { auto } from '@popperjs/core';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
+import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
 
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
   imports: [MatStepperModule, ReactiveFormsModule, FormsModule, CommonModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatRadioModule, MatSelectModule, ModalComponent,
-    EnvironmentVariablesComponent, DeploymentSecretsComponent
+    EnvironmentVariablesComponent, DeploymentSecretsComponent, ReviewScreenComponent
   ],
   templateUrl: './create-deployments.component.html',
   styleUrl: './create-deployments.component.scss',
@@ -39,7 +40,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     { label: 'General' },
     { label: 'Environment variable' },
     { label: 'Secrets' },
-    { label: 'Config as file' }
+    { label: 'Config as file' },
+    { label: 'Review' }
   ];
 
   currentStep = 0;
@@ -59,9 +61,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
 
   stepOneForm: FormGroup;
-  configForm: FormGroup;
+  // configForm: FormGroup;
   repoListForm: FormGroup;
-  branchListForm: FormGroup;
+  // branchListForm: FormGroup;
 
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'github' },
@@ -103,38 +105,38 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ) {
     this.stepOneForm = this._fb.group({
       type: ['', Validators.required],
-      selectedRepo: [''],
-      selectedBranch: [''],
+      selectedRepo: [null],
+      branchName: [null],
       name: ['', [Validators.required, this.shared.isValidName()]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
-      instance_type: ['', Validators.required],
-      build_command: [''],
-      start_command: [''],
-      ephemeral_storage: [''],
-      storage: [''],
-      health_endpoint: [''],
-      zipFilename: [{ value: '', disabled: true }],
-      port: ['']
+      instanceType: ['', Validators.required],
+      buildCommand: [null],
+      startCommand: [null],
+      ephemeralStorage: [null],
+      storage: [null],
+      healthEndpoint: [null],
+      zipFilename: [{ value: null, disabled: true }],
+      port: [null]
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
     });
-    this.branchListForm = this._fb.group({
-      selectedBranch: ['', Validators.required]
-    });
+    // this.branchListForm = this._fb.group({
+    //   selectedBranch: ['', Validators.required]
+    // });
 
 
-    this.configForm = this._fb.group({
-      name: ['', [Validators.required, this.shared.isValidName()]],
-      replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
-      instance_type: ['', Validators.required],
-      build_command: [''],
-      start_command: [''],
-      ephemeral_storage: [''],
-      storage: [''],
-      health_endpoint: [''],
-      zipFilename: [{ value: '', disabled: true }]
-    });
+    // this.configForm = this._fb.group({
+    //   name: ['', [Validators.required, this.shared.isValidName()]],
+    //   replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
+    //   instance_type: ['', Validators.required],
+    //   build_command: [''],
+    //   start_command: [''],
+    //   ephemeralStorage: [''],
+    //   storage: [''],
+    //   health_endpoint: [''],
+    //   zipFilename: [{ value: '', disabled: true }]
+    // });
 
 
     this.fileUploadForm = this._fb.group({
@@ -153,29 +155,38 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     });
 
     this.deploymentsService.getDefualtConfigInfo().subscribe((res: any) => {
-      this.configForm.patchValue(res.data)
+      // this.configForm.patchValue(res.data)
       this.stepOneForm.patchValue(res.data)
     });
 
-    this.stepOneForm.get('instance_type')?.valueChanges.subscribe(selectedValue => {
+    this.stepOneForm.get('instanceType')?.valueChanges.subscribe(selectedValue => {
       this.selectedResource = this.resources.find(
         resource => `${resource.name}.${resource.class}` === selectedValue
       );
-      console.log("Selected Object:", this.selectedResource);
+      // console.log("Selected Object:", this.selectedResource);
     });
     this.stepOneForm.get('selectedRepo')?.valueChanges.subscribe(selectedValue => {
       const repoDetails = this.reposList.find((item: any) => item.id == selectedValue);
       this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
 
       this.selectedRepoDetails.repoUrl =
-        this.selectedVCS === 'gitlab' ? repoDetails.web_url :
-          this.selectedVCS === 'github' ? repoDetails.url :
+        this.selectedVCS === 'gitlab' ? repoDetails.path_with_namespace :
+          this.selectedVCS === 'github' ? repoDetails.full_name :
             null;
 
       this.stepOneForm.get('name')?.setValue(repoDetails.name);
+      this.checkAvailablity();
       this.selectedRepoBranch(selectedValue);
     });
 
+    this.stepOneForm.get('name')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {
+      this.stepOneForm.get('name')?.setValidators([
+        Validators.required,
+        this.isNameAvailable(true),
+        this.shared.isValidName()
+      ]);
+      this.stepOneForm.markAllAsTouched();
+    })
   }
   ngAfterViewInit(): void {
     // setTimeout(() => {
@@ -184,56 +195,56 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     // });
     this.route.queryParams.subscribe(params => {
 
-      // const provider = params['provider'] || 'gitlab';
-      const state = params['state'];
+      const provider = params['provider'];
+      // const state = params['state'];
       const code = params['code'];
-      const step = code ? 2 : 1;
-      console.log(params['provider'])
+      // const step = code ? 2 : 1;
+      // console.log(params['provider'])
       // this.selectedVCS = provider;
       // 
-      if (step) {
-        if (this.stepper) {
-          this.stepper['_selectedIndex'] = Number(step) - 1;
-          // setTimeout(() => {
-          //   this.deployTypeSelect.close();
-          //   this.repoSelect.open();
-          // }, 100);
-        }
-      }
-      // if (code) {
-      //   if (provider === 'github') {
-      //     this.deploymentsService.getCallback(code).subscribe((res: any) => {
-      //       if (res && res.status?.toLowerCase() === 'success') {
-      //         this.getGitHubRepos();
-      //       }
-      //     });
-      //   } else {
-      //     this.deploymentsService.getGitLabCallback(code).subscribe((res: any) => {
-      //       if (res && res.status?.toLowerCase() === 'success') {
-      //         this.getGitLabRepos();
-      //       }
-      //     });
+      // if (step) {
+      //   if (this.stepper) {
+      //     this.stepper['_selectedIndex'] = Number(step) - 1;
+      //     setTimeout(() => {
+      //       this.deployTypeSelect.close();
+      //       this.repoSelect.open();
+      //     }, 100);
       //   }
       // }
+      if (code) {
+        if (provider === 'github') {
+          this.deploymentsService.getCallback(code).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitHubRepos();
+            }
+          });
+        } else {
+          this.deploymentsService.getGitLabCallback(code).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitLabRepos();
+            }
+          });
+        }
+      }
     });
-
     this.getUserProfile()
     this.getGitLabUserProfile()
-  }
-  goNext(stepper: MatStepper) {
-    if (this.selectedVCS === 'zip') {
-      this.stepper['_selectedIndex'] = 3;
-    }
-    else {
-      stepper.next();
-    }
-  }
 
-  goBack(stepper: MatStepper) {
-    if (this.selectedVCS === 'zip') {
-      stepper.selectedIndex = 0;
-    }
   }
+  // goNext(stepper: MatStepper) {
+  //   if (this.selectedVCS === 'zip') {
+  //     this.stepper['_selectedIndex'] = 3;
+  //   }
+  //   else {
+  //     stepper.next();
+  //   }
+  // }
+
+  // goBack(stepper: MatStepper) {
+  //   if (this.selectedVCS === 'zip') {
+  //     stepper.selectedIndex = 0;
+  //   }
+  // }
 
   connectWithVCS(stepper: MatStepper) {
     this.reposList = [];
@@ -340,14 +351,51 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.toaster.error('Error in getting user profile');
       })
   }
-  submitChanges(setpper: MatStepper) {
-    if (this.stepOneForm.invalid) {
-      this.stepOneForm.markAllAsTouched();
-      return;
+  submitChanges() {
+
+    const req = {
+      envId: JSON.parse(this.shared.getCookie('environment')).id,
+      name: this.stepOneForm.value.name,
+      type: this.selectedVCS == 'zip' ? 'zip' : 'VCS',
+      provider: this.selectedVCS,
+      ...this.selectedRepoDetails,
+      zipFileName: null,
+      replicas: this.stepOneForm.value.replicas,
+      instanceType: this.stepOneForm.value.instanceType,
+      buildCommand: this.stepOneForm.value.buildCommand,
+      startCommand: this.stepOneForm.value.startCommand,
+      healthEndpoint: this.stepOneForm.value.healthEndpoint,
+      storage: this.stepOneForm.value.storage,
+      port: this.stepOneForm.value.port,
+      ephemeralStorage: this.stepOneForm.value.ephemeralStorage
     }
-    console.log(this.stepOneForm.value)
-    const environment = this.shared.getCookie('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
+    const payload = this.cleanPayload(req);
+    this.deploymentsService.createDeployement(payload)
+      .pipe(
+        switchMap(firstRes => {
+          const envId = JSON.parse(this.shared.getCookie('environment')).id;
+
+          const configData$ = this.envData && Object.keys(this.envData.data || {}).length
+            ? this.deploymentsService.createConfigdata(envId, this.envData)
+            : of(null);
+
+          const secretsData$ = this.secretData && Object.keys(this.secretData.data || {}).length
+            ? this.deploymentsService.createSecretsdata(envId, this.secretData)
+            : of(null);
+
+          return forkJoin([configData$, secretsData$]);
+        })
+      )
+      .subscribe({
+        next: ([res2, res3]) => {
+          console.log('Config Data Response:', res2);
+          console.log('Secrets Data Response:', res3);
+          this.router.navigate(['/deployment'])
+        },
+        error: err => {
+          console.error('Error during API chain:', err);
+        }
+      });
   }
   isError(controlName: string, errorType: string): boolean {
     const control = this.stepOneForm.controls[controlName];
@@ -384,6 +432,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
           if (res.status === 'Success') {
             this.fileError = '';
             this.zipDeploymentModel.dismiss();
+            // this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
             this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
             this.toaster.success('File uploaded successfully');
           }
@@ -395,6 +444,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             } else {
               console.error('Error:', JSON.stringify(err, null, 2));
             }
+            // this.configForm.get('zipFilename')?.patchValue('');
+            // this.configForm.get('name')?.patchValue('');
             this.stepOneForm.get('zipFilename')?.patchValue('');
             this.stepOneForm.get('name')?.patchValue('');
             this.toaster.error('Error in uploading zip file');
@@ -414,6 +465,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
       else if(!fileInputControl?.errors?.['invalidFileType'])  {
         const fileNameWithoutExtension = this.removeFileExtension(file.name);
+        // this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
         this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
         this.fileError = '';
       }
@@ -433,7 +485,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.selectedLabRepo = event;
       this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails: any) => {
         this.branches = branchDetails.data.map((branch: any) => branch.name);
-        this.stepOneForm.get('selectedBranch')?.setValue(this.branches[0]);
+        this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
+        this.selectedRepoDetails.branchName = this.branches[0]
       });
     } else if (this.selectedVCS === 'github') {
       this.selectedHubRepo = event;
@@ -441,17 +494,19 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       if (this.githubRepoDetails) {
         this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name).subscribe((hubBranch: any) => {
           this.branches = hubBranch.data.map((branch: any) => branch.name);
-          this.stepOneForm.get('selectedBranch')?.setValue(this.branches[0]);
+          this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
+          this.selectedRepoDetails.branchName = this.branches[0]
         });
       } else {
         console.error('Selected Repository not found in the list.');
       }
     }
+
   }
-  goToConfigTab(event: any) {
-    this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
-    this.selectedRepoDetails.branchName = event.value;
-  }
+  // goToConfigTab(event: any) {
+  //   this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
+  //   this.selectedRepoDetails.branchName = event.value;
+  // }
   ngOnDestroy() {
     this.wsSubscription.unsubscribe();
     this.websocketService.closeConnection();
@@ -463,15 +518,14 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   next() {
     // this.reviewOpen();
+    if (this.currentStep === 4) {
+      this.submitChanges();
+      return;
+    }
     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
-    if (this.currentStep == 4) {
-      this.router.navigate(['/review-screen'])
-      this.reviewOpen();
-    }
-    console.log(this.envData)
-    console.log(this.secretData)
+
   }
 
   prev() {
@@ -525,8 +579,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       stepOne: this.stepOneForm.value,
       repoUrl: this.selectedRepoDetails?.repoUrl ?? null
     };
-    console.log('review Form Data:', reviewForm);
-    this.shared.setReviewForm(reviewForm);
 
   }
   canNavigateToStep(index: number): boolean {
@@ -581,5 +633,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
       return valid ? null : { nameValidation: 'Name must contain only letters, numbers and hyphens' };
     };
+  }
+  editSelectedStep(step: number) {
+    this.currentStep = step;
+  }
+  cleanPayload(obj: any): any {
+    return Object.entries(obj)
+      .filter(([_, v]) => v !== null && v !== undefined)
+      .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
   }
 }
