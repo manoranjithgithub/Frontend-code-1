@@ -81,7 +81,7 @@ export class DeploymentSecretsComponent implements OnInit {
 
   createRule(): FormGroup {
     return this.fb.group({
-      name: ['', Validators.required],
+      name: ['', [Validators.required, Validators.pattern('^[A-Za-z0-9_-]+$')]],
       value: ['', Validators.required],
     });
   }
@@ -110,7 +110,7 @@ export class DeploymentSecretsComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         };
-        this.secretList = [{ ...newVar }];
+        this.secretList = [...this.secretList, { ...newVar }];
       });
       this.addEnvVariables(this.secretList);
     }
@@ -148,7 +148,8 @@ export class DeploymentSecretsComponent implements OnInit {
             EnvVariable: key,
             Value: value
           }));
-          this.secretList = [...this.secretList, ...envVariables];
+
+          this.secretList = [...envVariables];
         })
       }
     })
