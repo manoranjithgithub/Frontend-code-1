@@ -53,7 +53,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: 'auto',
+    width: '500px',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -81,7 +81,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   resources = RESOURCES;
   selectedResource: any;
   fileUploadForm !: FormGroup;
-  allowedFileTypes: string[] = ['.zip', '.rar'];
+  allowedFileTypes: string[] = ['.zip', '.tar'];
   fileError: string = '';
   fileExtension: string = '';
   selectedFile: File | null = null;
@@ -433,6 +433,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             this.fileError = '';
             this.zipDeploymentModel.dismiss();
             // this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+            this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
             this.toaster.success('File uploaded successfully');
           }
         },
@@ -445,6 +446,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             }
             // this.configForm.get('zipFilename')?.patchValue('');
             // this.configForm.get('name')?.patchValue('');
+            this.stepOneForm.get('zipFilename')?.patchValue('');
+            this.stepOneForm.get('name')?.patchValue('');
             this.toaster.error('Error in uploading zip file');
           })
       }
@@ -453,15 +456,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
+    const fileInputControl = this.fileUploadForm.get('fileInput');
     if (file) {
       this.selectedFile = file;
       if (file.size > 500_000_000) {
         this.toaster.error('File size too large.');
         this.fileError = 'File size large';
       }
-      else {
+      else if(!fileInputControl?.errors?.['invalidFileType'])  {
         const fileNameWithoutExtension = this.removeFileExtension(file.name);
         // this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
+        this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
         this.fileError = '';
       }
     }
@@ -529,9 +534,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  selectedType(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedVCS = value;
+  selectedType(option: any) {
+    this.selectedVCS = option.value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
