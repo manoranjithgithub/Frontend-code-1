@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ProjectsService } from './projects.service';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
 import { AuthService } from '../../core/services/auth.service';
@@ -18,13 +18,13 @@ export class ProjectsComponent implements OnInit {
   projectList: any;
   regionList: any;
   environmentList: any;
-  environmentsList: any;
+  // environmentsList: any;
   selectedProjectId: string = '';
   selectedEnvId: string = '';
   selectedRegion: string = '';
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
-    private authService: AuthService,
+    private authService: AuthService, private router: Router
   ) { }
 
   ngOnInit(): void {
@@ -52,7 +52,8 @@ export class ProjectsComponent implements OnInit {
       if (!projectCookie && this.selectedProjectId) {
         this.onProjectChange(this.projectList[0])
       }
-      this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
+      this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
+      // this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
       this.extractRegions(this.projectList);
 
       // console.log( this.environmentList)
@@ -92,13 +93,15 @@ export class ProjectsComponent implements OnInit {
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
-    this.onRegionChange(this.selectedRegion)
+    this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
+    this.onRegionChange(this.selectedRegion);
     // this.filterEnvironments();
   }
 
   onRegionChange(region: string) {
     this.selectedRegion = region;
     this.sharedService.setCookie('region', region, 10);
+
     this.filterEnvironments();
   }
 
@@ -110,15 +113,30 @@ export class ProjectsComponent implements OnInit {
 
   filterEnvironments() {
     const copiedList = [...(this.environmentList ?? [])];
-    console.log(copiedList)
-    this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
+    console.log(this.environmentList)
+    // this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
 
-    const matchedEnv = this.environmentsList.find((e: any) => e.id === envCookie?.id);
-    this.selectedEnvId = matchedEnv?.id || this.environmentsList[0]?.id;
+    const matchedEnv = this.environmentList.find((e: any) => e.id === envCookie?.id);
+    this.selectedEnvId = matchedEnv?.id || this.environmentList[0]?.id;
     if (!envCookie) {
-      this.onEnvironmentChange(this.environmentsList[0]);
+      this.onEnvironmentChange(this.environmentList[0]);
+    } else {
+      this.onEnvironmentChange(matchedEnv);
     }
 
+  }
+  getEnvironmentsByProjectId(projectId: string) {
+    const project = this.projectList.find((p: any) => p.id === projectId);
+    if (project) {
+      return project.environments;
+    }
+    return [];
+  }
+  updateCookies() {
+    // this.sharedService.setCookie('region', region, 10);
+    // this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+    // this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    this.router.navigate(['/deployment'])
   }
 }

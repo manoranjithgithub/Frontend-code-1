@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ViewEncapsulation, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, ViewEncapsulation, OnInit, Input } from '@angular/core';
 import { DeploymentsService } from '../deployments/deployment.service';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -17,19 +17,18 @@ import { WebsocketService } from '../../core/services/websocket.service';
 export class ReviewScreenComponent implements OnInit {
 
   review: any;
+  @Input() generalDetails: any;
+  @Input() envData: any;
+  @Input() secretData: any;
+  @Output() editSelectedStep = new EventEmitter<number>();
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
     private location: Location, private shared: SharedService, private toaster: ToastrService,
     private websocketService: WebsocketService) { }
 
   ngOnInit() {
-
-    this.shared.reviewFormData$.subscribe(reviewData => {
-      if (reviewData) {
-        console.log('Received form Review all data:', reviewData);
-        this.review = reviewData;
-      }
-    });
+    console.log(this.envData)
+    console.log(this.secretData)
   }
 
   goBack() {
@@ -86,5 +85,10 @@ export class ReviewScreenComponent implements OnInit {
       }
     });
   }
-
+  objectKeys(obj: object) {
+    return Object.keys(obj);
+  }
+  edit(step: number) {
+    this.editSelectedStep.emit(step)
+  }
 }
