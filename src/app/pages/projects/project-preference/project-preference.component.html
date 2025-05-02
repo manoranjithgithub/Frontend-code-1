@@ -12,50 +12,52 @@
 
           <ng-template cTemplateId="accordionBodyTemplate">
             <div class="accordion-body">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <div class="row w-100">
-                  <div class="col-md-6">
-                    <p class="text-secondary small">Project name</p>
-                    <ng-container *ngIf="!isEditMode; else editName">
-                      <p>{{ projectName }}</p>
-                    </ng-container>
-                    <ng-template #editName>
-                      <input [(ngModel)]="projectName" class="form-control" placeholder="Enter project name" />
-                    </ng-template>
+              <form [formGroup]="generalSettingForm">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div class="row w-100">
+                    <div class="col-md-6">
+                      <p class="text-secondary small">Project name</p>
+                      <ng-container *ngIf="!isGeneralEditMode; else editName">
+                        <p>{{ projectNameControl.value }}</p>
+                      </ng-container>
+                      <ng-template #editName>
+                        <input formControlName="projectName" class="form-control" placeholder="Enter project name" />
+                      </ng-template>
+                    </div>
+          
+                    <div class="col-md-6">
+                      <p class="text-secondary small">Project ID</p>
+                      <ng-container *ngIf="!isGeneralEditMode; else editId">
+                        <p>{{ projectIdControl.value }}</p>
+                      </ng-container>
+                      <ng-template #editId>
+                        <input formControlName="projectId" class="form-control" placeholder="Enter project ID" />
+                      </ng-template>
+                    </div>
                   </div>
-                  <div class="col-md-6">
-                    <p class="text-secondary small">Project ID</p>
-                    <ng-container *ngIf="!isEditMode; else editId">
-                      <p>{{ projectId }}</p>
-                    </ng-container>
-                    <ng-template #editId>
-                      <input [(ngModel)]="projectId" class="form-control" placeholder="Enter project ID" />
-                    </ng-template>
+          
+                  <div class="col-md-2 text-end">
+                    <button *ngIf="!isGeneralEditMode" class="btn btn-link p-0" (click)="isGeneralEditMode = true">
+                      <i class="bi bi-pencil-square edit-icon"></i>
+                    </button>
+                    <button *ngIf="isGeneralEditMode" class="btn btn-sm border border-2 border-black text-black" (click)="saveChanges()">
+                      Save
+                    </button>
                   </div>
                 </div>
           
-                <div class="col-md-2 text-end">
-                  <button *ngIf="!isEditMode" class="btn btn-link p-0" (click)="isEditMode = true">
-                    <i class="bi bi-pencil-square edit-icon"></i>
-                  </button>
-                  <button *ngIf="isEditMode" class="btn btn-sm border border-2 border-black text-black" (click)="saveChanges()">
-                    Save
-                  </button>
+                <div class="col-md-5">
+                  <p class="text-secondary small">Description</p>
+                  <ng-container *ngIf="!isGeneralEditMode; else editDesc">
+                    <p>{{ descriptionControl.value }}</p>
+                  </ng-container>
+                  <ng-template #editDesc>
+                    <textarea formControlName="description" class="form-control" rows="3" placeholder="Enter description"></textarea>
+                  </ng-template>
                 </div>
-              </div>
-          
-              <div class="col-md-5">
-                <p class="text-secondary small">Description</p>
-                <ng-container *ngIf="!isEditMode; else editDesc">
-                  <p>{{ description }}</p>
-                </ng-container>
-                <ng-template #editDesc>
-                  <textarea [(ngModel)]="description" class="form-control" rows="3" placeholder="Enter description"></textarea>
-                </ng-template>
-              </div>
+              </form>
             </div>
-          </ng-template>          
-          
+          </ng-template>
         </c-accordion-item>
     </c-accordion>
 
@@ -69,68 +71,70 @@
             </ng-template>
             
             <ng-template cTemplateId="accordionBodyTemplate">
-              <div class="accordion-body">
-                <div class="row mb-4 align-items-start">
-                  <div class="col-md-5">
-                    <h6 class="fw-semi-bold text-dark mb-0">Current usage</h6>
+              <form [formGroup]="usageForm">
+                <div class="accordion-body">
+                  <div class="row mb-4 align-items-start">
+                    <div class="col-md-5">
+                      <h6 class="fw-semi-bold text-dark mb-0">Current usage</h6>
+                    </div>
+                    <div class="col-md-5">
+                      <h6 class="fw-semi-bold text-dark mb-0">Estimated usage</h6>
+                    </div>
+                    <div class="col-md-2 text-end">
+                      <ng-container *ngIf="!isUsageEditMode; else saveBtn">
+                        <button class="btn btn-link p-0" (click)="isUsageEditMode = true">
+                          <i class="bi bi-pencil-square edit-icon"></i>
+                        </button>
+                      </ng-container>
+                      <ng-template #saveBtn>
+                        <button class="btn btn-sm border border-2 border-black text-black" (click)="saveUsageChanges()">
+                          Save
+                        </button>
+                      </ng-template>
+                    </div>
                   </div>
-                  <div class="col-md-5">
-                    <h6 class="fw-semi-bold text-dark mb-0">Estimated usage</h6>
-                  </div>
-                  <div class="col-md-2 text-end">
-                    <ng-container *ngIf="!isEditModeUsage; else saveBtn">
-                      <button class="btn btn-link p-0" (click)="isEditModeUsage = true">
-                        <i class="bi bi-pencil-square edit-icon"></i>
-                      </button>
-                    </ng-container>
-                    <ng-template #saveBtn>
-                      <button class="btn btn-sm border border-2 border-black text-black" (click)="saveUsageChanges()">
-                        Save
-                      </button>
-                    </ng-template>
+            
+                  <div class="row">
+                    <!-- Current Usage -->
+                    <div class="col-md-5">
+                      <ul class="list-unstyled">
+                        <li class="mb-4" *ngFor="let item of currentUsageFields">
+                          <div class="text-secondary small mb-2">{{ item.label }}</div>
+                          <ng-container *ngIf="isUsageEditMode; else currentStatic">
+                            <div class="input-group">
+                              <span class="input-group-text">$</span>
+                              <input type="text" class="form-control" [formControlName]="item.key" />
+                            </div>
+                          </ng-container>
+                          <ng-template #currentStatic>
+                            <div class="fw-bold">$ {{ usageForm.get(item.key)?.value }}</div>
+                          </ng-template>
+                        </li>
+                      </ul>
+                    </div>
+            
+                    <!-- Estimated Usage -->
+                    <div class="col-md-5">
+                      <ul class="list-unstyled">
+                        <li class="mb-4" *ngFor="let item of estimatedUsageFields">
+                          <div class="text-secondary small mb-2">{{ item.label }}</div>
+                          <ng-container *ngIf="isUsageEditMode; else estimatedStatic">
+                            <div class="input-group">
+                              <span class="input-group-text">$</span>
+                              <input type="text" class="form-control" [formControlName]="item.key" />
+                            </div>
+                          </ng-container>
+                          <ng-template #estimatedStatic>
+                            <div class="fw-bold">$ {{ usageForm.get(item.key)?.value }}</div>
+                          </ng-template>
+                        </li>
+                      </ul>
+                    </div>
                   </div>
                 </div>
-
-                <div class="row">
-                  <!-- Current Usage -->
-                  <div class="col-md-5">
-                    <ul class="list-unstyled">
-                      <li class="mb-4" *ngFor="let item of currentUsageFields">
-                        <div class="text-secondary small mb-2">{{ item.label }}</div>
-                        <ng-container *ngIf="isEditModeUsage; else currentStatic">
-                          <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="text" class="form-control" [(ngModel)]="usageValues[item.key]" />
-                          </div>
-                        </ng-container>
-                        <ng-template #currentStatic>
-                          <div class="fw-bold">$ {{ usageValues[item.key] }}</div>
-                        </ng-template>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <!-- Estimated Usage -->
-                  <div class="col-md-5">
-                    <ul class="list-unstyled">
-                      <li class="mb-4" *ngFor="let item of estimatedUsageFields">
-                        <div class="text-secondary small mb-2">{{ item.label }}</div>
-                        <ng-container *ngIf="isEditModeUsage; else estimatedStatic">
-                          <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="text" class="form-control" [(ngModel)]="usageValues[item.key]" />
-                          </div>
-                        </ng-container>
-                        <ng-template #estimatedStatic>
-                          <div class="fw-bold">$ {{ usageValues[item.key] }}</div>
-                        </ng-template>
-                      </li>
-                    </ul>
-                  </div>
-                </div>
-
-              </div>
-            </ng-template>                              
+              </form>
+            </ng-template>
+                                      
 
         </c-accordion-item>
     </c-accordion>

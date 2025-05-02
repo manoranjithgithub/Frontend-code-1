@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -12,107 +12,92 @@ import {
   DropdownItemDirective,
   DropdownMenuDirective,
   DropdownToggleDirective,
-
 } from '@coreui/angular';
+import { currentUsageFields,estimatedUsageFields } from '../../../core/constants/usage.fields.constants';
+import { userList } from '../../../core//constants/user-list.constants'
+import { Integrations } from '../../../core/constants/integrations.constant';
+import { Environments } from '../../../core/constants/environments.constant';
+import { Preferencedata } from '../../../core/constants/preference-data.constant';
 
 @Component({
   selector: 'app-project-preference',
   standalone: true,
   imports: [RouterModule, AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective,
     CalloutComponent, CommonModule, FormsModule, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
-    DropdownToggleDirective, ReactiveFormsModule
+    DropdownToggleDirective, ReactiveFormsModule,
   ],
   templateUrl: './project-preference.component.html',
   styleUrl: './project-preference.component.scss'
 })
+
 export class ProjectPreferenceComponent {
+  generalSettingForm!: FormGroup;
   emailIDForm!: FormGroup;
-  isEditMode = false;
+  usageForm!: FormGroup;
 
-  projectName = 'CoreCredit';
-  projectId = '5749-fediirowi-3827-dddkdko';
-  description = `Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.`;
+  isGeneralEditMode = false;
+  isUsageEditMode = false;
 
-  isEditModeUsage = false;
+  currentUsageFields = currentUsageFields;
+  estimatedUsageFields = estimatedUsageFields;
+  userList = userList;
+  integrations = Integrations;
+  environments = Environments;
+  preferenceData = Preferencedata;
 
-  constructor(private fb: FormBuilder) {
-
-  }
+  constructor(private fb: FormBuilder) {}
 
   ngOnInit() {
     this.emailIDForm = this.fb.group({
       rules: this.fb.array([]),
     });
     this.addEmail();
+
+    this.generalSettingForm = this.fb.group({
+      projectName: "CoreCredit",
+      projectId: "5749-fediirowi-3827-dddkdko",
+      description: "Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.",
+    });
+
+    this.usageForm = this.fb.group({
+      memoryUsage: new FormControl('0.00'),
+      cpuUsageCurrent: new FormControl('0.00'),
+      networkEgressCurrent: new FormControl('0.00'),
+      volumeUsageCurrent: new FormControl('0.00'),
+      cpuUsageEstimated: new FormControl('0.00'),
+      volumeUsageEstimated: new FormControl('0.00'),
+      networkEgressEstimated: new FormControl('0.00'),
+      storageUsageEstimated: new FormControl('0.00')
+    });
   }
 
-  usageValues: { [key: string]: string } = {
-    memoryUsage: '0.00',
-    cpuUsageCurrent: '0.00',
-    networkEgressCurrent: '0.00',
-    volumeUsageCurrent: '0.00',
-    cpuUsageEstimated: '0.00',
-    volumeUsageEstimated: '0.00',
-    networkEgressEstimated: '0.00',
-    storageUsageEstimated: '0.00',
-  };
+  saveGeneralChanges() {
+    console.log('Saved values:', this.generalSettingForm.value);
+    this.isGeneralEditMode = false;
+  }
 
-  userList = [
-    { name: 'Preetham Jain', email: 'pjain@domain.com' },
-    { name: 'Ed. Peeter', email: 'peeter.ed@domain.com' },
-    { name: 'Jonathan Ford', email: 'ford.j@domain.com' }
-  ];
-  
-  // Define labels and keys for fields
-  currentUsageFields = [
-    { label: 'Memory usage', key: 'memoryUsage' },
-    { label: 'CPU usage', key: 'cpuUsageCurrent' },
-    { label: 'Network usage (Egress)', key: 'networkEgressCurrent' },
-    { label: 'Volume usage', key: 'volumeUsageCurrent' },
-  ];
+  toggleGeneralEditMode() {
+    this.isGeneralEditMode = !this.isGeneralEditMode;
+  }
 
-  estimatedUsageFields = [
-    { label: 'CPU usage', key: 'cpuUsageEstimated' },
-    { label: 'Volume usage', key: 'volumeUsageEstimated' },
-    { label: 'Network usage (Egress)', key: 'networkEgressEstimated' },
-    { label: 'Storage usage', key: 'storageUsageEstimated' },
-  ];
+  get projectNameControl(): FormControl {
+    return this.generalSettingForm.get('projectName') as FormControl;
+  }
 
-  integrations = [
-    {
-      name: 'GitHub',
-      logo: 'https://cdn-icons-png.flaticon.com/512/25/25231.png',
-      status: 'connected',
-      selected: false
-    },
-    {
-      name: 'GitLAB',
-      logo: 'https://cdn-icons-png.flaticon.com/512/5968/5968853.png',
-      status: 'connected',
-      selected: false
-    }
-  ];
-  
-  environments = [
-    { name: 'Pre-prod - Environment', status: 'active', resourceLimit: 'CPU', members: 14 },
-    { name: 'Prod - Environment', status: 'active', resourceLimit: 'CPU', members: 4 },
-    { name: 'Prod - Environment', status: 'inactive', resourceLimit: 'CPU', members: 4 },
-  ];
+  get projectIdControl(): FormControl {
+    return this.generalSettingForm.get('projectId') as FormControl;
+  }
 
-  preferenceData = {
-    usage: false,
-    billing: false,
-    deployments: false,
-    errors: false
-  };
+  get descriptionControl(): FormControl {
+    return this.generalSettingForm.get('description') as FormControl;
+  }
 
   saveUsageChanges() {
-    this.isEditModeUsage = false;
-    console.log('Saved usage values:', this.usageValues);
+    this.isUsageEditMode = false;
   }
 
   saveChanges() {
-    this.isEditMode = false;
+    this.isGeneralEditMode = false;
   }
 
   get rulesFormArray(): FormArray {
