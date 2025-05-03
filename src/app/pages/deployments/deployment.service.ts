@@ -126,7 +126,7 @@ export class DeploymentsService {
   }
 
   deleteDeployment(deploymentId: string) {
-    return this.http.delete(`${this.deploymentManagement}/deployments/${deploymentId}`)
+    return this.http.delete(`${this.deploymentManagement}/deployment/${deploymentId}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
