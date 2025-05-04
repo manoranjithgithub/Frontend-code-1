@@ -1,149 +1,130 @@
-<div class="card border-0 shadow-none position-relative overflow-hidden mb-4 review-details">
-    <div class="card-body px-5 py-4">
-        <div class="row align-items-center mb-3">
-            <div class="col-9">
-                <h4 class="fw-semibold mb-3">Review details</h4>
-            </div>
-        </div>
+<div class="review-details">
+    <p class="fw-bold title">Review details</p>
 
-        <hr class="mb-4">
+    <hr class="mb-4">
+    <div class="d-flex justify-content-between">
         <h6 class="fw-bold mb-3">General</h6>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Deployment type</label>
-                <span class="d-block">{{ review.stepOne.type }}</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Deployment from</label>
-                <span class="d-block">{{ review.stepOne.name }} </span>
-            </div>
+        <button (click)="edit(0)" class="btn"><img src="assets/images/icons/edit.png"></button>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Deployment type</label>
+            <span class="d-block">{{generalDetails?.type }}</span>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Branch</label>
-                <span class="d-block">{{ review.stepOne.selectedBranch }}</span>
-            </div>
+        <div class="col-md-6">
+            <label class="mb-1">Deployment from</label>
+            <span class="d-block" *ngIf="generalDetails?.type !== 'zip'">{{generalDetails?.selectedRepo }} -
+                {{generalDetails?.selectedBranch}}</span>
         </div>
+    </div>
+    <!-- <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Branch</label>
+            <span class="d-block">{{ review.stepOne.selectedBranch }}</span>
+        </div>
+    </div> -->
 
-        <hr class="mb-4">
+    <hr class="mb-4">
+    <div class="d-flex justify-content-between">
         <h6 class="fw-bold mb-3">Configuration</h6>
-        <div class="row mb-4">
+        <button (click)="edit(0)" class="btn"><img src="assets/images/icons/edit.png"></button>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Name</label>
+            <span class="d-block">{{generalDetails?.name }}</span>
+        </div>
+        <div class="col-md-6">
+            <label class="mb-1">Port Number</label>
+            <span class="d-block">{{generalDetails?.port }}</span>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Replicas</label>
+            <span class="d-block">{{generalDetails?.replicas }}</span>
+        </div>
+        <div class="col-md-6">
+            <label class="mb-1">Instance type</label>
+            <span class="d-block">{{generalDetails?.instance_type }}</span>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Build command</label>
+            <span class="d-block">{{generalDetails?.build_command ? generalDetails?.build_command : ' - '}}</span>
+        </div>
+        <div class="col-md-6">
+            <label class="mb-1">Start command</label>
+            <span class="d-block">{{generalDetails?.start_command ? generalDetails?.start_command : ' - '}}</span>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Health endpoint</label>
+            <span class="d-block">{{generalDetails?.health_endpoint ? generalDetails?.health_endpoint : ' -
+                '}}</span>
+        </div>
+        <div class="col-md-6">
+            <label class="mb-1">Storage</label>
+            <span class="d-block">{{generalDetails?.storage ? generalDetails?.storage : ' - '}}</span>
+        </div>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <label class="mb-1">Emphemeral storage</label>
+            <span class="d-block">{{generalDetails?.ephemeral_storage ? generalDetails?.ephemeral_storage : ' -
+                '}}</span>
+        </div>
+    </div>
+
+    <hr class="mb-4">
+    <div class="">
+        <div class="d-flex justify-content-between">
+            <h6 class="fw-bold mb-3">Environment variables</h6>
+            <button (click)="edit(2)" class="btn"><img src="assets/images/icons/edit.png"></button>
+        </div>
+        <div class="row mb-4" *ngIf="envData;else noEnv">
             <div class="col-md-6">
                 <label class="mb-1">Name</label>
-                <span class="d-block">{{ review.stepOne.name }}</span>
+                <span class="d-block">{{envData?.name}}</span>
             </div>
             <div class="col-md-6">
-                <label class="mb-1">Port Number</label>
-                <span class="d-block">{{ review.stepOne.port }}</span>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Replicas</label>
-                <span class="d-block">{{ review.stepOne.replicas }}</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Instance type</label>
-                <span class="d-block">{{ review.stepOne.instance_type }}</span>
+                <div class="row mb-4">
+                    <div *ngFor="let entry of objectKeys(envData.data)" class="col-md-6">
+                        <label class="mb-1">{{entry}}</label>
+                        <span class="d-block">{{envData.data[entry]}}</span>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Build command</label>
-                <span class="d-block">{{ review.stepOne.build_command }}</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Start command</label>
-                <span class="d-block">{{ review.stepOne.start_command }}</span>
-            </div> 
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Health endpoint</label>
-                <span class="d-block">{{ review.stepOne.health_endpoint }}</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Storage</label>
-                <span class="d-block">{{ review.stepOne.storage }}</span>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Emphemeral storage</label>
-                <span class="d-block">{{ review.stepOne.ephemeral_storage }}</span>
-            </div>
-        </div>
+        <ng-template #noEnv>
+            <p class="text-center">No data found.</p>
+        </ng-template>
+    </div>
 
-        <hr class="mb-4">
-        <h6 class="fw-bold mb-3">Environment variables</h6>
-        <div class="row mb-4">
+    <hr class="mb-4">
+    <div class="">
+        <div class="d-flex justify-content-between">
+            <h6 class="fw-bold mb-3">Secrets</h6>
+            <button (click)="edit(2)" class="btn"><img src="assets/images/icons/edit.png"></button>
+        </div>
+        <div class="row mb-4" *ngIf="secretData;else noSecrets">
             <div class="col-md-6">
-                <label class="mb-1">Build command</label>
-                <span class="d-block">Sample text</span>
+                <label class="mb-1">Name</label>
+                <span class="d-block">{{secretData?.name}}</span>
             </div>
             <div class="col-md-6">
-                <label class="mb-1">Instance type</label>
-                <span class="d-block">Sample name</span>
+                <div class="row mb-4">
+                    <div *ngFor="let entry of objectKeys(secretData.data)" class="col-md-6">
+                        <label class="mb-1">{{entry}}</label>
+                        <span class="d-block masked-value">{{secretData.data[entry]}}</span>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Start command</label>
-                <span class="d-block">Sample name</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Health endpoint</label>
-                <span class="d-block">Sample text</span>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Storage</label>
-                <span class="d-block">5mb</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Emphemeral storage</label>
-                <span class="d-block">Sample text</span>
-            </div>
-        </div>
-
-        <hr class="mb-4">
-        <h6 class="fw-bold mb-3">Secrets</h6>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Instance type</label>
-                <span class="d-block">Sample name</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Build command</label>
-                <span class="d-block">Sample text</span>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Start command</label>
-                <span class="d-block">Sample name</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Health endpoint</label>
-                <span class="d-block">Sample text</span>
-            </div>
-        </div>
-        <div class="row mb-4">
-            <div class="col-md-6">
-                <label class="mb-1">Storage</label>
-                <span class="d-block">5mb</span>
-            </div>
-            <div class="col-md-6">
-                <label class="mb-1">Emphemeral storage</label>
-                <span class="d-block">Sample text</span>
-            </div>
-        </div>
-
-        <hr class="mb-4">
-        <div class="d-flex justify-content-between my-3">
-            <button class="btn btn-primary" (click)="goBack()">Back</button>
-            <button class="btn btn-primary" (click)="submitChanges()">Submit</button>
-        </div>
+        <ng-template #noSecrets>
+            <p class="text-center">No data found.</p>
+        </ng-template>
     </div>
 </div>

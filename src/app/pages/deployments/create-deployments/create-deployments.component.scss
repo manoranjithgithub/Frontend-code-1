@@ -19,11 +19,11 @@
 
     &.active {
       .circle {
-        border: 2px solid #f39c12;
+        border: 2px solid #FF6600;
       }
 
       .label {
-        color: #f39c12;
+        color: #FF6600;
       }
     }
 
@@ -49,13 +49,13 @@
 
   .step.completed {
     .circle {
-      background-color: #28a745;
+      background-color: #00BB00;
       color: white;
       border: none;
     }
 
     .label {
-      color: #28a745;
+      color: #00BB00;
     }
   }
 
@@ -101,4 +101,11 @@ fieldset:disabled .btn {
 .step-content-section{
   min-height: 250px;
   overflow-y: auto;
+}
+
+.btn-visible-disabled:disabled {
+  background-color: black !important;
+  color: white;
+  opacity: 0.65;
+  cursor: not-allowed;
 }

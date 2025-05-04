@@ -1,4 +1,4 @@
-<div class="stepper">
+<div class="stepper" *ngIf="currentStep !== 4">
   <div class="step" *ngFor="let step of steps; let i = index" [ngClass]="{
         'completed': i < currentStep,
         'incomplete': i < currentStep && !isStepCompleted(i),
@@ -22,13 +22,21 @@
         <div class="container">
           <div class="row g-3">
             <div class="col-md-4">
-              <label class="form-label">Choose a deployment type</label>
-              <select formControlName="type" id="deployOptions" class="form-select" (change)="selectedType($event)">
+              <!-- <label class="form-label">Choose a deployment type</label> -->
+              <!-- <select formControlName="type" id="deployOptions" class="form-select" (click)="selectedType($event)">
                 <option value="" disabled selected hidden>Choose a type to continue</option>
                 <option *ngFor="let option of deployOptions" [value]="option.value">
                   {{ option.name }}
                 </option>
-              </select>
+              </select>-->
+              <mat-label>Choose a deployment type</mat-label> 
+              <mat-select formControlName="type" id="deployOptions" class="form-control" >
+                <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
+                <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
+                  <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}
+                  </mat-option>
+                </mat-select>
+            
             </div>
             <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
               <div class="d-flex justify-content-between gap-2">
@@ -42,7 +50,7 @@
                 </div>
                 <div class="w-100">
                   <label class="form-label">Select the branch</label>
-                  <select formControlName="selectedBranch" id="selectedBranch" class="form-select">
+                  <select formControlName="branchName" id="branchName" class="form-select">
                     <option *ngFor="let option of branches" [value]="option">
                       {{ option }}
                     </option>
@@ -61,7 +69,7 @@
                 <div class="text-danger my-1" *ngIf="isError('name', 'required')">
                   This field is required.
                 </div>
-                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Invalid name format</div>
+                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Name must contain only letters, numbers and hyphens</div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
               </div>
               <div class="col-md-4">
@@ -89,13 +97,13 @@
                     </span>
                   </div>
                 </label>
-                <select formControlName="instance_type" id="resource" class="form-control">
+                <select formControlName="instanceType" id="resource" class="form-control">
                   <!-- <option value="">Select a Resource</option> -->
                   <option *ngFor="let resource of resources" [value]="resource.name + '.' + resource.class">
                     {{ resource.name }}.{{ resource.class }}
                   </option>
                 </select>
-                <div class="text-danger my-1" *ngIf="isError('instance_type', 'required')">
+                <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">
                   This field is required.
                 </div>
               </div>
@@ -105,15 +113,15 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Build Command</label>
-                <input type="text" class="form-control" formControlName="build_command">
+                <input type="text" class="form-control" formControlName="buildCommand">
               </div>
               <div class="col-md-4">
                 <label class="form-label">Start Command</label>
-                <input type="text" class="form-control" formControlName="start_command">
+                <input type="text" class="form-control" formControlName="startCommand">
               </div>
               <div class="col-md-4">
                 <label class="form-label">Health Endpoint</label>
-                <input type="text" class="form-control" formControlName="health_endpoint">
+                <input type="text" class="form-control" formControlName="healthEndpoint">
               </div>
               <div class="col-md-4">
                 <label class="form-label">Storage</label>
@@ -121,7 +129,7 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Ephemeral Storage</label>
-                <input type="text" class="form-control" formControlName="ephemeral_storage">
+                <input type="text" class="form-control" formControlName="ephemeralStorage">
               </div>
               <div *ngIf="selectedVCS === 'zip'">
                 <div class="col-md-4">
@@ -146,40 +154,47 @@
       <div class="container w-50 my-4">
         <form [formGroup]="fileUploadForm">
           <div class="form-group">
-            <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
-            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.rar'"
+            <label for="fileInput">Select a file to upload(in .zip or .tar format) :</label>
+            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.tar'"
               (change)="onFileSelect($event)" />
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
               class="alert alert-danger">
-              Invalid file type. Only .zip, .rar files are allowed.
+              Invalid file type. Only .zip, .tar files are allowed.
             </div>
           </div>
           <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
         </form>
       </div>
     </ng-container>
+    <ng-container *ngIf="steps[currentStep].label === 'Review'">
+      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData"
+        [secretData]="secretData" (editSelectedStep)="editSelectedStep($event)"></app-review-screen>
+    </ng-container>
   </div>
   <div class="stepper-footer d-flex gap-3 justify-content-between my-4">
     <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0">Previous</button>
-    <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">{{currentStep === 3 ?
-      'Review' : 'Next'}}</button>
+    <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
+      {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Next') }}
+    </button>
   </div>
 </div>
 <app-modal #zipDeploymentModel [modalConfig]="zipDeploymentConfig">
   <div class="container">
     <form [formGroup]="fileUploadForm">
       <div class="form-group">
-        <label for="fileInput">Select a file to upload(in .zip or .rar format) :</label>
-        <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.rar'"
+        <label for="fileInput">Select a file to upload(in .zip or .tar format) :</label>
+        <input type="file" id="fileInput" formControlName="fileInput" class="form-control mt-2" [accept]="'.zip,.tar'"
           (change)="onFileSelect($event)" />
         <div
           *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-          class="alert alert-danger">
-          Invalid file type. Only .zip, .rar files are allowed.
+          class="alert alert-danger mt-4">
+          Invalid file type. Only .zip, .tar files are allowed.
         </div>
       </div>
-      <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+      <div class="d-flex justify-content-center mt-2">
+      <button class="btn btn-primary btn-visible-disabled" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+    </div>
     </form>
   </div>
 </app-modal>

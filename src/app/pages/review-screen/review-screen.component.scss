@@ -1,6 +1,9 @@
 .review-details {
-    h6.fw-bold {
+   margin: 30px auto;
+   overflow-x: hidden;
+    p.fw-bold {
         color: #001225;
+        font-size: 19px;
     }
 
     label {
@@ -11,3 +14,15 @@
         color: #232323;
     }
 }
+
+.masked-value .value {
+    color: transparent;
+    text-shadow: 0 0 8px #000;
+    transition: color 0.3s ease;
+    cursor: pointer;
+  }
+  
+  .masked-value:hover .value {
+    color: inherit;
+    text-shadow: none;
+  }
