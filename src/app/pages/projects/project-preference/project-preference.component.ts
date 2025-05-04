@@ -30,7 +30,7 @@ import { Preferencedata } from '../../../core/constants/preference-data.constant
   styleUrl: './project-preference.component.scss'
 })
 
-export class ProjectPreferenceComponent {
+export class ProjectPreferenceComponent implements OnInit {
   generalSettingForm!: FormGroup;
   emailIDForm!: FormGroup;
   usageForm!: FormGroup;
