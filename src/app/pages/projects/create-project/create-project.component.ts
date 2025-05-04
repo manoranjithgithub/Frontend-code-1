@@ -14,7 +14,6 @@ import {
 } from '@coreui/angular';
 import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
 
-
 @Component({
   selector: 'app-create-project',
   standalone: true,

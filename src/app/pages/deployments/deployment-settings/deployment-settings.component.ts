@@ -17,6 +17,7 @@ import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -53,9 +54,8 @@ export class DeploymentSettingsComponent implements OnInit {
   isHostDisabled = true;
   isView: boolean = false;
 
-
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
-    private toaster: ToastrService, private modalService: NgbModal
+    private toaster: ToastrService, private modalService: NgbModal, private route: Router
   ) {
   }
 
@@ -90,7 +90,7 @@ export class DeploymentSettingsComponent implements OnInit {
         username: [''],
         password: ['']
       }),
-      customDns:['']
+      customDns: ['']
       // serviceDomainPort : [''],
       // customDomainPort : [''],
       // privateNetworkUrl : ['']
@@ -326,6 +326,7 @@ export class DeploymentSettingsComponent implements OnInit {
           this.deploymentService.deleteDeployment(this.deploymentdetails?.id).subscribe((res: any) => {
             if (res.status === "Success") {
               this.toaster.success(res.message);
+              this.route.navigate(['/deployment']);
             }
           });
         }
