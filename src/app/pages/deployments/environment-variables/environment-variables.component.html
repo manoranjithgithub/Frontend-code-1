@@ -46,13 +46,19 @@
         <div class="mb-3">
             <div *ngIf="envList.length > 0">
                 <div *ngFor="let variable of envList" class="variable-container">
-                    <div class="variable-name">{{ variable.EnvVariable }}</div>
-                    <div class="variable-value font-sm">
-                        <!-- <input type="password" [value]="variable.Value" class="password-field" readonly /> -->
-                        {{variable.Value}}
+                    <div class="col-md-4">
+                        <div class="variable-name">{{ variable.EnvVariable }}</div>
                     </div>
-                    <div class="variable-option text-muted">
-                        <i class="bi bi-three-dots-vertical"></i>
+                    <div class="col-md-4">
+                        <div class="variable-value font-sm">
+                            <!-- <input type="password" [value]="variable.Value" class="password-field" readonly /> -->
+                            {{variable.Value}}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="variable-option text-muted">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </div>
                     </div>
                 </div>
             </div>

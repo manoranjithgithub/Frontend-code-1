@@ -53,7 +53,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: '500px',
+    width: 'auto',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -456,14 +456,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   onFileSelect(event: any): void {
     const file = event.target.files[0];
-    const fileInputControl = this.fileUploadForm.get('fileInput');
     if (file) {
       this.selectedFile = file;
       if (file.size > 500_000_000) {
         this.toaster.error('File size too large.');
         this.fileError = 'File size large';
       }
-      else if(!fileInputControl?.errors?.['invalidFileType'])  {
+      else {
         const fileNameWithoutExtension = this.removeFileExtension(file.name);
         // this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
         this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
@@ -534,8 +533,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  selectedType(option: any) {
-    this.selectedVCS = option.value;
+  selectedType(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.selectedVCS = value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
