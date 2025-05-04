@@ -34,6 +34,7 @@ export class ProjectPreferenceComponent {
   generalSettingForm!: FormGroup;
   emailIDForm!: FormGroup;
   usageForm!: FormGroup;
+  preferencesForm!: FormGroup;
 
   isGeneralEditMode = false;
   isUsageEditMode = false;
@@ -57,6 +58,13 @@ export class ProjectPreferenceComponent {
       projectName: "CoreCredit",
       projectId: "5749-fediirowi-3827-dddkdko",
       description: "Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.",
+    });
+
+    this.preferencesForm = this.fb.group({
+      usage: [this.preferenceData.usage],
+      billing: [this.preferenceData.billing],
+      deployments: [this.preferenceData.deployments],
+      errors: [this.preferenceData.errors]
     });
 
     this.usageForm = this.fb.group({
