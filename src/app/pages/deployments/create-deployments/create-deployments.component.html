@@ -97,7 +97,7 @@
                     </span>
                   </div>
                 </label>
-                <select formControlName="instanceType" id="resource" class="form-control">
+                <select formControlName="instanceType" id="resource" class="form-select">
                   <!-- <option value="">Select a Resource</option> -->
                   <option *ngFor="let resource of resources" [value]="resource.name + '.' + resource.class">
                     {{ resource.name }}.{{ resource.class }}
