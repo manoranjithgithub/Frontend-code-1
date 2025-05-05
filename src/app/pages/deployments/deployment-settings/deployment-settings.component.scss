@@ -1,58 +1,67 @@
 .card-child {
-    width: 100%;
-    // height: 350px; 
-    // max-height: calc(100vh - 100px);
-    overflow-x: hidden;
-    display: flex;
-    flex-direction: column;
-    flex: 1; 
-  }
+  width: 100%;
+  // height: 350px; 
+  // max-height: calc(100vh - 100px);
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
 
-  ::ng-deep .accordion-button:not(.collapsed) {
-    background-color: rgba(233, 131, 29, 0.1); /* Change the color when the button is expanded */
-    color: #EA7131;;
-  }
+::ng-deep .accordion-button:not(.collapsed) {
+  background-color: rgba(233, 131, 29, 0.1);
+  /* Change the color when the button is expanded */
+  color: #EA7131;
+  ;
+}
 
-  .custom-label {
-    font-size: 13px;
-    font-weight: bold;
-  }
+.custom-label {
+  font-size: 13px;
+  font-weight: bold;
+}
 
-  .custom-heading{
-    font-weight: bold;  
-    font-size: 0.9em;
-  }
+.custom-heading {
+  font-weight: bold;
+  font-size: 0.9em;
+}
 
-  .custom-content{
-    font-size: 0.8em;
-  }
+.custom-content {
+  font-size: 0.8em;
+}
 
-  .custom-values{
-    font-size: 13px;
-  }
+.custom-values {
+  font-size: 13px;
+}
 
-  .accordion-gap {
-    margin-bottom: 20px;  
-  }
+.accordion-gap {
+  margin-bottom: 20px;
+}
 
-  .custom-width{
-    width:53%
-  }
+.custom-width {
+  width: 53%
+}
 
-  .custom-txt-width{
-    width:86%
-  }
-  .input-group-addon{
-    padding: 10px;
-    border: 1px solid #ccc;
-  }
-  .custom-checkbox {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+.custom-txt-width {
+  width: 86%
+}
+
+.input-group-addon {
+  padding: 10px;
+  border: 1px solid #ccc;
+}
+
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .custom-form-group {
-    border-radius: 0.25rem;
-    padding: 0 10px;
+  border-radius: 0.25rem;
+  padding: 0 10px;
+}
+
+.copy-icon {
+  padding: 15px 10px;
+  border-radius: 0;
 }

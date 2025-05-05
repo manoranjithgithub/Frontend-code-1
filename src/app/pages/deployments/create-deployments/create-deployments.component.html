@@ -61,7 +61,8 @@
                 <div class="text-danger my-1" *ngIf="isError('name', 'required')">
                   This field is required.
                 </div>
-                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Name must contain only letters, numbers and hyphens</div>
+                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Name must contain only letters,
+                  numbers and hyphens</div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
               </div>
               <div class="col-md-4">
@@ -101,7 +102,13 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Port</label>
-                <input type="number" class="form-control" formControlName="port">
+                <input type="text" class="form-control" formControlName="port">
+                <div class="text-danger my-1" *ngIf="isError('port', 'maxlength')">
+                  Port can have at most 5 digits.
+                </div>
+                <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
+                  Port must be a number.
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Build Command</label>
@@ -145,30 +152,49 @@
     <ng-container *ngIf="steps[currentStep].label === 'Config as file'">
       <div class="container w-50 my-4">
         <form [formGroup]="fileUploadForm">
+          <div class="my-2">
+            <label>File Path</label>
+            <input type="text" formControlName="filePath" name="filePath" class="form-control" />
+            <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')"
+              class="alert alert-danger">
+              File path is required when a file is uploaded.
+            </div>
+          </div>
           <div class="form-group">
-            <label for="fileInput">Select a file to upload(in .zip or .tar format) :</label>
-            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.tar'"
+            <label for="fileInput">Select a file to upload (in .yml or .json format) :</label>
+            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" accept=".json,.yml,.yaml"
               (change)="onFileSelect($event)" />
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
               class="alert alert-danger">
-              Invalid file type. Only .zip, .tar files are allowed.
+              Invalid file type. Only .yml, .json files are allowed.
+            </div>
+            <div
+              *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
+              class="alert alert-danger">
+              File size exceeds the limit of 500MB.
             </div>
           </div>
-          <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+          <!-- <button class="btn btn-primary my-4" [disabled]="fileUploadForm.invalid"
+            (click)="onZipUpload()">Upload</button> -->
         </form>
       </div>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Review'">
-      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData"
-        [secretData]="secretData" (editSelectedStep)="editSelectedStep($event)"></app-review-screen>
+      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData" [secretData]="secretData"
+        (editSelectedStep)="editSelectedStep($event)"></app-review-screen>
     </ng-container>
   </div>
   <div class="stepper-footer d-flex gap-3 justify-content-between my-4">
-    <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0">Previous</button>
-    <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
-      {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Next') }}
-    </button>
+    <div class="">
+      <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0"
+        *ngIf="currentStep > 0">Previous</button>
+    </div>
+    <div class="">
+      <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
+        {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue') }}
+      </button>
+    </div>
   </div>
 </div>
 <app-modal #zipDeploymentModel [modalConfig]="zipDeploymentConfig">

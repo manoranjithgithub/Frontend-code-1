@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -25,12 +25,14 @@ import { Router } from '@angular/router';
     AccordionItemComponent,
     TemplateIdDirective, ModalComponent,
     AccordionButtonDirective, ReactiveFormsModule, ResourceQuotaComponent, CommonModule, CalloutComponent,
-    FormCheckComponent],
+    FormCheckComponent, FormsModule],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService]
 })
 export class DeploymentSettingsComponent implements OnInit {
+  domainValue = '3.15.124.155';
+
 
   generalSettingsForm !: FormGroup;
   sourceSettingsForm!: FormGroup;
@@ -53,6 +55,17 @@ export class DeploymentSettingsComponent implements OnInit {
   hide = true;
   isHostDisabled = true;
   isView: boolean = false;
+
+  @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
+
+
+  public confirmationConfig: any = {
+    modalTitle: '',
+    width: '500px',
+    hideDismissButton: () => true,
+    hideCloseButton: () => true,
+  };
+
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
     private toaster: ToastrService, private modalService: NgbModal, private route: Router
@@ -83,14 +96,15 @@ export class DeploymentSettingsComponent implements OnInit {
     });
 
     this.networkSettingsForm = this.fb.group({
-      name: [''],
+      service: [''],
       host: [''],
-      showAuthentication: [''],
+      showAuthentication: [false],
       authentication: this.fb.group({
         username: [''],
         password: ['']
       }),
-      customDns: ['']
+      customDns: [false],
+      customDnsHost: ['']
       // serviceDomainPort : [''],
       // customDomainPort : [''],
       // privateNetworkUrl : ['']
@@ -111,6 +125,11 @@ export class DeploymentSettingsComponent implements OnInit {
       }
     });
     this.getDeployments();
+    this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
+      this.networkSettingsForm.get('host')?.setValue(`${value}.dev.ap-south-1a.lb.nimbuz.cloud`)
+      this.networkSettingsForm.get('customDnsHost')?.setValue(`${value}.dev.ap-south-1a.lb.nimbuz.cloud`)
+    })
+    //.dev.ap-south-1a.lb.nimbuz.cloud
   }
 
   getDeploymentById(): void {
@@ -275,7 +294,19 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   onNetworkingSubmit(): void {
+    this.isGenerateDomain = false;
+    const environment = this.sharedService.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+    const formValue = this.networkSettingsForm.value
+    if (!formValue.showAuthentication) delete formValue.authentication;
+    delete formValue.showAuthentication;
+    delete formValue.host;
+    if (!formValue.customDns) delete formValue.customDnsHost;
 
+    console.log(this.networkSettingsForm.value)
+    this.deploymentService.createEndpoint(envId, formValue).subscribe(res => {
+      console.log(res)
+    })
   }
 
   onBuildSubmit(): void {
@@ -387,9 +418,19 @@ export class DeploymentSettingsComponent implements OnInit {
     if (this.isHostDisabled) {
       hostControl?.disable();
     } else {
-      // this.confirmationModel.open();
+      this.confirmationModel.open();
       hostControl?.enable();
     }
+  }
+
+  closeModal() {
+    this.confirmationModel.close()
+  }
+
+  copyDomainValue(inputElement: HTMLInputElement): void {
+    inputElement.select();
+    document.execCommand('copy');
+    inputElement.setSelectionRange(0, 0);
   }
 }
 

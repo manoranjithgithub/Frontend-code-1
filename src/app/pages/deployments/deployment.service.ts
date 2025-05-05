@@ -104,10 +104,10 @@ export class DeploymentsService {
     return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
   }
 
-  getReleasesByDeploymentId(deploymentId: string){
-   // return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
+  getReleasesByDeploymentId(deploymentId: string) {
+    // return this.http.get(`https://4da0727d-a90a-4be7-8caa-a9d1a524d4c4.mock.pstmn.io/job-executor/v1/releases?deploymentId=8895a301-cb60-4cd6-9fae-47d208426661`)
     const params = new HttpParams()
-    .set('deploymentId', deploymentId);
+      .set('deploymentId', deploymentId);
     return this.http.get(`${this.jobExecutorUrl}/releases`, { params })
   }
 
@@ -169,6 +169,21 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+  uploadConfigFile(env: string, req: any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/configs/upload`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  createEndpoint(env: string, req: any) {
+    return this.http.post(`${this.deploymentManagement}/${env}/endpoint`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 

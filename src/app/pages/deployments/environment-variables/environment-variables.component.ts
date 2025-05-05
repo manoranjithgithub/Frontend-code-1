@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray } from '@angular/forms';
+import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
 import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { CommonModule } from '@angular/common';
@@ -83,7 +83,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     return this.fb.group({
       name: ['', [Validators.required, Validators.pattern('^[A-Za-z0-9_-]+$')]],
       value: ['', Validators.required],
-    });
+    }, { validators: this.nameValueDependencyValidator });
   }
 
   addRule(): void {
@@ -103,6 +103,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   addVariable() {
+    console.log(this.newVariableForm.value)
     this.showNewVariableForm = false;
     if (this.newVariableForm.valid) {
       this.newVariableForm.value.rules.forEach((rule: any) => {
@@ -160,5 +161,15 @@ export class EnvironmentVariablesComponent implements OnInit {
       EnvVariable: key,
       Value: value
     }));
+  }
+  nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
+    const name = group.get('name')?.value;
+    const value = group.get('value')?.value;
+
+    if (name && !value) {
+      return { valueRequired: true };
+    }
+
+    return null;
   }
 }

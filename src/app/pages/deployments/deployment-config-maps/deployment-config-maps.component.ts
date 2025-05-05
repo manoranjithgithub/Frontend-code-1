@@ -1,22 +1,63 @@
-import { Component } from '@angular/core';
-import { CardBodyComponent,CardComponent,CardGroupComponent,AccordionButtonDirective,
-  AccordionComponent, AccordionItemComponent, TemplateIdDirective} from '@coreui/angular';
+import { Component, OnInit } from '@angular/core';
+import {
+  CardBodyComponent, CardComponent, CardGroupComponent, AccordionButtonDirective,
+  AccordionComponent, AccordionItemComponent, TemplateIdDirective,
+  FormModule
+} from '@coreui/angular';
 import { CommonModule } from '@angular/common';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { SharedService } from 'src/app/shared/services/shared.service';
+import { DeploymentsService } from '../deployment.service';
 
 @Component({
   selector: 'app-deployment-config-maps',
   standalone: true,
-  imports: [ CardBodyComponent,CardComponent,CardGroupComponent,AccordionButtonDirective,
-    AccordionComponent,AccordionItemComponent,TemplateIdDirective, CommonModule],
+  imports: [CardBodyComponent, CardComponent, CardGroupComponent, AccordionButtonDirective,
+    AccordionComponent, AccordionItemComponent, TemplateIdDirective, CommonModule, FormModule, ReactiveFormsModule],
   templateUrl: './deployment-config-maps.component.html',
   styleUrl: './deployment-config-maps.component.scss'
 })
-export class DeploymentConfigMapsComponent {
-  isFilePath : boolean = false;
+export class DeploymentConfigMapsComponent implements OnInit {
+  isFilePath: boolean = false;
+  fileUploadForm!: FormGroup;
+  deploymentdetails: any;
+  selectedFile: any;
 
-  onFileSelect(event: any): void {
-    const file = event.target.files[0];
-    
+
+  constructor(private fb: FormBuilder, private sharedService: SharedService,
+    private deploymentsService: DeploymentsService
+  ) { }
+
+  ngOnInit(): void {
+    this.fileUploadForm = this.fb.group({
+      fileInput: [''],
+      filePath: ['']
+    });
+    this.sharedService.deploymentData$.subscribe(data => {
+      console.log('Data from super parent:', data);
+      this.deploymentdetails = data;
+      this.fileUploadForm.patchValue(data)
+    });
   }
 
+  onFileSelect(event: any): void {
+    this.selectedFile = event.target.files[0];
+  }
+
+  updateConfigFile() {
+    const filePathControl = this.fileUploadForm.get('filePath')?.value;
+    const fileInputControl = this.fileUploadForm.get('fileInput')?.value;
+    const fileName = fileInputControl.split("\\").pop();
+    const formData = new FormData();
+    if (filePathControl && fileName && this.selectedFile) {
+      formData.append('file', this.selectedFile, this.selectedFile?.name);
+      formData.append('filePath', filePathControl);
+      formData.append('name', this.deploymentdetails?.name);
+      formData.append('stageToExecute', 'deploy');
+    }
+    console.log(this.deploymentdetails)
+    this.deploymentsService.uploadConfigFile(this.deploymentdetails?.environment_id, formData).subscribe(res => {
+      console.log(res)
+    })
+  }
 }

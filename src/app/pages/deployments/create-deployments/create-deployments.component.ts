@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -98,10 +98,11 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   secretsChanges: boolean = false;
   envData: any;
   secretData: any;
+  loading: boolean = false;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
-    private shared: SharedService, private websocketService: WebsocketService
+    private shared: SharedService, private websocketService: WebsocketService, private cdr: ChangeDetectorRef
   ) {
     this.stepOneForm = this._fb.group({
       type: ['', Validators.required],
@@ -116,7 +117,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       storage: [null],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
-      port: [null]
+      port: [null, [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
@@ -140,7 +141,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
 
     this.fileUploadForm = this._fb.group({
-      fileInput: ['', [Validators.required, this.fileValidator.bind(this)]], // Custom file validator
+      fileInput: [''],
+      filePath: ['']
     });
   }
 
@@ -166,8 +168,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       // console.log("Selected Object:", this.selectedResource);
     });
     this.stepOneForm.get('selectedRepo')?.valueChanges.subscribe(selectedValue => {
+      console.log(selectedValue)
       const repoDetails = this.reposList.find((item: any) => item.id == selectedValue);
-      this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
+      this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '', webhook: false };
 
       this.selectedRepoDetails.repoUrl =
         this.selectedVCS === 'gitlab' ? repoDetails.path_with_namespace :
@@ -297,32 +300,67 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
 
   getGitHubRepos() {
-    this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      if (data.status?.toLowerCase() === 'success') {
-        this.reposList = data.data;
+    this.deploymentsService.getUserRepos().subscribe({
+      next: (data: any) => {
+        this.githubRepos = data;
+
+        if (data.status?.toLowerCase() === 'success') {
+          this.reposList = data.data;
+
+          this.reposList = this.reposList.map((repo: any) => ({
+            ...repo,
+            webhook: !(repo.permissions?.admin === false && repo.permissions?.maintain === false)
+          }));
+          this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
+          // this.cdr.detectChanges()
+        } else {
+          this.reposList = [];
+        }
+      },
+      error: err => {
+        console.error('Error fetching repositories:', err);
+        this.reposList = [];
+      },
+      complete: () => {
+        this.loading = false;
       }
-      this.githubRepos = data;
-      this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0]?.id)
-      // this.githubRepos = data;
-      console.log(data)
-    },
-      err => {
-        console.log(err)
-        this.toaster.error('Error in getting user repository');
-      })
+    });
   }
   getGitLabRepos() {
-    this.deploymentsService.getGitLabUserRepos().subscribe((data: any) => {
-      if (data.status?.toLowerCase() === 'success') {
-        this.reposList = data.data;
-      }
-      // this.gitLabRepos = data;
-      console.log(data)
-    },
+    this.deploymentsService.getGitLabUserRepos().subscribe(
+      (data: any) => {
+        if (Array.isArray(data)) {
+          this.reposList = data
+            .filter((repo: any) => {
+              const accessLevel = repo.permissions?.group_access?.access_level;
+              return accessLevel === 40 || accessLevel === 50;
+            })
+            .map((repo: any) => ({
+              ...repo,
+              webhook: true
+            }));
+        } else if (data.status?.toLowerCase() === 'success') {
+          this.reposList = (data.data || []).filter((repo: any) => {
+            const accessLevel = repo.permissions?.group_access?.access_level;
+            return accessLevel === 40 || accessLevel === 50;
+          }).map((repo: any) => ({
+            ...repo,
+            webhook: true
+          }));
+          this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
+        } else {
+          this.reposList = [];
+        }
+
+        console.log('GitLab repos:', this.reposList);
+      },
       err => {
-        console.log(err)
+        console.error('Error fetching GitLab repos:', err);
         this.toaster.error('Error in getting user repository');
-      })
+        this.reposList = [];
+      }
+    );
+
   }
 
   getUserProfile() {
@@ -352,7 +390,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       })
   }
   submitChanges() {
-
+    const filePathControl = this.fileUploadForm.get('filePath')?.value;
+    const fileInputControl = this.fileUploadForm.get('fileInput')?.value;
+    const fileName = fileInputControl.split("\\").pop();
+    const formData = new FormData();
+    if (filePathControl && fileName && this.selectedFile) {
+      formData.append('file', this.selectedFile, this.selectedFile?.name);
+      formData.append('filePath', filePathControl);
+      formData.append('name', this.stepOneForm.value.name);
+    }
     const req = {
       envId: JSON.parse(this.shared.getCookie('environment')).id,
       name: this.stepOneForm.value.name,
@@ -367,9 +413,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       healthEndpoint: this.stepOneForm.value.healthEndpoint,
       storage: this.stepOneForm.value.storage,
       port: this.stepOneForm.value.port,
-      ephemeralStorage: this.stepOneForm.value.ephemeralStorage
+      ephemeralStorage: this.stepOneForm.value.ephemeralStorage,
+      stageToExecute: 'BuildDeploy',
+      configFileEnabled: filePathControl ? true : false,
+      configFilePath: filePathControl,
+      configFileKey: fileName?.replace(/\.[^/.]+$/, '')
     }
+    console.log(formData)
     const payload = this.cleanPayload(req);
+
     this.deploymentsService.createDeployement(payload)
       .pipe(
         switchMap(firstRes => {
@@ -383,7 +435,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             ? this.deploymentsService.createSecretsdata(envId, this.secretData)
             : of(null);
 
-          return forkJoin([configData$, secretsData$]);
+          const configFile$ = filePathControl && fileName ? this.deploymentsService.uploadConfigFile(envId, formData) : of(null);
+
+          return forkJoin([configData$, secretsData$, configFile$]);
         })
       )
       .subscribe({
@@ -402,15 +456,26 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     return control.hasError(errorType) && control.touched;
   }
 
-  fileValidator(control: any): { [key: string]: boolean } | null {
-    const file = control.value;
-    if (file) {
-      const fileExtension = file.split('.').pop()?.toLowerCase();
-      if (!this.allowedFileTypes.includes(`.${fileExtension}`)) {
+  fileValidator(allowedExtensions: string[]) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const file = control.value;
+      if (!file) {
+        return null;
+      }
+
+      const extension = file.split('.').pop()?.toLowerCase();
+      const isValidExtension = allowedExtensions.includes(extension!);
+
+      if (!isValidExtension) {
         return { invalidFileType: true };
       }
-    }
-    return null;
+
+      if (file.size > 500_000_000) {
+        return { fileSizeExceeded: true };
+      }
+
+      return null;
+    };
   }
 
   onZipUpload(): void {
@@ -455,6 +520,22 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   onFileSelect(event: any): void {
+
+    // const input = event.target as HTMLInputElement;
+    // if (!input.files?.length) return;
+
+    // const file = input.files[0];
+
+    // this.fileUploadForm.patchValue({
+    //   fileInput: file
+    // });
+
+
+    // this.fileUploadForm.get('filePath')?.setValidators([Validators.required]);
+    // this.fileUploadForm.get('filePath')?.updateValueAndValidity();
+    // this.fileUploadForm.get('fileInput')?.markAsTouched();
+    this.fileUploadForm.get('fileInput')?.setValidators([Validators.required, this.fileValidator(['json', 'yml', 'yaml'])]);
+    this.fileUploadForm.get('fileInput')?.updateValueAndValidity();
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
@@ -465,10 +546,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       else {
         const fileNameWithoutExtension = this.removeFileExtension(file.name);
         // this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
-        this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+        // this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+        if (this.selectedVCS === 'zip') {
+          this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+        }
         this.fileError = '';
       }
     }
+    this.fileUploadForm.get('filePath')?.setValidators([Validators.required]);
+    this.fileUploadForm.get('filePath')?.updateValueAndValidity();
   }
 
   removeFileExtension(fileName: string): string {
@@ -517,6 +603,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   next() {
     // this.reviewOpen();
+    if (this.fileUploadForm.invalid && this.currentStep === 3) {
+      this.fileUploadForm.markAllAsTouched();
+      return;
+    }
     if (this.currentStep === 4) {
       this.submitChanges();
       return;
