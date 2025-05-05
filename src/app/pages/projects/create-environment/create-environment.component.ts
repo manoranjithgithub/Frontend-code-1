@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
@@ -24,7 +24,7 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   styleUrl: './create-environment.component.scss'
 })
 
-export class CreateEnvironmentComponent {
+export class CreateEnvironmentComponent implements OnInit{
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
