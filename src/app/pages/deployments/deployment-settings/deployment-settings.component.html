@@ -356,16 +356,16 @@
     <div class="form-group">
       <h6><b>Set up your domain manually by addingthe following records</b></h6>
       <div class="d-flex">
-        <div>
-          <label class="">CNAME </label>
-          <input type="text" value="A" class="form-control" readonly />
+        <div class="w-100">
+          <label class="">DNS Name </label>
+          <input type="text" value="{{networkSettingsForm.get('host')?.value}}" class="form-control" readonly />
         </div>
-        <div class="mx-2">
+        <!-- <div class="mx-2">
           <label class="">Host </label>
           <input type="text" value="@" class="form-control" readonly />
-        </div>
+        </div> -->
       </div>
-      <div class=" my-2">
+      <!-- <div class=" my-2">
         <label>Required Value </label>
         <div class="input-group">
           <input type="text" class="form-control" [(ngModel)]="domainValue" name="domainValue" class="form-control"
@@ -375,7 +375,7 @@
                 aria-hidden="true"></i></span>
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
   </form>
   <div class="mt-4 text-right">

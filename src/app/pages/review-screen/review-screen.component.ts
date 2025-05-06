@@ -20,6 +20,7 @@ export class ReviewScreenComponent implements OnInit {
   @Input() generalDetails: any;
   @Input() envData: any;
   @Input() secretData: any;
+  @Input() configFileData: any;
   @Output() editSelectedStep = new EventEmitter<number>();
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
@@ -27,7 +28,7 @@ export class ReviewScreenComponent implements OnInit {
     private websocketService: WebsocketService) { }
 
   ngOnInit() {
-    console.log(this.envData)
+    console.log(this.configFileData)
     console.log(this.secretData)
   }
 
@@ -90,5 +91,14 @@ export class ReviewScreenComponent implements OnInit {
   }
   edit(step: number) {
     this.editSelectedStep.emit(step)
+  }
+
+  getFileNameOnly(fullPath: string | undefined): string {
+    if (!fullPath) return '';
+    return fullPath.split('\\').pop() || '';
+  }
+
+  hasData(obj: any): boolean {
+    return obj && Object.keys(obj).length > 0;
   }
 }
