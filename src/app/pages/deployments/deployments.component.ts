@@ -334,4 +334,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.modalConfig.modalTitle = data.name;
     this.deployementDetailsModel.open('right');
   }
+
+  closeDetailsModal() {
+    this.deployementDetailsModel.close();
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
@@ -30,6 +30,7 @@ import { Router } from '@angular/router';
 })
 export class DeploymentSettingsComponent implements OnInit {
 
+  @Output() closeModalEvent = new EventEmitter<void>();
   generalSettingsForm !: FormGroup;
   sourceSettingsForm!: FormGroup;
   networkSettingsForm !: FormGroup;
@@ -305,6 +306,7 @@ export class DeploymentSettingsComponent implements OnInit {
                 if(res.status === "Success"){
                   this.toaster.success(res.message);
                   this.route.navigate(['/deployment']);
+                  this.onCloseClicked();
                 }
                 });
               }
@@ -313,6 +315,10 @@ export class DeploymentSettingsComponent implements OnInit {
             }
             
           });
+      }
+
+      onCloseClicked() {
+        this.closeModalEvent.emit();
       }
     }
   

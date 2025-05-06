@@ -78,7 +78,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   selectedVCS: string = '';
   userData: any;
   reposList: any;
-  resources = RESOURCES;
+  resources: any[] = [];
   selectedResource: any;
   fileUploadForm !: FormGroup;
   allowedFileTypes: string[] = ['.zip', '.tar'];
@@ -161,7 +161,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     this.stepOneForm.get('instanceType')?.valueChanges.subscribe(selectedValue => {
       this.selectedResource = this.resources.find(
-        resource => `${resource.name}.${resource.class}` === selectedValue
+        resource => resource.name === selectedValue
       );
       // console.log("Selected Object:", this.selectedResource);
     });
@@ -187,6 +187,14 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ]);
       this.stepOneForm.markAllAsTouched();
     })
+
+    this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
+      // this.configForm.patchValue(res.data)
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key,
+        ...(value as object)
+      }));
+    });
   }
   ngAfterViewInit(): void {
     // setTimeout(() => {
