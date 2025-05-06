@@ -4,7 +4,7 @@
     <hr class="mb-4">
     <div class="d-flex justify-content-between">
         <h6 class="fw-bold mb-3">General</h6>
-        <button (click)="edit(0)" class="btn"><img src="assets/images/icons/edit.png"></button>
+        <button (click)="edit(0)" class="btn"><i class="bi bi-pencil-square edit-icon"></i></button>
     </div>
     <div class="row mb-4">
         <div class="col-md-6">
@@ -14,7 +14,7 @@
         <div class="col-md-6">
             <label class="mb-1">Deployment from</label>
             <span class="d-block" *ngIf="generalDetails?.type !== 'zip'">{{generalDetails?.selectedRepo }} -
-                {{generalDetails?.selectedBranch}}</span>
+                {{generalDetails?.branchName}}</span>
         </div>
     </div>
     <!-- <div class="row mb-4">
@@ -27,7 +27,7 @@
     <hr class="mb-4">
     <div class="d-flex justify-content-between">
         <h6 class="fw-bold mb-3">Configuration</h6>
-        <button (click)="edit(0)" class="btn"><img src="assets/images/icons/edit.png"></button>
+        <button (click)="edit(0)" class="btn"><i class="bi bi-pencil-square edit-icon"></i></button>
     </div>
     <div class="row mb-4">
         <div class="col-md-6">
@@ -52,17 +52,17 @@
     <div class="row mb-4">
         <div class="col-md-6">
             <label class="mb-1">Build command</label>
-            <span class="d-block">{{generalDetails?.build_command ? generalDetails?.build_command : ' - '}}</span>
+            <span class="d-block">{{generalDetails?.buildCommand ? generalDetails?.buildCommand : ' - '}}</span>
         </div>
         <div class="col-md-6">
             <label class="mb-1">Start command</label>
-            <span class="d-block">{{generalDetails?.start_command ? generalDetails?.start_command : ' - '}}</span>
+            <span class="d-block">{{generalDetails?.startCommand ? generalDetails?.startCommand : ' - '}}</span>
         </div>
     </div>
     <div class="row mb-4">
         <div class="col-md-6">
             <label class="mb-1">Health endpoint</label>
-            <span class="d-block">{{generalDetails?.health_endpoint ? generalDetails?.health_endpoint : ' -
+            <span class="d-block">{{generalDetails?.healthEndpoint ? generalDetails?.healthEndpoint : ' -
                 '}}</span>
         </div>
         <div class="col-md-6">
@@ -73,7 +73,7 @@
     <div class="row mb-4">
         <div class="col-md-6">
             <label class="mb-1">Emphemeral storage</label>
-            <span class="d-block">{{generalDetails?.ephemeral_storage ? generalDetails?.ephemeral_storage : ' -
+            <span class="d-block">{{generalDetails?.ephemeralStorage ? generalDetails?.ephemeralStorage : ' -
                 '}}</span>
         </div>
     </div>
@@ -82,19 +82,17 @@
     <div class="">
         <div class="d-flex justify-content-between">
             <h6 class="fw-bold mb-3">Environment variables</h6>
-            <button (click)="edit(2)" class="btn"><img src="assets/images/icons/edit.png"></button>
+            <button (click)="edit(1)" class="btn"><i class="bi bi-pencil-square edit-icon"></i></button>
         </div>
-        <div class="row mb-4" *ngIf="envData;else noEnv">
-            <div class="col-md-6">
+        <div class="row mb-4" *ngIf="hasData(envData.data);else noEnv">
+            <!-- <div class="col-md-6">
                 <label class="mb-1">Name</label>
                 <span class="d-block">{{envData?.name}}</span>
-            </div>
-            <div class="col-md-6">
-                <div class="row mb-4">
-                    <div *ngFor="let entry of objectKeys(envData.data)" class="col-md-6">
-                        <label class="mb-1">{{entry}}</label>
-                        <span class="d-block">{{envData.data[entry]}}</span>
-                    </div>
+            </div> -->
+            <div class="row mb-4">
+                <div *ngFor="let entry of objectKeys(envData.data)" class="col-md-6">
+                    <label class="mb-1">{{entry}}</label>
+                    <span class="d-block">{{envData.data[entry]}}</span>
                 </div>
             </div>
         </div>
@@ -107,23 +105,42 @@
     <div class="">
         <div class="d-flex justify-content-between">
             <h6 class="fw-bold mb-3">Secrets</h6>
-            <button (click)="edit(2)" class="btn"><img src="assets/images/icons/edit.png"></button>
+            <button (click)="edit(2)" class="btn"><i class="bi bi-pencil-square edit-icon"></i></button>
         </div>
-        <div class="row mb-4" *ngIf="secretData;else noSecrets">
-            <div class="col-md-6">
+        <div class="row mb-4" *ngIf="hasData(secretData.data);else noSecrets">
+            <!-- <div class="col-md-6">
                 <label class="mb-1">Name</label>
                 <span class="d-block">{{secretData?.name}}</span>
-            </div>
-            <div class="col-md-6">
-                <div class="row mb-4">
-                    <div *ngFor="let entry of objectKeys(secretData.data)" class="col-md-6">
-                        <label class="mb-1">{{entry}}</label>
-                        <span class="d-block masked-value">{{secretData.data[entry]}}</span>
-                    </div>
+            </div> -->
+            <div class="row mb-4">
+                <div *ngFor="let entry of objectKeys(secretData.data)" class="col-md-6">
+                    <label class="mb-1">{{entry}}</label>
+                    <span class="d-block masked-value">{{secretData.data[entry]}}</span>
                 </div>
             </div>
         </div>
         <ng-template #noSecrets>
+            <p class="text-center">No data found.</p>
+        </ng-template>
+    </div>
+
+    <hr class="mb-4">
+    <div class="">
+        <div class="d-flex justify-content-between">
+            <h6 class="fw-bold mb-3">Config as file</h6>
+            <button (click)="edit(3)" class="btn"><i class="bi bi-pencil-square edit-icon"></i></button>
+        </div>
+        <div class="row mb-4" *ngIf="hasData(configFileData);else noFiles">
+            <div class="col-md-6">
+                <label class="mb-1">Path Name</label>
+                <span class="d-block">{{configFileData?.filePath}}</span>
+            </div>
+            <div class="col-md-6">
+                <label class="mb-1">Selected File</label>
+                <span class="d-block">{{getFileNameOnly(configFileData?.fileInput)}}</span>
+            </div>
+        </div>
+        <ng-template #noFiles>
             <p class="text-center">No data found.</p>
         </ng-template>
     </div>

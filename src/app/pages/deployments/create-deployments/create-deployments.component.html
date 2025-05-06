@@ -22,21 +22,13 @@
         <div class="container">
           <div class="row g-3">
             <div class="col-md-4">
-              <!-- <label class="form-label">Choose a deployment type</label> -->
-              <!-- <select formControlName="type" id="deployOptions" class="form-select" (click)="selectedType($event)">
+              <label class="form-label">Choose a deployment type</label>
+              <select formControlName="type" id="deployOptions" class="form-select" (change)="selectedType($event)">
                 <option value="" disabled selected hidden>Choose a type to continue</option>
                 <option *ngFor="let option of deployOptions" [value]="option.value">
                   {{ option.name }}
                 </option>
-              </select>-->
-              <mat-label>Choose a deployment type</mat-label> 
-              <mat-select formControlName="type" id="deployOptions" class="form-control" >
-                <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
-                <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
-                  <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}
-                  </mat-option>
-                </mat-select>
-            
+              </select>
             </div>
             <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
               <div class="d-flex justify-content-between gap-2">
@@ -69,7 +61,8 @@
                 <div class="text-danger my-1" *ngIf="isError('name', 'required')">
                   This field is required.
                 </div>
-                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Name must contain only letters, numbers and hyphens</div>
+                <div class="text-danger my-1" *ngIf="isError('name','invalidName')">Name must contain only letters,
+                  numbers and hyphens</div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
               </div>
               <div class="col-md-4">
@@ -96,7 +89,7 @@
                     </span>
                   </div>
                 </label>
-                <select formControlName="instanceType" id="resource" class="form-control">
+                <select formControlName="instanceType" id="resource" class="form-select">
                   <!-- <option value="">Select a Resource</option> -->
                   <option *ngFor="let resource of resources" [value]="resource.name">
                     {{ resource.name }}
@@ -108,7 +101,13 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label">Port</label>
-                <input type="number" class="form-control" formControlName="port">
+                <input type="text" class="form-control" formControlName="port">
+                <div class="text-danger my-1" *ngIf="isError('port', 'maxlength')">
+                  Port can have at most 5 digits.
+                </div>
+                <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
+                  Port must be a number.
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Build Command</label>
@@ -143,39 +142,64 @@
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Environment variable'">
       <app-environment-variables (envDetails)="getEnviroinmentList($event)" [deploymentData]="stepOneForm.value"
-        [canAddVariables]="false" [envDataFromParent]="envData"></app-environment-variables>
+        [canAddVariables]="false" [envDataFromParent]="envData" #envDetails></app-environment-variables>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Secrets'">
       <app-deployment-secrets [deploymentData]="stepOneForm.value" [canAddVariables]="false"
-        [secretDataFromParent]="secretData" (secretDetails)="getSecretList($event)"></app-deployment-secrets>
+        [secretDataFromParent]="secretData" (secretDetails)="getSecretList($event)"
+        #secretDetails></app-deployment-secrets>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Config as file'">
       <div class="container w-50 my-4">
         <form [formGroup]="fileUploadForm">
           <div class="form-group">
-            <label for="fileInput">Select a file to upload(in .zip or .tar format) :</label>
-            <input type="file" id="fileInput" formControlName="fileInput" class="form-control" [accept]="'.zip,.tar'"
-              (change)="onFileSelect($event)" />
+            <label for="fileInput" class="form-label">Select a file to upload (in .yml or .json format) :</label>
+            <div class="d-flex">
+              <div class="w-100">
+                <input type="file" id="fileInput" formControlName="fileInput" class="form-control" accept=".json,.yml,.yaml"
+              (change)="onFileSelect($event, 'config')" />
+              </div>
+              <div class="mx-2" *ngIf="fileName">{{ fileName }}</div>
+            </div>
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
               class="alert alert-danger">
-              Invalid file type. Only .zip, .tar files are allowed.
+              Invalid file type. Only .yml, .json files are allowed.
+            </div>
+            <div
+              *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
+              class="alert alert-danger">
+              File size exceeds the limit of 500MB.
+            </div>
+           
+          </div>
+          <div class="my-2">
+            <label class="form-label">File Path</label>
+            <input type="text" formControlName="filePath" name="filePath" class="form-control" />
+            <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')" class="alert alert-danger">
+              File path is required when a file is uploaded.
             </div>
           </div>
-          <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+          <!-- <button class="btn btn-primary my-4" [disabled]="fileUploadForm.invalid"
+            (click)="onZipUpload()">Upload</button> -->
         </form>
       </div>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Review'">
-      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData"
-        [secretData]="secretData" (editSelectedStep)="editSelectedStep($event)"></app-review-screen>
+      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData" [secretData]="secretData"
+        (editSelectedStep)="editSelectedStep($event)" [configFileData]="fileUploadForm.value"></app-review-screen>
     </ng-container>
   </div>
   <div class="stepper-footer d-flex gap-3 justify-content-between my-4">
-    <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0">Previous</button>
-    <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
-      {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Next') }}
-    </button>
+    <div class="">
+      <button class="btn button-format-outline" (click)="prev()" [disabled]="currentStep === 0"
+        *ngIf="currentStep > 0">Previous</button>
+    </div>
+    <div class="">
+      <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
+        {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue') }}
+      </button>
+    </div>
   </div>
 </div>
 <app-modal #zipDeploymentModel [modalConfig]="zipDeploymentConfig">
@@ -184,16 +208,14 @@
       <div class="form-group">
         <label for="fileInput">Select a file to upload(in .zip or .tar format) :</label>
         <input type="file" id="fileInput" formControlName="fileInput" class="form-control mt-2" [accept]="'.zip,.tar'"
-          (change)="onFileSelect($event)" />
+          (change)="onFileSelect($event, 'zip')" />
         <div
           *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
           class="alert alert-danger mt-4">
           Invalid file type. Only .zip, .tar files are allowed.
         </div>
       </div>
-      <div class="d-flex justify-content-center mt-2">
-      <button class="btn btn-primary btn-visible-disabled" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
-    </div>
+      <button class="btn btn-primary" [disabled]="fileUploadForm.invalid" (click)="onZipUpload()">Upload</button>
     </form>
   </div>
 </app-modal>

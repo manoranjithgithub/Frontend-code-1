@@ -1,0 +1,48 @@
+<div class="container mt-2">
+    <hr>
+    <form [formGroup]="environmentForm">
+        <div class="mb-4">
+            <div class="header-text-format">Project</div>
+            <div class="d-flex gap-2 mt-3">
+                <div class="flex-fill">
+                    <label for="project" class="text-format mt-2 d-flex align-items-center">Project Name</label>
+                    <input type="text" id="project" name="project" placeholder="Select project name"
+                        formControlName="project" class=" form-control text-format">
+                </div>
+            </div>
+        </div>
+        <hr>
+        <div class="mb-4">
+            <div class="header-text-format">Environment</div>
+            <div class="d-flex gap-2 mt-3">
+                <div class="flex-fill">
+                    <label for="environmentName" class=" text-format mt-2 d-flex align-items-center">Environment Name
+                        <span cTooltipPlacement="top" class="text-warning mx-2 cursor">
+                            <i class="bi bi-exclamation-circle"></i>
+                        </span>
+                    </label>
+                    <input type="text" id="name" name="name" placeholder="Enter environment name" formControlName="name"
+                        class="form-control  text-format">
+                    <div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched"
+                        class="text-danger text-format">
+                        <small *ngIf="environmentForm.get('name')?.hasError('invalidName')">Environment name is
+                            invalid</small>
+                    </div>
+                </div>
+                <div class="flex-fill spacing-left">
+                    <label for="region" class="text-format mt-2 d-flex align-items-center">Region (optional)</label>
+                    <select formControlName="region" class="form-control text-format">
+                        <option *ngFor="let region of regionOptions" [value]="region.name">
+                            {{region?.name}}
+                        </option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-end  mt-4">
+            <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
+            <button type="submit" class="btn button-format-solid" [disabled]="environmentForm.invalid"
+                (click)="createEnvironment()">Create Environment</button>
+        </div>
+    </form>
+</div>

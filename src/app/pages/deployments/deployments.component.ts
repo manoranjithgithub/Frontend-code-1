@@ -192,16 +192,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       // onCellClicked: (event: CellClickedEvent) =>
       //   this.gotoAction(event.data)
     },
-    {
-      headerName: 'Status',
-      //field: 'availableReplicas',
-      field: 'status',
-      sortable: true,
-      filter: false,
-      flex: 1,
-      cellRenderer: (params: any) => this.statusCellRenderer(params),
-      width: 50
-    },
+    // {
+    //   headerName: 'Status',
+    //   field: 'availableReplicas',
+    //   field: 'status',
+    //   sortable: true,
+    //   filter: false,
+    //   flex: 1,
+    //   cellRenderer: (params: any) => this.statusCellRenderer(params),
+    //   width: 50
+    // },
     { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
     //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {

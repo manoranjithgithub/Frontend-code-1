@@ -58,6 +58,11 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/projects/create-project/routes').then((m) => m.routes)
       },
       {
+        path: 'project-preference',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/project-preference/routes').then((m) => m.routes)
+      },
+      {
         path: 'endpoints',
         // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/endpoints/routes').then((m) => m.routes)
@@ -117,8 +122,12 @@ export const routes: Routes = [
       {
         path: 'review-screen',
         loadComponent: () => import('./pages/review-screen/review-screen.component').then((m) => m.ReviewScreenComponent),
+      },
+      {
+        path: 'create-environment',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/create-environment/routes').then((m) => m.routes)
       }
-
     ]
   },
   {

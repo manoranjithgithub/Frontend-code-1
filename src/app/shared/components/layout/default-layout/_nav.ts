@@ -2,11 +2,11 @@ import { INavData } from '@coreui/angular';
 
 export const navItems: INavData[] = [
   
-  {
-    name: 'Dashboard',
-    url: '/dashboard',
-    icon: 'bi bi-speedometer'
-  },
+  // {
+  //   name: 'Dashboard',
+  //   url: '/dashboard',
+  //   icon: 'bi bi-speedometer'
+  // },
   {
     name: 'Projects',
     url: '/project',
