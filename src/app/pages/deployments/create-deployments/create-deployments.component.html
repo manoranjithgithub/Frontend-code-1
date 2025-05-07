@@ -78,22 +78,21 @@
               </div>
               <div class="col-md-4">
                 <label class="form-label w-100">
-                  <div class="d-flex justify-content-between align-items-center">
+                  <div class="d-flex justify-content-between align-items-center text-nowrap">
                     <span>
                       Instance Type <span class="required text-danger">*</span>
                     </span>
-                    <span class="text-gray ml-auto">
+                    <span class="text-gray ml-auto text-nowrap">
                       ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
                       <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
-                      <span class="mx-1"><b>Price:</b> {{selectedResource?.price |
-                        currency}}</span> )
+                      <span class="mx-1"><b>Price:</b> {{selectedResource?.price}}</span> )
                     </span>
                   </div>
                 </label>
                 <select formControlName="instanceType" id="resource" class="form-select">
                   <!-- <option value="">Select a Resource</option> -->
-                  <option *ngFor="let resource of resources" [value]="resource.name + '.' + resource.class">
-                    {{ resource.name }}.{{ resource.class }}
+                  <option *ngFor="let resource of resources" [value]="resource.name">
+                    {{ resource.name }}
                   </option>
                 </select>
                 <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">

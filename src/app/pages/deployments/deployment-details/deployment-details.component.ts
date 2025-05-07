@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output} from '@angular/core';
 import { CardBodyComponent, CardComponent, CardGroupComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentComponent, TabContentRefDirective, TabPaneComponent } from '@coreui/angular';
 import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deployment-config-maps.component';
 import { DeploymentReleasesComponent } from '../deployment-releases/deployment-releases.component';
@@ -17,7 +17,7 @@ import { EnvironmentVariablesComponent } from '../environment-variables/environm
   styleUrl: './deployment-details.component.scss'
 })
 export class DeploymentDetailsComponent implements OnInit {
-
+  @Output() closeModalEvent = new EventEmitter<void>();
   selectedTabIndex = 0;
 
   constructor() { }
@@ -29,4 +29,8 @@ export class DeploymentDetailsComponent implements OnInit {
     this.selectedTabIndex = event;
   }
 
+  onCloseClicked() {
+    this.closeModalEvent.emit();
+  }
+  
 }

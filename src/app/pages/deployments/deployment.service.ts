@@ -22,6 +22,13 @@ export class DeploymentsService {
       );
   }
 
+  getInstanceTypes() {
+    return this.http.get(`${this.deploymentManagement}/instanceTypes`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   integrateWithGitHub() {
     return this.http.get(`${this.deploymentManagement}/github`)
       .pipe(
