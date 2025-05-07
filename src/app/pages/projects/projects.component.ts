@@ -145,7 +145,7 @@ export class ProjectsComponent implements OnInit {
   }
   gotoEnvironment() {
     if (this.projectList.length > 0) {
-      this.router.navigate(['/environment'])
+      this.router.navigate(['/create-environment'])
     } else {
       this.toastr.warning('Please create a project before creating an environment.');
     }
