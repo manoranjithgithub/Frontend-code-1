@@ -365,7 +365,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   getUserProfile() {
     this.deploymentsService.getUserProfile().subscribe((data: any) => {
       this.userData = data;
-      this.githubAuthenticated = data.data.length > 0 ? true : false;
+      this.githubAuthenticated = data && data.data ? true : false;
       if (this.githubAuthenticated) {
         this.getGitHubRepos();
       } else {
@@ -388,7 +388,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     this.deploymentsService.getGitLabUserProfile().subscribe((data: any) => {
       if (data.status?.toLowerCase() === 'success') {
         this.userData = data;
-        this.gitLabAuthenticated = data.data ? true : false;
+        this.gitLabAuthenticated = data && data.data ? true : false;
         if (this.gitLabAuthenticated) {
           this.getGitLabRepos();
         } else {
