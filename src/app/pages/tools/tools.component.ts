@@ -90,15 +90,15 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   getAvailableTools(value: any): void {
     this.envId = value
-    if (value) {
-      this.http.getToolsList(value).subscribe((res: any) => {
-        if (res.success) {
-          this.rowData = res.data;
-        }
-      }, error => {
-        this.rowData = [];
-      })
-    }
+    // if (value) {
+    //   this.http.getToolsList(value).subscribe((res: any) => {
+    //     if (res.success) {
+    //       this.rowData = res.data;
+    //     }
+    //   }, error => {
+    //     this.rowData = [];
+    //   })
+    // }
   }
   showToolsTable() {
     this.isShowTable = true;
