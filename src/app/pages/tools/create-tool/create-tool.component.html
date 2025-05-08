@@ -1,8 +1,9 @@
-
 <div class="container">
     <div class="d-flex justify-content-space-between">
-        <span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
-        <span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i
+                class="bi bi-arrow-left"></i> Back</span>
+        <span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i
+                class="bi bi-arrow-left"></i> Back</span>
 
         <div class=" d-flex justify-content-end right-control">
             <div class="my-2" *ngIf="isInstall">
@@ -22,9 +23,9 @@
                 <ng-container *ngIf="isInstall">
                     <c-card-body>
                         <div class="card-content card-left">
-                             <markdown [data]="toolDetails.description"></markdown> 
+                            <markdown [data]="toolDetails.description"></markdown>
                         </div>
-        
+
                         <div class="card-content card-right image-container-install">
                             <img [src]="toolDetails.imageSrc">
                         </div>
@@ -45,16 +46,36 @@
                                 <input class="form-control" *ngSwitchCase="'password'" [formControlName]="field.key"
                                     [id]="field.key" type="password" [value]="field.default_value">
                             </ng-container>
-                            <div *ngIf="submitted || (form.get(field.key)?.invalid && form.get(field.key)?.touched)">
-                                <small class="text-danger">This field is required.</small>
-                            </div>
+
+                            <small
+                                *ngIf="form.get([field.key])?.errors?.['required'] && (form.get([field.key])?.touched || submitted)"
+                                class="text-danger">
+                                This field is required.
+                            </small>
+
+                            <small
+                                *ngIf="form.get(field.key)?.errors?.['lowercase'] && form.get(field.key)?.value?.length"
+                                class="text-danger">
+                                Only lowercase letters are allowed.
+                            </small>
+
+                            <small class="text-danger"
+                                *ngIf=" form.get([field.key])?.hasError('alphanumeric') && submitted  ">
+                                Only alphanumeric characters are allowed.
+                            </small>
+
+                            <small class="text-danger"
+                                *ngIf="submitted && form.get([field.key])?.hasError('gigabyteValidator') && (form.get([field.key])?.touched || submitted)">
+                                The allowed size is [number] GB.
+                            </small>
                         </div>
                     </div>
+
                     <div class="text-right my-4">
                         <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
                     </div>
                 </form>
-           
+
             </c-card-body>
         </c-card>
     </c-card-group>
