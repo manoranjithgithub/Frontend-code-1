@@ -36,26 +36,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
 
-  private lowercaseValidator(control: FormControl) {
-    const value = control.value;
-    return /^[a-z]+$/.test(value) ? null : { lowercase: true };
-  }
-
-  private alphanumericValidator(control: FormControl) {
-    const value = control.value;
-    const pattern = /^[a-zA-Z0-9@#$%&*_\-]+$/;
-    return pattern.test(value) ? null : { alphanumeric: true };
-  }
-
-  gigabyteValidator(control: FormControl) {
-    const value = control.value;
-    const regex = /^\d+\s?(GB|gb)$/;
-
-    if (value && !regex.test(value)) {
-      return { gigabyteValidator: true };
-    }
-    return null;
-  }
 
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
@@ -92,6 +72,27 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         this.imgList = res.data
       })
     }
+  }
+
+  private lowercaseValidator(control: FormControl) {
+    const value = control.value;
+    return /^[a-z]+$/.test(value) ? null : { lowercase: true };
+  }
+
+  private alphanumericValidator(control: FormControl) {
+    const value = control.value;
+    const pattern = /^[a-zA-Z0-9@#$%&*_\-]+$/;
+    return pattern.test(value) ? null : { alphanumeric: true };
+  }
+
+  gigabyteValidator(control: FormControl) {
+    const value = control.value;
+    const regex = /^\d+\s?(GB|gb)$/;
+
+    if (value && !regex.test(value)) {
+      return { gigabyteValidator: true };
+    }
+    return null;
   }
 
   createForm(fields: { [key: string]: FormField }): void {
@@ -160,10 +161,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
     this.formStructure = [];
 
-    for (const key in fields) 
-    {
-      if (fields.hasOwnProperty(key))
-      {
+    for (const key in fields) {
+      if (fields.hasOwnProperty(key)) {
 
         const field = fields[key];
         console.log('field', field)
@@ -250,7 +249,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   install() {
     this.isInstall = false;
     this.isShowForm = true;
-    this.submitted = false; 
+    this.submitted = false;
     const modifiedSchema = this.addNameField(this.toolDetails.schema);
     this.createForm(modifiedSchema);
   }
@@ -258,6 +257,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
+
   showIconList() {
     if (this.isEdit) {
       window.history.back();
@@ -270,15 +270,5 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.subscription?.unsubscribe();
   }
 
-  getPasswordValidationStatus(value: string) {
-    return {
-      minLength: value.length >= 10,
-      letter: /[a-zA-Z]/.test(value),
-      number: /[0-9]/.test(value),
-      noSpace: !/\s/.test(value),
-      specialChar: /[!@#$%^&*(),.?":{}|<>]/.test(value)
-    };
-  }
-  
 }
 

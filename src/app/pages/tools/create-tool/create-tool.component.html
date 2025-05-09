@@ -59,26 +59,10 @@
                                 Only lowercase letters are allowed.
                             </small>
 
-                            <div *ngIf="form.get([field.key])?.value?.length && (form.get([field.key])?.touched || submitted)"
-                                class="text-danger small">
-                                <ng-container [ngSwitch]="true">
-                                    <div *ngIf="!getPasswordValidationStatus(form.get([field.key])?.value).minLength">
-                                        ❌ Minimum length is 10 characters
-                                    </div>
-                                    <div *ngIf="!getPasswordValidationStatus(form.get([field.key])?.value).letter">
-                                        ❌ At least one letter
-                                    </div>
-                                    <div *ngIf="!getPasswordValidationStatus(form.get([field.key])?.value).number">
-                                        ❌ At least one number
-                                    </div>
-                                    <div *ngIf="!getPasswordValidationStatus(form.get([field.key])?.value).noSpace">
-                                        ❌ No spaces
-                                    </div>
-                                    <div *ngIf="!getPasswordValidationStatus(form.get([field.key])?.value).specialChar">
-                                        ❌ At least one special character
-                                    </div>
-                                </ng-container>
-                            </div>
+                            <small class="text-danger"
+                                *ngIf=" form.get([field.key])?.hasError('alphanumeric') && submitted  ">
+                                Only alphanumeric characters are allowed.
+                            </small>
 
                             <small class="text-danger"
                                 *ngIf="submitted && form.get([field.key])?.hasError('gigabyteValidator') && (form.get([field.key])?.touched || submitted)">
