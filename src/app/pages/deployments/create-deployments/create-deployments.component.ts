@@ -51,7 +51,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: 'auto',
+    width: '500px',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -131,7 +131,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       filePath: ['']
     });
     this.zipUploadForm = this._fb.group({
-      fileInput: [''],
+      zipfileInput: [''],
     });
   }
 
@@ -296,7 +296,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
     else if (this.selectedVCS === 'zip') {
       this.zipDeploymentModel.open();
-      this.fileUploadForm.reset();
+      this.zipUploadForm.reset();
       //stepper.next();
     }
   }
@@ -504,7 +504,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   onZipUpload(): void {
-    if (this.fileUploadForm.invalid) {
+    if (this.zipUploadForm.invalid) {
       this.fileError = 'Please select a valid file to upload.';
     }
     else {
@@ -534,10 +534,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             } else {
               console.error('Error:', JSON.stringify(err, null, 2));
             }
-            // this.configForm.get('zipFilename')?.patchValue('');
-            // this.configForm.get('name')?.patchValue('');
             this.stepOneForm.get('zipFilename')?.patchValue('');
             this.stepOneForm.get('name')?.patchValue('');
+            this.stepOneForm.get('name')?.enable();
             this.toaster.error('Error in uploading zip file');
           })
       }
@@ -547,7 +546,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   onFileSelect(event: Event, type: string): void {
     const fileInput = this.fileUploadForm.get('fileInput');
     const filePath = this.fileUploadForm.get('filePath');
-    const allowedExtensions = type === 'zip' ? ['zip', 'tar'] : ['json', 'yml', 'yaml'];
+    const allowedExtensions = ['json', 'yml', 'yaml'];
     fileInput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
     fileInput?.updateValueAndValidity();
     filePath?.setValidators([Validators.required]);
@@ -555,6 +554,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     const inputElement = event.target as HTMLInputElement;
     const file = inputElement.files?.[0];
+    
     if (!file) return;
     this.selectedFile = file;
     if (file.size > 500_000_000) {
@@ -562,15 +562,37 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.fileError = 'File size large';
       return;
     }
-    const fileNameWithoutExtension = this.removeFileExtension(file.name);
-    if (type === 'zip') {
-      this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
-    } else {
-      this.fileName = file.name;
-    }
+    this.fileName = file.name;
     this.fileError = '';
   }
 
+
+  onZipFileSelect(event: any) : void {
+      const file = event.target.files[0];
+      const zipfileinput = this.zipUploadForm.get('zipfileInput');
+      const allowedExtensions = ['zip', 'tar'];
+      zipfileinput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
+      zipfileinput?.updateValueAndValidity();
+      const zipfileInputControl = this.zipUploadForm.get('zipfileinput');
+      if (file) {
+        this.selectedFile = file;
+        if (file.size > 500_000_000) {
+          this.toaster.error('File size too large.');
+          this.fileError = 'File size large';
+        }
+        else {
+        if(!zipfileInputControl?.errors?.['invalidFileType'])  {
+          const fileNameWithoutExtension = this.removeFileExtension(file.name);
+          this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+          this.stepOneForm.get('name')?.disable();
+          this.fileError = '';
+        }
+        else{
+          this.fileError = 'Please upload valid file type';
+        }
+      }
+    }
+  }
 
   removeFileExtension(fileName: string): string {
     const fileNameParts = fileName.split('.');
@@ -646,19 +668,20 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  selectedType(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedVCS = value;
+  selectedType(option: any) {
+    this.selectedVCS = option.value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
+      this.stepOneForm.get('name')?.enable();
       this.getUserProfile()
     } else if (this.selectedVCS === 'gitlab') {
+      this.stepOneForm.get('name')?.enable();
       this.getGitLabUserProfile()
     }
     else if (this.selectedVCS === 'zip') {
       this.zipDeploymentModel.open();
-      this.fileUploadForm.reset();
+      this.zipUploadForm.reset();
     }
   }
   reviewOpen() {

@@ -435,6 +435,8 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .mat-mdc-select-min-line,
 .mat-mdc-option .mdc-list-item__primary-text {
   font-family: 'plusFont', sans-serif !important;
+  font-size: 13px !important;
+  font-weight: bold;
 }
 
 .mdc-notched-outline__trailing,

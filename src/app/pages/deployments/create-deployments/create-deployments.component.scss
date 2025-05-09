@@ -102,3 +102,17 @@ fieldset:disabled .btn {
   min-height: 250px;
   overflow-y: auto;
 }
+
+.btn-visible-disabled:disabled {
+  background-color: black !important;
+  color: white;
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.custom-select-label {
+  font-size: 13px;
+  font-family: "plusFont", sans-serif !important;
+  color: #333;
+  font-weight: bold;
+}
