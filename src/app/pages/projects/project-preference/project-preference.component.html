@@ -72,65 +72,77 @@
         </button>
       </ng-template>
 
-<ng-template cTemplateId="accordionBodyTemplate">
-  <div class="accordion-body">
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
 
-    <!-- Current Usage -->
-    <div class="pt-2 mt-0">
-      <h6 class="fw-semibold text-dark mb-3">Instance table - Current usage</h6>
-      <div class="table-responsive mb-2">
-        <table class="table">
-          <thead class="text-muted small border-bottom border-warning">
-            <tr>
-              <th>Resource type</th>
-              <th>Quantity</th>
-              <th>Hours</th>
-              <th>Cost</th>
-            </tr>
-          </thead>
-          <tbody class="text-muted small ">
-            <tr *ngFor="let usage of currentUsageData">
-              <td class="p-2">{{ usage.resourceType }}</td>
-              <td class="p-2">{{ usage.quantity }}</td>
-              <td class="p-2">{{ usage.hours }}</td>
-              <td class="p-2">${{ usage.cost }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="text-secondary border-top border-2 border-warning pt-3 mt-3">Cost </div><div>${{ currentUsageTotal }}</div>
-      </div>
-    </div>
+          <div class="pt-2 mt-0">
+            <h6 class="fw-semibold text-dark mb-3">Instance table - Current usage</h6>
+            <div class="table-responsive mb-2">
+              <table class="table">
+                <thead class="text-muted small border-bottom border-warning">
+                  <tr>
+                    <th>Resource type</th>
+                    <th>Quantity</th>
+                    <th>Hours</th>
+                    <th>Cost</th>
+                  </tr>
+                </thead>
+                <tbody class="text-muted small ">
+                  <tr *ngFor="let usage of currentUsageData">
+                    <td class="p-2">{{ usage.resourceType }}</td>
+                    <td class="p-2">{{ usage.quantity }}</td>
+                    <td class="p-2">{{ usage.hours }}</td>
+                    <td class="p-2">${{ usage.cost }}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="border-top border-bottom border-1 border-warning py-3 my-3">
+                <div class="row g-0">
+                  <div class="col-9"></div>
+                  <div class="col-3 d-flex justify-content-center">
+                    <div class="text-secondary fw-semibold me-2">Cost</div>
+                    <div>${{ currentUsageTotal }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-    <!-- Estimated Usage -->
-    <div class="border-top border-bottom border-2 border-warning pt-3 mt-4">
-      <h6 class="fw-semibold text-dark mb-3">Instance table - Estimated usage</h6>
-      <div class="table-responsive mb-2">
-        <table class="table">
-          <thead class="text-muted small border-bottom border-warning">
-            <tr>
-              <th>Resource type</th>
-              <th>Quantity</th>
-              <th>Hours</th>
-              <th>Cost</th>
-            </tr>
-          </thead>
-          <tbody class="text-muted small ">
-            <tr *ngFor="let usage of estimatedUsageData">
-              <td class="p-2">{{ usage.resourceType }}</td>
-              <td class="p-2">{{ usage.quantity }}</td>
-              <td class="p-2">{{ usage.hours }}</td>
-              <td class="p-2">${{ usage.cost }}</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="text-secondary border-top border-2 border-warning pt-3 mt-3 ">Cost </div>
-        <div class="mb-3">${{ estimatedUsageTotal }}</div>
-      </div>
-    </div>
-
-  </div>
-</ng-template>
-
+          <!-- Estimated Usage -->
+          <div class="pt-2 ">
+            <h6 class="fw-semibold text-dark mb-3">Instance table - Estimated usage</h6>
+            <div class="table-responsive mb-2">
+              <table class="table">
+                <thead class="text-muted small border-bottom border-warning">
+                  <tr>
+                    <th>Resource type</th>
+                    <th>Quantity</th>
+                    <th>Hours</th>
+                    <th>Cost</th>
+                  </tr>
+                </thead>
+                <tbody class="text-muted small ">
+                  <tr *ngFor="let usage of estimatedUsageData">
+                    <td class="p-2">{{ usage.resourceType }}</td>
+                    <td class="p-2">{{ usage.quantity }}</td>
+                    <td class="p-2">{{ usage.hours }}</td>
+                    <td class="p-2">${{ usage.cost }}</td>
+                  </tr>
+                </tbody>
+              </table>
+                      <div class="border-top border-bottom border-1 border-warning py-3 my-3">
+                <div class="row g-0">
+                  <div class="col-9"></div>
+                  <div class="col-3 d-flex justify-content-center">
+                    <div class="text-secondary fw-semibold me-2">Cost</div>
+                    <div>${{ estimatedUsageTotal}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-template>
 
     </c-accordion-item>
   </c-accordion>
@@ -319,8 +331,8 @@
                   <img [src]="integration.logo" alt="Logo" width="40" height="40" class="me-2" />
                   <div>
                     <strong>{{ integration.name }}</strong><br />
-                    <small class="text-muted text-capitalize">{{ integration.status }}</small>
-                  </div>
+                    <small class="text-success text-capitalize">{{ integration.status }}</small>
+                  </div>  
                 </div>
 
                 <ng-container *ngIf="integration.status === 'connected'; else connectBtn">
