@@ -122,6 +122,7 @@ export class DeploymentSettingsComponent implements OnInit {
     this.sharedService.deploymentData$.subscribe(data => {
       this.deploymentdetails = data;
       if (this.deploymentdetails) {
+        this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name)
         this.getDeploymentById();
       }
     });

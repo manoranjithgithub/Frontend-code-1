@@ -10,14 +10,12 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { RESOURCES } from '../../../core/constants/resource';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { catchError, debounceTime, forkJoin, of, Subscription, switchMap } from 'rxjs';
-import { auto } from '@popperjs/core';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
@@ -185,9 +183,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
       // this.configForm.patchValue(res.data)
       this.resources = Object.entries(res.data).map(([key, value]) => ({
-        name: key,
+        name: key.trim(),
         ...(value as object)
       }));
+      const defaultResource = this.resources.find(r => r.name === 'atto.r');
+
+      if (defaultResource) {
+        this.stepOneForm.get('instanceType')?.setValue(defaultResource);
+        this.selectedResource = defaultResource;
+      }
     });
   }
   ngAfterViewInit(): void {
@@ -417,7 +421,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     const formData = new FormData();
     if (filePathControl && fileName && this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile?.name);
-      formData.append('filePath', filePathControl);
+      formData.append('configFilePath', filePathControl);
       formData.append('name', this.stepOneForm.value.name);
     }
 
