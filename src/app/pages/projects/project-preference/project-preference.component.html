@@ -12,7 +12,7 @@
 
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
-          <form [formGroup]="generalSettingForm">
+          <form *ngIf="generalSettingForm" [formGroup]="generalSettingForm">
             <div class="d-flex justify-content-between align-items-start mb-3">
               <div class="row w-100">
                 <div class="col-md-6">
@@ -72,70 +72,64 @@
         </button>
       </ng-template>
 
-      <ng-template cTemplateId="accordionBodyTemplate">
-        <form [formGroup]="usageForm">
-          <div class="accordion-body">
-            <div class="row mb-4 align-items-start">
-              <div class="col-md-5">
-                <h6 class="fw-semi-bold text-dark mb-0">Current usage</h6>
-              </div>
-              <div class="col-md-5">
-                <h6 class="fw-semi-bold text-dark mb-0">Estimated usage</h6>
-              </div>
-              <div class="col-md-2 text-end">
-                <ng-container *ngIf="!isUsageEditMode; else saveBtn">
-                  <button class="btn btn-link p-0" (click)="isUsageEditMode = true">
-                    <i class="bi bi-pencil-square edit-icon"></i>
-                  </button>
-                </ng-container>
-                <ng-template #saveBtn>
-                  <button class="btn btn-sm border border-2 border-black text-black" (click)="saveUsageChanges()">
-                    Save
-                  </button>
-                </ng-template>
-              </div>
-            </div>
+<ng-template cTemplateId="accordionBodyTemplate">
+  <div class="accordion-body">
 
-            <div class="row">
-              <!-- Current Usage -->
-              <div class="col-md-5">
-                <ul class="list-unstyled">
-                  <li class="mb-4" *ngFor="let item of currentUsageFields">
-                    <div class="text-secondary small mb-2">{{ item.label }}</div>
-                    <ng-container *ngIf="isUsageEditMode; else currentStatic">
-                      <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="text" class="form-control" [formControlName]="item.key" />
-                      </div>
-                    </ng-container>
-                    <ng-template #currentStatic>
-                      <div class="fw-bold">$ {{ usageForm.get(item.key)?.value }}</div>
-                    </ng-template>
-                  </li>
-                </ul>
-              </div>
+    <!-- Current Usage -->
+    <div class="pt-2 mt-0">
+      <h6 class="fw-semibold text-dark mb-3">Instance table - Current usage</h6>
+      <div class="table-responsive mb-2">
+        <table class="table">
+          <thead class="text-muted small border-bottom border-warning">
+            <tr>
+              <th>Resource type</th>
+              <th>Quantity</th>
+              <th>Hours</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody class="text-muted small ">
+            <tr *ngFor="let usage of currentUsageData">
+              <td class="p-2">{{ usage.resourceType }}</td>
+              <td class="p-2">{{ usage.quantity }}</td>
+              <td class="p-2">{{ usage.hours }}</td>
+              <td class="p-2">${{ usage.cost }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="text-secondary border-top border-2 border-warning pt-3 mt-3">Cost </div><div>${{ currentUsageTotal }}</div>
+      </div>
+    </div>
 
-              <!-- Estimated Usage -->
-              <div class="col-md-5">
-                <ul class="list-unstyled">
-                  <li class="mb-4" *ngFor="let item of estimatedUsageFields">
-                    <div class="text-secondary small mb-2">{{ item.label }}</div>
-                    <ng-container *ngIf="isUsageEditMode; else estimatedStatic">
-                      <div class="input-group">
-                        <span class="input-group-text">$</span>
-                        <input type="text" class="form-control" [formControlName]="item.key" />
-                      </div>
-                    </ng-container>
-                    <ng-template #estimatedStatic>
-                      <div class="fw-bold">$ {{ usageForm.get(item.key)?.value }}</div>
-                    </ng-template>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </form>
-      </ng-template>
+    <!-- Estimated Usage -->
+    <div class="border-top border-bottom border-2 border-warning pt-3 mt-4">
+      <h6 class="fw-semibold text-dark mb-3">Instance table - Estimated usage</h6>
+      <div class="table-responsive mb-2">
+        <table class="table">
+          <thead class="text-muted small border-bottom border-warning">
+            <tr>
+              <th>Resource type</th>
+              <th>Quantity</th>
+              <th>Hours</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody class="text-muted small ">
+            <tr *ngFor="let usage of estimatedUsageData">
+              <td class="p-2">{{ usage.resourceType }}</td>
+              <td class="p-2">{{ usage.quantity }}</td>
+              <td class="p-2">{{ usage.hours }}</td>
+              <td class="p-2">${{ usage.cost }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="text-secondary border-top border-2 border-warning pt-3 mt-3 ">Cost </div>
+        <div class="mb-3">${{ estimatedUsageTotal }}</div>
+      </div>
+    </div>
+
+  </div>
+</ng-template>
 
 
     </c-accordion-item>
@@ -154,15 +148,6 @@
             class="d-flex justify-content-between align-items-center border-bottom py-2"
             [ngClass]="{ 'border-top': i === 0 }">
             <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 0;">
-              <span [ngClass]="{
-                  'text-success': env.status === 'active',
-                  'text-muted': env.status === 'inactive'
-                   }">
-                <i class="bi" [ngClass]="{
-                    'bi-check-circle-fill': env.status === 'active',
-                     'bi-dash-circle-fill': env.status === 'inactive'
-                   }"></i>
-              </span>
               <strong class="text-truncate" style="max-width: 300px;" [title]="env.name">
                 {{ env.name }}
               </strong>
@@ -182,7 +167,6 @@
               <ul cDropdownMenu>
                 <li><a cDropdownItem>View details</a></li>
                 <li><a cDropdownItem>Edit details</a></li>
-                <li><a cDropdownItem>Clone environment</a></li>
                 <li><a cDropdownItem>Delete environment</a></li>
               </ul>
             </c-dropdown>
@@ -302,8 +286,8 @@
                         <i class="bi bi-three-dots-vertical"></i>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#">Edit details</a></li>
-                        <li><a class="dropdown-item text-danger" href="#">Delete access</a></li>
+                        <li><a class="dropdown-item">Edit details</a></li>
+                        <li><a class="dropdown-item text-danger" >Delete access</a></li>
                       </ul>
                     </div>
                   </td>
@@ -329,24 +313,20 @@
         <div class="accordion-body">
           <div class="row g-3">
             <div class="col-md-6" *ngFor="let integration of integrations">
-              <div class="border rounded p-3 d-flex align-items-center justify-content-between p-3"
+              <div class="border rounded p-3 d-flex align-items-center justify-content-between"
                 [ngClass]="{ 'border-primary': integration.selected }">
                 <div class="d-flex align-items-center">
                   <img [src]="integration.logo" alt="Logo" width="40" height="40" class="me-2" />
-                  <strong>{{ integration.name }}</strong>
+                  <div>
+                    <strong>{{ integration.name }}</strong><br />
+                    <small class="text-muted text-capitalize">{{ integration.status }}</small>
+                  </div>
                 </div>
 
                 <ng-container *ngIf="integration.status === 'connected'; else connectBtn">
-                  <div class="dropdown">
-                    <button class="btn btn-outline-success btn-sm dropdown-toggle" type="button"
-                      data-bs-toggle="dropdown">
-                      Connected
-                    </button>
-                    <ul class="dropdown-menu">
-                      <li><a class="dropdown-item" href="#">Disconnect</a></li>
-                    </ul>
-                  </div>
+                  <button class="btn btn-outline-danger btn-sm">Disconnect</button>
                 </ng-container>
+
                 <ng-template #connectBtn>
                   <button class="btn btn-outline-secondary btn-sm">Connect</button>
                 </ng-template>
@@ -361,9 +341,9 @@
               </div>
             </div>
           </div>
-
         </div>
       </ng-template>
+
     </c-accordion-item>
   </c-accordion>
 
@@ -377,5 +357,4 @@
       <button class="btn btn-dark">Submit</button>
     </div>
   </div>
-
 </div>

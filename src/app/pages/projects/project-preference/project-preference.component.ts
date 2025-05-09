@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
 import {
@@ -16,25 +16,36 @@ import {
 import { currentUsageFields,estimatedUsageFields } from '../../../core/constants/usage.fields.constants';
 import { userList } from '../../../core//constants/user-list.constants'
 import { Integrations } from '../../../core/constants/integrations.constant';
-import { Environments } from '../../../core/constants/environments.constant';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
+import { ProjectsService } from '../projects.service';
+import { AuthService } from '../../../core/services/auth.service';
+import { SidebarService } from '../../../shared/services/sidebar.service';
 
 @Component({
   selector: 'app-project-preference',
   standalone: true,
   imports: [RouterModule, AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective,
     CalloutComponent, CommonModule, FormsModule, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
-    DropdownToggleDirective, ReactiveFormsModule,
+    DropdownToggleDirective, ReactiveFormsModule, 
   ],
+  providers: [ProjectsService],
   templateUrl: './project-preference.component.html',
   styleUrl: './project-preference.component.scss'
 })
 
 export class ProjectPreferenceComponent implements OnInit {
+
+  projectDetails: any = '';
+  projectNamenew: any = '';
+  projectIdnew: any = '';
+  projectDescriptionnew: any = '';
+  projectEnvNames: any = '';
+
   generalSettingForm!: FormGroup;
   emailIDForm!: FormGroup;
   usageForm!: FormGroup;
   preferencesForm!: FormGroup;
+  userForm!: FormGroup;
 
   isGeneralEditMode = false;
   isUsageEditMode = false;
@@ -43,22 +54,55 @@ export class ProjectPreferenceComponent implements OnInit {
   estimatedUsageFields = estimatedUsageFields;
   userList = userList;
   integrations = Integrations;
-  environments = Environments;
+  environments = [{ name: '', resourceLimit: '', members: 1 }];
   preferenceData = Preferencedata;
 
-  constructor(private fb: FormBuilder) {}
+  currentUsageData = [
+  { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
+  { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
+  { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
+];
+
+estimatedUsageData = [
+  { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
+  { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
+  { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
+];
+
+get currentUsageTotal() {
+  return this.currentUsageData.reduce((sum, item) => sum + item.cost, 0);
+}
+
+get estimatedUsageTotal() {
+  return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
+}
+
+  constructor(private fb: FormBuilder , private projectService: ProjectsService , private route: ActivatedRoute
+    , private authService: AuthService, private sideNavService: SidebarService ) {}
 
   ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      this.projectIdnew = params['projectId'];
+    });
+
+    this.projectService.getProjectDetailsById(this.projectIdnew).subscribe((res: any) => {
+      if(res.status === "Success"){
+        this.projectDetails = res.data;
+        this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
+        this.updateEnvironments();
+      }
+
+      this.generalSettingForm = this.fb.group({
+        projectName: [this.projectDetails.name],
+        projectId: [this.projectDetails.id],
+        description: [this.projectDetails.descriptions],
+      });
+    });
+
     this.emailIDForm = this.fb.group({
       rules: this.fb.array([]),
     });
     this.addEmail();
-
-    this.generalSettingForm = this.fb.group({
-      projectName: "CoreCredit",
-      projectId: "5749-fediirowi-3827-dddkdko",
-      description: "Deploying the latest version of the web application to the production environment. This release includes performance optimizations, bug fixes, and updated UI components.",
-    });
 
     this.preferencesForm = this.fb.group({
       usage: [this.preferenceData.usage],
@@ -77,6 +121,15 @@ export class ProjectPreferenceComponent implements OnInit {
       networkEgressEstimated: new FormControl('0.00'),
       storageUsageEstimated: new FormControl('0.00')
     });
+  }
+
+  updateEnvironments() {
+    const envCount = this.projectEnvNames.length;
+    this.environments = this.projectEnvNames.map((name:any) => ({
+      name,
+      resourceLimit: 'CPU',   
+      members: 1,  
+    }));
   }
 
   saveGeneralChanges() {
@@ -125,5 +178,4 @@ export class ProjectPreferenceComponent implements OnInit {
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
   }
-
 }

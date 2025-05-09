@@ -139,4 +139,11 @@ export class ProjectsComponent implements OnInit {
     // this.sharedService.setCookie('project', JSON.stringify(project), 10);
     this.router.navigate(['/deployment'])
   }
+
+  navigateToProjectPreference() {
+    this.router.navigate(['/project-preference'], {
+      queryParams: { projectId: this.selectedProjectId }
+    });
+  }
+  
 }
