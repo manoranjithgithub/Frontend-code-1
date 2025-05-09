@@ -250,6 +250,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   install() {
     this.isInstall = false;
     this.isShowForm = true;
+    this.submitted = false; 
     const modifiedSchema = this.addNameField(this.toolDetails.schema);
     this.createForm(modifiedSchema);
   }
@@ -268,5 +269,16 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.subscription?.unsubscribe();
   }
+
+  getPasswordValidationStatus(value: string) {
+    return {
+      minLength: value.length >= 10,
+      letter: /[a-zA-Z]/.test(value),
+      number: /[0-9]/.test(value),
+      noSpace: !/\s/.test(value),
+      specialChar: /[!@#$%^&*(),.?":{}|<>]/.test(value)
+    };
+  }
+  
 }
 
