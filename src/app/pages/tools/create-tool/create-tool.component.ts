@@ -79,20 +79,35 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     return /^[a-z]+$/.test(value) ? null : { lowercase: true };
   }
 
-  private alphanumericValidator(control: FormControl) {
+  private gigabyteValidator(control: FormControl) {
     const value = control.value;
-    const pattern = /^[a-zA-Z0-9@#$%&*_\-]+$/;
-    return pattern.test(value) ? null : { alphanumeric: true };
-  }
-
-  gigabyteValidator(control: FormControl) {
-    const value = control.value;
-    const regex = /^\d+\s?(GB|gb)$/;
+    const regex = /^\d{1,}(\s{0,3})(GB|gb)\s{0,4}$/;
 
     if (value && !regex.test(value)) {
       return { gigabyteValidator: true };
     }
     return null;
+  }
+
+  private passwordValidator(control: FormControl) {
+    const value = control.value || '';
+    const errors: any = {};
+    if (value.length < 10) {
+      errors.minLength = true;
+    }
+    if (!/[a-zA-Z]/.test(value)) {
+      errors.letter = true;
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]\/+=`~;]/.test(value)) {
+      errors.specialChar = true;
+    }
+    if (!/[0-9]/.test(value)) {
+      errors.number = true;
+    }
+    if (/\s/.test(value)) {
+      errors.noSpaces = true;
+    }
+    return Object.keys(errors).length ? errors : null;
   }
 
   createForm(fields: { [key: string]: FormField }): void {
@@ -120,7 +135,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.key === 'auth.postgresPassword' ||
           field.key === 'auth.rootPassword'
         ) {
-          validators.push(this.alphanumericValidator);
+          validators.push(this.passwordValidator);
         }
 
         if (field.key === 'mysql.primary.persistance.size' ||
@@ -181,7 +196,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.key === 'auth.postgresPassword' ||
           field.key === 'auth.rootPassword'
         ) {
-          validators.push(this.alphanumericValidator);
+          validators.push(this.passwordValidator);
         }
 
         if (field.key === 'mysql.primary.persistance.size' ||
@@ -201,7 +216,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     }
     this.form = this.fb.group(group);
   }
-
 
   onSubmit(): void {
     const { name, ...formValues } = this.form.getRawValue();
@@ -236,7 +250,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       return
     }
   }
-
 
   onImageClick(value: any) {
     this.isInstall = true;
