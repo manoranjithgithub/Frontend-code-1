@@ -47,7 +47,7 @@
       </c-tab-pane>
 
       <c-tab-pane class="p-3 preview" role="tabpanel">
-        <app-deployment-settings></app-deployment-settings>
+        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
       </c-tab-pane>
     </c-tab-content>
     <!-- <app-loader></app-loader> -->

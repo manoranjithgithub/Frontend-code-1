@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,14 +10,12 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelect, MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-import { RESOURCES } from '../../../core/constants/resource';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
 import { catchError, debounceTime, forkJoin, of, Subscription, switchMap } from 'rxjs';
-import { auto } from '@popperjs/core';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
@@ -53,7 +51,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   public zipDeploymentConfig: any = {
     modalTitle: 'Zip Deployment',
-    width: 'auto',
+    width: '500px',
     height: '1500px',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -78,9 +76,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   selectedVCS: string = '';
   userData: any;
   reposList: any;
-  resources = RESOURCES;
+  resources: any[] = [];
   selectedResource: any;
   fileUploadForm !: FormGroup;
+  zipUploadForm !: FormGroup;
   allowedFileTypes: string[] = ['.zip', '.tar'];
   fileError: string = '';
   fileExtension: string = '';
@@ -98,10 +97,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   secretsChanges: boolean = false;
   envData: any;
   secretData: any;
+  loading: boolean = false;
+  @ViewChild('envDetails') child!: EnvironmentVariablesComponent;
+  @ViewChild('secretDetails') secretChild!: DeploymentSecretsComponent;
+  configFileData: any;
+  fileName: string | null = null;
+
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
-    private shared: SharedService, private websocketService: WebsocketService
+    private shared: SharedService, private websocketService: WebsocketService, private cdr: ChangeDetectorRef
   ) {
     this.stepOneForm = this._fb.group({
       type: ['', Validators.required],
@@ -116,31 +121,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       storage: [null],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
-      port: [null]
+      port: [null, [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
     });
-    // this.branchListForm = this._fb.group({
-    //   selectedBranch: ['', Validators.required]
-    // });
-
-
-    // this.configForm = this._fb.group({
-    //   name: ['', [Validators.required, this.shared.isValidName()]],
-    //   replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
-    //   instance_type: ['', Validators.required],
-    //   build_command: [''],
-    //   start_command: [''],
-    //   ephemeralStorage: [''],
-    //   storage: [''],
-    //   health_endpoint: [''],
-    //   zipFilename: [{ value: '', disabled: true }]
-    // });
-
-
     this.fileUploadForm = this._fb.group({
-      fileInput: ['', [Validators.required, this.fileValidator.bind(this)]], // Custom file validator
+      fileInput: [''],
+      filePath: ['']
+    });
+    this.zipUploadForm = this._fb.group({
+      zipfileInput: [''],
     });
   }
 
@@ -161,18 +152,19 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     this.stepOneForm.get('instanceType')?.valueChanges.subscribe(selectedValue => {
       this.selectedResource = this.resources.find(
-        resource => `${resource.name}.${resource.class}` === selectedValue
+        resource => resource.name === selectedValue
       );
       // console.log("Selected Object:", this.selectedResource);
     });
     this.stepOneForm.get('selectedRepo')?.valueChanges.subscribe(selectedValue => {
+      console.log(selectedValue)
       const repoDetails = this.reposList.find((item: any) => item.id == selectedValue);
-      this.selectedRepoDetails = this.selectedRepoDetails || { repoUrl: null, branchName: '' };
-
+      this.selectedRepoDetails = this.selectedRepoDetails || { gitRepoId: null, repoUrl: null, branchName: '', webhook: false };
       this.selectedRepoDetails.repoUrl =
         this.selectedVCS === 'gitlab' ? repoDetails.path_with_namespace :
           this.selectedVCS === 'github' ? repoDetails.full_name :
             null;
+      this.selectedRepoDetails.gitRepoId = selectedValue;
 
       this.stepOneForm.get('name')?.setValue(repoDetails.name);
       this.checkAvailablity();
@@ -187,6 +179,20 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       ]);
       this.stepOneForm.markAllAsTouched();
     })
+
+    this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
+      // this.configForm.patchValue(res.data)
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key.trim(),
+        ...(value as object)
+      }));
+      const defaultResource = this.resources.find(r => r.name === 'atto.r');
+
+      if (defaultResource) {
+        this.stepOneForm.get('instanceType')?.setValue(defaultResource);
+        this.selectedResource = defaultResource;
+      }
+    });
   }
   ngAfterViewInit(): void {
     // setTimeout(() => {
@@ -200,7 +206,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       const code = params['code'];
       // const step = code ? 2 : 1;
       // console.log(params['provider'])
-      // this.selectedVCS = provider;
+      this.selectedVCS = provider;
       // 
       // if (step) {
       //   if (this.stepper) {
@@ -213,12 +219,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       // }
       if (code) {
         if (provider === 'github') {
+          this.stepOneForm.get('type')?.setValue('github');
           this.deploymentsService.getCallback(code).subscribe((res: any) => {
             if (res && res.status?.toLowerCase() === 'success') {
               this.getGitHubRepos();
             }
           });
         } else {
+          this.selectedVCS = 'gitlab';
+          this.stepOneForm.get('type')?.setValue('gitlab');
           this.deploymentsService.getGitLabCallback(code).subscribe((res: any) => {
             if (res && res.status?.toLowerCase() === 'success') {
               this.getGitLabRepos();
@@ -227,9 +236,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         }
       }
     });
-    this.getUserProfile()
-    this.getGitLabUserProfile()
-
   }
   // goNext(stepper: MatStepper) {
   //   if (this.selectedVCS === 'zip') {
@@ -290,47 +296,91 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
     else if (this.selectedVCS === 'zip') {
       this.zipDeploymentModel.open();
-      this.fileUploadForm.reset();
+      this.zipUploadForm.reset();
       //stepper.next();
     }
   }
 
 
   getGitHubRepos() {
-    this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      if (data.status?.toLowerCase() === 'success') {
-        this.reposList = data.data;
+    this.deploymentsService.getUserRepos().subscribe({
+      next: (data: any) => {
+        this.githubRepos = data;
+
+        if (data.status?.toLowerCase() === 'success') {
+          this.reposList = data.data;
+
+          this.reposList = this.reposList.map((repo: any) => ({
+            ...repo,
+            webhook: !(repo.permissions?.admin === false && repo.permissions?.maintain === false)
+          }));
+          this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
+          // this.cdr.detectChanges()
+        } else {
+          this.reposList = [];
+        }
+      },
+      error: err => {
+        console.error('Error fetching repositories:', err);
+        this.reposList = [];
+      },
+      complete: () => {
+        this.loading = false;
       }
-      this.githubRepos = data;
-      this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0]?.id)
-      // this.githubRepos = data;
-      console.log(data)
-    },
-      err => {
-        console.log(err)
-        this.toaster.error('Error in getting user repository');
-      })
+    });
   }
   getGitLabRepos() {
-    this.deploymentsService.getGitLabUserRepos().subscribe((data: any) => {
-      if (data.status?.toLowerCase() === 'success') {
-        this.reposList = data.data;
-      }
-      // this.gitLabRepos = data;
-      console.log(data)
-    },
+    this.deploymentsService.getGitLabUserRepos().subscribe(
+      (data: any) => {
+        if (Array.isArray(data)) {
+          this.reposList = data
+            .filter((repo: any) => {
+              const accessLevel = repo.permissions?.group_access?.access_level;
+              return accessLevel === 40 || accessLevel === 50;
+            })
+            .map((repo: any) => ({
+              ...repo,
+              webhook: true
+            }));
+        } else if (data.status?.toLowerCase() === 'success') {
+          this.reposList = (data.data || []).filter((repo: any) => {
+            const accessLevel = repo.permissions?.group_access?.access_level;
+            return accessLevel === 40 || accessLevel === 50;
+          }).map((repo: any) => ({
+            ...repo,
+            webhook: true
+          }));
+          this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
+        } else {
+          this.reposList = [];
+        }
+
+        console.log('GitLab repos:', this.reposList);
+      },
       err => {
-        console.log(err)
+        console.error('Error fetching GitLab repos:', err);
         this.toaster.error('Error in getting user repository');
-      })
+        this.reposList = [];
+      }
+    );
+
   }
 
   getUserProfile() {
     this.deploymentsService.getUserProfile().subscribe((data: any) => {
-      if (data !== undefined) {
-        this.userData = data;
-        this.githubAuthenticated = true;
-        // localStorage.setItem('userId', this.user?.user_id);
+      this.userData = data;
+      this.githubAuthenticated = data && data.data ? true : false;
+      if (this.githubAuthenticated) {
+        this.getGitHubRepos();
+      } else {
+        this.deploymentsService.integrateWithGitHub().subscribe((res: any) => {
+          if (res) {
+            const githubAuthUrl = res?.authUrl;
+            window.location.href = githubAuthUrl;
+          }
+        }, error => {
+          this.stepOneForm.setErrors({ invalid: true });
+        })
       }
     },
       err => {
@@ -342,8 +392,21 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     this.deploymentsService.getGitLabUserProfile().subscribe((data: any) => {
       if (data.status?.toLowerCase() === 'success') {
         this.userData = data;
-        this.gitLabAuthenticated = true;
-        // localStorage.setItem('userId', this.user?.user_id);
+        this.gitLabAuthenticated = data && data.data ? true : false;
+        if (this.gitLabAuthenticated) {
+          this.getGitLabRepos();
+        } else {
+          this.deploymentsService.integrateWithGitLab().subscribe((res: any) => {
+            if (res) {
+              console.log(res)
+              const gitlabAuthUrl = res?.authUrl;
+              console.log(gitlabAuthUrl)
+              window.location.href = gitlabAuthUrl;
+            }
+          }, error => {
+            this.stepOneForm.setErrors({ invalid: true });
+          })
+        }
       }
     },
       err => {
@@ -352,6 +415,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       })
   }
   submitChanges() {
+    const filePathControl = this.fileUploadForm.get('filePath')?.value;
+    const fileInputControl = this.fileUploadForm.get('fileInput')?.value;
+    const fileName = fileInputControl.split("\\").pop();
+    const formData = new FormData();
+    if (filePathControl && fileName && this.selectedFile) {
+      formData.append('file', this.selectedFile, this.selectedFile?.name);
+      formData.append('configFilePath', filePathControl);
+      formData.append('name', this.stepOneForm.value.name);
+    }
 
     const req = {
       envId: JSON.parse(this.shared.getCookie('environment')).id,
@@ -366,10 +438,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       startCommand: this.stepOneForm.value.startCommand,
       healthEndpoint: this.stepOneForm.value.healthEndpoint,
       storage: this.stepOneForm.value.storage,
-      port: this.stepOneForm.value.port,
-      ephemeralStorage: this.stepOneForm.value.ephemeralStorage
+      port: this.stepOneForm.value.port == '' ? null : Number(this.stepOneForm.value.port),
+      ephemeralStorage: this.stepOneForm.value.ephemeralStorage,
+      stageToExecute: 'BuildDeploy',
+      configFileEnabled: filePathControl ? true : false,
+      configFilePath: filePathControl,
+      configFileKey: fileName?.replace(/\.[^/.]+$/, '')
     }
     const payload = this.cleanPayload(req);
+
     this.deploymentsService.createDeployement(payload)
       .pipe(
         switchMap(firstRes => {
@@ -383,7 +460,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             ? this.deploymentsService.createSecretsdata(envId, this.secretData)
             : of(null);
 
-          return forkJoin([configData$, secretsData$]);
+          const configFile$ = filePathControl && fileName ? this.deploymentsService.uploadConfigFile(envId, formData) : of(null);
+
+          return forkJoin([configData$, secretsData$, configFile$]);
         })
       )
       .subscribe({
@@ -402,19 +481,30 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     return control.hasError(errorType) && control.touched;
   }
 
-  fileValidator(control: any): { [key: string]: boolean } | null {
-    const file = control.value;
-    if (file) {
-      const fileExtension = file.split('.').pop()?.toLowerCase();
-      if (!this.allowedFileTypes.includes(`.${fileExtension}`)) {
+  fileValidator(allowedExtensions: string[]) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const file = control.value;
+      if (!file) {
+        return null;
+      }
+
+      const extension = file.split('.').pop()?.toLowerCase();
+      const isValidExtension = allowedExtensions.includes(extension!);
+
+      if (!isValidExtension) {
         return { invalidFileType: true };
       }
-    }
-    return null;
+
+      if (file.size > 500_000_000) {
+        return { fileSizeExceeded: true };
+      }
+
+      return null;
+    };
   }
 
   onZipUpload(): void {
-    if (this.fileUploadForm.invalid) {
+    if (this.zipUploadForm.invalid) {
       this.fileError = 'Please select a valid file to upload.';
     }
     else {
@@ -444,29 +534,62 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             } else {
               console.error('Error:', JSON.stringify(err, null, 2));
             }
-            // this.configForm.get('zipFilename')?.patchValue('');
-            // this.configForm.get('name')?.patchValue('');
             this.stepOneForm.get('zipFilename')?.patchValue('');
             this.stepOneForm.get('name')?.patchValue('');
+            this.stepOneForm.get('name')?.enable();
             this.toaster.error('Error in uploading zip file');
           })
       }
     }
   }
 
-  onFileSelect(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.selectedFile = file;
-      if (file.size > 500_000_000) {
-        this.toaster.error('File size too large.');
-        this.fileError = 'File size large';
-      }
-      else {
-        const fileNameWithoutExtension = this.removeFileExtension(file.name);
-        // this.configForm.get('name')?.patchValue(fileNameWithoutExtension);
-        this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
-        this.fileError = '';
+  onFileSelect(event: Event, type: string): void {
+    const fileInput = this.fileUploadForm.get('fileInput');
+    const filePath = this.fileUploadForm.get('filePath');
+    const allowedExtensions = ['json', 'yml', 'yaml'];
+    fileInput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
+    fileInput?.updateValueAndValidity();
+    filePath?.setValidators([Validators.required]);
+    filePath?.updateValueAndValidity();
+
+    const inputElement = event.target as HTMLInputElement;
+    const file = inputElement.files?.[0];
+    
+    if (!file) return;
+    this.selectedFile = file;
+    if (file.size > 500_000_000) {
+      this.toaster.error('File size too large.');
+      this.fileError = 'File size large';
+      return;
+    }
+    this.fileName = file.name;
+    this.fileError = '';
+  }
+
+
+  onZipFileSelect(event: any) : void {
+      const file = event.target.files[0];
+      const zipfileinput = this.zipUploadForm.get('zipfileInput');
+      const allowedExtensions = ['zip', 'tar'];
+      zipfileinput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
+      zipfileinput?.updateValueAndValidity();
+      const zipfileInputControl = this.zipUploadForm.get('zipfileinput');
+      if (file) {
+        this.selectedFile = file;
+        if (file.size > 500_000_000) {
+          this.toaster.error('File size too large.');
+          this.fileError = 'File size large';
+        }
+        else {
+        if(!zipfileInputControl?.errors?.['invalidFileType'])  {
+          const fileNameWithoutExtension = this.removeFileExtension(file.name);
+          this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
+          this.stepOneForm.get('name')?.disable();
+          this.fileError = '';
+        }
+        else{
+          this.fileError = 'Please upload valid file type';
+        }
       }
     }
   }
@@ -517,6 +640,18 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   next() {
     // this.reviewOpen();
+    if (this.currentStep === 1) {
+      this.child.addVariable()
+      // const childArray = this.child.envList;
+    }
+    if (this.currentStep === 2) {
+      this.secretChild.addSecret()
+      // const childArray = this.child.envList;
+    }
+    if (this.fileUploadForm.invalid && this.currentStep === 3) {
+      this.fileUploadForm.markAllAsTouched();
+      return;
+    }
     if (this.currentStep === 4) {
       this.submitChanges();
       return;
@@ -533,44 +668,20 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  selectedType(event: Event) {
-    const value = (event.target as HTMLSelectElement).value;
-    this.selectedVCS = value;
+  selectedType(option: any) {
+    this.selectedVCS = option.value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
-      if (this.githubAuthenticated) {
-        this.getGitHubRepos();
-      } else {
-        this.deploymentsService.integrateWithGitHub().subscribe((res: any) => {
-          if (res) {
-            const githubAuthUrl = res?.authUrl;
-            window.location.href = githubAuthUrl;
-          }
-        }, error => {
-          this.stepOneForm.setErrors({ invalid: true });
-        })
-      }
-
+      this.stepOneForm.get('name')?.enable();
+      this.getUserProfile()
     } else if (this.selectedVCS === 'gitlab') {
-      if (this.gitLabAuthenticated) {
-        this.getGitLabRepos();
-      } else {
-        this.deploymentsService.integrateWithGitLab().subscribe((res: any) => {
-          if (res) {
-            console.log(res)
-            const gitlabAuthUrl = res?.authUrl;
-            console.log(gitlabAuthUrl)
-            window.location.href = gitlabAuthUrl;
-          }
-        }, error => {
-          this.stepOneForm.setErrors({ invalid: true });
-        })
-      }
+      this.stepOneForm.get('name')?.enable();
+      this.getGitLabUserProfile()
     }
     else if (this.selectedVCS === 'zip') {
       this.zipDeploymentModel.open();
-      this.fileUploadForm.reset();
+      this.zipUploadForm.reset();
     }
   }
   reviewOpen() {
@@ -639,7 +750,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
   cleanPayload(obj: any): any {
     return Object.entries(obj)
-      .filter(([_, v]) => v !== null && v !== undefined)
+      .filter(([_, v]) => v !== null && v !== undefined && v !== '')
       .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
   }
 }

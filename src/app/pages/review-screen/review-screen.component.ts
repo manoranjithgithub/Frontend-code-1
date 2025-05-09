@@ -20,6 +20,7 @@ export class ReviewScreenComponent implements OnInit {
   @Input() generalDetails: any;
   @Input() envData: any;
   @Input() secretData: any;
+  @Input() configFileData: any;
   @Output() editSelectedStep = new EventEmitter<number>();
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
@@ -27,7 +28,7 @@ export class ReviewScreenComponent implements OnInit {
     private websocketService: WebsocketService) { }
 
   ngOnInit() {
-    console.log(this.envData)
+    console.log(this.configFileData)
     console.log(this.secretData)
   }
 
@@ -42,13 +43,13 @@ export class ReviewScreenComponent implements OnInit {
     console.log('Reviewtype', this.review.stepOne.type);
 
     const {
-      build_command,
-      ephemeral_storage,
-      health_endpoint,
-      instance_type,
+      buildCommand,
+      ephemeralStorage,
+      healthEndpoint,
+      instanceType,
       name,
       replicas,
-      start_command,
+      startCommand,
       storage,
       type,
       port,
@@ -61,12 +62,12 @@ export class ReviewScreenComponent implements OnInit {
       repoUrl: this.review.repoUrl,
       branchName: this.review.stepOne.selectedBranch,
       replicas,
-      instanceType: instance_type,
-      buildCommand: build_command ?? null,
-      startCommand: start_command ?? null,
-      healthEndpoint: health_endpoint ?? null,
+      instanceType: instanceType,
+      buildCommand: buildCommand ?? null,
+      startCommand: startCommand ?? null,
+      healthEndpoint: healthEndpoint ?? null,
       storage,
-      ephemeralStorage: ephemeral_storage ?? null,
+      ephemeralStorage: ephemeralStorage ?? null,
       port
     };
 
@@ -90,5 +91,14 @@ export class ReviewScreenComponent implements OnInit {
   }
   edit(step: number) {
     this.editSelectedStep.emit(step)
+  }
+
+  getFileNameOnly(fullPath: string | undefined): string {
+    if (!fullPath) return '';
+    return fullPath.split('\\').pop() || '';
+  }
+
+  hasData(obj: any): boolean {
+    return obj && Object.keys(obj).length > 0;
   }
 }

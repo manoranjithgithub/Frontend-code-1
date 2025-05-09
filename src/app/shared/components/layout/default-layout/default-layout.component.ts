@@ -1,5 +1,5 @@
 import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Event as RouterEvent } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
 import { IconDirective } from '@coreui/icons-angular';
@@ -13,7 +13,7 @@ import {
   SidebarHeaderComponent,
   SidebarNavComponent,
   SidebarToggleDirective,
-  SidebarTogglerDirective
+  SidebarTogglerDirective,
 } from '@coreui/angular';
 
 import { navItems } from './_nav';
@@ -25,11 +25,12 @@ import { DeploymentsService } from '../../../services/deployments.service';
 import { BreadCrumbComponent } from '../../bread-crumb/bread-crumb.component';
 import { pageHeaders } from '../../../../core/constants/resource';
 import { Title } from '@angular/platform-browser';
-import { filter } from 'rxjs/operators';
+import { delay, filter, tap } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
 import { SidebarService } from '../../../services/sidebar.service';
 import { SwitchProjectComponent } from "../switch-project/switch-project.component";
 import { CasdoorService } from '../../../../core/services/casdoor.service';
+import { ToastrService } from 'ngx-toastr';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -79,17 +80,31 @@ export class DefaultLayoutComponent implements OnInit {
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
     private router: Router, private titleService: Title, private ac: ActivatedRoute,
     private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2,
-    private casdoorService: CasdoorService
+    private casdoorService: CasdoorService, private toastr: ToastrService
   ) {
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
-      this.updateTitle();
-    });
 
-    this.router.events.subscribe(() => {
-      this.currentUrl = this.router.url;
-    });
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
+      delay(50),
+      tap(event => {
+        if (event instanceof NavigationStart) {
+          const projectExists = this.sidebarService.hasSelectedProject();
+          const allowedRoutes = ['/projects'];
+
+          if (!projectExists && !allowedRoutes.includes(event.url)) {
+            this.toastr.warning('Please create a project before continuing.');
+            this.router.navigateByUrl('/projects', { replaceUrl: true });
+          }
+        }
+
+        if (event instanceof NavigationEnd) {
+          this.updateTitle();
+        }
+
+        this.currentUrl = this.router.url;
+      })
+    ).subscribe();
+
   }
 
   @HostListener('window:scroll', [])
@@ -148,6 +163,7 @@ export class DefaultLayoutComponent implements OnInit {
         }
       }
     });
+
   }
 
   updateTitle(): void {
@@ -174,7 +190,6 @@ export class DefaultLayoutComponent implements OnInit {
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
       localStorage.setItem('userId', res.data?.id);
-      console.log('User info loaded:', res);
     });
 
   }

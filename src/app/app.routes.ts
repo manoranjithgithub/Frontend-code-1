@@ -115,9 +115,9 @@ export const routes: Routes = [
       {
         path: 'account-settings',
         loadChildren: () => import('./pages/account-settings/routes').then((m) => m.routes),
-        data: {
-          title: $localize`:account-settings:Account Settings`
-        }
+        // data: {
+        //   title: $localize`:account-settings:Account Settings`
+        // }
       },
       {
         path: 'review-screen',

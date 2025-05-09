@@ -130,5 +130,5 @@
 </app-modal>
 
 <app-modal #deployementDetailsModel [modalConfig]="modalConfig">
-  <app-deployment-details></app-deployment-details>
+  <app-deployment-details (closeModalEvent)="closeDetailsModal()"></app-deployment-details>
 </app-modal>

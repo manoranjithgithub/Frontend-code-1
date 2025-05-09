@@ -5,6 +5,8 @@ import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
 import { AuthService } from '../../core/services/auth.service';
+import { SidebarService } from '../../shared/services/sidebar.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-projects',
@@ -15,7 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent implements OnInit {
-  projectList: any;
+  projectList: any = [];
   regionList: any;
   environmentList: any;
   // environmentsList: any;
@@ -24,7 +26,8 @@ export class ProjectsComponent implements OnInit {
   selectedRegion: string = '';
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
-    private authService: AuthService, private router: Router
+    private authService: AuthService, private router: Router, private sideNavService: SidebarService,
+    private toastr: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -45,6 +48,7 @@ export class ProjectsComponent implements OnInit {
     this.sharedService.show();
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
+      this.sideNavService.setProject(this.projectList);
       if (!this.projectList.length) return;
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
@@ -146,4 +150,11 @@ export class ProjectsComponent implements OnInit {
     });
   }
   
+  gotoEnvironment() {
+    if (this.projectList.length > 0) {
+      this.router.navigate(['/create-environment'])
+    } else {
+      this.toastr.warning('Please create a project before creating an environment.');
+    }
+  }
 }

@@ -112,76 +112,57 @@
             <div class="d-flex gap-2">
               <div class="flex-fill mb-3">
                 <label for="type" class="custom-label">Type</label>
-                <select id="type" formControlName="type" class="form-select" style="padding: 8px 80px;">
+                <select id="type" formControlName="type" class="form-select">
                   <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
                 </select>
               </div>
               <div class="flex-fill mb-3" *ngIf="!zipUpload && vcsDeploy">
                 <label for="provider" class="custom-label">Provider</label>
-                <input id="provider" type="text" for="provider" formControlName="provider" class="form-control">
+                <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
+              </div>
+
+              <div class="flex-fill mb-3" *ngIf="zipUpload && !vcsDeploy">
+                <label for="fileName" class="custom-label">Zip Filename</label>
+                <input id="fileName" type="text" formControlName="fileName" class="form-control custom-values">
               </div>
             </div>
-
-            <ng-container *ngIf="!zipUpload && vcsDeploy">
-              <!-- <div class="flex-fill mb-3">
-                <div class="custom-heading">Connect Source</div>
-                <div class="custom-content">Connect your service to a GitHub repo or Docker image</div>
-                <div class="d-flex gap-2 mt-2">
-                  <button class="btn btn-primary custom-label "><i class="bi bi-github mx-1"></i>Connect Repo
-                  </button>
-                  <button class="btn btn-primary custom-label"> <i class="bi  bi-box  mx-1"></i>Connect Image
-                  </button>
-                </div>
-              </div> -->
-
-              <div class="d-flex gap-2">
-                <div class="flex-fill mb-3">
-                  <label for="branchName" class="custom-label">Branch Name
-                  </label>
-                  <input id="branchName" type="text" for="branchName" formControlName="branchName"
-                    class="form-control custom-values">
-                </div>
-
-                <div class="flex-fill mb-3">
-                  <label for="repoUrl" class="custom-label">RepoUrl
-                  </label>
-                  <input id="repoUrl" type="text" for="repoUrl" formControlName="repoUrl"
-                    class="form-control custom-values">
-                </div>
-              </div>
-            </ng-container>
-            <div *ngIf="zipUpload && !vcsDeploy">
+            <div *ngIf="!zipUpload && vcsDeploy" class="d-flex gap-2">
               <div class="flex-fill mb-3">
-                <label for="fileName" class="custom-label">Zip Filename
-                </label>
-                <input id="fileName" type="text" for="fileName" formControlName="fileName"
-                  class="form-control custom-values custom-width">
+                <label for="branchName" class="custom-label">Branch Name</label>
+                <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values">
               </div>
-              <div class="d-flex gap-2">
-                <div class="flex-fill mb-3">
-                  <label for="fileInput" class="custom-label">Select a file to upload(in .f or .tar format) :</label>
-                  <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label "
-                    [accept]="'.zip,.tar'" (change)="onFileSelect($event)" />
-                  <div
-                    *ngIf="sourceSettingsForm.get('fileInput')?.hasError('invalidFileType') && sourceSettingsForm.get('fileInput')?.touched"
-                    class="text-danger">
-                    Invalid file type. Only .zip,.tar files are allowed.
-                  </div>
-                </div>
-                <div class="flex-fill mt-4">
-                  <button class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid"
-                    (click)="onZipUpload()"><i class="bi bi-upload"></i> Upload
-                  </button>
+
+              <div class="flex-fill mb-3">
+                <label for="repoUrl" class="custom-label">Repo URL</label>
+                <input id="repoUrl" type="text" formControlName="repoUrl" class="form-control custom-values">
+              </div>
+            </div>
+            <div *ngIf="zipUpload && !vcsDeploy" class="d-flex gap-2">
+              <div class="flex-fill mb-3">
+                <label for="fileInput" class="custom-label">Select a file to upload (.zip or .tar):</label>
+                <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                  [accept]="'.zip,.tar'" (change)="onFileSelect($event)" />
+                <div
+                  *ngIf="sourceSettingsForm.get('fileInput')?.hasError('invalidFileType') && sourceSettingsForm.get('fileInput')?.touched"
+                  class="text-danger">
+                  Invalid file type. Only .zip and .tar files are allowed.
                 </div>
               </div>
 
+              <div class="flex-fill mt-4">
+                <button type="button" class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid"
+                  (click)="onZipUpload()">
+                  <i class="bi bi-upload"></i> Upload
+                </button>
+              </div>
             </div>
-            <div class="d-flex justify-content-end">
-              <button type="submit" class="btn btn-primary custom-label mt-2" [disabled]="vcsDeploy"><i
-                  class="bi bi-save"></i> Save changes
+            <!-- <div class="d-flex justify-content-end">
+              <button type="submit" class="btn btn-primary custom-label mt-2" [disabled]="vcsDeploy">
+                <i class="bi bi-save"></i> Save changes
               </button>
-            </div>
+            </div> -->
           </form>
+
         </div>
       </ng-template>
     </c-accordion-item>
@@ -198,42 +179,46 @@
           <div class="my-2">
             <div class="custom-heading">Public Networking</div>
             <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
-            <div class="d-flex gap-2 my-4" *ngIf="!isGenerateDomain && !isCustomDomain">
+            <!-- <div class="d-flex gap-2 my-4" *ngIf="!isGenerateDomain && !isCustomDomain">
               <button class="btn btn-primary custom-label mt-2" (click)="isGenerateDomain = true"><i
                   class="bi bi-lightning-charge mx-1"></i> Generate Domain
               </button>
-              <!-- <button class="btn btn-primary custom-label mt-2" (click)="isCustomDomain = true"> Enable Custom Domain
-              </button> -->
-            </div>
-            <form cForm [formGroup]="networkSettingsForm" (ngSubmit)="onNetworkingSubmit()" *ngIf="isGenerateDomain">
-              <div class="text-right custom-form-group">
-                <c-form-check>
+              <button class="btn btn-primary custom-label mt-2" (click)="isCustomDomain = true"> Enable Custom Domain
+              </button>
+            </div> -->
+            <form cForm [formGroup]="networkSettingsForm">
+              <div class="d-flex gap-4">
+                <!-- <c-form-check>
                   <input cFormCheckInput id="checkOne" type="checkbox" [checked]="!isHostDisabled"
                     (change)="toggleHost($event)" [disabled]="isView" formControlName="customDns" />
                   <label cFormCheckLabel for="checkOne" class="mx-2">Enable custom DNS</label>
-                </c-form-check>
+                </c-form-check> -->
+                <div class="mb-3 d-flex align-items-center toggle-bar">
+                  <label for="customDns" class="mr-5"><b>Enable custom DNS</b> </label>
+                  <div class="form-check form-switch">
+                    <input id="customDns" type="checkbox" class="form-check-input" formControlName="customDns"
+                      (change)="toggleHost($event)" />
+                  </div>
+                </div>
+                <div class="mb-3 d-flex align-items-center toggle-bar">
+                  <label for="toggleAuthentication" class="mr-5"><b>Enable Authentication</b> </label>
+                  <div class="form-check form-switch">
+                    <input id="toggleAuthentication" type="checkbox" class="form-check-input"
+                      formControlName="showAuthentication" (change)="toggleAuthentication($event)" />
+                  </div>
+                </div>
               </div>
               <div class="mb-3">
                 <c-callout color="light">
                   <div class="d-flex gap-2">
                     <div class="flex-fill mb-3">
-                      <label for="branchName" class="custom-label">Name</label>
-                      <select formControlName="name" class="form-select">
-                        <option *ngFor="let service of serviceList" [value]="service.name"> {{service.name}}</option>
-                      </select>
+                     <input type="text" formControlName="service" class="form-control" hidden> 
                     </div>
                     <div class="flex-fill mb-3">
-                      <label for="branchName" class="custom-label">Host</label>
-                      <input type="text" formControlName="host" class="form-control" readonly />
+                      <input type="text" formControlName="host" class="form-control" hidden />
                     </div>
                   </div>
-                  <div class="mb-3 d-flex align-items-center toggle-bar">
-                    <label for="toggleAuthentication" class="mr-5"><b>Enable Authentication</b> </label>
-                    <div class="form-check form-switch">
-                      <input id="toggleAuthentication" type="checkbox" class="form-check-input"
-                        formControlName="showAuthentication" (change)="toggleAuthentication($event)" />
-                    </div>
-                  </div>
+
                   <div *ngIf="networkSettingsForm.get('showAuthentication')?.value" formGroupName="authentication"
                     class="d-flex gap-3 mb-3">
                     <div class="mb-3 flex-fill">
@@ -260,7 +245,8 @@
                   </div>
 
                   <div class="text-right">
-                    <button class="btn button-format-solid mt-2 mx-2"> Generate Domain</button>
+                    <button class="btn button-format-solid mt-2 mx-2" (click)="onNetworkingSubmit()"> Generate
+                      Domain</button>
                     <button class="btn button-format-outline mt-2" (click)="isGenerateDomain = false">
                       Cancel</button>
                   </div>
@@ -348,3 +334,36 @@
     </div>
   </div>
 </div>
+
+
+<app-modal #confirmationModel [modalConfig]="confirmationConfig">
+  <form class="m-2">
+    <div class="form-group">
+      <h6><b>Set up your domain manually by addingthe following records</b></h6>
+      <div class="d-flex">
+        <div class="w-100">
+          <label class="">DNS Name </label>
+          <input type="text" value="{{networkSettingsForm.get('host')?.value}}" class="form-control" readonly />
+        </div>
+        <!-- <div class="mx-2">
+          <label class="">Host </label>
+          <input type="text" value="@" class="form-control" readonly />
+        </div> -->
+      </div>
+      <!-- <div class=" my-2">
+        <label>Required Value </label>
+        <div class="input-group">
+          <input type="text" class="form-control" [(ngModel)]="domainValue" name="domainValue" class="form-control"
+            #userinput readonly>
+          <div class="input-group-append">
+            <span class="input-group-text copy-icon" (click)="copyDomainValue(userinput)"><i class="bi bi-clipboard"
+                aria-hidden="true"></i></span>
+          </div>
+        </div>
+      </div> -->
+    </div>
+  </form>
+  <div class="mt-4 text-right">
+    <button class="btn btn-primary mx-2 px-3 py-1" (click)="closeModal()">Ok</button>
+  </div>
+</app-modal>

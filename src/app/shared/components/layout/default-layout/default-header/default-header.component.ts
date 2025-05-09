@@ -1,35 +1,27 @@
-import { Component, computed, inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, computed, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import {
   AvatarComponent,
   ColorModeService,
   ContainerComponent,
   DropdownComponent,
-  DropdownDividerDirective,
-  DropdownHeaderDirective,
   DropdownItemDirective,
   DropdownMenuDirective,
   DropdownToggleDirective,
   HeaderComponent,
   HeaderNavComponent,
-  HeaderTogglerDirective,
-  NavItemComponent,
-  NavLinkDirective,
-  SidebarToggleDirective,
   TextColorDirective,
   ThemeDirective
 } from '@coreui/angular';
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
-import { ActivatedRoute, RouterLink, RouterLinkActive, NavigationEnd, Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { IconDirective } from '@coreui/icons-angular';
 
 import { SharedService } from '../../../../services/shared.service';
-import { filter, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { DeploymentsService } from '../../../../../shared/services/deployments.service';
 import { ProjectsService } from '../../../../../pages/projects/projects.service';
 import { ListItem } from '../../../../../core/models/list-item.model';
 import { AuthService } from '../../../../../core/services/auth.service';
-import { CasdoorService } from '../../../../../core/services/casdoor.service';
-import { ModalComponent } from '../../../model/model.component';
 
 @Component({
   selector: 'app-default-header',
@@ -74,69 +66,30 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
       : localStorage.getItem('routeName');
 
   constructor(private authService: AuthService,
-    private sharedService: SharedService, private http: DeploymentsService, private activatedRout: ActivatedRoute, private route: Router,
-    private projectService: ProjectsService, private casdoorService: CasdoorService,
+    private sharedService: SharedService, private http: DeploymentsService,
+    private projectService: ProjectsService, private deployemntService: DeploymentsService
   ) {
     super();
   }
 
   @Input() sidebarId: string = 'sidebar1';
+  userInfo: any
+
+
 
   ngOnInit(): void {
-
-
-    console.log('header')
-    // if (window.location.href.indexOf('code') !== -1) {
-    //   this.activatedRout.queryParams.subscribe(code => {
-    //     if (!localStorage.getItem('casdoor_token') || localStorage.getItem('casdoor_token') == undefined) {
-    //       this.casdoorService.getCasdoorToken(code?.['code']).subscribe((res: any) => {
-    //         if (res.status == 'success') {
-    //           this.authService.setAccessToken(res.data);
-    //           // sessionStorage.setItem('token', res.data);
-    //           this.getBasicInfo();
-    //         } else {
-    //           this.authService.logout();
-    //         }
-    //         // this.setTokenReceived(true);
-
-    //         // this.getInfo().then((res) => this.setInfo(res));
-    //       });
-    //     }else{
-
-    //       this.getBasicInfo();
-    //     }
-    //   })
-
-    // } else {
-    //   if (localStorage.getItem('casdoor_token') || localStorage.getItem('casdoor_token') != undefined) {
-    //     // this.getInfo().then((res) => this.setInfo(res));
-    //     this.getBasicInfo();
-    //   } else {
-    //     window.location.href = this.casdoorService.getLoginUrl();
-    //   }
-    // }
-
-    // this.projectSubscription = this.sharedService.projectDDChange$.subscribe((projects: any[]) => {
-    //   if (projects && projects.length > 0) {
-    //     this.listOfProjects = projects;
-    //     this.getSelectedProject(this.listOfProjects[0]);
-    //   }
-    //   else {
-    //     this.listOfProjects = [];
-    //     this.selectedProject = '';
-    //   }
-    // });
-
-    // this.envSubscription = this.sharedService.envDDChange$.subscribe((env: any[]) => {
-    //   if (env && env.length > 0) {
-    //     this.listOfEnviroinments = env;
-    //     this.getSelectedEnv(this.listOfEnviroinments[0]);
-    //   }
-    //   else {
-    //     this.listOfEnviroinments = [];
-    //     this.selectedEnvironment = '';
-    //   }
-    // });
+    if (this.authService.isTokenReady()) {
+      this.deployemntService.getAccountInfo().subscribe((res: any) => {
+        this.userInfo = res.data;
+        console.log(this.userInfo)
+      });
+    } else {
+      this.authService.tokenReady$.subscribe((ready) => {
+        if (ready) {
+          console.log(this.userInfo)
+        }
+      });
+    }
   }
 
   private getEnvironment() {
@@ -156,23 +109,6 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
         this.listOfEnviroinments = [];
       });
   }
-
-  // private getRouteName(route: ActivatedRoute): string {
-  //   if (route.firstChild) {
-  //     return this.getRouteName(route.firstChild);
-  //   }
-  //   if (Object.keys(route.snapshot.queryParams).length == 0 && route.snapshot.component?.name.toLowerCase().includes('create'))
-  //     return 'Create ' + route.snapshot.data['title'];
-  //   else
-  //     return route.snapshot.data['title'];
-  // }
-
-  // setTheme(color: any) {
-  //   this.sharedService.setCookie('theme', color, 10)
-  //   this.colorMode.set(color);
-  //   this.sharedService.emitValueChange(color);
-  //   this.#colorModeService.setStoredTheme('selectedTheme', color);
-  // }
   getSelectedEnv(env: any) {
     if (env) {
       this.sharedService.setCookie('environment', JSON.stringify(env), 10);

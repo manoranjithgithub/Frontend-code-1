@@ -11,20 +11,21 @@ import { environment } from '../../../environments/environment';
 export class ToolsService {
     private apiUrl = environment.apiUrl;
     private legacyUrl = environment.legacyUrl;
+    private deploymentUrl = environment.deploymentManagement;
 
     constructor(public http: HttpClient, private toastr: ToastrService) { }
 
-    getToolsList(env: string) {
-        return this.http.get(`${environment.apiUrl}/${env}/tools`).pipe(
-            catchError((error: HttpErrorResponse) => {
-                this.toastr.error(error.error?.error || 'Unknown error', 'Error');
-                return throwError(() => new Error('Something bad happened; please try again later.'));
-            })
-        );
-    }
+    // getToolsList(env: string) {
+    //     return this.http.get(`${environment.apiUrl}/${env}/tools`).pipe(
+    //         catchError((error: HttpErrorResponse) => {
+    //             this.toastr.error(error.error?.error || 'Unknown error', 'Error');
+    //             return throwError(() => new Error('Something bad happened; please try again later.'));
+    //         })
+    //     );
+    // }
 
     getFormDetailsByTool(id: any) {
-        return this.http.get(`${this.legacyUrl}/tools/${id}`)
+        return this.http.get(`${this.deploymentUrl}/tools/${id}`)
             .pipe(
                 catchError(this.handleError)
             );
@@ -38,7 +39,7 @@ export class ToolsService {
     }
 
     createTools(env: string, req: any) {
-        return this.http.post(`${this.apiUrl}/${env}/tools`, req)
+        return this.http.post(`${this.deploymentUrl}/tools/${env}`, req)
             .pipe(
                 catchError(this.handleError.bind(this))
             );
@@ -66,7 +67,7 @@ export class ToolsService {
     }
 
     getAvailableToolsList() {
-        return this.http.get(`${this.legacyUrl}/tools`)
+        return this.http.get(`${this.deploymentUrl}/tools/getAllTools`)
             .pipe(
                 catchError(this.handleError)
             );
