@@ -25,7 +25,7 @@ import { DeploymentsService } from '../../../services/deployments.service';
 import { BreadCrumbComponent } from '../../bread-crumb/bread-crumb.component';
 import { pageHeaders } from '../../../../core/constants/resource';
 import { Title } from '@angular/platform-browser';
-import { filter, tap } from 'rxjs/operators';
+import { delay, filter, tap } from 'rxjs/operators';
 import { SharedService } from '../../../services/shared.service';
 import { SidebarService } from '../../../services/sidebar.service';
 import { SwitchProjectComponent } from "../switch-project/switch-project.component";
@@ -84,6 +84,8 @@ export class DefaultLayoutComponent implements OnInit {
   ) {
 
     this.router.events.pipe(
+      filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
+      delay(50),
       tap(event => {
         if (event instanceof NavigationStart) {
           const projectExists = this.sidebarService.hasSelectedProject();
@@ -98,6 +100,7 @@ export class DefaultLayoutComponent implements OnInit {
         if (event instanceof NavigationEnd) {
           this.updateTitle();
         }
+
         this.currentUrl = this.router.url;
       })
     ).subscribe();
@@ -187,7 +190,6 @@ export class DefaultLayoutComponent implements OnInit {
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
       localStorage.setItem('userId', res.data?.id);
-      console.log('User info loaded:', res);
     });
 
   }
