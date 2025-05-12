@@ -49,7 +49,9 @@ export class AuthInterceptor implements HttpInterceptor {
         return throwError(error);
       }),
       finalize(() => {
+       setTimeout(() =>{
         this.loaderService.hide();
+       }, 1000)
       })
     );
   }

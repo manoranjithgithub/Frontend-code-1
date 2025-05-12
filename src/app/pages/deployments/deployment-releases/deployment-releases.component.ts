@@ -9,10 +9,9 @@ import {
 import { DeploymentsService } from '../deployment.service';
 import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
 import { AgGridModule } from 'ag-grid-angular';
-import { ColDef } from 'ag-grid-community';
-import { SharedService } from 'src/app/shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
+import { SharedService } from '../../../shared/services/shared.service';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -21,17 +20,17 @@ import { CommonModule } from '@angular/common';
     AccordionItemComponent,
     TemplateIdDirective,
     AccordionButtonDirective,
-    CalloutComponent,AgGridModule, AgGridTableComponent,CommonModule],
-  providers:[DeploymentsService],
+    CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule],
+  providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
 })
-export class DeploymentReleasesComponent implements OnInit{
+export class DeploymentReleasesComponent implements OnInit {
 
-  deploymentdetails : any;
-  active : any = [];
-  history : any = [];
-  constructor(private deploymentService:DeploymentsService, private sharedService:SharedService, private toaster: ToastrService,){}
+  deploymentdetails: any;
+  active: any = [];
+  history: any = [];
+  constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
 
   ngOnInit(): void {
     this.sharedService.deploymentData$.subscribe(data => {
@@ -63,41 +62,41 @@ export class DeploymentReleasesComponent implements OnInit{
     }
   }
 
-  redeployDeployment() : void{
-    const req ={
+  redeployDeployment(): void {
+    const req = {
       //stageToExecute: "Redeploy",
       stageToExecute: "BuildDeploy",
     }
-    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
-      if(res.status === "Success"){
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+      if (res.status === "Success") {
         this.toaster.success(res.message);
-      }  
+      }
     },
-    err => {
-      this.toaster.error('Error redeploying deployment');
-      console.error(err);
-    });
+      err => {
+        this.toaster.error('Error redeploying deployment');
+        console.error(err);
+      });
   }
-  
-  pauseDeployment() : void{
-    const req ={
+
+  pauseDeployment(): void {
+    const req = {
       replica: 0,
       stageToExecute: "Deploy",
     }
-    this.deploymentService.updateDeployment(this.deploymentdetails?.id,req).subscribe((res: any) => {
-      if(res.status === "Success"){
+    this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+      if (res.status === "Success") {
         this.toaster.success(res.message);
-      }  
+      }
     },
-    err => {
-      this.toaster.error('Error in pause deployment');
-      console.error(err);
-    });
+      err => {
+        this.toaster.error('Error in pause deployment');
+        console.error(err);
+      });
   }
 
-  getReleasesByDeploymentId() :void{
-    this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res:any) =>{
-        [this.active, ...this.history] = res.data;
+  getReleasesByDeploymentId(): void {
+    this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
+      [this.active, ...this.history] = res.data;
     });
   }
 }

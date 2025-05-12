@@ -29,13 +29,13 @@
                   {{ option.name }}
                 </option>
               </select> -->
-              <mat-label class="custom-select-label">Choose a deployment type</mat-label> 
+              <mat-label class="custom-select-label">Choose a deployment type</mat-label>
               <mat-select formControlName="type" id="deployOptions" class="form-control mt-2">
                 <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
                 <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
                   <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}
-                  </mat-option>
-                </mat-select>
+                </mat-option>
+              </mat-select>
             </div>
             <div class="col-md-8" *ngIf=" selectedVCS && selectedVCS !== 'zip'">
               <div class="d-flex justify-content-between gap-2">
@@ -64,7 +64,8 @@
             <div class="row g-3">
               <div class="col-md-4">
                 <label class="form-label">Name <span class="required text-danger">*</span></label>
-                <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()">
+                <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()"
+                  [readOnly]="isReadOnly">
                 <div class="text-danger my-1" *ngIf="isError('name', 'required')">
                   This field is required.
                 </div>
@@ -183,8 +184,8 @@
             <label for="fileInput" class="form-label">Select a file to upload (in .yml or .json format) :</label>
             <div class="d-flex">
               <div class="w-100">
-                <input type="file" id="fileInput" formControlName="fileInput" class="form-control" accept=".json,.yml,.yaml"
-              (change)="onFileSelect($event, 'config')" />
+                <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
+                  accept=".json,.yml,.yaml" (change)="onFileSelect($event, 'config')" />
               </div>
               <div class="mx-2" *ngIf="fileName">{{ fileName }}</div>
             </div>
@@ -198,7 +199,7 @@
               class="alert alert-danger">
               File size exceeds the limit of 500MB.
             </div>
-           
+
           </div>
           <div class="my-2">
             <label class="form-label">File Path</label>
@@ -214,7 +215,8 @@
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Review'">
       <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData" [secretData]="secretData"
-        (editSelectedStep)="editSelectedStep($event)" [configFileData]="fileUploadForm.value"></app-review-screen>
+        (editSelectedStep)="editSelectedStep($event)" [configFileData]="fileUploadForm.value"
+        [selectedRepoName]="selectedRepoName"></app-review-screen>
     </ng-container>
   </div>
   <div class="stepper-footer d-flex gap-3 justify-content-between my-4">
@@ -234,8 +236,8 @@
     <form [formGroup]="zipUploadForm">
       <div class="form-group">
         <label for="zipfileInput">Select a file to upload(in .zip or .tar format) :</label>
-        <input type="file" id="zipfileInput" formControlName="zipfileInput" class="form-control mt-2" [accept]="'.zip,.tar'"
-          (change)="onZipFileSelect($event)" />
+        <input type="file" id="zipfileInput" formControlName="zipfileInput" class="form-control mt-2"
+          [accept]="'.zip,.tar'" (change)="onZipFileSelect($event)" />
         <div
           *ngIf="zipUploadForm.get('zipfileInput')?.hasError('invalidFileType') && zipUploadForm.get('zipfileInput')?.touched"
           class="alert alert-danger mt-4">
@@ -243,7 +245,8 @@
         </div>
       </div>
       <div class="d-flex justify-content-center mt-2">
-        <button class="btn btn-primary btn-visible-disabled" [disabled]="zipUploadForm.invalid" (click)="onZipUpload()">Upload</button>
+        <button class="btn btn-primary btn-visible-disabled" [disabled]="zipUploadForm.invalid"
+          (click)="onZipUpload()">Upload</button>
       </div>
     </form>
   </div>
