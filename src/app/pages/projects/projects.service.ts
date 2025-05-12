@@ -103,6 +103,16 @@ export class ProjectsService {
       );
   }
 
+  getResourceUsage() {
+    // const params = new HttpParams()
+    //   .set('plan', plan);
+    // return this.http.get(`${this.apiUrl}/${projectId}`,{ params })
+    return this.http.get(`https://9890610c-6d09-47b5-88f4-532d51f7cf5f.mock.pstmn.io/deployment-management/v1/environments/env-9zkzm7/resource-quotas/usage?plan=lite`)
+    .pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);

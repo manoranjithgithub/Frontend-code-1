@@ -34,14 +34,28 @@ export class ProjectsComponent implements OnInit {
 
     if (this.authService.isTokenReady()) {
       this.getAllProjects();
+      this.getResourceUsage();
     } else {
       this.authService.tokenReady$.subscribe((ready) => {
         if (ready) {
           this.getAllProjects();
+          this.getResourceUsage();
         }
       });
     }
 
+  }
+
+  getResourceUsage(): void {
+    this.projectService.getResourceUsage().subscribe((res: any) => {
+      if (res.status) {
+        if(res.data)
+         {
+        console.log("get resource usage");
+        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+         }
+      }
+    });
   }
 
   getAllProjects(): void {
