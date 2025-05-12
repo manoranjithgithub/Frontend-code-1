@@ -22,13 +22,14 @@ export class ReviewScreenComponent implements OnInit {
   @Input() secretData: any;
   @Input() configFileData: any;
   @Output() editSelectedStep = new EventEmitter<number>();
+  @Input() selectedRepoName: string = '';
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
     private location: Location, private shared: SharedService, private toaster: ToastrService,
     private websocketService: WebsocketService) { }
 
   ngOnInit() {
-    console.log(this.configFileData)
+    console.log(this.generalDetails)
     console.log(this.secretData)
   }
 

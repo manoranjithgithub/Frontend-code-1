@@ -102,6 +102,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   @ViewChild('secretDetails') secretChild!: DeploymentSecretsComponent;
   configFileData: any;
   fileName: string | null = null;
+  isReadOnly: boolean = false;
+  selectedRepoName: string = '';
 
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
@@ -164,8 +166,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.selectedVCS === 'gitlab' ? repoDetails.path_with_namespace :
           this.selectedVCS === 'github' ? repoDetails.full_name :
             null;
-      this.selectedRepoDetails.gitRepoId = selectedValue;
-
+      this.selectedRepoDetails.gitRepoId = selectedValue?.toString();
+      this.selectedRepoName = repoDetails?.name;
       this.stepOneForm.get('name')?.setValue(repoDetails.name);
       this.checkAvailablity();
       this.selectedRepoBranch(selectedValue);
@@ -427,13 +429,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     const req = {
       envId: JSON.parse(this.shared.getCookie('environment')).id,
-      name: this.stepOneForm.value.name,
+      name: this.stepOneForm.getRawValue().name,
       type: this.selectedVCS == 'zip' ? 'zip' : 'VCS',
       provider: this.selectedVCS,
       ...this.selectedRepoDetails,
       zipFileName: null,
       replicas: this.stepOneForm.value.replicas,
-      instanceType: this.stepOneForm.value.instanceType,
+      instanceType: this.stepOneForm.value.instanceType?.name,
       buildCommand: this.stepOneForm.value.buildCommand,
       startCommand: this.stepOneForm.value.startCommand,
       healthEndpoint: this.stepOneForm.value.healthEndpoint,
@@ -467,8 +469,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       )
       .subscribe({
         next: ([res2, res3]) => {
-          console.log('Config Data Response:', res2);
-          console.log('Secrets Data Response:', res3);
+          this.isReadOnly = false;
           this.router.navigate(['/deployment'])
         },
         error: err => {
@@ -554,10 +555,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     const inputElement = event.target as HTMLInputElement;
     const file = inputElement.files?.[0];
-    
+
     if (!file) return;
     this.selectedFile = file;
-    if (file.size > 500_000_000) {
+    if (file.size > 100_000_000) {
       this.toaster.error('File size too large.');
       this.fileError = 'File size large';
       return;
@@ -567,27 +568,28 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
 
-  onZipFileSelect(event: any) : void {
-      const file = event.target.files[0];
-      const zipfileinput = this.zipUploadForm.get('zipfileInput');
-      const allowedExtensions = ['zip', 'tar'];
-      zipfileinput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
-      zipfileinput?.updateValueAndValidity();
-      const zipfileInputControl = this.zipUploadForm.get('zipfileinput');
-      if (file) {
-        this.selectedFile = file;
-        if (file.size > 500_000_000) {
-          this.toaster.error('File size too large.');
-          this.fileError = 'File size large';
-        }
-        else {
-        if(!zipfileInputControl?.errors?.['invalidFileType'])  {
+  onZipFileSelect(event: any): void {
+    const file = event.target.files[0];
+    const zipfileinput = this.zipUploadForm.get('zipfileInput');
+    const allowedExtensions = ['zip', 'tar'];
+    zipfileinput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
+    zipfileinput?.updateValueAndValidity();
+    const zipfileInputControl = this.zipUploadForm.get('zipfileinput');
+    if (file) {
+      this.selectedFile = file;
+      if (file.size > 500_000_000) {
+        this.toaster.error('File size too large.');
+        this.fileError = 'File size large';
+      }
+      else {
+        if (!zipfileInputControl?.errors?.['invalidFileType']) {
           const fileNameWithoutExtension = this.removeFileExtension(file.name);
           this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
-          this.stepOneForm.get('name')?.disable();
+          // this.stepOneForm.get('name')?.disable();
+          this.isReadOnly = true;
           this.fileError = '';
         }
-        else{
+        else {
           this.fileError = 'Please upload valid file type';
         }
       }
@@ -669,6 +671,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   selectedType(option: any) {
+    this.isReadOnly = false;
     this.selectedVCS = option.value;
     // this.reposList = [];
     this.isTypeSelected = true;

@@ -31,6 +31,7 @@ import { SidebarService } from '../../../services/sidebar.service';
 import { SwitchProjectComponent } from "../switch-project/switch-project.component";
 import { CasdoorService } from '../../../../core/services/casdoor.service';
 import { ToastrService } from 'ngx-toastr';
+import { LoaderComponent } from '../../loader/loader.component';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -60,7 +61,8 @@ import { ToastrService } from 'ngx-toastr';
     RouterOutlet,
     CommonModule,
     BreadCrumbComponent,
-    SwitchProjectComponent
+    SwitchProjectComponent,
+    LoaderComponent
   ],
   providers: [DeploymentsService]
 })
@@ -85,7 +87,7 @@ export class DefaultLayoutComponent implements OnInit {
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
-      delay(50),
+      delay(150),
       tap(event => {
         if (event instanceof NavigationStart) {
           const projectExists = this.sidebarService.hasSelectedProject();

@@ -42,7 +42,7 @@
 
                     </div>
                 </div>
-                <div class="d-flex justify-content-end gap-3 add-variables">
+                <div class="d-flex justify-content-end gap-3 add-variables" *ngIf="canAddVariables">
                     <button class="btn button-format-solid btn-sm" (click)="addVariable()">Add Env to List</button>
                     <button class="btn btn-light btn-sm" (click)="cancelVariableForm()">Cancel</button>
                 </div>

@@ -208,7 +208,7 @@
                   </div>
                 </div>
               </div>
-              <div class="mb-3">
+              <div class="mb-3" *ngIf="networkSettingsForm.get('showAuthentication')?.value">
                 <c-callout color="light">
                   <div class="d-flex gap-2">
                     <div class="flex-fill mb-3">
@@ -219,7 +219,7 @@
                     </div>
                   </div>
 
-                  <div *ngIf="networkSettingsForm.get('showAuthentication')?.value" formGroupName="authentication"
+                  <div formGroupName="authentication"
                     class="d-flex gap-3 mb-3">
                     <div class="mb-3 flex-fill">
                       <label for="username">Username</label>
@@ -364,6 +364,7 @@
     </div>
   </form>
   <div class="mt-4 text-right">
-    <button class="btn btn-primary mx-2 px-3 py-1" (click)="closeModal()">Ok</button>
+    <button class="btn btn-primary mx-2 px-3 py-1" (click)="onNetworkingSubmit()">Generate</button>
+    <button class="btn button-format-outline mx-2 px-3 py-1" (click)="closeModal()">Cancel</button>
   </div>
 </app-modal>
