@@ -170,10 +170,10 @@ export class DeploymentSettingsComponent implements OnInit {
           this.vcsDeploy = false;
         }
         //Build
-        this.buildSettingsForm.setValue({ build_command: res.data.build_command });
+        // this.buildSettingsForm.setValue({ build_command: res.data.build_command });
 
         //Deploy
-        this.deploySettingsForm.setValue({ start_command: res.data.start_command });
+        // this.deploySettingsForm.setValue({ start_command: res.data.start_command });
       }
     });
   }
@@ -307,7 +307,8 @@ export class DeploymentSettingsComponent implements OnInit {
 
     console.log(this.networkSettingsForm.value)
     this.deploymentService.createEndpoint(envId, formValue).subscribe(res => {
-      console.log(res)
+      console.log(res);
+      this.closeModal();
     })
   }
 
@@ -360,7 +361,7 @@ export class DeploymentSettingsComponent implements OnInit {
             if (res.status === "Success") {
               this.toaster.success(res.message);
               this.route.navigate(['/deployment']);
-                  this.onCloseClicked();
+              this.onCloseClicked();
             }
           });
         }
@@ -371,9 +372,9 @@ export class DeploymentSettingsComponent implements OnInit {
       });
   }
 
-      onCloseClicked() {
-        this.closeModalEvent.emit();
-      }
+  onCloseClicked() {
+    this.closeModalEvent.emit();
+  }
 
   getDeployments(): void {
     const environment = this.sharedService.getCookie('environment');

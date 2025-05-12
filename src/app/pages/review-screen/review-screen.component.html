@@ -13,7 +13,7 @@
         </div>
         <div class="col-md-6">
             <label class="mb-1">Deployment from</label>
-            <span class="d-block" *ngIf="generalDetails?.type !== 'zip'">{{generalDetails?.selectedRepo }} -
+            <span class="d-block" *ngIf="generalDetails?.type !== 'zip'">{{selectedRepoName }} -
                 {{generalDetails?.branchName}}</span>
         </div>
     </div>
@@ -46,7 +46,7 @@
         </div>
         <div class="col-md-6">
             <label class="mb-1">Instance type</label>
-            <span class="d-block">{{generalDetails?.instanceType }}</span>
+            <span class="d-block">{{generalDetails?.instanceType?.name }}</span>
         </div>
     </div>
     <div class="row mb-4">
