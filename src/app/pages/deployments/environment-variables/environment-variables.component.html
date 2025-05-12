@@ -1,84 +1,88 @@
-<form cForm [formGroup]="newVariableForm">
-    <div class="card-child">
-        <div class="mb-2">
-            <div class="d-flex justify-content-end  gap-3" *ngIf="!showNewVariableForm">
-                <button class="btn btn-primary custom-label mt-2" (click)="cancelVariableForm()">
-                    <i class="bi bi-plus mx-1"></i> New Variables
-                </button>
-                <button class="btn btn-primary custom-label mt-2" (click)="openRawEditor()">Raw
-                    Editor</button>
-                <!-- <div class="custom-values ms-auto"><b>Services Variable</b></div> -->
-            </div>
-            <c-callout color="light" *ngIf="showNewVariableForm">
-                <div formArrayName="rules">
-                    <div *ngFor="let rule of rulesFormArray.controls; let i = index let isLast = last"
-                        [formGroupName]="i" class="d-flex gap-2 mb-2 align-items-center">
-                        <div class="flex-fill">
-                            <label class="custom-label">Variable Name</label>
-                            <input type="text" formControlName="name" class="form-control custom-values"
-                                placeholder="VARIABLE_NAME">
-                            <div *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched" class="position-absolute">
-                                <!-- <small *ngIf="rule.get('name')?.errors?.['required']">This field is required.</small> -->
-                                <small *ngIf="rule.get('name')?.errors?.['pattern']" class="text-danger">
-                                    Only letters (A-Z, a-z) and underscores (_) are allowed.
-                                </small>
-                            </div>
-                        </div>
-                        <div class="flex-fill">
-                            <label class="custom-label">Value</label>
-                            <input type="text" formControlName="value" class="form-control custom-values"
-                                placeholder="VALUE">
-                            <div *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)" class="position-absolute">
-                                <small  class="text-danger">
-                                    Value is required if name is provided.
-                                </small>
-                            </div>
-                        </div>
-                        <div class="icon-group d-flex flex-column justify-content-center align-items-center">
-                            <button class="btn" *ngIf="isLast" (click)="addRule()"><i class="bi bi-plus"></i></button>
-                            <button class="btn" *ngIf="rulesFormArray.length > 1" (click)="removeRule(i)"><i
-                                    class="bi bi-dash"></i></button>
-                        </div>
+<form [formGroup]="newVariableForm">
+  <div class="card-child">
+    <div class="mb-2">
+      <div class="d-flex justify-content-end mb-2 gap-3" *ngIf="!showNewVariableForm">
+        <button class="btn btn-primary custom-label mt-2" (click)="cancelVariableForm()">
+          <i class="bi bi-plus mx-1"></i> New Variables
+        </button>
+        <button class="btn btn-primary custom-label mt-2" (click)="openRawEditor()">Raw Editor</button>
+      </div>
 
-                    </div>
-                </div>
-                <div class="d-flex justify-content-end gap-3 add-variables" *ngIf="canAddVariables">
-                    <button class="btn button-format-solid btn-sm" (click)="addVariable()">Add Env to List</button>
-                    <button class="btn btn-light btn-sm" (click)="cancelVariableForm()">Cancel</button>
-                </div>
-            </c-callout>
-        </div>
-        <div class="mb-3">
-            <div *ngIf="envList.length > 0">
-                <div *ngFor="let variable of envList" class="variable-container">
-                    <div class="col-md-4">
-                        <div class="variable-name">{{ variable.EnvVariable }}</div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="variable-value font-sm">
-                            <!-- <input type="password" [value]="variable.Value" class="password-field" readonly /> -->
-                            {{variable.Value}}
-                        </div>
-                    </div>
-                    <div class="col-md-4 text-end">
-                        <div class="variable-option text-muted">
-                            <i class="bi bi-three-dots-vertical"></i>
-                        </div>
-                    </div>
-                </div>
+      <c-callout color="light" *ngIf="showNewVariableForm">
+        <div formArrayName="rules">
+          <div *ngFor="let rule of rulesFormArray.controls; let i = index; let isLast = last" [formGroupName]="i">
+            <div class="d-flex gap-2 mb-1 align-items-center">
+              <div class="flex-fill">
+                <label class="custom-label mb-2">Variable Name</label>
+                <input type="text" formControlName="name" class="form-control custom-values" placeholder="VARIABLE_NAME">
+              </div>
+
+              <div class="flex-fill">
+                <label class="custom-label mb-2">Value</label>
+                <input type="text" formControlName="value" class="form-control custom-values" placeholder="VALUE">
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="icon-group d-flex flex-column justify-content-center align-items-center">
+                <button type="button" class="btn" *ngIf="isLast" (click)="addRule()">
+                  <i class="bi bi-plus"></i>
+                </button>
+                <button type="button" class="btn" *ngIf="rulesFormArray.length > 1" (click)="removeRule(i)">
+                  <i class="bi bi-dash"></i>
+                </button>
+              </div>
             </div>
-            <!-- <hr class="light-line"> -->
-            <div *ngIf="envList.length === 0" class="text-center">
-                <c-callout color="light" class="d-flex justify-content-center align-items-center"
-                    style="height: 100px;">
-                    <div class="custom-content">No Environment Variables</div>
-                </c-callout>
+
+            <div class="mb-0 ps-1">
+              <small *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']" class="text-danger">
+                Only letters (A-Z, a-z) and underscores (_) are allowed.
+              </small>
+              <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)" class="text-danger d-block">
+                Value is required if name is provided.
+              </small>
             </div>
+          </div>
         </div>
+
+        <div class="d-flex justify-content-end gap-3 add-variables mt-3">
+          <button type="button" class="btn button-format-solid btn-sm" (click)="addVariable()">Add Env to List</button>
+          <button type="button" class="btn btn-light btn-sm" (click)="cancelVariableForm()">Cancel</button>
+        </div>
+      </c-callout>
     </div>
+
+    <!-- Variable Display List -->
+    <div class="mb-3">
+      <div *ngIf="envList.length > 0">
+        <div *ngFor="let variable of envList" class="variable-container">
+          <div class="col-md-4">
+            <div class="variable-name">{{ variable.EnvVariable }}</div>
+          </div>
+          <div class="col-md-4">
+            <div class="variable-value font-sm">{{ variable.Value }}</div>
+          </div>
+          <div class="col-md-4 text-end">
+            <div class="variable-option text-muted">
+              <i class="bi bi-three-dots-vertical"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No Data State -->
+      <div *ngIf="envList.length === 0" class="text-center">
+        <c-callout color="light" class="d-flex justify-content-center align-items-center" style="height: 100px;">
+          <div class="custom-content">No Environment Variables</div>
+        </c-callout>
+      </div>
+    </div>
+  </div>
 </form>
 
 <app-modal #rawEditorModel [modalConfig]="modalConfig">
-    <app-raw-editor (closeModal)="closeModal($event)" [data]="envList"
-        (variablesUpdated)="onVariablesUpdated($event)"></app-raw-editor>
+  <app-raw-editor
+    (closeModal)="closeModal($event)"
+    [data]="envList"
+    (variablesUpdated)="onVariablesUpdated($event)">
+  </app-raw-editor>
 </app-modal>
