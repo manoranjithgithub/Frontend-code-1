@@ -48,7 +48,7 @@ export class CreateEnvironmentComponent implements OnInit{
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
       project: [{ value: this.projectName, disabled: true }],
-      name: ['Default', this.shared.isValidName()],
+      name: ['default', this.shared.isValidName()],
       region: [this.regionOptions[0].name]
     })
   }
