@@ -22,7 +22,7 @@ import { DeploymentOptions } from '../../core/models/list-item.model';
 import { DeploymentsService } from './deployment.service';
 import {
   FormControlDirective, FormCheckInputDirective,
-  FormCheckLabelDirective, FormDirective, FormCheckComponent
+  FormCheckLabelDirective, FormDirective, FormCheckComponent, AlertComponent
 } from '@coreui/angular';
 import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 import { SidebarService } from '../../shared/services/sidebar.service';
@@ -33,7 +33,7 @@ import { SidebarService } from '../../shared/services/sidebar.service';
     ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
-    MatInputModule, FormControlDirective, ModalComponent,
+    MatInputModule, FormControlDirective, ModalComponent, AlertComponent,
     FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentDetailsComponent
   ],
   templateUrl: './deployments.component.html',
@@ -91,6 +91,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   tableData: any[] = [];
   reposList: any[] = [];
   user: any;
+  deploymentsExhausted: boolean = false;
   // userId : string = localStorage.getItem('userId') ?? '';
 
   private subscription: Subscription | undefined;
@@ -127,6 +128,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getDeployment(JSON.parse(storedEnvironment));
     }
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res:any) => res.resource_type === 'deployments'
+    );
+    
+    this.deploymentsExhausted = deploymentResource?.remaining === 0;
 
     this.deployForm = this.fb.group({
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],

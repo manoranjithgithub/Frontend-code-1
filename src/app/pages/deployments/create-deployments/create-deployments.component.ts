@@ -104,7 +104,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   @ViewChild('secretDetails') secretChild!: DeploymentSecretsComponent;
   configFileData: any;
   fileName: string | null = null;
-
+  cpuQuota: any = 0;
+  ramQuota: any = 0;
+  ephemeralQuota: any = 0;
+  ephemeralExhausted: boolean = false;
+  cpuExhausted: boolean = false;
+  ramExhausted: boolean = false;
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -189,6 +194,20 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         ...(value as object)
       }));
     });
+    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const cpuResource = resourceUsage.find(
+      (res:any) => res.resource_type === 'CPU'
+    );
+    const ramResource = resourceUsage.find(
+      (res:any) => res.resource_type === 'RAM'
+    );
+    const ephemeralResource = resourceUsage.find(
+      (res:any) => res.resource_type === 'ephemeral_storage'
+    );
+    
+    this.cpuQuota = cpuResource;
+    this.ramQuota = ramResource;
+    this.ephemeralQuota = ephemeralResource;
   }
   ngAfterViewInit(): void {
     // setTimeout(() => {
@@ -233,6 +252,68 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
     });
   }
+
+  onEphemeralMouseOut() {
+    const value = this.stepOneForm.get('ephemeralStorage')?.value;
+    const ephemeralStorage = parseFloat(value.replace(/[^\d.]/g, ''));
+    if(ephemeralStorage > this.ephemeralQuota?.remaining){
+      this.ephemeralExhausted = true;
+      this.stepOneForm.setErrors({ invalid: true });
+  }
+  else{
+    this.ephemeralExhausted = false;
+    this.stepOneForm.setErrors({ invalid: false });
+  }
+}
+
+onInstanceTypeChange(): void {
+  const selectedName = this.stepOneForm.get('instanceType')?.value;
+
+  const selectedResource = this.resources.find(r => r.name === selectedName);
+
+  if (!selectedResource) return;
+
+  // ---------- CPU Conversion ----------
+  let selectedCPU = 0;
+  if (selectedResource.cpu.endsWith('m')) {
+    selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
+  } else {
+    selectedCPU = parseFloat(selectedResource.cpu);
+  }
+
+  // ---------- Memory Conversion to GB ----------
+  let selectedRAM = 0;
+  if (selectedResource.memory.toLowerCase().endsWith('gi')) {
+    selectedRAM = parseFloat(selectedResource.memory);
+  } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
+    selectedRAM = parseFloat(selectedResource.memory)/1024;
+  }
+  // Calculate remaining values
+  if(selectedCPU > this.cpuQuota?.remaining)
+  {
+    this.cpuExhausted = true;
+    this.stepOneForm.setErrors({ invalid: true });
+  }
+  else{
+    this.cpuExhausted = false;
+    this.stepOneForm.setErrors({ invalid: false });
+  }
+  if(selectedRAM > this.ramQuota?.remaining)
+    {
+      this.ramExhausted = true;
+      this.stepOneForm.setErrors({ invalid: true });
+    }
+    else{
+      this.ramExhausted = false;
+      this.stepOneForm.setErrors({ invalid: false });
+    }
+  // this.remainingCpu = Math.max(this.cpuQuota?.remaining - selectedResource.cpu, 0);
+  // this.remainingRam = Math.max(this.ramQuota?.remaining - selectedResource.ram, 0);
+
+  // console.log('Remaining CPU:', this.remainingCpu);
+  // console.log('Remaining RAM:', (this.remainingRam / 1024).toFixed(2), 'GB');
+}
+
   // goNext(stepper: MatStepper) {
   //   if (this.selectedVCS === 'zip') {
   //     this.stepper['_selectedIndex'] = 3;

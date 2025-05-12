@@ -96,7 +96,7 @@
                     </span>
                   </div>
                 </label>
-                <select formControlName="instanceType" id="resource" class="form-select">
+                <select formControlName="instanceType" id="resource" class="form-select" (change)="onInstanceTypeChange()">
                   <!-- <option value="">Select a Resource</option> -->
                   <option *ngFor="let resource of resources" [value]="resource.name">
                     {{ resource.name }}
@@ -104,6 +104,12 @@
                 </select>
                 <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">
                   This field is required.
+                </div>
+                <div class="text-danger my-1" *ngIf="cpuExhausted">
+                  CPU usage exceeded.
+                </div>
+                <div class="text-danger my-1" *ngIf="ramExhausted">
+                  RAM usage exceeded.
                 </div>
               </div>
               <div class="col-md-4">
@@ -133,8 +139,22 @@
                 <input type="text" class="form-control" formControlName="storage">
               </div>
               <div class="col-md-4">
-                <label class="form-label">Ephemeral Storage</label>
-                <input type="text" class="form-control" formControlName="ephemeralStorage">
+                <label class="form-label w-100">
+                  <div class="d-flex justify-content-between align-items-center text-nowrap">
+                    <span>
+                      Ephemeral Storage
+                    </span>
+                    ( <span class="text-gray ml-auto text-nowrap">
+                      <span class="mx-1"><b>Current:</b> {{ephemeralQuota?.current_usage}}</span>
+                      <span class="mx-1"><b>Max:</b> {{ephemeralQuota?.max_limit}}</span>
+                      <span class="mx-1"><b>Remaining:</b> {{ephemeralQuota?.remaining}}</span> )
+                    </span>
+                  </div>
+                </label>
+                <input type="text" class="form-control" formControlName="ephemeralStorage"  (mouseout)="onEphemeralMouseOut()">
+                <div class="text-danger my-1" *ngIf="ephemeralExhausted">
+                  Ephemeral storage usage exceeded.
+                </div>
               </div>
               <div *ngIf="selectedVCS === 'zip'">
                 <div class="col-md-4">

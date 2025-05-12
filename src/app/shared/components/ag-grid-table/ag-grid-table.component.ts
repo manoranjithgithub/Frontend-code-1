@@ -21,7 +21,8 @@ export class AgGridTableComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
   tableData = [];
   paginationPageSize = 20;
-  @Input() showButtons: boolean = false;
+  @Input() showProjectButton: boolean = false;
+  @Input() showDeployButton: boolean = false;
    @Output() goToNewDeployModel = new EventEmitter<boolean>();
   @Output() rowClicked = new EventEmitter<boolean>();
 
