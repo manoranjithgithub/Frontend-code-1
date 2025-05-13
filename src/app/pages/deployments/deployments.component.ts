@@ -150,14 +150,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getDeployment(value);
     });
-    this.buttonText = "Integrate with GitHub";
-    this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
-      this.authUrl = data["authUrl"]
-    },
-      err => {
-        console.log(err)
-      });
-    this.getUserProfile();
+    // this.buttonText = "Integrate with GitHub";
+    // this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
+    //   this.authUrl = data["authUrl"]
+    // },
+    //   err => {
+    //     console.log(err)
+    //   });
+    // this.getUserProfile();
     this.filteredOptions = this.searchControl.valueChanges.pipe(
       startWith(''),
       map(value => this._filter(value || ''))
@@ -266,17 +266,17 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.openDetailsModal(params);
   }
 
-  integrateWithGit() {
-    if (this.githubAuthenticated) {
-      this.getRepos();
-    }
-    else {
-      if (this.authUrl)
-        window.location.href = this.authUrl;
-      else
-        this.toaster.warning("GitHub integration is not available");
-    }
-  }
+  // integrateWithGit() {
+  //   if (this.githubAuthenticated) {
+  //     this.getRepos();
+  //   }
+  //   else {
+  //     if (this.authUrl)
+  //       window.location.href = this.authUrl;
+  //     else
+  //       this.toaster.warning("GitHub integration is not available");
+  //   }
+  // }
 
   getRepos() {
     this.deploymentsService.getUserRepos().subscribe((data: any) => {
@@ -289,20 +289,20 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       })
   }
 
-  getUserProfile() {
-    this.deploymentsService.getUserProfile().subscribe((data: any) => {
-      if (data !== undefined) {
-        this.user = data;
-        this.githubAuthenticated = true;
-        this.buttonText = "Deploy GitHub repos";
-        // localStorage.setItem('userId', this.user?.user_id);
-      }
-    },
-      err => {
-        console.log(err)
-        this.toaster.error('Error in getting user profile');
-      })
-  }
+  // getUserProfile() {
+  //   this.deploymentsService.getUserProfile().subscribe((data: any) => {
+  //     if (data !== undefined) {
+  //       this.user = data;
+  //       this.githubAuthenticated = true;
+  //       this.buttonText = "Deploy GitHub repos";
+  //       // localStorage.setItem('userId', this.user?.user_id);
+  //     }
+  //   },
+  //     err => {
+  //       console.log(err)
+  //       this.toaster.error('Error in getting user profile');
+  //     })
+  // }
 
   onDropdownChange() {
     if (this.selectedRepo) {
