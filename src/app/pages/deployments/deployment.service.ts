@@ -89,8 +89,8 @@ export class DeploymentsService {
       );
   }
 
-  getUserRepos() {
-    return this.http.get(`${this.deploymentManagement}/github/repos`)
+  getUserRepos(projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/github/${projectID}/repos`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
