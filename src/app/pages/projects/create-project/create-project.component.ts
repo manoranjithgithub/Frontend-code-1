@@ -46,7 +46,7 @@ export class CreateProjectComponent implements OnInit {
     this.projectForm = this.fb.group({
       projectName: ['', this.shared.isValidName()],
       projectDesc: [''],
-      environmentName: ['defualt', this.shared.isValidName()],
+      environmentName: ['default', this.shared.isValidName()],
       region: [this.regionOptions[0].name],
     })
 
