@@ -383,7 +383,7 @@ onInstanceTypeChange(): void {
 
 
   getGitHubRepos() {
-    this.deploymentsService.getUserRepos().subscribe({
+    this.deploymentsService.getUserRepos(this.currentProjectId).subscribe({
       next: (data: any) => {
         this.githubRepos = data;
 

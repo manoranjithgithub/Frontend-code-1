@@ -278,16 +278,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   //   }
   // }
 
-  getRepos() {
-    this.deploymentsService.getUserRepos().subscribe((data: any) => {
-      this.reposList = data;
-      this.deployGitHubReposModel.open();
-    },
-      err => {
-        console.log(err)
-        this.toaster.error('Error in getting user repository');
-      })
-  }
+  // getRepos() {
+  //   this.deploymentsService.getUserRepos().subscribe((data: any) => {
+  //     this.reposList = data;
+  //     this.deployGitHubReposModel.open();
+  //   },
+  //     err => {
+  //       console.log(err)
+  //       this.toaster.error('Error in getting user repository');
+  //     })
+  // }
 
   // getUserProfile() {
   //   this.deploymentsService.getUserProfile().subscribe((data: any) => {
