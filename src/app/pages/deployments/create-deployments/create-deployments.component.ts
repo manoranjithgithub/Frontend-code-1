@@ -102,7 +102,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   @ViewChild('secretDetails') secretChild!: DeploymentSecretsComponent;
   configFileData: any;
   fileName: string | null = null;
-  isReadOnly: boolean = false;
   selectedRepoName: string = '';
   cpuQuota: any = 0;
   ramQuota: any = 0;
@@ -267,58 +266,56 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     if (ephemeralStorage > this.ephemeralQuota?.remaining) {
       this.ephemeralExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
-    }
-    else {
-      this.ephemeralExhausted = false;
-      this.stepOneForm.setErrors({ invalid: false });
-    }
+  }
+  else{
+    this.ephemeralExhausted = false;
+    this.stepOneForm.setErrors(null);
+  }
+}
+
+onInstanceTypeChange(): void {
+  const selectedName = this.stepOneForm.get('instanceType')?.value;
+
+  const selectedResource = this.resources.find(r => r.name === selectedName);
+
+  if (!selectedResource) return;
+
+  this.selectedResource = selectedResource;
+  // CPU conversion from m to core
+  let selectedCPU = 0;
+  if (selectedResource.cpu.endsWith('m')) {
+    selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
+  } else {
+    selectedCPU = parseFloat(selectedResource.cpu);
   }
 
-  onInstanceTypeChange(): void {
-    const selectedName = this.stepOneForm.get('instanceType')?.value;
-
-    const selectedResource = this.resources.find(r => r.name === selectedName);
-
-    if (!selectedResource) return;
-
-    // ---------- CPU Conversion ----------
-    let selectedCPU = 0;
-    if (selectedResource.cpu.endsWith('m')) {
-      selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
-    } else {
-      selectedCPU = parseFloat(selectedResource.cpu);
-    }
-
-    // ---------- Memory Conversion to GB ----------
-    let selectedRAM = 0;
-    if (selectedResource.memory.toLowerCase().endsWith('gi')) {
-      selectedRAM = parseFloat(selectedResource.memory);
-    } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
-      selectedRAM = parseFloat(selectedResource.memory) / 1024;
-    }
-    // Calculate remaining values
-    if (selectedCPU > this.cpuQuota?.remaining) {
-      this.cpuExhausted = true;
-      this.stepOneForm.setErrors({ invalid: true });
-    }
-    else {
-      this.cpuExhausted = false;
-      this.stepOneForm.setErrors({ invalid: false });
-    }
-    if (selectedRAM > this.ramQuota?.remaining) {
+  // Memory Conversion from mi/gi to GB 
+  let selectedRAM = 0;
+  if (selectedResource.memory.toLowerCase().endsWith('gi')) {
+    selectedRAM = parseFloat(selectedResource.memory);
+  } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
+    selectedRAM = parseFloat(selectedResource.memory)/1024;
+  }
+  // Calculate remaining values
+  if(selectedCPU > this.cpuQuota?.remaining)
+  {
+    this.cpuExhausted = true;
+    this.stepOneForm.setErrors({ invalid: true });
+  }
+  else{
+    this.cpuExhausted = false;
+    this.stepOneForm.setErrors(null);
+  }
+  if(selectedRAM > this.ramQuota?.remaining)
+    {
       this.ramExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
     }
     else {
       this.ramExhausted = false;
-      this.stepOneForm.setErrors({ invalid: false });
+      this.stepOneForm.setErrors(null);
     }
-    // this.remainingCpu = Math.max(this.cpuQuota?.remaining - selectedResource.cpu, 0);
-    // this.remainingRam = Math.max(this.ramQuota?.remaining - selectedResource.ram, 0);
-
-    // console.log('Remaining CPU:', this.remainingCpu);
-    // console.log('Remaining RAM:', (this.remainingRam / 1024).toFixed(2), 'GB');
-  }
+}
 
   // goNext(stepper: MatStepper) {
   //   if (this.selectedVCS === 'zip') {
@@ -514,9 +511,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       type: this.selectedVCS == 'zip' ? 'zip' : 'VCS',
       provider: this.selectedVCS,
       ...this.selectedRepoDetails,
-      zipFileName: null,
+      zipFileName: this.stepOneForm.getRawValue().zipFilename,
       replicas: this.stepOneForm.value.replicas,
-      instanceType: this.stepOneForm.value.instanceType?.name,
+      instanceType: this.stepOneForm.value.instanceType,
       buildCommand: this.stepOneForm.value.buildCommand,
       startCommand: this.stepOneForm.value.startCommand,
       healthEndpoint: this.stepOneForm.value.healthEndpoint,
@@ -550,7 +547,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       )
       .subscribe({
         next: ([res2, res3]) => {
-          this.isReadOnly = false;
           this.router.navigate(['/deployment'])
         },
         error: err => {
@@ -616,9 +612,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             } else {
               console.error('Error:', JSON.stringify(err, null, 2));
             }
-            this.stepOneForm.get('zipFilename')?.patchValue('');
-            this.stepOneForm.get('name')?.patchValue('');
-            this.stepOneForm.get('name')?.enable();
             this.toaster.error('Error in uploading zip file');
           })
       }
@@ -664,10 +657,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
       else {
         if (!zipfileInputControl?.errors?.['invalidFileType']) {
+          this.stepOneForm.get('zipFilename')?.patchValue(file.name);
           const fileNameWithoutExtension = this.removeFileExtension(file.name);
           this.stepOneForm.get('name')?.patchValue(fileNameWithoutExtension);
-          // this.stepOneForm.get('name')?.disable();
-          this.isReadOnly = true;
           this.fileError = '';
         }
         else {
@@ -752,15 +744,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   selectedType(option: any) {
-    this.isReadOnly = false;
     this.selectedVCS = option.value;
     // this.reposList = [];
     this.isTypeSelected = true;
     if (this.selectedVCS === 'github') {
-      this.stepOneForm.get('name')?.enable();
       this.getUserProfile()
     } else if (this.selectedVCS === 'gitlab') {
-      this.stepOneForm.get('name')?.enable();
       this.getGitLabUserProfile()
     }
     else if (this.selectedVCS === 'zip') {
