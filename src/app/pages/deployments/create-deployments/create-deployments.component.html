@@ -64,8 +64,7 @@
             <div class="row g-3">
               <div class="col-md-4">
                 <label class="form-label">Name <span class="required text-danger">*</span></label>
-                <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()"
-                  [readOnly]="isReadOnly">
+                <input type="text" class="form-control" formControlName="name" (blur)="checkAvailablity()">
                 <div class="text-danger my-1" *ngIf="isError('name', 'required')">
                   This field is required.
                 </div>
@@ -99,7 +98,7 @@
                 </label>
                 <select formControlName="instanceType" id="resource" class="form-select" (change)="onInstanceTypeChange()">
                   <!-- <option value="">Select a Resource</option> -->
-                  <option *ngFor="let resource of resources" value="resource.name">
+                  <option *ngFor="let resource of resources" [value]="resource.name">
                     {{ resource.name }}
                   </option>
                 </select>
@@ -152,7 +151,7 @@
                     </span>
                   </div>
                 </label>
-                <input type="text" class="form-control" formControlName="ephemeralStorage"  (mouseout)="onEphemeralMouseOut()">
+                <input type="text" class="form-control" formControlName="ephemeralStorage"  (blur)="onEphemeralMouseOut()">
                 <div class="text-danger my-1" *ngIf="ephemeralExhausted">
                   Ephemeral storage usage exceeded.
                 </div>

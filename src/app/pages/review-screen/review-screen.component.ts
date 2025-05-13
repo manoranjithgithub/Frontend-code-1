@@ -54,6 +54,7 @@ export class ReviewScreenComponent implements OnInit {
       storage,
       type,
       port,
+      zipFilename,
     } = this.review.stepOne;
 
     const req = {
@@ -69,7 +70,8 @@ export class ReviewScreenComponent implements OnInit {
       healthEndpoint: healthEndpoint ?? null,
       storage,
       ephemeralStorage: ephemeralStorage ?? null,
-      port
+      port,
+      zipFileName: this.review.stepOne.zipFilename ?? null,
     };
 
     console.log('Request Data:', req);
