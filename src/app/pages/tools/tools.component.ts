@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { AgGridModule } from 'ag-grid-angular';
 import { ColDef, CellClickedEvent } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -15,32 +15,32 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
 import { SharedService } from '../../shared/services/shared.service';
 import { ToolsService } from './tools.service';
 @Component({
-    selector: 'app-tools',
-    standalone:true,
-    imports: [AgGridModule, CardGroupComponent, CardComponent,
-        CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective, ConfirmationModalComponent,
-        TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent, AgGridTableComponent
-    ],
-    providers: [ToolsService],
-    templateUrl: './tools.component.html',
-    styleUrl: './tools.component.scss'
+  selector: 'app-tools',
+  standalone: true,
+  imports: [AgGridModule, CardGroupComponent, CardComponent,
+    CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective, ConfirmationModalComponent,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent, LoaderComponent, AgGridTableComponent
+  ],
+  providers: [ToolsService],
+  templateUrl: './tools.component.html',
+  styleUrl: './tools.component.scss'
 })
 export class ToolsComponent implements OnInit, OnDestroy {
   isShowTable: boolean = true;
   envId: string = '';
   rowData = [];
- 
+
   deploymentData = [];
   configData = [];
   secretData = [];
   endpointsData = [];
   isShowToolDetails: boolean = false;
   private subscription: Subscription | undefined;
-  toolName:string = '';
+  toolName: string = '';
 
   constructor(private http: ToolsService,
-    private router: Router, private sharedService: SharedService,private modalService:NgbModal,
-    private toaster: ToastrService,
+    private router: Router, private sharedService: SharedService, private modalService: NgbModal,
+    private toaster: ToastrService, private cdr: ChangeDetectorRef
   ) {
     //this.tableTheme = this.sharedService.getCookie('theme')
     const storedValue = this.sharedService.getCookie('environment');
@@ -51,8 +51,10 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
-      this.isShowToolDetails = false;
-      this.getAvailableTools(value.id);
+      const savedEnv = this.sharedService.getCookie('environment');
+      const envObj = JSON.parse(savedEnv);
+      const envId = envObj.id;
+      this.getAvailableTools(envId);
     });
   }
 
@@ -71,8 +73,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/create-tool'])
   }
 
-  editTools(){
-    this.router.navigate(['/create-tool'],{queryParams:{name:this.toolName}})
+  editTools() {
+    this.router.navigate(['/create-tool'], { queryParams: { name: this.toolName } })
   }
 
   gotoAction(params: any) {
@@ -89,22 +91,22 @@ export class ToolsComponent implements OnInit, OnDestroy {
   }
 
   getAvailableTools(value: any): void {
-    this.envId = value
-    // if (value) {
-    //   this.http.getToolsList(value).subscribe((res: any) => {
-    //     if (res.success) {
-    //       this.rowData = res.data;
-    //     }
-    //   }, error => {
-    //     this.rowData = [];
-    //   })
-    // }
+    if (value) {
+      console.log('value', value)
+      this.http.getToolsList(value).subscribe((res: any) => {
+        if (res.status) {
+          this.rowData = res.data;
+        }
+      }, error => {
+        this.rowData = [];
+      })
+    }
   }
   showToolsTable() {
     this.isShowTable = true;
   }
 
- 
+
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }
@@ -183,8 +185,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     },
     {
       headerName: 'Created At',
-      sortable:true,
-      sort:'desc',
+      sortable: true,
+      sort: 'desc',
       field: 'createdAt',
       width: 150,
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
@@ -220,8 +222,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   ];
 
-  gotoConfigAction(value:any){
-    this.router.navigate(['/create-config'],{ queryParams: { id: value.name} })
+  gotoConfigAction(value: any) {
+    this.router.navigate(['/create-config'], { queryParams: { id: value.name } })
   }
 
   //Secrets column Def
@@ -238,13 +240,13 @@ export class ToolsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1,
-      sort:'desc',
+      sort: 'desc',
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
   ];
 
-  gotoSecretsAction(value:any){
-    this.router.navigate(['/create-secret'],{ queryParams: { id: value.name} })
+  gotoSecretsAction(value: any) {
+    this.router.navigate(['/create-secret'], { queryParams: { id: value.name } })
   }
 
   openConfirmationDialog() {
@@ -261,7 +263,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
               this.getAvailableTools(this.envId);
               this.isShowToolDetails = false;
             }
-        })
+          })
         } else {
           console.log('Cancelled delete!');
         }

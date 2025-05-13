@@ -15,14 +15,14 @@ export class ToolsService {
 
     constructor(public http: HttpClient, private toastr: ToastrService) { }
 
-    // getToolsList(env: string) {
-    //     return this.http.get(`${environment.apiUrl}/${env}/tools`).pipe(
-    //         catchError((error: HttpErrorResponse) => {
-    //             this.toastr.error(error.error?.error || 'Unknown error', 'Error');
-    //             return throwError(() => new Error('Something bad happened; please try again later.'));
-    //         })
-    //     );
-    // }
+    getToolsList(env: string) {
+        return this.http.get(`${this.deploymentUrl}/tools/allInstalledTools/${env}`).pipe(
+            catchError((error: HttpErrorResponse) => {
+                this.toastr.error(error.error?.error || 'Unknown error', 'Error');
+                return throwError(() => new Error('Something bad happened; please try again later.'));
+            })
+        );
+    }
 
     getFormDetailsByTool(id: any) {
         return this.http.get(`${this.deploymentUrl}/tools/${id}`)
