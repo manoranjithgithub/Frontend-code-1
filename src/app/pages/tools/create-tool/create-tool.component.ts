@@ -98,7 +98,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     if (!/[a-zA-Z]/.test(value)) {
       errors.letter = true;
     }
-    if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]\/+=`~;]/.test(value)) {
+    if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=`~;]/.test(value)) {
       errors.specialChar = true;
     }
     if (!/[0-9]/.test(value)) {
