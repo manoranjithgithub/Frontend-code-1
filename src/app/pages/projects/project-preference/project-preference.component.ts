@@ -48,7 +48,7 @@ export class ProjectPreferenceComponent implements OnInit {
   userForm!: FormGroup;
 
   isGeneralEditMode = false;
-  isUsageEditMode = false;
+  showAddUserForm = false;
 
   currentUsageFields = currentUsageFields;
   estimatedUsageFields = estimatedUsageFields;
@@ -56,6 +56,7 @@ export class ProjectPreferenceComponent implements OnInit {
   integrations = Integrations;
   environments = [{ name: '', resourceLimit: '', members: 1 }];
   preferenceData = Preferencedata;
+  newUser = { name: '', email: '' };
 
   currentUsageData = [
   { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
@@ -111,15 +112,9 @@ get estimatedUsageTotal() {
       errors: [this.preferenceData.errors]
     });
 
-    this.usageForm = this.fb.group({
-      memoryUsage: new FormControl('0.00'),
-      cpuUsageCurrent: new FormControl('0.00'),
-      networkEgressCurrent: new FormControl('0.00'),
-      volumeUsageCurrent: new FormControl('0.00'),
-      cpuUsageEstimated: new FormControl('0.00'),
-      volumeUsageEstimated: new FormControl('0.00'),
-      networkEgressEstimated: new FormControl('0.00'),
-      storageUsageEstimated: new FormControl('0.00')
+    this.userForm = this.fb.group({
+    name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]]
     });
   }
 
@@ -141,6 +136,10 @@ get estimatedUsageTotal() {
     this.isGeneralEditMode = !this.isGeneralEditMode;
   }
 
+  toggleAddUserForm() {
+    this.showAddUserForm = !this.showAddUserForm;
+  }
+
   get projectNameControl(): FormControl {
     return this.generalSettingForm.get('projectName') as FormControl;
   }
@@ -151,10 +150,6 @@ get estimatedUsageTotal() {
 
   get descriptionControl(): FormControl {
     return this.generalSettingForm.get('description') as FormControl;
-  }
-
-  saveUsageChanges() {
-    this.isUsageEditMode = false;
   }
 
   saveChanges() {
@@ -169,6 +164,16 @@ get estimatedUsageTotal() {
     return this.fb.group({
       emailID: ['', Validators.required]
     });
+  }
+  
+  addUser() {
+    if (this.userForm.valid) {
+      this.userList.push({ ...this.userForm.value });
+      this.userForm.reset();
+      this.showAddUserForm = false;
+    } else {
+      this.userForm.markAllAsTouched();
+    }
   }
 
   addEmail(): void {
