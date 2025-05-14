@@ -360,7 +360,8 @@ export class DeploymentSettingsComponent implements OnInit {
           this.deploymentService.deleteDeployment(this.deploymentdetails?.id).subscribe((res: any) => {
             if (res.status === "Success") {
               this.toaster.success(res.message);
-              this.route.navigate(['/deployment']);
+              //this.route.navigate(['/deployment']);
+              window.location.href = '/deployment'
               this.onCloseClicked();
             }
           });

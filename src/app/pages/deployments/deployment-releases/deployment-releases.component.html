@@ -21,7 +21,7 @@
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="custom-label fs-12px">{{ active?.created_at| date }}</div>
                 <div>
-                  <select id="moreOptions" (change)="onOptionSelected($event)"> 
+                  <select id="moreOptions" (change)="onOptionSelected($event, active?.id, 'active')"> 
                     <option value="three-dots" style="display: none;">⋮</option>
                     <option value="view">View logs</option>
                     <option value="redeploy">Redeploy</option>
@@ -33,7 +33,14 @@
             </c-callout>
           </div>
           <div class="card p-2 background-lightgrey" *ngIf="showActiveLogs">
-            <pre id="logContainer">{{deploymentLogs}}</pre>
+            <button 
+            class="btn-close position-absolute top-0 end-0 m-2" 
+            aria-label="Close" 
+            (click)="showActiveLogs = false">
+          </button>
+            <div *ngFor="let line of deploymentLogs" class="custom-font">
+              {{ line }}
+            </div>
           </div>
           </div>
         </ng-template>
@@ -65,16 +72,26 @@
                     <div class="custom-label fs-12px">{{item?.created_at| date }}</div>
                     
                     <div>
-                      <select id="moreOptions" (change)="onOptionSelected($event)"> 
+                      <select id="moreOptions" (change)="onOptionSelected($event, item?.id,'history')"> 
                         <option value="three-dots" style="display: none;">⋮</option>
-                        <option value="viewHistory">View logs</option>
+                        <option value="view">View logs</option>
                       </select>
                     </div>
                   </div> 
                 </c-callout>
               </div>
-              <div class="card p-2 background-lightgrey" *ngIf="showHistoryLogs">
+              <!-- <div class="card p-2 background-lightgrey" *ngIf="showHistoryLogs">
                 <pre id="logContainer">{{deploymentLogs}}</pre>
+              </div> -->
+              <div class="card p-2 background-lightgrey" *ngIf="showHistoryLogs">
+                <button 
+                class="btn-close position-absolute top-0 end-0 m-2" 
+                aria-label="Close" 
+                (click)="showHistoryLogs = false">
+              </button>
+                <div *ngFor="let line of deploymentLogs" class="custom-font">
+                  {{ line }}
+                </div>
               </div>
               </div>
             

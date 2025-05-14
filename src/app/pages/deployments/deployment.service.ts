@@ -145,9 +145,9 @@ export class DeploymentsService {
       );
   }
 
-  viewDeploymentLogs(deploymentId: string){
+  viewDeploymentLogs(releaseId: string){
     const params = new HttpParams()
-    .set('id', deploymentId);
+    .set('id', releaseId);
     return this.http.get(`${this.jobExecutorUrl}/logs`,{params})
       .pipe(
         catchError(this.handleError.bind(this))

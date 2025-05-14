@@ -30,7 +30,7 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
-  deploymentLogs:string = 'Deployment logs goes here';
+  deploymentLogs:string = '';
   showActiveLogs:boolean = false;
   showHistoryLogs: boolean = false;
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
@@ -42,23 +42,20 @@ export class DeploymentReleasesComponent implements OnInit {
     });
   }
 
-  onOptionSelected(event: Event): void {
+  onOptionSelected(event: Event, releaseId: string, sectionName:string): void {
     const moreOptions = event.target as HTMLSelectElement;
     const selectedValue = moreOptions.value;
-    this.onActionSelected(selectedValue);
+    this.onActionSelected(selectedValue, releaseId, sectionName);
     if (selectedValue !== "three-dots") {
       moreOptions.options[0].text = '⋮';
       moreOptions.value = "three-dots";
     }
   }
 
-  onActionSelected(action: any): void {
+  onActionSelected(action: any, releaseId: string, sectionName: string): void {
     switch (action) {
       case 'view':
-        this.viewDeploymentLogs();
-        break;
-      case 'viewHistory':
-        this.viewHistoryLogs();
+        this.viewDeploymentLogs(releaseId, sectionName);
         break;
       case 'redeploy':
         this.redeployDeployment();
@@ -69,21 +66,28 @@ export class DeploymentReleasesComponent implements OnInit {
     }
   }
 
-  viewDeploymentLogs(): void {
-    this.deploymentService.viewDeploymentLogs(this.deploymentdetails?.id).subscribe((res: any) => {
-      if (res.status === "Success") {
+  viewDeploymentLogs(releaseId: string, sectionName: string ): void {
+    this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
+      if (res.status === "success") {
         this.deploymentLogs = res.data;
-        this.showActiveLogs = true;
+        if (sectionName === 'active') {
+          this.showActiveLogs = true;
+          this.showHistoryLogs = false;
+        }
+        else if (sectionName === 'history') {
+          this.showHistoryLogs = true;
+        this.showActiveLogs = false;
       }
+      else {
+        this.showActiveLogs = false;
+        this.showHistoryLogs = false;
+      }
+    }
     },
       err => {
         this.toaster.error('Error viewing deployment logs');
         console.error(err);
       });
-  }
-
-  viewHistoryLogs(): void{
-
   }
 
   redeployDeployment(): void {
