@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
-import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent } from '@coreui/angular';
+import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent, AlertComponent } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { CommonModule } from '@angular/common';
 import { ModalComponent } from '../../../shared/components/model/model.component';
@@ -13,7 +13,7 @@ import { SharedService } from '../../../shared/services/shared.service';
   standalone: true,
   imports: [AccordionButtonDirective, AccordionComponent, AccordionItemComponent,
     TemplateIdDirective, CommonModule, ReactiveFormsModule, FormsModule, CalloutComponent, RawEditorComponent,
-    ModalComponent],
+    AlertComponent, ModalComponent],
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
@@ -39,6 +39,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   @Input() deploymentData: any;
   @Input() canAddVariables: boolean = false;
   @Input({ required: false }) envDataFromParent: any;
+  deploymentResourceExhausted: boolean = false;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService
@@ -48,6 +49,13 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'config_map'
+    );
+    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+
     this.newVariableForm = this.fb.group({
       rules: this.fb.array([]),
     });
