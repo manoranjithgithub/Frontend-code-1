@@ -271,8 +271,41 @@
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
           <div class="d-flex justify-content-end mb-3">
-            <button class="btn btn-sm border border-2 border-black text-black">+ Add user</button>
+            <button class="btn btn-sm border border-2 border-black text-black" (click)="toggleAddUserForm()">
+              + Add user
+            </button>
           </div>
+
+          <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
+            <div class="d-flex align-items-start gap-2">
+              <div class="flex-fill">
+                <input
+                  class="form-control"
+                  formControlName="name"
+                  placeholder="Name"
+                  [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }"
+                />
+              </div>
+              <div class="flex-fill">
+                <input
+                  class="form-control"
+                  formControlName="email"
+                  placeholder="Email"
+                  [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }"
+                />
+              </div>
+              <button class="btn btn-primary" type="submit" [disabled]="userForm.invalid">Add</button>
+            </div>
+
+            <div class="d-flex gap-2 mt-1">
+              <small class="text-danger w-50" *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched">
+                Name is required
+              </small>
+              <small class="text-danger w-50" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
+                Valid email required
+              </small>
+            </div>
+          </form>
 
           <div class="table-responsive">
             <table class="table align-middle">
@@ -345,7 +378,6 @@
               </div>
             </div>
 
-            <!-- Add New Integration Card -->
             <div class="col-md-6">
               <div class="border border-dashed rounded d-flex align-items-center justify-content-center p-3"
                 style="height: 80px;">

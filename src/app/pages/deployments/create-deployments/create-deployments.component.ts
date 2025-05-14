@@ -19,13 +19,15 @@ import { catchError, debounceTime, forkJoin, of, Subscription, switchMap, tap } 
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
+import {TooltipDirective
+} from '@coreui/angular';
 
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
   imports: [MatStepperModule, ReactiveFormsModule, FormsModule, CommonModule, MatFormFieldModule, MatInputModule,
     MatButtonModule, MatRadioModule, MatSelectModule, ModalComponent,
-    EnvironmentVariablesComponent, DeploymentSecretsComponent, ReviewScreenComponent
+    EnvironmentVariablesComponent, DeploymentSecretsComponent, ReviewScreenComponent, TooltipDirective
   ],
   templateUrl: './create-deployments.component.html',
   styleUrl: './create-deployments.component.scss',
@@ -111,6 +113,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ramExhausted: boolean = false;
   currentProjectId: string = '';
   fileFormData: any;
+  storageValidation: string = 'Enter in unit: Mi/Gi';
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -125,8 +128,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       instanceType: ['', Validators.required],
       buildCommand: [null],
       startCommand: [null],
-      ephemeralStorage: [null],
-      storage: [null],
+      ephemeralStorage: [null, Validators.pattern("^[0-9]+$")],
+      storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
       port: [null, [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
@@ -200,7 +203,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       const defaultResource = this.resources.find(r => r.name === 'atto.r');
 
       if (defaultResource) {
-        this.stepOneForm.get('instanceType')?.setValue(defaultResource);
+        this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
         this.selectedResource = defaultResource;
       }
     });
