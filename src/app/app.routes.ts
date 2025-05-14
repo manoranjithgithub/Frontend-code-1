@@ -127,6 +127,11 @@ export const routes: Routes = [
         path: 'create-environment',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/projects/create-environment/routes').then((m) => m.routes)
+      },
+      {
+        path: 'view-environment',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/projects/view-environment/routes').then((m) => m.routes)
       }
     ]
   },

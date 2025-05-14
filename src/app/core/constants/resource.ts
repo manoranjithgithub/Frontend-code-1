@@ -25,5 +25,7 @@ export const pageHeaders = [
   { title: 'Projects', url: '/project', subText:'' },
   { title: 'Create Project', url: '/create-project', subText:'Create and configure your project within minutes to deploy your application.' },
   { title: 'Project Preference', url: '/project-preference', subText:'' },
-  { title: 'Create Environment', url: '/create-environment', subText:'Create your Environment' }
+  { title: 'Create Environment', url: '/create-environment', subText:'Create your Environment' },
+  { title: 'View Environment', url: '/view-environment', subText:'' },
+  { title: 'Project Preference', url: '/project-preference', subText:'' }
 ];

@@ -2,59 +2,51 @@
   border: 2px dashed lightgrey;
   border-radius: 1px;
 }
-
 .scrollable-row-wrapper {
   max-height: 300px;
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 8px;
 }
-
 .header-format {
   color: #232323;
   font-weight: 200;
   font-size: 18px;
   font-family: "poppins-medium";
 }
-
 .custom-card-height {
   height: 100px;
 }
-
 .solid-outline {
   border: 1px dotted lightgrey;
   border-radius: 8px;
 }
-
-// .orange-radio {
-//   accent-color: orange;
-//   transform: scale(1.5);  
-// }
 .custom-radio {
-  display: inline-block;
   position: relative;
-  padding-left: 24px;
+  padding-left: 24px; 
   cursor: pointer;
-  user-select: none;
+  display: flex;
+  align-items: center; 
+  justify-content: center;
+  height: 100%;
+  margin-bottom: 0; 
 }
-
 .custom-radio input {
   position: absolute;
   opacity: 0;
   cursor: pointer;
 }
-
 .checkmark {
   position: absolute;
-  top: 0;
+  top: 50%;               
   left: 0;
+  transform: translateY(-50%); 
   height: 17px;
   width: 17px;
-  background-color: #fff;
   border: 2px solid #001225;
   border-radius: 50%;
+  background-color: #fff;
 }
-
 .custom-radio input:checked~.checkmark::after {
   content: "";
   position: absolute;
@@ -65,7 +57,6 @@
   background-color: #FF6600;
   border-radius: 50%;
 }
-
 .radio-label {
   font-size: 14px !important;
   font-style: normal;
@@ -77,12 +68,57 @@
   .card-title{
     font-size: 14px !important;
     font-weight: bold;
+    word-break: break-word;
+    white-space: normal;
   }
 }
-
 .selected-card {
   border: 2px solid orange;
-  background-color: #fff7e6; /* light orange background for extra visibility */
+  background-color: #fff7e6; 
+}
+.project-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr); 
+}
+.env-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(4, 1fr); 
+}
+.env-btn{
+  background: transparent;
+  border:0;
+}
+@media (max-width: 1300px) {
+  .project-grid {
+    grid-template-columns: repeat(3, 1fr); 
+  }
+}
+@media (max-width: 1100px) {
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr); 
+  }
+}
+@media (max-width: 600px) {
+  .project-grid {
+    grid-template-columns: repeat(1, 1fr); 
+  }
+}
+@media (max-width: 1300px) {
+  .env-grid {
+    grid-template-columns: repeat(3, 1fr); 
+  }
+}
+@media (max-width: 1100px) {
+  .env-grid {
+    grid-template-columns: repeat(2, 1fr); 
+  }
+}
+@media (max-width: 600px) {
+  .env-grid {
+    grid-template-columns: repeat(1, 1fr); 
+  }
 }
 .env-btn{
   background: transparent;
