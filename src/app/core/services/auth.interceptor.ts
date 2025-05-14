@@ -50,7 +50,7 @@ export class AuthInterceptor implements HttpInterceptor {
           this.toastr.error(error.error?.details);
         } else if (error.status === 400) {
           console.log(error)
-          this.toastr.error(error.message);
+          this.toastr.error(error.error.message);
         }
         return throwError(error);
       }),
