@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
+import { AlertComponent, CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
@@ -13,7 +13,7 @@ import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
   selector: 'app-deployment-secrets',
   standalone: true,
   imports: [CardBodyComponent, CardComponent, CardGroupComponent, ReactiveFormsModule, CommonModule,
-    CalloutComponent, ModalComponent, RawEditorComponent, MaskPasswordPipe
+    CalloutComponent, ModalComponent, RawEditorComponent, MaskPasswordPipe, AlertComponent
   ],
   templateUrl: './deployment-secrets.component.html',
   styleUrl: './deployment-secrets.component.scss'
@@ -33,6 +33,7 @@ export class DeploymentSecretsComponent implements OnInit {
   @Output() secretDetails = new EventEmitter<any>();
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
+  deploymentResourceExhausted: boolean = false;
 
   public modalConfig: any = {
     modalTitle: 'Raw Editor',
@@ -52,6 +53,13 @@ export class DeploymentSecretsComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'secrets'
+    );
+    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+
     this.secretForm = this.fb.group({
       rules: this.fb.array([]),
     });
