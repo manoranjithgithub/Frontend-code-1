@@ -1,4 +1,5 @@
 <div class="container mt-2">
+    <c-alert color="warning" *ngIf="environmentExhausted">Environment count has exhausted. Please upgrade to <a class="cursor">Nimbuz business</a></c-alert>
     <hr>
     <form [formGroup]="environmentForm">
         <div class="mb-4">
@@ -42,7 +43,7 @@
         <div class="d-flex justify-content-end  mt-4">
             <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
             <button type="submit" class="btn button-format-solid" [disabled]="environmentForm.invalid"
-                (click)="createEnvironment()">Create Environment</button>
+             *ngIf="!environmentExhausted" (click)="createEnvironment()">Create Environment</button>
         </div>
     </form>
 </div>

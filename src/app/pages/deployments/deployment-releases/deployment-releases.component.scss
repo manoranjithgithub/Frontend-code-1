@@ -39,3 +39,32 @@
     font-size: 14px;
     padding-left: 30px;
   }
+
+  pre {
+    font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+    white-space: pre-wrap;
+    word-break:keep-all;
+    overflow-y: scroll; 
+  }
+  
+  .background-lightgrey{
+  border: 1px solid #ccc;
+  background-color: #f8f8f8;
+  }
+  
+   /* card.component.css */
+   .card {
+    width: 100%;
+    height: 450px; 
+    border: 2px solid rgba(110, 110, 110, 0.1);
+    border-radius: 10px;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    flex: 1; 
+  }
+  
+  .custom-font{
+    font-size:12px;
+    font-weight: 500;
+  }
