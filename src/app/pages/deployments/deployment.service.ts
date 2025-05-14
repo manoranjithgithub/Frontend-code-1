@@ -43,33 +43,33 @@ export class DeploymentsService {
       );
   }
 
-  getCallback(auth_code: string) {
+  getCallback(auth_code: string, projectID: string) {
     const params = new HttpParams()
       .set('code', auth_code);
-    return this.http.get(`${this.deploymentManagement}/github/callback`, { params })
+    return this.http.get(`${this.deploymentManagement}/github/${projectID}/callback`, { params })
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getGitLabCallback(auth_code: string) {
+  getGitLabCallback(auth_code: string, projectID: string) {
     const params = new HttpParams()
       .set('code', auth_code);
-    return this.http.get(`${this.deploymentManagement}/gitlab/callback`, { params })
+    return this.http.get(`${this.deploymentManagement}/gitlab/${projectID}/callback`, { params })
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getGitLabUserRepos() {
-    return this.http.get(`${this.deploymentManagement}/gitlab/repos`)
+  getGitLabUserRepos(projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/gitlab/${projectID}/repos`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getGitLabUserProfile() {
-    return this.http.get(`${this.deploymentManagement}/gitlab/userprofile`)
+  getGitLabUserProfile(projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/gitlab/${projectID}/userprofile`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -89,26 +89,26 @@ export class DeploymentsService {
       );
   }
 
-  getUserRepos() {
-    return this.http.get(`${this.deploymentManagement}/github/repos`)
+  getUserRepos(projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/github/${projectID}/repos`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getUserProfile() {
-    return this.http.get(`${this.deploymentManagement}/github/userprofile`)
+  getUserProfile(projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/github/${projectID}/userprofile`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getGitLabbranch(repoId: any) {
-    return this.http.get(`${this.deploymentManagement}/gitlab/repos/${repoId}/branches`)
+  getGitLabbranch(repoId: any, projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/gitlab/${projectID}/repos/${repoId}/branches`)
   }
 
-  getGitHubBranch(full_name: any) {
-    return this.http.get(`${this.deploymentManagement}/github/repos/${full_name}/branches`)
+  getGitHubBranch(full_name: any, projectID: string) {
+    return this.http.get(`${this.deploymentManagement}/github/${projectID}/repos/${full_name}/branches`)
   }
 
   getReleasesByDeploymentId(deploymentId: string) {

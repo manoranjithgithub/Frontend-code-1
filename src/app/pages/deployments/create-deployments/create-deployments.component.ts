@@ -109,6 +109,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ephemeralExhausted: boolean = false;
   cpuExhausted: boolean = false;
   ramExhausted: boolean = false;
+  currentProjectId: string = '';
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -142,6 +143,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   }
 
   ngOnInit(): void {
+    this.currentProjectId = JSON.parse(this.shared.getCookie('project')).id
 
     this.wsSubscription = this.websocketService.getMessages().subscribe({
       next: (message) => {
@@ -201,15 +203,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     });
     const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
     const cpuResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'CPU'
+      (res: any) => res.resource_type === 'CPU'
     );
     const ramResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'RAM'
+      (res: any) => res.resource_type === 'RAM'
     );
     const ephemeralResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'ephemeral_storage'
+      (res: any) => res.resource_type === 'ephemeral_storage'
     );
-    
+
     this.cpuQuota = cpuResource;
     this.ramQuota = ramResource;
     this.ephemeralQuota = ephemeralResource;
@@ -240,7 +242,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       if (code) {
         if (provider === 'github') {
           this.stepOneForm.get('type')?.setValue('github');
-          this.deploymentsService.getCallback(code).subscribe((res: any) => {
+          this.deploymentsService.getCallback(code, this.currentProjectId).subscribe((res: any) => {
             if (res && res.status?.toLowerCase() === 'success') {
               this.getGitHubRepos();
             }
@@ -248,7 +250,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         } else {
           this.selectedVCS = 'gitlab';
           this.stepOneForm.get('type')?.setValue('gitlab');
-          this.deploymentsService.getGitLabCallback(code).subscribe((res: any) => {
+          this.deploymentsService.getGitLabCallback(code, this.currentProjectId).subscribe((res: any) => {
             if (res && res.status?.toLowerCase() === 'success') {
               this.getGitLabRepos();
             }
@@ -261,7 +263,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   onEphemeralMouseOut() {
     const value = this.stepOneForm.get('ephemeralStorage')?.value;
     const ephemeralStorage = parseFloat(value.replace(/[^\d.]/g, ''));
-    if(ephemeralStorage > this.ephemeralQuota?.remaining){
+    if (ephemeralStorage > this.ephemeralQuota?.remaining) {
       this.ephemeralExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
   }
@@ -309,7 +311,7 @@ onInstanceTypeChange(): void {
       this.ramExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
     }
-    else{
+    else {
       this.ramExhausted = false;
       this.stepOneForm.setErrors(null);
     }
@@ -381,7 +383,7 @@ onInstanceTypeChange(): void {
 
 
   getGitHubRepos() {
-    this.deploymentsService.getUserRepos().subscribe({
+    this.deploymentsService.getUserRepos(this.currentProjectId).subscribe({
       next: (data: any) => {
         this.githubRepos = data;
 
@@ -408,7 +410,7 @@ onInstanceTypeChange(): void {
     });
   }
   getGitLabRepos() {
-    this.deploymentsService.getGitLabUserRepos().subscribe(
+    this.deploymentsService.getGitLabUserRepos(this.currentProjectId).subscribe(
       (data: any) => {
         if (Array.isArray(data)) {
           this.reposList = data
@@ -445,9 +447,9 @@ onInstanceTypeChange(): void {
   }
 
   getUserProfile() {
-    this.deploymentsService.getUserProfile().subscribe((data: any) => {
+    this.deploymentsService.getUserProfile(this.currentProjectId).subscribe((data: any) => {
       this.userData = data;
-      this.githubAuthenticated = data && data.data ? true : false;
+      this.githubAuthenticated = !! data && data.data && Object.keys(data.data).length > 0 ;
       if (this.githubAuthenticated) {
         this.getGitHubRepos();
       } else {
@@ -467,10 +469,10 @@ onInstanceTypeChange(): void {
       })
   }
   getGitLabUserProfile() {
-    this.deploymentsService.getGitLabUserProfile().subscribe((data: any) => {
+    this.deploymentsService.getGitLabUserProfile(this.currentProjectId).subscribe((data: any) => {
       if (data.status?.toLowerCase() === 'success') {
         this.userData = data;
-        this.gitLabAuthenticated = data && data.data ? true : false;
+        this.gitLabAuthenticated =  data && data.data && Object.keys(data.data).length > 0;
         if (this.gitLabAuthenticated) {
           this.getGitLabRepos();
         } else {
@@ -678,7 +680,7 @@ onInstanceTypeChange(): void {
   selectedRepoBranch(event: any) {
     if (this.selectedVCS === 'gitlab') {
       this.selectedLabRepo = event;
-      this.deploymentsService.getGitLabbranch(this.selectedLabRepo).subscribe((branchDetails: any) => {
+      this.deploymentsService.getGitLabbranch(this.selectedLabRepo, this.currentProjectId).subscribe((branchDetails: any) => {
         this.branches = branchDetails.data.map((branch: any) => branch.name);
         this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
         this.selectedRepoDetails.branchName = this.branches[0]
@@ -687,7 +689,7 @@ onInstanceTypeChange(): void {
       this.selectedHubRepo = event;
       this.githubRepoDetails = this.githubRepos.data.find((repo: any) => this.selectedHubRepo == repo.id);
       if (this.githubRepoDetails) {
-        this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name).subscribe((hubBranch: any) => {
+        this.deploymentsService.getGitHubBranch(this.githubRepoDetails.full_name, this.currentProjectId).subscribe((hubBranch: any) => {
           this.branches = hubBranch.data.map((branch: any) => branch.name);
           this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
           this.selectedRepoDetails.branchName = this.branches[0]
