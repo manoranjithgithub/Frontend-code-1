@@ -30,6 +30,9 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
+  deploymentLogs:string = 'Deployment logs goes here';
+  showActiveLogs:boolean = false;
+  showHistoryLogs: boolean = false;
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
 
   ngOnInit(): void {
@@ -52,6 +55,10 @@ export class DeploymentReleasesComponent implements OnInit {
   onActionSelected(action: any): void {
     switch (action) {
       case 'view':
+        this.viewDeploymentLogs();
+        break;
+      case 'viewHistory':
+        this.viewHistoryLogs();
         break;
       case 'redeploy':
         this.redeployDeployment();
@@ -60,6 +67,23 @@ export class DeploymentReleasesComponent implements OnInit {
         this.pauseDeployment();
         break;
     }
+  }
+
+  viewDeploymentLogs(): void {
+    this.deploymentService.viewDeploymentLogs(this.deploymentdetails?.id).subscribe((res: any) => {
+      if (res.status === "Success") {
+        this.deploymentLogs = res.data;
+        this.showActiveLogs = true;
+      }
+    },
+      err => {
+        this.toaster.error('Error viewing deployment logs');
+        console.error(err);
+      });
+  }
+
+  viewHistoryLogs(): void{
+
   }
 
   redeployDeployment(): void {

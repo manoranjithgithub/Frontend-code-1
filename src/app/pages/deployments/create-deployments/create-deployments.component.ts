@@ -195,7 +195,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       const defaultResource = this.resources.find(r => r.name === 'atto.r');
 
       if (defaultResource) {
-        this.stepOneForm.get('instanceType')?.setValue(defaultResource);
+        this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
         this.selectedResource = defaultResource;
       }
     });
