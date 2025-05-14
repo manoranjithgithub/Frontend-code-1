@@ -57,6 +57,12 @@
                 </div>
               </div>
             </div>
+            <div class="col-md-8" *ngIf="selectedVCS === 'zip'">
+                <div class="col-md-4">
+                  <label class="form-label">Zip Filename</label>
+                  <input type="text" class="form-control" formControlName="zipFilename">
+                </div>
+              </div>
           </div>
           <div class="border-bottom mb-4">&nbsp;</div>
           <!-- <h4>Deployment configuration</h4> -->
@@ -173,12 +179,7 @@
                   Ephemeral storage must be a number.
                 </div>
               </div>
-              <div *ngIf="selectedVCS === 'zip'">
-                <div class="col-md-4">
-                  <label class="form-label">Zip Filename</label>
-                  <input type="text" class="form-control" formControlName="zipFilename">
-                </div>
-              </div>
+              
             </div>
           </div>
         </div>
@@ -262,7 +263,7 @@
       </div>
       <div class="d-flex justify-content-center mt-2">
         <button class="btn btn-primary btn-visible-disabled" [disabled]="zipUploadForm.invalid"
-          (click)="onZipUpload()">Upload</button>
+          (click)="onZipUpload()">Submit</button>
       </div>
     </form>
   </div>
