@@ -33,20 +33,31 @@ export class ProjectsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
-    const deploymentResource = resourceUsage.find(
-      (res: any) => res.resource_type === 'projects'
-    );
-    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+
+
 
     if (this.authService.isTokenReady()) {
       this.getAllProjects();
       this.getResourceUsage();
+      if (this.sharedService.getCookie('resourceUsage')) {
+        const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+        const deploymentResource = resourceUsage.find(
+          (res: any) => res.resource_type === 'projects'
+        );
+        this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+      }
     } else {
       this.authService.tokenReady$.subscribe((ready) => {
         if (ready) {
           this.getAllProjects();
           this.getResourceUsage();
+          if (this.sharedService.getCookie('resourceUsage')) {
+            const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+            const deploymentResource = resourceUsage.find(
+              (res: any) => res.resource_type === 'projects'
+            );
+            this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+          }
         }
       });
     }
