@@ -14,11 +14,11 @@ export class AuthInterceptor implements HttpInterceptor {
     private authService: AuthService,
     private toastr: ToastrService,
     private router: Router
-  ) {}
+  ) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     this.loaderService.show();
-    const token = localStorage.getItem('casdoor_token'); 
+    const token = localStorage.getItem('casdoor_token');
 
     let request = req;
 
@@ -33,7 +33,7 @@ export class AuthInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       tap((event: HttpEvent<any>) => {
         if (event instanceof HttpResponse) {
-          this.loaderService.hide(); 
+          this.loaderService.hide();
         }
       }),
       catchError((error: HttpErrorResponse) => {
@@ -45,13 +45,19 @@ export class AuthInterceptor implements HttpInterceptor {
             this.toastr.error('Your session has expired. Please log in again to continue.');
             this.router.navigate(['/login']);
           }
+        } else if (error.status === 500) {
+          console.log(error)
+          this.toastr.error(error.error?.details);
+        } else if (error.status === 400) {
+          console.log(error)
+          this.toastr.error(error.message);
         }
         return throwError(error);
       }),
       finalize(() => {
-       setTimeout(() =>{
-        this.loaderService.hide();
-       }, 1000)
+        setTimeout(() => {
+          this.loaderService.hide();
+        }, 1000)
       })
     );
   }
