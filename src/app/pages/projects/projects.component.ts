@@ -177,4 +177,21 @@ export class ProjectsComponent implements OnInit {
       this.toastr.warning('Please create a project before creating an environment.');
     }
   }
+    gotoViewEnvironment() {
+    if (this.selectedEnvId) {
+      const selectedEnv = this.environmentList.find((env: any) => env.id === this.selectedEnvId);
+      if (selectedEnv) {
+        this.router.navigate(['/view-environment'], {
+          queryParams: {
+            envName: selectedEnv.name,
+            region: selectedEnv.region
+          }
+        });
+      } else {
+        this.toastr.error('Selected environment not found');
+      }
+    } else {
+      this.toastr.error('Please select an environment to view');
+    }
+  }
 }
