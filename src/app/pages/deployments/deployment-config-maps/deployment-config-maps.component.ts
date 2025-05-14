@@ -6,8 +6,8 @@ import {
 } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { SharedService } from 'src/app/shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
+import { SharedService } from '../../../shared/services/shared.service';
 
 @Component({
   selector: 'app-deployment-config-maps',
@@ -31,12 +31,15 @@ export class DeploymentConfigMapsComponent implements OnInit {
   ngOnInit(): void {
     this.fileUploadForm = this.fb.group({
       fileInput: [''],
-      filePath: ['']
+      filePath: [''],
+      fileName: ['']
     });
     this.sharedService.deploymentData$.subscribe(data => {
       console.log('Data from super parent:', data);
       this.deploymentdetails = data;
-      this.fileUploadForm.patchValue(data)
+      this.fileUploadForm.get('filePath')?.setValue(data?.config_file_path)
+      this.fileUploadForm.get('fileName')?.setValue(data?.config_file_name)
+      // this.fileUploadForm.patchValue(data)
     });
   }
 
