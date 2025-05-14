@@ -123,7 +123,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       type: ['', Validators.required],
       selectedRepo: [null],
       branchName: [null],
-      name: ['', [Validators.required, this.shared.isValidName()]],
+      name: ['', [Validators.required, Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
       buildCommand: [null],
@@ -132,7 +132,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
-      port: [null, [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
+      port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
@@ -189,7 +189,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.stepOneForm.get('name')?.setValidators([
         Validators.required,
         this.isNameAvailable(true),
-        this.shared.isValidName()
+        Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)
       ]);
       this.stepOneForm.markAllAsTouched();
     })

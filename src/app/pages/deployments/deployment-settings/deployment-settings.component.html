@@ -110,33 +110,39 @@
         <div class="accordion-body">
           <form cForm [formGroup]="sourceSettingsForm" (ngSubmit)="onSourceSubmit()">
             <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
+              <div class="flex-fill mb-3 w-100">
                 <label for="type" class="custom-label">Type</label>
-                <select id="type" formControlName="type" class="form-select custom-values">
+                <select id="type" formControlName="type" class="form-select custom-values py-2">
                   <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
                 </select>
               </div>
-              <div class="flex-fill mb-3" *ngIf="!zipUpload && vcsDeploy">
-                <label for="provider" class="custom-label">Provider</label>
-                <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
-              </div>
-
-              <div class="flex-fill mb-3" *ngIf="zipUpload && !vcsDeploy">
-                <label for="fileName" class="custom-label">Zip Filename</label>
-                <input id="fileName" type="text" formControlName="fileName" class="form-control custom-values">
-              </div>
+              <ng-container *ngIf="!zipUpload && vcsDeploy">
+                <div class="flex-fill mb-3 w-100">
+                  <label for="provider" class="custom-label">Provider</label>
+                  <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
+                </div>
+              </ng-container>
+              <ng-container *ngIf="zipUpload && !vcsDeploy">
+                <div class="flex-fill mb-3  w-100">
+                  <label for="fileName" class="custom-label">Zip Filename</label>
+                  <input id="fileName" type="text" formControlName="fileName" class="form-control custom-values">
+                </div>
+              </ng-container>
             </div>
-            <div *ngIf="!zipUpload && vcsDeploy" class="d-flex gap-2">
-              <div class="flex-fill mb-3">
-                <label for="branchName" class="custom-label">Branch Name</label>
-                <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values">
-              </div>
+            <ng-container *ngIf="!zipUpload && vcsDeploy">
+              <div class="d-flex gap-2">
+                <div class="flex-fill mb-3">
+                  <label for="branchName" class="custom-label">Branch Name</label>
+                  <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values">
+                </div>
 
-              <div class="flex-fill mb-3">
-                <label for="repoUrl" class="custom-label">Repo URL</label>
-                <input id="repoUrl" type="text" formControlName="repoUrl" class="form-control custom-values">
+                <div class="flex-fill mb-3">
+                  <label for="repoUrl" class="custom-label">Repo URL</label>
+                  <input id="repoUrl" type="text" formControlName="repoUrl" class="form-control custom-values">
+                </div>
               </div>
-            </div>
+            </ng-container>
+
             <div *ngIf="zipUpload && !vcsDeploy" class="d-flex gap-2">
               <div class="flex-fill mb-3">
                 <label for="fileInput" class="custom-label">Select a file to upload (.zip or .tar):</label>
@@ -180,7 +186,7 @@
             <div class="custom-heading">Public Networking</div>
             <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
             <div class="d-flex gap-2 my-4" *ngIf="!isGenerateDomain && !ingressDomain">
-              <button class="btn btn-primary custom-label mt-2" (click)="onNetworkingSubmit()"><i
+              <button class="btn button-format-solid custom-label mt-2" (click)="onNetworkingSubmit()"><i
                   class="bi bi-lightning-charge mx-1"></i> Generate Domain
               </button>
               <!-- <button class="btn btn-primary custom-label mt-2" (click)="isCustomDomain = true"> Enable Custom Domain
@@ -200,7 +206,7 @@
                       (change)="toggleHost($event)" />
                   </div>
                 </div>
-              
+
                 <div class="mb-3 d-flex align-items-center toggle-bar">
                   <label for="toggleAuthentication" class="mr-5"><b>Enable Authentication</b> </label>
                   <div class="form-check form-switch">
@@ -209,14 +215,16 @@
                   </div>
                 </div>
               </div>
-                <div class="mb-3 w-50" *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value">
-                   <label for="host" class="mr-5"><b>Domain URL</b> </label>
-                  <input type="text" value="{{ingressDomain}}" class="form-control"  readonly />
-                </div>
-                <div class="mb-3 w-50" *ngIf="customDnsHost.value && networkSettingsForm.get('customDns')?.value && showCustomDnsHost">
-                   <label for="host" class="mr-5"><b>Custom Host</b> </label>
-                  <input type="text" value="" class="form-control" [formControl]="customDnsHost" name="customDnsHost" readonly />
-                </div>
+              <div class="mb-3 w-50" *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value">
+                <label for="host" class="mr-5"><b>Domain URL</b> </label>
+                <input type="text" value="{{ingressDomain}}" class="form-control" readonly />
+              </div>
+              <div class="mb-3 w-50"
+                *ngIf="customDnsHost.value && networkSettingsForm.get('customDns')?.value && showCustomDnsHost">
+                <label for="host" class="mr-5"><b>Custom Host</b> </label>
+                <input type="text" value="" class="form-control" [formControl]="customDnsHost" name="customDnsHost"
+                  readonly />
+              </div>
               <div class="mb-3" *ngIf="networkSettingsForm.get('showAuthentication')?.value">
                 <c-callout color="light">
                   <div class="d-flex gap-2">
