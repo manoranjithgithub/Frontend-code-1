@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ProjectsService } from '../projects.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import {
@@ -23,7 +23,7 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   templateUrl: './view-environment.component.html',
   styleUrl: './view-environment.component.scss'
 })
-export class ViewEnvironmentComponent {
+export class ViewEnvironmentComponent implements OnInit {
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
