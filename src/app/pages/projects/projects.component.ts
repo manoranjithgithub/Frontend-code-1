@@ -7,11 +7,12 @@ import { SharedService } from '../../shared/services/shared.service';
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
+import { AlertComponent } from '@coreui/angular';
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, AlertComponent],
   providers: [ProjectsService],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss'
@@ -24,6 +25,7 @@ export class ProjectsComponent implements OnInit {
   selectedProjectId: string = '';
   selectedEnvId: string = '';
   selectedRegion: string = '';
+  deploymentResourceExhausted: boolean = false;
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
@@ -31,6 +33,11 @@ export class ProjectsComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'projects'
+    );
+    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
 
     if (this.authService.isTokenReady()) {
       this.getAllProjects();
@@ -49,11 +56,10 @@ export class ProjectsComponent implements OnInit {
   getResourceUsage(): void {
     this.projectService.getResourceUsage().subscribe((res: any) => {
       if (res.status) {
-        if(res.data)
-         {
-        console.log("get resource usage");
-        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
-         }
+        if (res.data) {
+          console.log("get resource usage");
+          this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+        }
       }
     });
   }
@@ -163,7 +169,7 @@ export class ProjectsComponent implements OnInit {
       queryParams: { projectId: this.selectedProjectId }
     });
   }
-  
+
   gotoEnvironment() {
     if (this.projectList.length > 0) {
       this.router.navigate(['/create-environment'])

@@ -6,7 +6,7 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  TooltipDirective
+  TooltipDirective, AlertComponent
 } from '@coreui/angular';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
@@ -19,7 +19,7 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   standalone: true,
   providers: [ProjectsService],
   imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
-    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective],
+    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective, AlertComponent],
   templateUrl: './create-environment.component.html',
   styleUrl: './create-environment.component.scss'
 })
@@ -31,6 +31,7 @@ export class CreateEnvironmentComponent implements OnInit{
   projectName: string = '';
   projectId: string = '';
   regionOptions = RegionOptions;
+  environmentExhausted:boolean = false;
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -43,6 +44,11 @@ export class CreateEnvironmentComponent implements OnInit{
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
+    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const environmentResource = resourceUsage.find(
+      (res:any) => res.resource_type === 'environments'
+    );
+    this.environmentExhausted = environmentResource?.remaining === 0;
   }
 
   ngOnInit(): void {
