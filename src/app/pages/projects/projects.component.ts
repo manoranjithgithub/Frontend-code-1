@@ -277,7 +277,7 @@ export class ProjectsComponent implements OnInit {
     if (this.selectedEnvId) {
       const selectedEnv = this.environmentList.find((env: any) => env.id === this.selectedEnvId);
       if (selectedEnv) {
-        this.router.navigate(['/view-environment'], {
+        this.router.navigate(['/environment-preferences'], {
           queryParams: {
             envName: selectedEnv.name,
             region: selectedEnv.region
