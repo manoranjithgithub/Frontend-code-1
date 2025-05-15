@@ -33,7 +33,7 @@ export class ProjectsComponent implements OnInit {
       "default_limit": 2,
       "unit": "count",
       "max_limit": 2,
-      "remaining": 1
+      "remaining": 0
     },
     {
       "resource_type": "environments",
@@ -41,7 +41,7 @@ export class ProjectsComponent implements OnInit {
       "default_limit": 5,
       "unit": "count",
       "max_limit": 5,
-      "remaining": 1
+      "remaining": 0
     },
     {
       "resource_type": "deployments",
