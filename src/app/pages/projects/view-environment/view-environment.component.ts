@@ -10,18 +10,25 @@ import {
 } from '@coreui/angular';
 import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RegionOptions } from '../../../core/constants/create-environment.constant';
+import { Preferencedata } from '../../../core/constants/preference-data.constant';
+import { userList } from '../../../core/constants/user-list.constants';
+import { currentUsageFields, estimatedUsageFields } from '../../../core/constants/usage.fields.constants';
+import { Integrations } from '../../../core/constants/integrations.constant';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 @Component({
   selector: 'app-view-environment',
   standalone: true,
   imports: [ ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
-      AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective ],
+      AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective , RouterLink ],
+  providers: [ProjectsService],
   templateUrl: './view-environment.component.html',
-  styleUrl: './view-environment.component.scss'
+  styleUrl: './view-environment.component.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ViewEnvironmentComponent implements OnInit {
   environmentForm!: FormGroup;
@@ -29,9 +36,47 @@ export class ViewEnvironmentComponent implements OnInit {
   isOpen: boolean = false;
   projectName: string = '';
   projectId: string = '';
+  envId: string = '';
   regionOptions = RegionOptions;
   envName: string = '';
   region: string = '';
+  
+    generalSettingForm!: FormGroup;
+    emailIDForm!: FormGroup;
+    usageForm!: FormGroup;
+    preferencesForm!: FormGroup;
+    userForm!: FormGroup;
+  
+    isGeneralEditMode = false;
+    showAddUserForm = false;
+  
+    currentUsageFields = currentUsageFields;
+    estimatedUsageFields = estimatedUsageFields;
+    userList = userList;
+    integrations = Integrations;
+    environments = [{ name: '', resourceLimit: '', members: 1 }];
+    preferenceData = Preferencedata;
+    newUser = { name: '', email: '' };
+  
+    currentUsageData = [
+    { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
+    { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
+    { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
+  ];
+  
+  estimatedUsageData = [
+    { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
+    { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
+    { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
+  ];
+  
+  get currentUsageTotal() {
+    return this.currentUsageData.reduce((sum, item) => sum + item.cost, 0);
+  }
+  
+  get estimatedUsageTotal() {
+    return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
+  }
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -47,16 +92,40 @@ export class ViewEnvironmentComponent implements OnInit {
   }
  
   ngOnInit(): void {
-    this.environmentForm = this.fb.group({
-      project: [{ value: this.projectName, disabled: true }],
-      name: ['default', this.shared.isValidName()],
-      region: [this.regionOptions[0].name]
+    
+    this.route.queryParams.subscribe(params => {
+      const envName = params['envName'] || 'default';
+      const region = params['region'] || this.regionOptions[0].name;
+      const envId = params['envId'] || '';
+      const projectId = params['projectId'] || '';
+
+      this.envName = envName;
+      this.region = region;
+      this.envId = envId; 
+      this.projectId = projectId;
+
+      this.environmentForm = this.fb.group({
+        project: [{ value: this.projectName, disabled: true }],
+        name: [envName, this.shared.isValidName()],
+        region: [region]
+      });
     });
-      this.route.queryParams.subscribe(params => {
-      this.envName = params['envName'] || '';
-      this.region = params['region'] || '';
-      console.log('envName:', this.envName);
-      console.log('region:', this.region);
+
+    this.emailIDForm = this.fb.group({
+      rules: this.fb.array([]),
+    });
+    this.addEmail();
+
+    this.preferencesForm = this.fb.group({
+      usage: [this.preferenceData.usage],
+      billing: [this.preferenceData.billing],
+      deployments: [this.preferenceData.deployments],
+      errors: [this.preferenceData.errors]
+    });
+
+    this.userForm = this.fb.group({
+    name: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]]
     });
   }
 
@@ -66,5 +135,58 @@ export class ViewEnvironmentComponent implements OnInit {
   }
   goBack() {
     this.router.navigate(['/project']);
+  }
+
+  saveEnvChanges() {
+    this.envName = this.environmentForm.get('name')?.value || '';
+    const reqBody = {
+      name: this.envName
+    };
+    this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
+      if (res.success) {
+        this.toaster.success('Updated Successfully');
+        this.router.navigate(['/project']);
+      } else {
+        this.toaster.success(res.message);
+      }
+    });
+    this.isGeneralEditMode = false;
+  }
+
+  toggleGeneralEditMode() {
+    this.isGeneralEditMode = !this.isGeneralEditMode;
+  }
+
+  toggleAddUserForm() {
+    this.showAddUserForm = !this.showAddUserForm;
+  }
+
+
+  get rulesFormArray(): FormArray {
+    return this.emailIDForm.get('rules') as FormArray;
+  }
+
+  createRule(): FormGroup {
+    return this.fb.group({
+      emailID: ['', Validators.required]
+    });
+  }
+  
+  addUser() {
+    if (this.userForm.valid) {
+      this.userList.push({ ...this.userForm.value });
+      this.userForm.reset();
+      this.showAddUserForm = false;
+    } else {
+      this.userForm.markAllAsTouched();
+    }
+  }
+
+  addEmail(): void {
+    this.rulesFormArray.push(this.createRule());
+  }
+
+  removeEmail(index: number): void {
+    this.rulesFormArray.removeAt(index);
   }
 }
