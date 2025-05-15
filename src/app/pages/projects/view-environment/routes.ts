@@ -7,5 +7,4 @@ export const routes: Routes = [
       title: $localize`Environment-preference`,
     }
   }
-  
 ];
