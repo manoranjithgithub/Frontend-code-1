@@ -88,16 +88,15 @@
                     <td class="p-2">${{ usage.cost }}</td>
                   </tr>
                 </tbody>
+                <tfoot class="custom-footer-border">
+                  <tr>
+                    <td class="text-secondary fw-semibold">Cost</td>
+                    <td></td>
+                    <td></td>
+                    <td class="fw-semibold">${{ currentUsageTotal }}</td>
+                  </tr>
+                </tfoot>
               </table>
-              <div class="border-top border-bottom border-1 border-warning py-3 my-3">
-                <div class="row g-0">
-                  <div class="col-9"></div>
-                  <div class="col-3 d-flex justify-content-center">
-                    <div class="text-secondary fw-semibold me-2">Cost</div>
-                    <div>${{ currentUsageTotal }}</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -122,16 +121,15 @@
                     <td class="p-2">${{ usage.cost }}</td>
                   </tr>
                 </tbody>
+                <tfoot class="custom-footer-border">
+                  <tr>
+                    <td class="text-secondary fw-semibold">Cost</td>
+                    <td></td>
+                    <td></td>
+                    <td class="fw-semibold">${{ estimatedUsageTotal }}</td>
+                  </tr>
+                </tfoot>
               </table>
-                      <div class="border-top border-bottom border-1 border-warning py-3 my-3">
-                <div class="row g-0">
-                  <div class="col-9"></div>
-                  <div class="col-3 d-flex justify-content-center">
-                    <div class="text-secondary fw-semibold me-2">Cost</div>
-                    <div>${{ estimatedUsageTotal}}</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
