@@ -111,7 +111,6 @@ export class ViewEnvironmentComponent implements OnInit {
       });
     });
 
-
     this.emailIDForm = this.fb.group({
       rules: this.fb.array([]),
     });
@@ -190,6 +189,4 @@ export class ViewEnvironmentComponent implements OnInit {
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
   }
-
-
 }
