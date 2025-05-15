@@ -76,7 +76,7 @@ export class DeploymentsService {
   }
 
   getDeployments(env: string) {
-    return this.http.get(`${this.deploymentManagement}/${env}/deployments`)
+    return this.http.get(`${this.deploymentManagement}/environments/${env}/deployments`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
