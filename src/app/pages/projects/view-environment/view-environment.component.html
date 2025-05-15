@@ -1,37 +1,277 @@
-<div class="container mt-2">
-    <hr>
-    <form [formGroup]="environmentForm">
-        <div class="mb-4">
-            <div class="header-text-format">Project</div>
-            <div class="d-flex gap-2 mt-3">
-                <div class="flex-fill">
-                    <label for="project" class="text-format mt-2 d-flex align-items-center mb-2">Project Name</label>
-                    <input type="text" id="project" name="project" placeholder="Select project name"
-                        formControlName="project" class=" form-control text-format">
+<hr>
+<div class="card-child">
+
+  <c-accordion class="accordion-gap  mb-4">
+    <c-accordion-item #item0="cAccordionItem" [visible]="true">
+
+      <ng-template cTemplateId="accordionHeaderTemplate">
+        <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
+          General settings
+        </button>
+      </ng-template>
+
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
+        <form *ngIf="environmentForm" [formGroup]="environmentForm">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="row w-100">
+              <div class="col-md-6">
+                <p class="text-secondary small">Environment Name</p>
+                <ng-container *ngIf="!isGeneralEditMode; else editEnvName">
+                <p>{{ environmentForm.get('name')?.value }}</p>
+                </ng-container>
+                <ng-template #editEnvName>
+                <input formControlName="name" class="form-control" [placeholder]="envName" />
+                </ng-template>
+              </div>
+
+              <div class="col-md-6">
+                <p class="text-secondary small">Region</p>
+                <ng-container *ngIf="!isGeneralEditMode; else editRegion">
+                   <p>{{ environmentForm.get('region')?.value }}</p>
+                </ng-container>
+                <ng-template #editRegion>
+                  <select formControlName="region" class="form-control">
+                    <option *ngFor="let r of regionOptions" [value]="r.name">{{ r.name }}</option>
+                  </select>
+                </ng-template>
+              </div>
+            </div>
+
+            <div class="col-md-2 text-end">
+              <button *ngIf="!isGeneralEditMode" class="btn btn-link p-0" (click)="toggleGeneralEditMode()">
+                <i class="bi bi-pencil-square edit-icon"></i>
+              </button>
+              <button *ngIf="isGeneralEditMode" class="btn btn-sm border border-2 border-black text-black"
+                (click)="saveEnvChanges()">
+                Save
+              </button>
+            </div>
+          </div>
+        </form>
+
+        </div>
+      </ng-template>
+
+    </c-accordion-item>
+  </c-accordion>
+
+  <c-accordion class="accordion-gap  mb-4">
+    <c-accordion-item #item1="cAccordionItem" [visible]="true">
+
+      <ng-template cTemplateId="accordionHeaderTemplate">
+        <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
+          Usage details
+        </button>
+      </ng-template>
+
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
+
+          <div class="pt-2 mt-0">
+            <h6 class="fw-semibold text-dark mb-3">Instance table - Current usage</h6>
+            <div class="table-responsive mb-2">
+              <table class="table">
+                <thead class="text-muted small border-bottom border-warning">
+                  <tr>
+                    <th>Resource type</th>
+                    <th>Quantity</th>
+                    <th>Hours</th>
+                    <th>Cost</th>
+                  </tr>
+                </thead>
+                <tbody class="text-muted small ">
+                  <tr *ngFor="let usage of currentUsageData">
+                    <td class="p-2">{{ usage.resourceType }}</td>
+                    <td class="p-2">{{ usage.quantity }}</td>
+                    <td class="p-2">{{ usage.hours }}</td>
+                    <td class="p-2">${{ usage.cost }}</td>
+                  </tr>
+                </tbody>
+                <tfoot class="custom-footer-border">
+                  <tr>
+                    <td class="text-secondary fw-semibold">Cost</td>
+                    <td></td>
+                    <td></td>
+                    <td class="fw-semibold">${{ currentUsageTotal }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Estimated Usage -->
+          <div class="pt-2 ">
+            <h6 class="fw-semibold text-dark mb-3">Instance table - Estimated usage</h6>
+            <div class="table-responsive mb-2">
+              <table class="table">
+                <thead class="text-muted small border-bottom border-warning">
+                  <tr>
+                    <th>Resource type</th>
+                    <th>Quantity</th>
+                    <th>Hours</th>
+                    <th>Cost</th>
+                  </tr>
+                </thead>
+                <tbody class="text-muted small ">
+                  <tr *ngFor="let usage of estimatedUsageData">
+                    <td class="p-2">{{ usage.resourceType }}</td>
+                    <td class="p-2">{{ usage.quantity }}</td>
+                    <td class="p-2">{{ usage.hours }}</td>
+                    <td class="p-2">${{ usage.cost }}</td>
+                  </tr>
+                </tbody>
+                <tfoot class="custom-footer-border">
+                  <tr>
+                    <td class="text-secondary fw-semibold">Cost</td>
+                    <td></td>
+                    <td></td>
+                    <td class="fw-semibold">${{ estimatedUsageTotal }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+    </c-accordion-item>
+  </c-accordion>
+
+  <c-accordion class="accordion-gap mb-4">
+    <c-accordion-item #item4="cAccordionItem" [visible]="true">
+      <ng-template cTemplateId="accordionHeaderTemplate">
+        <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
+          Access Management
+        </button>
+      </ng-template>
+
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
+          <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-sm border border-2 border-black text-black" (click)="toggleAddUserForm()">
+              + Add user
+            </button>
+          </div>
+
+          <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
+            <div class="d-flex align-items-start gap-2">
+              <div class="flex-fill">
+                <input
+                  class="form-control"
+                  formControlName="name"
+                  placeholder="Name"
+                  [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }"
+                />
+              </div>
+              <div class="flex-fill">
+                <input
+                  class="form-control"
+                  formControlName="email"
+                  placeholder="Email"
+                  [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }"
+                />
+              </div>
+              <button class="btn btn-primary" type="submit" [disabled]="userForm.invalid">Add</button>
+            </div>
+
+            <div class="d-flex gap-2 mt-1">
+              <small class="text-danger w-50" *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched">
+                Name is required
+              </small>
+              <small class="text-danger w-50" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
+                Valid email required
+              </small>
+            </div>
+          </form>
+
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead class="text-muted small">
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let user of userList" class="align-middle py-3">
+                  <td class="py-3">
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ user.name }}
+                  </td>
+                  <td class="py-3">{{ user.email }}</td>
+                  <td class="py-3">Role details</td>
+                  <td class="py-3 text-end">
+                    <div class="dropdown">
+                      <button class="btn btn-link p-0" data-bs-toggle="dropdown">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item">Edit details</a></li>
+                        <li><a class="dropdown-item text-danger" >Delete access</a></li>
+                      </ul>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </ng-template>
+    </c-accordion-item>
+  </c-accordion>
+
+  <c-accordion class="accordion-gap  mb-4">
+    <c-accordion-item #item5="cAccordionItem" [visible]="true">
+
+      <ng-template cTemplateId="accordionHeaderTemplate">
+        <button (click)="item5.toggleItem()" [collapsed]="!item5.visible" cAccordionButton>
+          Integrations
+        </button>
+      </ng-template>
+
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
+          <div class="row g-3">
+            <div class="col-md-6" *ngFor="let integration of integrations">
+              <div class="border rounded p-3 d-flex align-items-center justify-content-between"
+                [ngClass]="{ 'border-primary': integration.selected }">
+                <div class="d-flex align-items-center">
+                  <img [src]="integration.logo" alt="Logo" width="40" height="40" class="me-2" />
+                  <div>
+                    <strong>{{ integration.name }}</strong><br />
+                    <small class="text-success text-capitalize">{{ integration.status }}</small>
+                  </div>  
                 </div>
+
+                <ng-container *ngIf="integration.status === 'connected'; else connectBtn">
+                  <button class="btn btn-outline-danger btn-sm">Disconnect</button>
+                </ng-container>
+
+                <ng-template #connectBtn>
+                  <button class="btn btn-outline-secondary btn-sm">Connect</button>
+                </ng-template>
+              </div>
             </div>
+
+            <div class="col-md-6">
+              <div class="border border-dashed rounded d-flex align-items-center justify-content-center p-3"
+                style="height: 80px;">
+                <span class="text-muted">+ Add new integration</span>
+              </div>
+            </div>
+          </div>
         </div>
-        <hr>
-        <div class="mb-4">
-            <div class="header-text-format">Environment</div>
-            <div class="d-flex gap-2 mt-3">
-            <div class="flex-fill">
-                <label class="text-format mt-2 d-flex align-items-center mb-2">
-                Environment Name
-                <span cTooltipPlacement="top" class="text-warning mx-2 cursor">
-                    <i class="bi bi-exclamation-circle"></i>
-                </span>
-                </label>
-                <p class="form-control-plaintext text-format">{{ envName }}</p>
-            </div>
-            <div class="flex-fill spacing-left">
-                <label class="text-format mt-2 d-flex align-items-center mb-2">Region (optional)</label>
-                <p class="form-control-plaintext text-format">{{ environmentForm?.value?.region }}</p>
-            </div>
-            </div>
-        </div>
-        <div class="d-flex justify-content-end  mt-4">
-            <button type="button" class="btn button-format-outline mx-2" (click)="goBack()"> Back </button>
-        </div>
-    </form>
+      </ng-template>
+
+    </c-accordion-item>
+  </c-accordion>
+
+  <div class="d-flex justify-content-between align-items-center border-top pt-3 mb-4">
+    <button class="btn btn-outline-dark d-flex align-items-center" routerLink="/projects">
+      &#8592; Projects
+    </button>
+  </div>
 </div>
