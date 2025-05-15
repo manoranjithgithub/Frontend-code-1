@@ -26,6 +26,89 @@ export class ProjectsComponent implements OnInit {
   selectedEnvId: string = '';
   selectedRegion: string = '';
   deploymentResourceExhausted: boolean = false;
+  resourceQuota = [
+    {
+      "resource_type": "projects",
+      "current_usage": 31,
+      "default_limit": 2,
+      "unit": "count",
+      "max_limit": 2,
+      "remaining": 1
+    },
+    {
+      "resource_type": "environments",
+      "current_usage": 73,
+      "default_limit": 5,
+      "unit": "count",
+      "max_limit": 5,
+      "remaining": 1
+    },
+    {
+      "resource_type": "deployments",
+      "current_usage": 0,
+      "default_limit": 20,
+      "unit": "count",
+      "max_limit": 20,
+      "remaining": 20
+    },
+    {
+      "resource_type": "pods",
+      "current_usage": 6,
+      "default_limit": 50,
+      "unit": "count",
+      "max_limit": 50,
+      "remaining": 44
+    },
+    {
+      "resource_type": "endpoints",
+      "current_usage": 5,
+      "default_limit": 20,
+      "unit": "count",
+      "max_limit": 20,
+      "remaining": 15
+    },
+    {
+      "resource_type": "config_map",
+      "current_usage": 8,
+      "default_limit": 50,
+      "unit": "count",
+      "max_limit": 50,
+      "remaining": 42
+    },
+    {
+      "resource_type": "secrets",
+      "current_usage": 19,
+      "default_limit": 50,
+      "unit": "count",
+      "max_limit": 50,
+      "remaining": 31
+    },
+    {
+      "resource_type": "CPU",
+      "current_usage": 1.35,
+      "default_limit": 2,
+      "unit": "core",
+      "max_limit": 2,
+      "remaining": 2
+    },
+    {
+      "resource_type": "RAM",
+      "current_usage": 4.6875,
+      "default_limit": 2,
+      "unit": "gb",
+      "max_limit": 2,
+      "remaining": 2
+    },
+    {
+      "resource_type": "ephemeral_storage",
+      "current_usage": 14,
+      "default_limit": 100,
+      "unit": "gb",
+      "max_limit": 100,
+      "remaining": 86
+    }
+  ];
+  
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
@@ -65,14 +148,16 @@ export class ProjectsComponent implements OnInit {
   }
 
   getResourceUsage(): void {
-    this.projectService.getResourceUsage().subscribe((res: any) => {
-      if (res.status) {
-        if (res.data) {
-          console.log("get resource usage");
-          this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
-        }
-      }
-    });
+    // this.projectService.getResourceUsage().subscribe((res: any) => {
+    //   if (res.status) {
+    //     if(res.data)
+    //      {
+    //     console.log("get resource usage");
+    //     this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+    //      }
+    //   }
+    // });
+    this.sharedService.setCookie('resourceUsage', JSON.stringify(this.resourceQuota), 10);
   }
 
   getAllProjects(): void {
