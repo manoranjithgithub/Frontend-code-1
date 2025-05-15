@@ -36,6 +36,7 @@ export class ViewEnvironmentComponent implements OnInit {
   isOpen: boolean = false;
   projectName: string = '';
   projectId: string = '';
+  envId: string = '';
   regionOptions = RegionOptions;
   envName: string = '';
   region: string = '';
@@ -95,9 +96,13 @@ export class ViewEnvironmentComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       const envName = params['envName'] || 'default';
       const region = params['region'] || this.regionOptions[0].name;
+      const envId = params['envId'] || '';
+      const projectId = params['projectId'] || '';
 
       this.envName = envName;
       this.region = region;
+      this.envId = envId; 
+      this.projectId = projectId;
 
       this.environmentForm = this.fb.group({
         project: [{ value: this.projectName, disabled: true }],
@@ -105,6 +110,7 @@ export class ViewEnvironmentComponent implements OnInit {
         region: [region]
       });
     });
+
 
     this.emailIDForm = this.fb.group({
       rules: this.fb.array([]),
@@ -132,9 +138,19 @@ export class ViewEnvironmentComponent implements OnInit {
     this.router.navigate(['/project']);
   }
 
-  saveChanges() {
+  saveEnvChanges() {
     this.envName = this.environmentForm.get('name')?.value || '';
-    this.region = this.environmentForm.get('region')?.value || '';
+    const reqBody = {
+      name: this.envName
+    };
+    this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
+      if (res.success) {
+        this.toaster.success('Updated Successfully');
+        this.router.navigate(['/project']);
+      } else {
+        this.toaster.success(res.message);
+      }
+    });
     this.isGeneralEditMode = false;
   }
 
@@ -174,4 +190,6 @@ export class ViewEnvironmentComponent implements OnInit {
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
   }
+
+
 }

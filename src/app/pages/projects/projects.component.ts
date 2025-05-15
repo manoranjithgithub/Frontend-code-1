@@ -280,7 +280,9 @@ export class ProjectsComponent implements OnInit {
         this.router.navigate(['/environment-preferences'], {
           queryParams: {
             envName: selectedEnv.name,
-            region: selectedEnv.region
+            region: selectedEnv.region,
+            envId: selectedEnv.id, 
+            projectId: this.selectedProjectId 
           }
         });
       } else {
