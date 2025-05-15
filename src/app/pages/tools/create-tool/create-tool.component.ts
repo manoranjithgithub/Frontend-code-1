@@ -81,7 +81,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   private gigabyteValidator(control: FormControl) {
     const value = control.value;
-    const regex = /^\d{1,}(\s{0,3})(GB|gb|GI|gi)\s{0,4}$/;
+    const regex = /^\d{1,}(\s{0,3})(GB|gb|GI|Gi|gi)\s{0,4}$/;
     if (value && !regex.test(value)) {
       return { gigabyteValidator: true };
     }
