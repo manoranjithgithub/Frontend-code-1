@@ -1,4 +1,5 @@
-<c-alert color="warning" *ngIf="deploymentResourceExhausted">Environment variables count has exhausted. Please upgrade to nimbuz
+<c-alert color="warning" *ngIf="deploymentResourceExhausted">Environment variables count has exhausted. Please upgrade
+  to nimbuz
   business</c-alert>
 <form [formGroup]="newVariableForm">
   <div class="card-child">
@@ -59,7 +60,7 @@
     <!-- Variable Display List -->
     <div class="mb-3">
       <div *ngIf="envList.length > 0">
-        <div *ngFor="let variable of envList" class="variable-container">
+        <div *ngFor="let variable of envList; let i = index" class="variable-container">
           <div class="col-md-4">
             <div class="variable-name">{{ variable.EnvVariable }}</div>
           </div>
@@ -67,9 +68,16 @@
             <div class="variable-value font-sm password-value">{{ variable.Value }}</div>
           </div>
           <div class="col-md-4 text-end">
-            <div class="variable-option text-muted">
-              <i class="bi bi-three-dots-vertical"></i>
-            </div>
+            <c-dropdown>
+              <button class="btn" data-bs-toggle="dropdown">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+              <ul cDropdownMenu>
+                <li><a cDropdownItem (click)="editDetails(i)">Edit</a></li>
+                <li><a cDropdownItem (click)="deleteDetails(i)">Delete</a></li>
+                <li><a cDropdownItem>&nbsp;</a></li>
+              </ul>
+            </c-dropdown>
           </div>
         </div>
       </div>
