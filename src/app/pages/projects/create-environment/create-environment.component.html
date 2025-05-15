@@ -6,7 +6,7 @@
         <div class="mb-4">
             <div class="header-text-format">Project</div>
             <div class="d-flex gap-2 mt-3">
-                <div class="flex-fill">
+                <div class="flex-fill w-50">
                     <label for="project" class="text-format mt-2 d-flex align-items-center">Project Name</label>
                     <select class="form-select" formControlName="project" name="project"
                         placeholder="Select project name">
@@ -158,7 +158,7 @@
         <div class="d-flex justify-content-end  mt-4">
             <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
             <button type="submit" class="btn button-format-solid" [disabled]="environmentForm.invalid"
-                 (click)="createEnvironment()">Create Environment</button>
+                *ngIf="!environmentExhausted" (click)="createEnvironment()">Create Environment</button>
         </div>
     </form>
 </div>
