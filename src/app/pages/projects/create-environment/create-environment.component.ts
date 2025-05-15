@@ -24,14 +24,17 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   styleUrl: './create-environment.component.scss'
 })
 
-export class CreateEnvironmentComponent implements OnInit{
+export class CreateEnvironmentComponent implements OnInit {
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
   projectName: string = '';
   projectId: string = '';
   regionOptions = RegionOptions;
-  environmentExhausted:boolean = false;
+  environmentExhausted: boolean = false;
+  resourceQuotaForm !: FormGroup;
+
+  projectList: any = [];
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -46,17 +49,44 @@ export class CreateEnvironmentComponent implements OnInit{
     }
     const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
     const environmentResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'environments'
+      (res: any) => res.resource_type === 'environments'
     );
     this.environmentExhausted = environmentResource?.remaining === 0;
   }
 
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
-      project: [{ value: this.projectName, disabled: true }],
+      project: [this.projectName],
       name: ['default', this.shared.isValidName()],
       region: [this.regionOptions[0].name]
     })
+    this.project.getAllProjects().subscribe((res: any) => {
+      if (res && res?.data) {
+        this.projectList = res?.data;
+         this.environmentForm.get('project')?.setValue(this.projectId)
+      }
+    })
+    this.resourceQuotaForm = this.fb.group({
+      cpu: this.fb.group({
+        current_cpu: [{ value: '', disabled: true }],
+        min_cpu: [''],
+        max_cpu: [''],
+        unit: ['']
+      }),
+      ram: this.fb.group({
+        current_ram: [{ value: '', disabled: true }],
+        min_ram: [''],
+        max_ram: [''],
+        unit: ['']
+      }),
+      storage: this.fb.group({
+        current_storage: [{ value: '', disabled: true }],
+        min_storage: [''],
+        max_storage: [''],
+        unit: ['']
+      })
+    });
+    this.getPlanLimits();
   }
   createEnvironment() {
     if (this.environmentForm.valid) {
@@ -92,5 +122,29 @@ export class CreateEnvironmentComponent implements OnInit{
   }
   goBack() {
     this.router.navigate(['/project']);
+  }
+
+  getPlanLimits() {
+    const plan = 'Trial';
+    this.project.getPlanLimits(plan).subscribe(
+      (res: any) => {
+        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(res.data.details[0]?.default_limit);
+        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
+        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.details[0]?.max_limit);
+        this.resourceQuotaForm.get('cpu.unit')?.setValue(res.data.details[0]?.unit);
+
+        this.resourceQuotaForm.get('ram.current_ram')?.setValue(res.data.details[1]?.default_limit);
+        this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
+        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.details[1]?.max_limit);
+        this.resourceQuotaForm.get('ram.unit')?.setValue(res.data.details[1]?.unit);
+
+        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(res.data.details[2]?.default_limit);
+        this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+        this.resourceQuotaForm.get('storage.max_storage')?.patchValue(res.data.details[2]?.max_limit);
+        this.resourceQuotaForm.get('storage.unit')?.setValue(res.data.details[2]?.unit);
+      },
+      error => {
+        console.error('Error:', error);
+      });
   }
 }
