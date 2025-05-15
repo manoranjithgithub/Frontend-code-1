@@ -612,10 +612,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       const envId = environment ? JSON.parse(environment).id : null;
       if (this.selectedFile && this.fileExtension && envId) {
         const formData = new FormData();
-
         if (this.selectedFile) {
           formData.append('file', this.selectedFile, this.selectedFile.name);
-          formData.append('appName', this.selectedFile.name);
+          formData.append('appName', this.removeFileExtension(this.selectedFile.name));
         }
         formData.append('type', 'ZIP');
         console.log(formData);
