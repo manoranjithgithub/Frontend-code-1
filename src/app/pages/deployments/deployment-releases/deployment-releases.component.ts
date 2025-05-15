@@ -30,28 +30,34 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
+  deploymentLogs: string = '';
+  showActiveLogs: boolean = false;
+  showHistoryLogs: boolean = false;
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
 
   ngOnInit(): void {
     this.sharedService.deploymentData$.subscribe(data => {
-      this.deploymentdetails = data;
-      this.getReleasesByDeploymentId();
+      if (data) {
+        this.deploymentdetails = data;
+        this.getReleasesByDeploymentId();
+      }
     });
   }
 
-  onOptionSelected(event: Event): void {
+  onOptionSelected(event: Event, releaseId: string, sectionName: string): void {
     const moreOptions = event.target as HTMLSelectElement;
     const selectedValue = moreOptions.value;
-    this.onActionSelected(selectedValue);
+    this.onActionSelected(selectedValue, releaseId, sectionName);
     if (selectedValue !== "three-dots") {
       moreOptions.options[0].text = '⋮';
       moreOptions.value = "three-dots";
     }
   }
 
-  onActionSelected(action: any): void {
+  onActionSelected(action: any, releaseId: string, sectionName: string): void {
     switch (action) {
       case 'view':
+        this.viewDeploymentLogs(releaseId, sectionName);
         break;
       case 'redeploy':
         this.redeployDeployment();
@@ -60,6 +66,30 @@ export class DeploymentReleasesComponent implements OnInit {
         this.pauseDeployment();
         break;
     }
+  }
+
+  viewDeploymentLogs(releaseId: string, sectionName: string): void {
+    this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
+      if (res.status === "success") {
+        this.deploymentLogs = res.data;
+        if (sectionName === 'active') {
+          this.showActiveLogs = true;
+          this.showHistoryLogs = false;
+        }
+        else if (sectionName === 'history') {
+          this.showHistoryLogs = true;
+          this.showActiveLogs = false;
+        }
+        else {
+          this.showActiveLogs = false;
+          this.showHistoryLogs = false;
+        }
+      }
+    },
+      err => {
+        this.toaster.error('Error viewing deployment logs');
+        console.error(err);
+      });
   }
 
   redeployDeployment(): void {

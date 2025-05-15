@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
+import { AlertComponent, CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
@@ -8,12 +8,16 @@ import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-editor.component';
 import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-deployment-secrets',
   standalone: true,
   imports: [CardBodyComponent, CardComponent, CardGroupComponent, ReactiveFormsModule, CommonModule,
-    CalloutComponent, ModalComponent, RawEditorComponent, MaskPasswordPipe
+    CalloutComponent, ModalComponent, RawEditorComponent, MaskPasswordPipe, AlertComponent,
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
+    DropdownToggleDirective
   ],
   templateUrl: './deployment-secrets.component.html',
   styleUrl: './deployment-secrets.component.scss'
@@ -33,6 +37,7 @@ export class DeploymentSecretsComponent implements OnInit {
   @Output() secretDetails = new EventEmitter<any>();
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
+  deploymentResourceExhausted: boolean = false;
 
   public modalConfig: any = {
     modalTitle: 'Raw Editor',
@@ -43,15 +48,23 @@ export class DeploymentSecretsComponent implements OnInit {
   };
 
   showPasswordSet = new Set<number>();
+  editIndex: number | null = null;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
-    private sharedService: SharedService, private toaster: ToastrService
+    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
 
   }
 
   ngOnInit() {
+
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'secrets'
+    );
+    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+
     this.secretForm = this.fb.group({
       rules: this.fb.array([]),
     });
@@ -104,15 +117,27 @@ export class DeploymentSecretsComponent implements OnInit {
 
   addSecret() {
     this.showSecretForm = false;
+
     if (this.secretForm.valid) {
-      this.secretForm.value.rules.forEach((rule: any) => {
-        const newVar = {
+      const rules = this.secretForm.value.rules;
+      if (this.editIndex !== null) {
+        const updatedSecret = {
+          EnvVariable: rules[0].name,
+          Value: rules[0].value
+        };
+
+        this.secretList[this.editIndex] = updatedSecret;
+        this.editIndex = null;
+      } else {
+        const newSecrets = rules.map((rule: any) => ({
           EnvVariable: rule.name,
           Value: rule.value
-        };
-        this.secretList = [...this.secretList, { ...newVar }];
-      });
+        }));
+
+        this.secretList = [...this.secretList, ...newSecrets];
+      }
       this.addEnvVariables(this.secretList);
+      this.rulesFormArray.clear();
     }
   }
   openRawEditor() {
@@ -170,5 +195,38 @@ export class DeploymentSecretsComponent implements OnInit {
       EnvVariable: key,
       Value: value
     }));
+  }
+
+  editSecret(index: number): void {
+    const secret = this.secretList[index];
+
+    this.showSecretForm = true;
+    this.editIndex = index;
+
+    this.rulesFormArray.clear();
+    this.rulesFormArray.push(this.fb.group({
+      name: [secret.EnvVariable, [Validators.required, Validators.pattern('^[A-Za-z_]+$')]],
+      value: [secret.Value, Validators.required]
+    }));
+  }
+  deleteSecret(index: number) {
+    const secret = this.secretList[index];
+    this.editIndex = index;
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          // this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
+          //   if (res.success) {
+          //     this.toaster.success('Deleted Successfully');
+          //   }
+          // })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
   }
 }

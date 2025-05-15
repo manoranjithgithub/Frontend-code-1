@@ -1,19 +1,22 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormGroup, Validators, ReactiveFormsModule, FormsModule, FormBuilder, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
-import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent } from '@coreui/angular';
+import { AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, CalloutComponent, AlertComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { CommonModule } from '@angular/common';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-editor.component';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-environment-variables',
   standalone: true,
   imports: [AccordionButtonDirective, AccordionComponent, AccordionItemComponent,
     TemplateIdDirective, CommonModule, ReactiveFormsModule, FormsModule, CalloutComponent, RawEditorComponent,
-    ModalComponent],
+    AlertComponent, ModalComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
+        DropdownToggleDirective],
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
@@ -39,15 +42,24 @@ export class EnvironmentVariablesComponent implements OnInit {
   @Input() deploymentData: any;
   @Input() canAddVariables: boolean = false;
   @Input({ required: false }) envDataFromParent: any;
+  deploymentResourceExhausted: boolean = false;
+  editIndex: number | null = null;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
-    private sharedService: SharedService, private toaster: ToastrService
+    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
 
   }
 
   ngOnInit() {
+
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const deploymentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'config_map'
+    );
+    this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+
     this.newVariableForm = this.fb.group({
       rules: this.fb.array([]),
     });
@@ -103,18 +115,31 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   addVariable() {
-    console.log(this.newVariableForm.value)
-    this.showNewVariableForm = false;
-    if (this.newVariableForm.valid) {
-      this.newVariableForm.value.rules.forEach((rule: any) => {
-        const newVar = {
-          EnvVariable: rule.name,
-          Value: rule.value
-        };
-        this.envList = [...this.envList, { ...newVar }];
-      });
-      this.addEnvVariables(this.envList);
+    console.log(this.newVariableForm.value);
+  this.showNewVariableForm = false;
+
+  if (this.newVariableForm.valid) {
+    const rules = this.newVariableForm.value.rules;
+
+    if (this.editIndex !== null) {
+      const updatedVar = {
+        EnvVariable: rules[0].name,
+        Value: rules[0].value
+      };
+
+      this.envList[this.editIndex] = updatedVar;
+      this.editIndex = null;
+    } else {
+      const newVars = rules.map((rule: any) => ({
+        EnvVariable: rule.name,
+        Value: rule.value
+      }));
+      this.envList = [...this.envList, ...newVars];
     }
+
+    this.addEnvVariables(this.envList);
+    this.rulesFormArray.clear();
+  }
   }
   openRawEditor() {
     this.rawEditorModel.open();
@@ -171,5 +196,38 @@ export class EnvironmentVariablesComponent implements OnInit {
     }
 
     return null;
+  }
+
+  editDetails(index: number): void {
+    const secret = this.envList[index];
+
+    this.showNewVariableForm = true;
+    this.editIndex = index;
+
+    this.rulesFormArray.clear();
+    this.rulesFormArray.push(this.fb.group({
+      name: [secret.EnvVariable, [Validators.required, Validators.pattern('^[A-Za-z_]+$')]],
+      value: [secret.Value, Validators.required]
+    }));
+  }
+  deleteDetails(index: number) {
+    const secret = this.envList[index];
+    this.editIndex = index;
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          console.log('Confirmed delete!');
+          // this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
+          //   if (res.success) {
+          //     this.toaster.success('Deleted Successfully');
+          //   }
+          // })
+        } else {
+          console.log('Cancelled delete!');
+        }
+      });
   }
 }

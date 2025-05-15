@@ -66,7 +66,7 @@ body {
 
 body {
   margin: 0;
-  font-family: 'plusFont',sans-serif !important;
+  font-family: 'plusFont', sans-serif !important;
   // background: rgb(246, 246, 251) !important;
   background: #fff;
   // font-family: Roboto, "Helvetica Neue", sans-serif !important;
@@ -660,14 +660,22 @@ fieldset:disabled .btn {
   background-color: #232323;
   color: white
 }
-.text-theme{
+
+.text-theme {
   color: #FF6600;
 }
-.position-absolute{
+
+.position-absolute {
   position: absolute;
-  top:10px;
+  top: 10px;
 }
-.text-danger{
+
+.text-danger {
   font-size: 13px;
   font-family: 'plusFont', sans-serif !important;
+}
+
+.bi-exclamation-triangle-fill {
+  vertical-align: middle;
+  margin: 10px;
 }

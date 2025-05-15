@@ -6,7 +6,7 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  TooltipDirective
+  TooltipDirective, AlertComponent
 } from '@coreui/angular';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
@@ -19,18 +19,22 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   standalone: true,
   providers: [ProjectsService],
   imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
-    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective],
+    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective, AlertComponent],
   templateUrl: './create-environment.component.html',
   styleUrl: './create-environment.component.scss'
 })
 
-export class CreateEnvironmentComponent implements OnInit{
+export class CreateEnvironmentComponent implements OnInit {
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
   projectName: string = '';
   projectId: string = '';
   regionOptions = RegionOptions;
+  environmentExhausted: boolean = false;
+  resourceQuotaForm !: FormGroup;
+
+  projectList: any = [];
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -43,14 +47,46 @@ export class CreateEnvironmentComponent implements OnInit{
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
+    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const environmentResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'environments'
+    );
+    this.environmentExhausted = environmentResource?.remaining === 0;
   }
 
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
-      project: [{ value: this.projectName, disabled: true }],
+      project: [this.projectName],
       name: ['default', this.shared.isValidName()],
       region: [this.regionOptions[0].name]
     })
+    this.project.getAllProjects().subscribe((res: any) => {
+      if (res && res?.data) {
+        this.projectList = res?.data;
+        this.environmentForm.get('project')?.setValue(this.projectId)
+      }
+    })
+    this.resourceQuotaForm = this.fb.group({
+      cpu: this.fb.group({
+        current_cpu: [{ value: '', disabled: true }],
+        min_cpu: [''],
+        max_cpu: [''],
+        unit: ['']
+      }),
+      ram: this.fb.group({
+        current_ram: [{ value: '', disabled: true }],
+        min_ram: [''],
+        max_ram: [''],
+        unit: ['']
+      }),
+      storage: this.fb.group({
+        current_storage: [{ value: '', disabled: true }],
+        min_storage: [''],
+        max_storage: [''],
+        unit: ['']
+      })
+    });
+    this.getPlanLimits();
   }
   createEnvironment() {
     if (this.environmentForm.valid) {
@@ -63,15 +99,23 @@ export class CreateEnvironmentComponent implements OnInit{
         name: this.environmentForm.value.name,
         region: this.environmentForm.value.region
       }
-      this.project.createEnvironment(this.projectId, req).subscribe((res: any) => {
+      this.project.createEnvironment(this.environmentForm.get('project')?.value, req).subscribe((res: any) => {
         if (res.status) {
           this.toaster.success(res.message);
           this.project.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
-            this.shared.emitEnvDDChange(envRes.data);
+            this.project.getAllProjects().subscribe((res: any) => {
+              const project = res.data.find((item:any) => item.id === this.environmentForm.get('project')?.value);
+              this.shared.emitEnvDDChange(envRes.data);
+              this.shared.emitProjectDDChange(project);
+              this.shared.setCookie('project', JSON.stringify(project), 10);
+              this.shared.emitProjectValueChange(project);
+              this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
+              this.shared.emitEnvValueChange(res?.data);
+              this.router.navigate(['/project']);
+            })
+
           });
-          this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
-          this.shared.emitEnvValueChange(res?.data);
-          this.router.navigate(['/project']);
+
         }
         else {
           this.toaster.error("Environment creation failed");
@@ -86,5 +130,29 @@ export class CreateEnvironmentComponent implements OnInit{
   }
   goBack() {
     this.router.navigate(['/project']);
+  }
+
+  getPlanLimits() {
+    const plan = 'Trial';
+    this.project.getPlanLimits(plan).subscribe(
+      (res: any) => {
+        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(res.data.details[0]?.default_limit);
+        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
+        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.details[0]?.max_limit);
+        this.resourceQuotaForm.get('cpu.unit')?.setValue(res.data.details[0]?.unit);
+
+        this.resourceQuotaForm.get('ram.current_ram')?.setValue(res.data.details[1]?.default_limit);
+        this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
+        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.details[1]?.max_limit);
+        this.resourceQuotaForm.get('ram.unit')?.setValue(res.data.details[1]?.unit);
+
+        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(res.data.details[2]?.default_limit);
+        this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+        this.resourceQuotaForm.get('storage.max_storage')?.patchValue(res.data.details[2]?.max_limit);
+        this.resourceQuotaForm.get('storage.unit')?.setValue(res.data.details[2]?.unit);
+      },
+      error => {
+        console.error('Error:', error);
+      });
   }
 }

@@ -13,7 +13,7 @@
       </div>
     </div>
   </div> -->
-  <c-alert color="warning" *ngIf="deploymentsExhausted">Deployments count has exhausted. Please upgrade to nimbuz business</c-alert>
+  <c-alert color="warning" *ngIf="deploymentsExhausted"> <i class="bi bi-exclamation-triangle-fill"></i> Deployments count has exhausted. Please upgrade to nimbuz business</c-alert>
   <div>
     <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showProjectButton]="true" [showDeployButton]="!deploymentsExhausted"
       (goToNewDeployModel)="goToNewDeployModel()" 

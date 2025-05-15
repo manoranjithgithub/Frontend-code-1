@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ProjectsService } from '../projects.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import {
@@ -30,7 +30,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
   styleUrl: './view-environment.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ViewEnvironmentComponent {
+export class ViewEnvironmentComponent implements OnInit {
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;

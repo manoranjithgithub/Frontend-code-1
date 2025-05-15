@@ -11,9 +11,9 @@
             <label class="mb-1">Deployment type</label>
             <span class="d-block">{{generalDetails?.type }}</span>
         </div>
-        <div class="col-md-6">
+        <div class="col-md-6"  *ngIf="generalDetails?.type !== 'zip'">
             <label class="mb-1">Deployment from</label>
-            <span class="d-block" *ngIf="generalDetails?.type !== 'zip'">{{selectedRepoName }} -
+            <span class="d-block">{{selectedRepoName }} -
                 {{generalDetails?.branchName}}</span>
         </div>
     </div>

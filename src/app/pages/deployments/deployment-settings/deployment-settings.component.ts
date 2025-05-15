@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -56,6 +56,7 @@ export class DeploymentSettingsComponent implements OnInit {
   hide = true;
   isHostDisabled = true;
   isView: boolean = false;
+  showCustomDnsHost: boolean = false;
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -66,7 +67,8 @@ export class DeploymentSettingsComponent implements OnInit {
     hideDismissButton: () => true,
     hideCloseButton: () => true,
   };
-
+  customDnsHost = new FormControl;
+  ingressDomain: string = '';
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
     private toaster: ToastrService, private modalService: NgbModal, private route: Router
@@ -74,6 +76,10 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
+    const environment = this.sharedService.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+
     this.generalSettingsForm = this.fb.group({
       name: [{ value: '', disabled: true }],
       instanceType: ['', Validators.required],
@@ -128,8 +134,10 @@ export class DeploymentSettingsComponent implements OnInit {
     });
     this.getDeployments();
     this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
-      this.networkSettingsForm.get('host')?.setValue(`${value}.dev.ap-south-1a.lb.nimbuz.cloud`)
-      this.networkSettingsForm.get('customDnsHost')?.setValue(`${value}.dev.ap-south-1a.lb.nimbuz.cloud`)
+      this.networkSettingsForm.get('host')?.setValue(`${value}-${envId}.dev.ap-south-1a.lb.nimbuz.cloud`)
+    })
+    this.customDnsHost?.valueChanges.subscribe(value => {
+      this.networkSettingsForm.get('customDnsHost')?.setValue(value)
     })
     //.dev.ap-south-1a.lb.nimbuz.cloud
   }
@@ -138,6 +146,8 @@ export class DeploymentSettingsComponent implements OnInit {
     const regionCookie = this.sharedService.getCookie('region');
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
       if (res.status === "Success") {
+        this.ingressDomain = res.data?.app_ingress_domain;
+        this.showCustomDnsHost = !!res.data.is_custom_dns;
         //General settings
         this.generalSettingsForm.setValue({
           name: res.data.name,
@@ -169,6 +179,9 @@ export class DeploymentSettingsComponent implements OnInit {
           this.zipUpload = true;
           this.vcsDeploy = false;
         }
+
+        this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
+        this.customDnsHost?.setValue(res.data.custom_domain)
         //Build
         // this.buildSettingsForm.setValue({ build_command: res.data.build_command });
 
@@ -306,7 +319,13 @@ export class DeploymentSettingsComponent implements OnInit {
     if (!formValue.customDns) delete formValue.customDnsHost;
 
     console.log(this.networkSettingsForm.value)
-    this.deploymentService.createEndpoint(envId, formValue).subscribe(res => {
+    this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
+      if (res && res.status.toLowerCase() === 'success') {
+        this.showCustomDnsHost = true;
+        this.toaster.success(res.message)
+      }else{
+         this.showCustomDnsHost = false;
+      }
       console.log(res);
       this.closeModal();
     })
@@ -360,7 +379,8 @@ export class DeploymentSettingsComponent implements OnInit {
           this.deploymentService.deleteDeployment(this.deploymentdetails?.id).subscribe((res: any) => {
             if (res.status === "Success") {
               this.toaster.success(res.message);
-              this.route.navigate(['/deployment']);
+              //this.route.navigate(['/deployment']);
+              window.location.href = '/deployment'
               this.onCloseClicked();
             }
           });
@@ -425,6 +445,9 @@ export class DeploymentSettingsComponent implements OnInit {
     const hostControl = this.networkSettingsForm.get('host');
     if (this.isHostDisabled) {
       hostControl?.disable();
+      this.customDnsHost?.setValue('')
+      this.networkSettingsForm.get('customDnsHost')?.setValue('')
+      this.onNetworkingSubmit()
     } else {
       this.confirmationModel.open();
       hostControl?.enable();
@@ -432,6 +455,10 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   closeModal() {
+     this.networkSettingsForm.get('customDns')?.setValue(false)
+    this.customDnsHost?.setValue('');
+    this.networkSettingsForm.get('customDnsHost')?.setValue('');
+    this.showCustomDnsHost = false;
     this.confirmationModel.close()
   }
 
