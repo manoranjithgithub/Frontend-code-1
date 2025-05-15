@@ -15,7 +15,7 @@ import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SelectedRepoDetails } from '../../../core/models/deployment.model';
 import { WebsocketService } from '../../../core/services/websocket.service';
-import { catchError, debounceTime, forkJoin, of, Subscription, switchMap } from 'rxjs';
+import { catchError, debounceTime, forkJoin, of, Subscription, switchMap, tap } from 'rxjs';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
@@ -112,6 +112,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   cpuExhausted: boolean = false;
   ramExhausted: boolean = false;
   currentProjectId: string = '';
+  fileFormData: any;
   storageValidation: string = 'Enter in unit: Mi/Gi';
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
@@ -122,7 +123,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       type: ['', Validators.required],
       selectedRepo: [null],
       branchName: [null],
-      name: ['', [Validators.required, this.shared.isValidName()]],
+      name: ['', [Validators.required, Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
       buildCommand: [null],
@@ -131,7 +132,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
-      port: [null, [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
+      port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });
     this.repoListForm = this._fb.group({
       selectedRepo: ['', Validators.required]
@@ -158,7 +159,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
     this.deploymentsService.getDefualtConfigInfo().subscribe((res: any) => {
       // this.configForm.patchValue(res.data)
-      this.stepOneForm.patchValue(res.data)
+      // this.stepOneForm.patchValue(res.data)
+      this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
+      this.stepOneForm.get('instanceType')?.setValue('atto.r')
     });
 
     this.stepOneForm.get('instanceType')?.valueChanges.subscribe(selectedValue => {
@@ -186,7 +189,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.stepOneForm.get('name')?.setValidators([
         Validators.required,
         this.isNameAvailable(true),
-        this.shared.isValidName()
+        Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)
       ]);
       this.stepOneForm.markAllAsTouched();
     })
@@ -269,48 +272,46 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     if (ephemeralStorage > this.ephemeralQuota?.remaining) {
       this.ephemeralExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
-  }
-  else{
-    this.ephemeralExhausted = false;
-    this.stepOneForm.setErrors(null);
-  }
-}
-
-onInstanceTypeChange(): void {
-  const selectedName = this.stepOneForm.get('instanceType')?.value;
-
-  const selectedResource = this.resources.find(r => r.name === selectedName);
-
-  if (!selectedResource) return;
-
-  this.selectedResource = selectedResource;
-  // CPU conversion from m to core
-  let selectedCPU = 0;
-  if (selectedResource.cpu.endsWith('m')) {
-    selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
-  } else {
-    selectedCPU = parseFloat(selectedResource.cpu);
+    }
+    else {
+      this.ephemeralExhausted = false;
+      this.stepOneForm.setErrors(null);
+    }
   }
 
-  // Memory Conversion from mi/gi to GB 
-  let selectedRAM = 0;
-  if (selectedResource.memory.toLowerCase().endsWith('gi')) {
-    selectedRAM = parseFloat(selectedResource.memory);
-  } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
-    selectedRAM = parseFloat(selectedResource.memory)/1024;
-  }
-  // Calculate remaining values
-  if(selectedCPU > this.cpuQuota?.remaining)
-  {
-    this.cpuExhausted = true;
-    this.stepOneForm.setErrors({ invalid: true });
-  }
-  else{
-    this.cpuExhausted = false;
-    this.stepOneForm.setErrors(null);
-  }
-  if(selectedRAM > this.ramQuota?.remaining)
-    {
+  onInstanceTypeChange(): void {
+    const selectedName = this.stepOneForm.get('instanceType')?.value;
+
+    const selectedResource = this.resources.find(r => r.name === selectedName);
+
+    if (!selectedResource) return;
+
+    this.selectedResource = selectedResource;
+    // CPU conversion from m to core
+    let selectedCPU = 0;
+    if (selectedResource.cpu.endsWith('m')) {
+      selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
+    } else {
+      selectedCPU = parseFloat(selectedResource.cpu);
+    }
+
+    // Memory Conversion from mi/gi to GB 
+    let selectedRAM = 0;
+    if (selectedResource.memory.toLowerCase().endsWith('gi')) {
+      selectedRAM = parseFloat(selectedResource.memory);
+    } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
+      selectedRAM = parseFloat(selectedResource.memory) / 1024;
+    }
+    // Calculate remaining values
+    if (selectedCPU > this.cpuQuota?.remaining) {
+      this.cpuExhausted = true;
+      this.stepOneForm.setErrors({ invalid: true });
+    }
+    else {
+      this.cpuExhausted = false;
+      this.stepOneForm.setErrors(null);
+    }
+    if (selectedRAM > this.ramQuota?.remaining) {
       this.ramExhausted = true;
       this.stepOneForm.setErrors({ invalid: true });
     }
@@ -318,7 +319,7 @@ onInstanceTypeChange(): void {
       this.ramExhausted = false;
       this.stepOneForm.setErrors(null);
     }
-}
+  }
 
   // goNext(stepper: MatStepper) {
   //   if (this.selectedVCS === 'zip') {
@@ -452,7 +453,7 @@ onInstanceTypeChange(): void {
   getUserProfile() {
     this.deploymentsService.getUserProfile(this.currentProjectId).subscribe((data: any) => {
       this.userData = data;
-      this.githubAuthenticated = !! data && data.data && Object.keys(data.data).length > 0 ;
+      this.githubAuthenticated = !!data && data.data && Object.keys(data.data).length > 0;
       if (this.githubAuthenticated) {
         this.getGitHubRepos();
       } else {
@@ -475,7 +476,7 @@ onInstanceTypeChange(): void {
     this.deploymentsService.getGitLabUserProfile(this.currentProjectId).subscribe((data: any) => {
       if (data.status?.toLowerCase() === 'success') {
         this.userData = data;
-        this.gitLabAuthenticated =  data && data.data && Object.keys(data.data).length > 0;
+        this.gitLabAuthenticated = data && data.data && Object.keys(data.data).length > 0;
         if (this.gitLabAuthenticated) {
           this.getGitLabRepos();
         } else {
@@ -529,33 +530,51 @@ onInstanceTypeChange(): void {
       configFileKey: fileName?.replace(/\.[^/.]+$/, '')
     }
     const payload = this.cleanPayload(req);
+    const envId = JSON.parse(this.shared.getCookie('environment')).id;
 
-    this.deploymentsService.createDeployement(payload)
-      .pipe(
-        switchMap(firstRes => {
-          const envId = JSON.parse(this.shared.getCookie('environment')).id;
-
-          const configData$ = this.envData && Object.keys(this.envData.data || {}).length
-            ? this.deploymentsService.createConfigdata(envId, this.envData)
-            : of(null);
-
-          const secretsData$ = this.secretData && Object.keys(this.secretData.data || {}).length
-            ? this.deploymentsService.createSecretsdata(envId, this.secretData)
-            : of(null);
-
-          const configFile$ = filePathControl && fileName ? this.deploymentsService.uploadConfigFile(envId, formData) : of(null);
-
-          return forkJoin([configData$, secretsData$, configFile$]);
+    const zipUpload$ = this.fileFormData
+      ? this.deploymentsService.uploadZipDeployment(envId, this.fileFormData).pipe(
+        tap((res: any) => {
+          if (res.status === 'Success') {
+            this.toaster.success('File uploaded successfully');
+          } else {
+            throw new Error('Zip upload failed');
+          }
         })
       )
-      .subscribe({
-        next: ([res2, res3]) => {
-          this.router.navigate(['/deployment'])
-        },
-        error: err => {
-          console.error('Error during API chain:', err);
+      : of(null);
+
+    zipUpload$.pipe(
+      switchMap(() => this.deploymentsService.createDeployement(payload)),
+      switchMap(() => {
+        const configData$ = this.envData && Object.keys(this.envData.data || {}).length
+          ? this.deploymentsService.createConfigdata(envId, this.envData)
+          : of(null);
+
+        const secretsData$ = this.secretData && Object.keys(this.secretData.data || {}).length
+          ? this.deploymentsService.createSecretsdata(envId, this.secretData)
+          : of(null);
+
+        const configFile$ = filePathControl && fileName
+          ? this.deploymentsService.uploadConfigFile(envId, formData)
+          : of(null);
+
+        return forkJoin([configData$, secretsData$, configFile$]);
+      })
+    ).subscribe({
+      next: ([res2, res3, res4]) => {
+        this.router.navigate(['/deployment']);
+      },
+      error: err => {
+        if (err instanceof Error) {
+          console.error('Error message:', err.message);
+          console.error('Stack trace:', err.stack);
+        } else {
+          console.error('Error:', JSON.stringify(err, null, 2));
         }
-      });
+        this.toaster.error('Error during deployment process');
+      }
+    });
   }
   isError(controlName: string, errorType: string): boolean {
     const control = this.stepOneForm.controls[controlName];
@@ -596,27 +615,31 @@ onInstanceTypeChange(): void {
 
         if (this.selectedFile) {
           formData.append('file', this.selectedFile, this.selectedFile.name);
+          formData.append('appName', this.selectedFile.name);
         }
         formData.append('type', 'ZIP');
-
-        this.deploymentsService.uploadZipDeployment(envId, formData).subscribe((res: any) => {
-          if (res.status === 'Success') {
-            this.fileError = '';
-            this.zipDeploymentModel.dismiss();
-            // this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
-            this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
-            this.toaster.success('File uploaded successfully');
-          }
-        },
-          err => {
-            if (err instanceof Error) {
-              console.error('Error message:', err.message);
-              console.error('Stack trace:', err.stack);
-            } else {
-              console.error('Error:', JSON.stringify(err, null, 2));
-            }
-            this.toaster.error('Error in uploading zip file');
-          })
+        console.log(formData);
+        this.fileFormData = formData;
+        this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+        this.zipDeploymentModel.dismiss();
+        //     this.deploymentsService.uploadZipDeployment(envId, this.fileFormData).subscribe((res: any) => {
+        //       if (res.status === 'Success') {
+        //         this.fileError = '';
+        //         this.zipDeploymentModel.dismiss();
+        //         // this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+        //         this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+        //         this.toaster.success('File uploaded successfully');
+        //       }
+        //     },
+        //       err => {
+        //         if (err instanceof Error) {
+        //           console.error('Error message:', err.message);
+        //           console.error('Stack trace:', err.stack);
+        //         } else {
+        //           console.error('Error:', JSON.stringify(err, null, 2));
+        //         }
+        //         this.toaster.error('Error in uploading zip file');
+        //       })
       }
     }
   }

@@ -7,11 +7,12 @@ import { SharedService } from '../../shared/services/shared.service';
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
+import { AlertComponent } from '@coreui/angular';
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, AlertComponent],
   providers: [ProjectsService],
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss'
@@ -24,6 +25,7 @@ export class ProjectsComponent implements OnInit {
   selectedProjectId: string = '';
   selectedEnvId: string = '';
   selectedRegion: string = '';
+  deploymentResourceExhausted: boolean = false;
   resourceQuota = [
     {
       "resource_type": "projects",
@@ -115,14 +117,30 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
 
+
+
     if (this.authService.isTokenReady()) {
       this.getAllProjects();
-       this.getResourceUsage();
+      this.getResourceUsage();
+      if (this.sharedService.getCookie('resourceUsage')) {
+        const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+        const deploymentResource = resourceUsage.find(
+          (res: any) => res.resource_type === 'projects'
+        );
+        this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+      }
     } else {
       this.authService.tokenReady$.subscribe((ready) => {
         if (ready) {
           this.getAllProjects();
           this.getResourceUsage();
+          if (this.sharedService.getCookie('resourceUsage')) {
+            const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+            const deploymentResource = resourceUsage.find(
+              (res: any) => res.resource_type === 'projects'
+            );
+            this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
+          }
         }
       });
     }
@@ -247,12 +265,29 @@ export class ProjectsComponent implements OnInit {
       queryParams: { projectId: this.selectedProjectId }
     });
   }
-  
+
   gotoEnvironment() {
     if (this.projectList.length > 0) {
       this.router.navigate(['/create-environment'])
     } else {
       this.toastr.warning('Please create a project before creating an environment.');
+    }
+  }
+    gotoViewEnvironment() {
+    if (this.selectedEnvId) {
+      const selectedEnv = this.environmentList.find((env: any) => env.id === this.selectedEnvId);
+      if (selectedEnv) {
+        this.router.navigate(['/view-environment'], {
+          queryParams: {
+            envName: selectedEnv.name,
+            region: selectedEnv.region
+          }
+        });
+      } else {
+        this.toastr.error('Selected environment not found');
+      }
+    } else {
+      this.toastr.error('Please select an environment to view');
     }
   }
 }

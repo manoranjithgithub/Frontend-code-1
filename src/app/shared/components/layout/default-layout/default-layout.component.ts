@@ -32,6 +32,7 @@ import { SwitchProjectComponent } from "../switch-project/switch-project.compone
 import { CasdoorService } from '../../../../core/services/casdoor.service';
 import { ToastrService } from 'ngx-toastr';
 import { LoaderComponent } from '../../loader/loader.component';
+import { ProjectsService } from '../../../../pages/projects/projects.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -82,7 +83,7 @@ export class DefaultLayoutComponent implements OnInit {
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
     private router: Router, private titleService: Title, private ac: ActivatedRoute,
     private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2,
-    private casdoorService: CasdoorService, private toastr: ToastrService
+    private casdoorService: CasdoorService, private toastr: ToastrService, private projectService: ProjectsService
   ) {
 
     this.router.events.pipe(
@@ -90,13 +91,18 @@ export class DefaultLayoutComponent implements OnInit {
       delay(150),
       tap(event => {
         if (event instanceof NavigationStart) {
-          const projectExists = this.sidebarService.hasSelectedProject();
-          const allowedRoutes = ['/projects'];
+          let projectList = []
+          this.projectService.getAllProjects().subscribe((res: any) => {
+            projectList = res?.data;
+            const projectExists = this.sidebarService.hasSelectedProject();
+            const allowedRoutes = ['/projects'];
 
-          if (!projectExists && !allowedRoutes.includes(event.url)) {
-            this.toastr.warning('Please create a project before continuing.');
-            this.router.navigateByUrl('/projects', { replaceUrl: true });
-          }
+            if (projectList.length === 0 && !allowedRoutes.includes(event.url)) {
+              this.toastr.warning('Please create a project before continuing.');
+              this.router.navigateByUrl('/projects', { replaceUrl: true });
+            }
+          })
+
         }
 
         if (event instanceof NavigationEnd) {

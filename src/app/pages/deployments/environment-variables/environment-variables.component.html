@@ -1,7 +1,9 @@
+<c-alert color="warning" *ngIf="deploymentResourceExhausted">Environment variables count has exhausted. Please upgrade to nimbuz
+  business</c-alert>
 <form [formGroup]="newVariableForm">
   <div class="card-child">
     <div class="mb-2">
-      <div class="d-flex justify-content-end mb-2 gap-3" *ngIf="!showNewVariableForm">
+      <div class="d-flex justify-content-end mb-2 gap-3" *ngIf="!showNewVariableForm && !deploymentResourceExhausted">
         <button class="btn btn-primary custom-label mt-2" (click)="cancelVariableForm()">
           <i class="bi bi-plus mx-1"></i> New Variables
         </button>
@@ -14,7 +16,8 @@
             <div class="d-flex gap-2 mb-1 align-items-center">
               <div class="flex-fill">
                 <label class="custom-label mb-2">Variable Name</label>
-                <input type="text" formControlName="name" class="form-control custom-values" placeholder="VARIABLE_NAME">
+                <input type="text" formControlName="name" class="form-control custom-values"
+                  placeholder="VARIABLE_NAME">
               </div>
 
               <div class="flex-fill">
@@ -34,7 +37,9 @@
             </div>
 
             <div class="mb-0 ps-1">
-              <small *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']" class="text-danger">
+              <small
+                *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']"
+                class="text-danger">
                 Only letters (A-Z, a-z) and underscores (_) are allowed.
               </small>
               <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)" class="text-danger d-block">
@@ -59,7 +64,7 @@
             <div class="variable-name">{{ variable.EnvVariable }}</div>
           </div>
           <div class="col-md-4">
-            <div class="variable-value font-sm">{{ variable.Value }}</div>
+            <div class="variable-value font-sm password-value">{{ variable.Value }}</div>
           </div>
           <div class="col-md-4 text-end">
             <div class="variable-option text-muted">
@@ -80,9 +85,6 @@
 </form>
 
 <app-modal #rawEditorModel [modalConfig]="modalConfig">
-  <app-raw-editor
-    (closeModal)="closeModal($event)"
-    [data]="envList"
-    (variablesUpdated)="onVariablesUpdated($event)">
+  <app-raw-editor (closeModal)="closeModal($event)" [data]="envList" (variablesUpdated)="onVariablesUpdated($event)">
   </app-raw-editor>
 </app-modal>

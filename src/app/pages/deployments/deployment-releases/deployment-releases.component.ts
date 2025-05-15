@@ -30,19 +30,21 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
-  deploymentLogs:string = '';
-  showActiveLogs:boolean = false;
+  deploymentLogs: string = '';
+  showActiveLogs: boolean = false;
   showHistoryLogs: boolean = false;
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
 
   ngOnInit(): void {
     this.sharedService.deploymentData$.subscribe(data => {
-      this.deploymentdetails = data;
-      this.getReleasesByDeploymentId();
+      if (data) {
+        this.deploymentdetails = data;
+        this.getReleasesByDeploymentId();
+      }
     });
   }
 
-  onOptionSelected(event: Event, releaseId: string, sectionName:string): void {
+  onOptionSelected(event: Event, releaseId: string, sectionName: string): void {
     const moreOptions = event.target as HTMLSelectElement;
     const selectedValue = moreOptions.value;
     this.onActionSelected(selectedValue, releaseId, sectionName);
@@ -66,7 +68,7 @@ export class DeploymentReleasesComponent implements OnInit {
     }
   }
 
-  viewDeploymentLogs(releaseId: string, sectionName: string ): void {
+  viewDeploymentLogs(releaseId: string, sectionName: string): void {
     this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
       if (res.status === "success") {
         this.deploymentLogs = res.data;
@@ -76,13 +78,13 @@ export class DeploymentReleasesComponent implements OnInit {
         }
         else if (sectionName === 'history') {
           this.showHistoryLogs = true;
-        this.showActiveLogs = false;
+          this.showActiveLogs = false;
+        }
+        else {
+          this.showActiveLogs = false;
+          this.showHistoryLogs = false;
+        }
       }
-      else {
-        this.showActiveLogs = false;
-        this.showHistoryLogs = false;
-      }
-    }
     },
       err => {
         this.toaster.error('Error viewing deployment logs');
