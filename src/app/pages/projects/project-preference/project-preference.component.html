@@ -199,7 +199,7 @@
         <div class="accordion-body">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <h6 class="fw-bold mb-0">Emails</h6>
-            <button class="btn btn-outline-dark btn-sm border-2 thick-outline-btn" (click)="addEmail()">+ Add
+            <button class="btn btn-sm border border-2 border-black text-black" (click)="addEmail()">+ Add
               more</button>
           </div>
           <p class="text-muted">Please add your email(s) to help us communicate with you effectively.</p>
@@ -314,7 +314,7 @@
                   <th>Name</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <th class="text-end">Actions</th>
+                  <!-- <th class="text-end">Actions</th> -->
                 </tr>
               </thead>
 
@@ -326,7 +326,7 @@
                   <td class="py-3">{{ user.email }}</td>
                   <td class="py-3">Role details</td>
                   <td class="py-3 text-end">
-                    <div class="dropdown">
+                    <!-- <div class="dropdown">
                       <button class="btn btn-link p-0" data-bs-toggle="dropdown">
                         <i class="bi bi-three-dots-vertical"></i>
                       </button>
@@ -334,7 +334,7 @@
                         <li><a class="dropdown-item">Edit details</a></li>
                         <li><a class="dropdown-item text-danger" >Delete access</a></li>
                       </ul>
-                    </div>
+                    </div> -->
                   </td>
                 </tr>
               </tbody>
