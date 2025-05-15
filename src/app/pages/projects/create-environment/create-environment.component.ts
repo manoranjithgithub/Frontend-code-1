@@ -63,7 +63,7 @@ export class CreateEnvironmentComponent implements OnInit {
     this.project.getAllProjects().subscribe((res: any) => {
       if (res && res?.data) {
         this.projectList = res?.data;
-         this.environmentForm.get('project')?.setValue(this.projectId)
+        this.environmentForm.get('project')?.setValue(this.projectId)
       }
     })
     this.resourceQuotaForm = this.fb.group({
@@ -99,15 +99,23 @@ export class CreateEnvironmentComponent implements OnInit {
         name: this.environmentForm.value.name,
         region: this.environmentForm.value.region
       }
-      this.project.createEnvironment(this.projectId, req).subscribe((res: any) => {
+      this.project.createEnvironment(this.environmentForm.get('project')?.value, req).subscribe((res: any) => {
         if (res.status) {
           this.toaster.success(res.message);
           this.project.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
-            this.shared.emitEnvDDChange(envRes.data);
+            this.project.getAllProjects().subscribe((res: any) => {
+              const project = res.data.find((item:any) => item.id === this.environmentForm.get('project')?.value);
+              this.shared.emitEnvDDChange(envRes.data);
+              this.shared.emitProjectDDChange(project);
+              this.shared.setCookie('project', JSON.stringify(project), 10);
+              this.shared.emitProjectValueChange(project);
+              this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
+              this.shared.emitEnvValueChange(res?.data);
+              this.router.navigate(['/project']);
+            })
+
           });
-          this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
-          this.shared.emitEnvValueChange(res?.data);
-          this.router.navigate(['/project']);
+
         }
         else {
           this.toaster.error("Environment creation failed");

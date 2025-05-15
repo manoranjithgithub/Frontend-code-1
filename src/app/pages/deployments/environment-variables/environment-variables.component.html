@@ -1,4 +1,5 @@
-<c-alert color="warning" *ngIf="deploymentResourceExhausted">Environment variables count has exhausted. Please upgrade
+<c-alert color="warning" *ngIf="deploymentResourceExhausted"><i class="bi bi-exclamation-triangle-fill"></i>
+   Environment variables count has exhausted. Please upgrade
   to nimbuz
   business</c-alert>
 <form [formGroup]="newVariableForm">
@@ -19,11 +20,24 @@
                 <label class="custom-label mb-2">Variable Name</label>
                 <input type="text" formControlName="name" class="form-control custom-values"
                   placeholder="VARIABLE_NAME">
+                <div class="mb-0 ps-1">
+                  <small
+                    *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']"
+                    class="text-danger">
+                    Only letters (A-Z, a-z) and underscores (_) are allowed.
+                  </small>
+                </div>
               </div>
 
               <div class="flex-fill">
                 <label class="custom-label mb-2">Value</label>
                 <input type="text" formControlName="value" class="form-control custom-values" placeholder="VALUE">
+                <div class="mb-0 ps-1">
+                  <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)"
+                    class="text-danger d-block">
+                    Value is required if name is provided.
+                  </small>
+                </div>
               </div>
 
               <!-- Action Buttons -->
@@ -35,17 +49,6 @@
                   <i class="bi bi-dash"></i>
                 </button>
               </div>
-            </div>
-
-            <div class="mb-0 ps-1">
-              <small
-                *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']"
-                class="text-danger">
-                Only letters (A-Z, a-z) and underscores (_) are allowed.
-              </small>
-              <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)" class="text-danger d-block">
-                Value is required if name is provided.
-              </small>
             </div>
           </div>
         </div>

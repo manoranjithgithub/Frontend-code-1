@@ -191,6 +191,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)
       ]);
+      this.fileFormData.set('appName', value);
       this.stepOneForm.markAllAsTouched();
     })
 
@@ -614,7 +615,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         const formData = new FormData();
         if (this.selectedFile) {
           formData.append('file', this.selectedFile, this.selectedFile.name);
-          formData.append('appName', this.removeFileExtension(this.selectedFile.name));
+          formData.append('appName', this.stepOneForm.get('name')?.value);
         }
         formData.append('type', 'ZIP');
         console.log(formData);
