@@ -87,22 +87,31 @@ export class DefaultLayoutComponent implements OnInit {
   ) {
 
     this.router.events.pipe(
-      filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
-      delay(150),
-      tap(event => {
+      filter((event): event is NavigationStart | NavigationEnd =>
+        event instanceof NavigationStart || event instanceof NavigationEnd
+      ),
+      tap((event: NavigationStart | NavigationEnd) => {
         if (event instanceof NavigationStart) {
-          let projectList = []
-          this.projectService.getAllProjects().subscribe((res: any) => {
-            projectList = res?.data;
-            const projectExists = this.sidebarService.hasSelectedProject();
-            const allowedRoutes = ['/projects'];
+          const allowedRoutes = ['/projects'];
 
-            if (projectList.length === 0 && !allowedRoutes.includes(event.url)) {
-              this.toastr.warning('Please create a project before continuing.');
-              this.router.navigateByUrl('/projects', { replaceUrl: true });
-            }
-          })
+          // Read cookies
+          const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+            const [name, value] = cookie.split('=').map(c => c.trim());
+            acc[name] = decodeURIComponent(value);
+            return acc;
+          }, {} as Record<string, string>);
 
+          const environment = cookies['environment'];
+          const project = cookies['project'];
+
+          const isProjectMissing = !project || project === 'undefined';
+          const isEnvironmentMissing = !environment || environment === 'undefined';
+
+          if ((isProjectMissing || isEnvironmentMissing) && !allowedRoutes.includes(event.url)) {
+            this.toastr.warning('Please select a project/environment before continuing.');
+            this.router.navigateByUrl('/projects', { replaceUrl: true });
+            return;
+          }
         }
 
         if (event instanceof NavigationEnd) {
@@ -112,6 +121,8 @@ export class DefaultLayoutComponent implements OnInit {
         this.currentUrl = this.router.url;
       })
     ).subscribe();
+
+
 
   }
 

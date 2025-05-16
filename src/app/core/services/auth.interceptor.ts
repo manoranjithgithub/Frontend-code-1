@@ -17,7 +17,13 @@ export class AuthInterceptor implements HttpInterceptor {
   ) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    this.loaderService.show();
+
+    const url = req.url;
+    const skipLoaderUrls = ['/status'];
+    const skipLoader = skipLoaderUrls.some(pattern => url.includes(pattern));
+    if (!skipLoader) {
+      this.loaderService.show();
+    }
 
     const token = localStorage.getItem('casdoor_token');
 
@@ -38,14 +44,26 @@ export class AuthInterceptor implements HttpInterceptor {
             this.toastr.error('Your session has expired. Please log in again to continue.');
             this.router.navigate(['/login']);
           }
-        } else if (error.status === 500) {
-          console.error('Server error:', error);
-          this.toastr.error(error.error?.details || 'Internal Server Error');
-        } else if (error.status === 400) {
-          console.warn('Bad request:', error);
-          this.toastr.error(error.error?.message || 'Bad Request');
+        } else if (error.status === 500 && error.error && error.error?.error.details) {
+          const errorMessage = error.error?.error.details;
+          console.error('Internal Server Error 500:', errorMessage);
+          this.toastr.error(errorMessage, 'Internal Server Error 500:')
         }
-
+        else if (error.status === 404 && error.error && error.error?.error.details) {
+          const errorMessage = error.error?.error.details;
+          console.error('Internal Server Error 404:', errorMessage);
+          this.toastr.error(errorMessage, 'Internal Server Error 404:')
+        }
+        else if (error.status === 400) {
+          const errorMessage = error.error?.message || 'Bad Request';
+          console.error('Bad Request:', errorMessage);
+          this.toastr.error(errorMessage);
+        }
+        else {
+          const errorMessage = error.error?.error || 'Please try again later';
+          // this.toastr.error(errorMessage, 'Error');
+          console.error(errorMessage);
+        }
         return throwError(() => error);
       }),
       finalize(() => {

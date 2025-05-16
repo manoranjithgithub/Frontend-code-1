@@ -26,6 +26,9 @@ import {
 } from '@coreui/angular';
 import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 import { SidebarService } from '../../shared/services/sidebar.service';
+
+import { interval, switchMap } from 'rxjs';
+
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -113,104 +116,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private redirectUri = environment.gitlab.redirectUri;
   private gitAuthUrl = environment.gitlab.authUrl;
   deployForm: FormGroup;
-
-  constructor(
-    private fb: FormBuilder,
-    private deploymentsService: DeploymentsService,
-    private sharedService: SharedService,
-    private router: Router,
-    private active: ActivatedRoute,
-    private toaster: ToastrService,
-    private sidebarService: SidebarService,
-  ) {
-    const storedEnvironment = this.sharedService.getCookie('environment');
-    const storedProject = this.sharedService.getCookie('project');
-    if (storedEnvironment && storedEnvironment !== "undefined") {
-      this.getDeployment(JSON.parse(storedEnvironment));
-    }
-    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
-    const deploymentResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'deployments'
-    );
-    
-    this.deploymentsExhausted = deploymentResource?.remaining === 0;
-
-    this.deployForm = this.fb.group({
-      replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
-      instanceType: ['', Validators.required],
-      buildCmd: [''],
-      startCmd: [''],
-      ephStorage: [''],
-      envVariables: [''],
-    });
-  }
-
-  ngOnInit(): void {
-    this.initializeForms();
-    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-      this.getDeployment(value);
-    });
-    // this.buttonText = "Integrate with GitHub";
-    // this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
-    //   this.authUrl = data["authUrl"]
-    // },
-    //   err => {
-    //     console.log(err)
-    //   });
-    // this.getUserProfile();
-    this.filteredOptions = this.searchControl.valueChanges.pipe(
-      startWith(''),
-      map(value => this._filter(value || ''))
-    );
-  }
-  private _filter(value: string): any[] {
-    return this.deployOptions.filter(option => option.name === value);
-  }
-  initializeForms(): void {
-    this.environmentForm = this.fb.group({
-      environmentName: ['', Validators.required]
-    });
-  }
-
-  getDeployment(env: any): void {
-    if (env) {
-      this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
-        if (res.status === "Success") {
-          this.tableData = res.data;
-        }
-      },
-      err => {
-        this.tableData = [];
-      });
-    }
-  }
-
-  closeModal(): void {
-    this.deployGitHubReposModel.close();
-  }
-  ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
-  }
-
+  statusData: any;
+  private pollingSubscription!: Subscription;
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
-      // cellStyle: { cursor: 'pointer', textDecoration: 'underline', },
-      // onCellClicked: (event: CellClickedEvent) =>
-      //   this.gotoAction(event.data)
     },
-    // {
-    //   headerName: 'Status',
-    //   field: 'availableReplicas',
-    //   field: 'status',
-    //   sortable: true,
-    //   filter: false,
-    //   flex: 1,
-    //   cellRenderer: (params: any) => this.statusCellRenderer(params),
-    //   width: 50
-    // },
     { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
-    //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
     {
       headerName: 'Date',
       field: 'created_at',
@@ -242,15 +154,84 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     }
   ];
 
-  statusCellRenderer(params: any): string {
-    // const { availableReplicas, replicas } = params.data;
-    // const status = availableReplicas === replicas
-    //   ? { text: 'Running', class: 'badge-success' }
-    //   : availableReplicas > 0
-    //     ? { text: 'Degraded', class: 'badge-warning' }
-    //     : { text: 'Down', class: 'badge-danger' };
+  constructor(
+    private fb: FormBuilder,
+    private deploymentsService: DeploymentsService,
+    private sharedService: SharedService,
+    private router: Router,
+    private active: ActivatedRoute,
+    private toaster: ToastrService,
+    private sidebarService: SidebarService,
+  ) {
+    const storedEnvironment = this.sharedService.getCookie('environment');
+    const storedProject = this.sharedService.getCookie('project');
+    if (storedEnvironment && storedEnvironment !== "undefined") {
+      this.getDeployment(JSON.parse(storedEnvironment));
+      this.startPolling(JSON.parse(storedEnvironment));
+    }
+    if (this.sharedService.getCookie('resourceUsage')) {
+      const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+      const deploymentResource = resourceUsage.find(
+        (res: any) => res.resource_type === 'deployments'
+      );
 
-    //return `<span class="badge ${status.class}">${status.text}</span>`;
+      this.deploymentsExhausted = deploymentResource?.remaining === 0;
+    }
+
+
+    this.deployForm = this.fb.group({
+      replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
+      instanceType: ['', Validators.required],
+      buildCmd: [''],
+      startCmd: [''],
+      ephStorage: [''],
+      envVariables: [''],
+    });
+
+  }
+
+  ngOnInit(): void {
+    this.initializeForms();
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.getDeployment(value);
+    });
+
+    this.filteredOptions = this.searchControl.valueChanges.pipe(
+      startWith(''),
+      map(value => this._filter(value || ''))
+    );
+  }
+  private _filter(value: string): any[] {
+    return this.deployOptions.filter(option => option.name === value);
+  }
+  initializeForms(): void {
+    this.environmentForm = this.fb.group({
+      environmentName: ['', Validators.required]
+    });
+  }
+
+  getDeployment(env: any): void {
+    if (env) {
+      this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
+        if (res.status === "Success") {
+          this.tableData = res.data;
+          this.mergeStatusIntoTable();
+        }
+      },
+        err => {
+          this.tableData = [];
+        });
+    }
+  }
+
+  closeModal(): void {
+    this.deployGitHubReposModel.close();
+  }
+
+
+
+
+  statusCellRenderer(params: any): string {
     const status = params.value;
     if (status === "active")
       return `<span>Active</span>`;
@@ -261,48 +242,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   gotoAction(params: any) {
-    //this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
     this.sidebarService.hideSidebar();
     this.openDetailsModal(params);
   }
 
-  // integrateWithGit() {
-  //   if (this.githubAuthenticated) {
-  //     this.getRepos();
-  //   }
-  //   else {
-  //     if (this.authUrl)
-  //       window.location.href = this.authUrl;
-  //     else
-  //       this.toaster.warning("GitHub integration is not available");
-  //   }
-  // }
-
-  // getRepos() {
-  //   this.deploymentsService.getUserRepos().subscribe((data: any) => {
-  //     this.reposList = data;
-  //     this.deployGitHubReposModel.open();
-  //   },
-  //     err => {
-  //       console.log(err)
-  //       this.toaster.error('Error in getting user repository');
-  //     })
-  // }
-
-  // getUserProfile() {
-  //   this.deploymentsService.getUserProfile().subscribe((data: any) => {
-  //     if (data !== undefined) {
-  //       this.user = data;
-  //       this.githubAuthenticated = true;
-  //       this.buttonText = "Deploy GitHub repos";
-  //       // localStorage.setItem('userId', this.user?.user_id);
-  //     }
-  //   },
-  //     err => {
-  //       console.log(err)
-  //       this.toaster.error('Error in getting user profile');
-  //     })
-  // }
 
   onDropdownChange() {
     if (this.selectedRepo) {
@@ -344,5 +287,37 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   closeDetailsModal() {
     this.deployementDetailsModel.close();
+  }
+  startPolling(env: any) {
+    this.pollingSubscription = interval(30000)
+      .pipe(
+        switchMap(() => this.deploymentsService.getDeploymentStatus(env.id))
+      )
+      .subscribe({
+        next: (data:any) => {
+          if (data && data.status == 'Success') {
+            this.statusData = data.data;
+            this.mergeStatusIntoTable();
+          }
+        },
+        error: (err) => {
+          console.error('Polling error:', err);
+        }
+      });
+  }
+
+  mergeStatusIntoTable(): void {
+    if (!this.tableData || !this.statusData) return;
+
+    this.tableData = this.tableData.map(deployment => {
+      const matchedStatus = this.statusData.find((status: any) => status.name === deployment.name);
+      return {
+        ...deployment,
+        status: matchedStatus ? matchedStatus.status : 'Unavailable'
+      };
+    });
+  }
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 }

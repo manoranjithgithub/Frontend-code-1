@@ -18,7 +18,7 @@ export class ToolsService {
     getToolsList(env: string) {
         return this.http.get(`${this.deploymentUrl}/tools/allInstalledTools/${env}`).pipe(
             catchError((error: HttpErrorResponse) => {
-                this.toastr.error(error.error?.error || 'Unknown error', 'Error');
+                // this.toastr.error(error.error?.error || 'Unknown error', 'Error');
                 return throwError(() => new Error('Something bad happened; please try again later.'));
             })
         );

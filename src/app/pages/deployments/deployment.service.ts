@@ -145,10 +145,10 @@ export class DeploymentsService {
       );
   }
 
-  viewDeploymentLogs(releaseId: string){
+  viewDeploymentLogs(releaseId: string) {
     const params = new HttpParams()
-    .set('id', releaseId);
-    return this.http.get(`${this.jobExecutorUrl}/logs`,{params})
+      .set('id', releaseId);
+    return this.http.get(`${this.jobExecutorUrl}/logs`, { params })
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -194,6 +194,13 @@ export class DeploymentsService {
 
   createEndpoint(env: string, req: any) {
     return this.http.post(`${this.deploymentManagement}/${env}/endpoint`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getDeploymentStatus(env: string) {
+    return this.http.get(`${this.deploymentManagement}/environments/${env}/deployments/status`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
