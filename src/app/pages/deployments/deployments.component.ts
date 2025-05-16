@@ -142,16 +142,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       flex: 1, width: 50,
       cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
-    {
-      headerName: "",
-      field: "actions",
-      cellStyle: { cursor: 'pointer' },
-      width: 50,
-      cellRenderer: ActionCellRendererComponent,
-      cellRendererParams: {
-        additionalParam: 'deployment',
-      },
-    }
+    // {
+    //   headerName: "",
+    //   field: "actions",
+    //   cellStyle: { cursor: 'pointer' },
+    //   width: 50,
+    //   cellRenderer: ActionCellRendererComponent,
+    //   cellRendererParams: {
+    //     additionalParam: 'deployment',
+    //   },
+    // }
   ];
 
   constructor(
@@ -319,5 +319,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
+    this.pollingSubscription?.unsubscribe();
   }
 }

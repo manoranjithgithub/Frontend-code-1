@@ -23,7 +23,8 @@
                 <ng-container *ngIf="isInstall">
                     <c-card-body>
                         <div class="card-content card-left">
-                            <markdown [data]="toolDetails.description"></markdown>
+
+                            <markdown [data]="getmarkData(toolDetails.description)"></markdown>
                         </div>
 
                         <div class="card-content card-right image-container-install">
@@ -77,11 +78,15 @@
                                     <small class="text-danger">❌ No spaces allowed</small>
                                 </div>
                             </div>
-
-                            <small class="text-green"
+                            <small
+                                *ngIf="form.get([field.key])?.hasError('gigabyteValidator') && form.get([field.key])?.value?.length"
+                                class="text-danger">
+                                Only numbers are allowed.  The values will be considered as 'GI'
+                            </small>
+                            <!-- <small class="text-green"
                                 *ngIf="form.get([field.key])?.hasError('gigabyteValidator') && form.get([field.key])?.value?.length">
                                 The values will be considered as 'GI'
-                            </small>
+                            </small> -->
                         </div>
                     </div>
 
