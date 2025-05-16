@@ -92,9 +92,8 @@ export class DefaultLayoutComponent implements OnInit {
       ),
       tap((event: NavigationStart | NavigationEnd) => {
         if (event instanceof NavigationStart) {
-          const allowedRoutes = ['/projects'];
+          const allowedRoutes = ['/project', '/create-project', '/create-environment'];
 
-          // Read cookies
           const cookies = document.cookie.split(';').reduce((acc, cookie) => {
             const [name, value] = cookie.split('=').map(c => c.trim());
             acc[name] = decodeURIComponent(value);
@@ -109,7 +108,7 @@ export class DefaultLayoutComponent implements OnInit {
 
           if ((isProjectMissing || isEnvironmentMissing) && !allowedRoutes.includes(event.url)) {
             this.toastr.warning('Please select a project/environment before continuing.');
-            this.router.navigateByUrl('/projects', { replaceUrl: true });
+            this.router.navigateByUrl('/project', { replaceUrl: true });
             return;
           }
         }
@@ -118,7 +117,7 @@ export class DefaultLayoutComponent implements OnInit {
           this.updateTitle();
         }
 
-        this.currentUrl = this.router.url;
+        this.currentUrl = this.router.url;  
       })
     ).subscribe();
 
