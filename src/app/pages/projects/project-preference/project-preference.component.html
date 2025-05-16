@@ -172,7 +172,7 @@
               <div>Members access count</div>
               <small class="fw-semibold">{{ env.members }}</small>
             </div>
-            <c-dropdown>
+            <!-- <c-dropdown>
               <button class="btn" data-bs-toggle="dropdown">
                 <i class="bi bi-three-dots-vertical"></i>
               </button>
@@ -181,7 +181,13 @@
                 <li><a cDropdownItem>Edit details</a></li>
                 <li><a cDropdownItem>Delete environment</a></li>
               </ul>
-            </c-dropdown>
+            </c-dropdown> -->
+            <select id="moreOptions"   (change)="onOptionSelected($event, env)"> 
+              <option value="three-dots" style="display: none;">⋮</option>
+              <option value="view">View details</option>
+              <option value="edit">Edit details</option>
+              <option value="delete">Delete details</option>
+            </select>
           </div>
         </div>
       </ng-template>
@@ -402,3 +408,28 @@
     </div>
   </div>
 </div>
+<app-modal #editEnvironmentsModel [modalConfig]="editEnvironmentsModelConfig">
+  
+  <div class="container">
+    <form [formGroup]="environmentForm">
+    <div class="mt-2">
+      <label for="environmentName">Environment Name
+        <span class="cursor"  title="{{nameValidation}}"><i class="bi bi-info-circle"></i>
+        </span>
+      </label>
+    </div>
+    <div class="mt-2">
+      <input class="form-control" type="text" formControlName="envName">
+    </div>
+    <div *ngIf="environmentForm.get('envName')?.hasError('invalidName') && environmentForm.get('envName')?.touched"
+    class="text-danger right-text">
+   Environment name is invalid
+  </div>
+    <div class="mt-4 text-right">
+      <button type="submit" class="btn btn-primary mx-2 px-3 py-1" (click)="updateEnvironment()" [disabled]="environmentForm.invalid" id="updateButton">Update</button>
+      <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
+    </div>
+  </form>
+    </div>
+  
+</app-modal>

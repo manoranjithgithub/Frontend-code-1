@@ -20,3 +20,22 @@ bi-three-dots-vertical {
 .text-secondary {
     color: #7a7878 !important;
 }  
+
+
+select {
+    width: 70px;
+    margin-left: 0px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    outline: none;
+    padding-left: 3px;
+    text-align: center;
+  }
+
+  select option {
+    background-color: white;
+    color: #333;
+    text-align: center;
+  }
