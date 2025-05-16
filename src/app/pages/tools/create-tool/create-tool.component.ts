@@ -81,7 +81,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   private gigabyteValidator(control: FormControl) {
     const value = control.value;
-    const regex = /^\d{1,}(\s{0,3})(GB|gb|GI|gi)\s{0,4}$/;
+    const regex = /^\d{1,}(\s{0,3})(GB|gb|GI|Gi|gi)\s{0,4}$/;
     if (value && !regex.test(value)) {
       return { gigabyteValidator: true };
     }
@@ -133,7 +133,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.key === 'auth.password' ||
           field.key === 'auth.postgresPassword' ||
           field.key === 'auth.rootPassword' ||
-          field.key === 'postgresql.readReplicas.persistence.size' ||
           field.key === 'auth.replicaSetKey'
         ) {
           validators.push(this.passwordValidator);
@@ -141,7 +140,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
         if (field.key === 'mysql.primary.persistance.size' ||
           field.key === 'postgresql.primary.persistence.size' ||
-          field.key === 'mongodb.persistence.size'
+          field.key === 'mongodb.persistence.size' ||
+          field.key === 'postgresql.readReplicas.persistence.size'
         ) {
           validators.push(this.gigabyteValidator);
         }
@@ -194,15 +194,15 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.key === 'auth.password' ||
           field.key === 'auth.postgresPassword' ||
           field.key === 'auth.rootPassword' ||
-          field.key === 'auth.replicaSetKey' ||
-          field.key === 'postgresql.readReplicas.persistence.size'
+          field.key === 'auth.replicaSetKey'
         ) {
           validators.push(this.passwordValidator);
         }
 
         if (field.key === 'mysql.primary.persistance.size' ||
           field.key === 'postgresql.primary.persistence.size' ||
-          field.key === 'mongodb.persistence.size'
+          field.key === 'mongodb.persistence.size' ||
+          field.key === 'postgresql.readReplicas.persistence.size'
         ) {
           validators.push(this.gigabyteValidator);
         }

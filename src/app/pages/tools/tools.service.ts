@@ -32,7 +32,7 @@ export class ToolsService {
     }
 
     getToolsValuesToUpdate(env: string, name: string) {
-        return this.http.get(`${this.apiUrl}/${env}/tools/${name}/values`)
+        return this.http.get(`${this.deploymentUrl}/${env}/tools/${name}/values`)
             .pipe(
                 catchError(this.handleError)
             );
@@ -46,21 +46,21 @@ export class ToolsService {
     }
 
     getToolDetailsById(env: string, id: any) {
-        return this.http.get(`${this.apiUrl}/${env}/tools/${id}/resources`)
+        return this.http.get(`${this.deploymentUrl}/${env}/tools/${id}/resources`)
             .pipe(
                 catchError(this.handleError)
             );
     }
 
     updateTools(env: string, name: string, req: any) {
-        return this.http.put(`${this.apiUrl}/${env}/tools/${name}`, req)
+        return this.http.put(`${this.deploymentUrl}/${env}/tools/${name}`, req)
             .pipe(
                 catchError(this.handleError.bind(this))
             );
     }
 
     deleteTools(env: string, name: string) {
-        return this.http.delete(`${this.apiUrl}/${env}/tools/${name}`)
+        return this.http.delete(`${this.deploymentUrl}/${env}/tools/${name}`)
             .pipe(
                 catchError(this.handleError.bind(this))
             );
