@@ -26,3 +26,13 @@ bi-three-dots-vertical {
   border-bottom: 1px solid  #ea7131;
   padding: 2rem;
 }
+
+  select.form-control {
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left !important;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg ... %3E"); /* optional down-arrow */
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 12px;
+  }
