@@ -17,7 +17,13 @@ export class AuthInterceptor implements HttpInterceptor {
   ) { }
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    this.loaderService.show();
+
+    const url = req.url;
+    const skipLoaderUrls = ['/status'];
+    const skipLoader = skipLoaderUrls.some(pattern => url.includes(pattern));
+    if (!skipLoader) {
+      this.loaderService.show();
+    }
 
     const token = localStorage.getItem('casdoor_token');
 

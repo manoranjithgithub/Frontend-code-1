@@ -26,6 +26,9 @@ import {
 } from '@coreui/angular';
 import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 import { SidebarService } from '../../shared/services/sidebar.service';
+
+import { interval, switchMap } from 'rxjs';
+
 @Component({
   selector: 'app-deployments',
   standalone: true,
@@ -113,6 +116,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private redirectUri = environment.gitlab.redirectUri;
   private gitAuthUrl = environment.gitlab.authUrl;
   deployForm: FormGroup;
+  statusData: any;
+  private pollingSubscription!: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -127,12 +132,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     const storedProject = this.sharedService.getCookie('project');
     if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getDeployment(JSON.parse(storedEnvironment));
+      this.startPolling(JSON.parse(storedEnvironment));
     }
     const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
     const deploymentResource = resourceUsage.find(
-      (res:any) => res.resource_type === 'deployments'
+      (res: any) => res.resource_type === 'deployments'
     );
-    
+
     this.deploymentsExhausted = deploymentResource?.remaining === 0;
 
     this.deployForm = this.fb.group({
@@ -143,6 +149,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       ephStorage: [''],
       envVariables: [''],
     });
+
   }
 
   ngOnInit(): void {
@@ -179,18 +186,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
           this.tableData = res.data;
         }
       },
-      err => {
-        this.tableData = [];
-      });
+        err => {
+          this.tableData = [];
+        });
     }
   }
 
   closeModal(): void {
     this.deployGitHubReposModel.close();
   }
-  ngOnDestroy(): void {
-    this.subscription?.unsubscribe();
-  }
+
 
   columnDefs: ColDef[] = [
     {
@@ -344,5 +349,22 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   closeDetailsModal() {
     this.deployementDetailsModel.close();
+  }
+  startPolling(env: any) {
+    this.pollingSubscription = interval(60000)
+      .pipe(
+        switchMap(() => this.deploymentsService.getDeploymentStatus(env.id))
+      )
+      .subscribe({
+        next: (data) => {
+          this.statusData = data;
+        },
+        error: (err) => {
+          console.error('Polling error:', err);
+        }
+      });
+  }
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 }

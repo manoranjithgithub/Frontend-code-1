@@ -218,14 +218,29 @@ export class DeploymentSecretsComponent implements OnInit {
     modalRef.result.then(
       (result) => {
         if (result) {
-          console.log('Confirmed delete!');
-          // this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
-          //   if (res.success) {
-          //     this.toaster.success('Deleted Successfully');
-          //   }
-          // })
-        } else {
-          console.log('Cancelled delete!');
+          this.secretList.splice(index, 1);
+          this.editIndex = -1;
+          const req = {
+            name: this.deploymentdetails?.name,
+            data: this.secretList.reduce((acc: any, item: any) => {
+              acc[item.EnvVariable] = item.Value;
+              return acc;
+            }, {} as { [key: string]: string })
+          }
+          this.deploymentsService.createSecretsdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
+            console.log(res);
+            if (res?.status == 'Success') {
+              this.toaster.success('Deleted successfully!');
+              this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+                const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+                  EnvVariable: key,
+                  Value: value
+                }));
+
+                this.secretList = [...envVariables];
+              })
+            }
+          })
         }
       });
   }

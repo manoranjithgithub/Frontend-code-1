@@ -4,7 +4,11 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  CalloutComponent
+  CalloutComponent,
+  DropdownComponent,
+  DropdownItemDirective,
+  DropdownMenuDirective,
+  DropdownToggleDirective
 } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
@@ -20,7 +24,8 @@ import { SharedService } from '../../../shared/services/shared.service';
     AccordionItemComponent,
     TemplateIdDirective,
     AccordionButtonDirective,
-    CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule],
+    CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule,
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'

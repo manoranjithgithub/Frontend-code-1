@@ -1,5 +1,5 @@
 <c-alert color="warning" *ngIf="deploymentResourceExhausted"><i class="bi bi-exclamation-triangle-fill"></i>
-   Environment variables count has exhausted. Please upgrade
+  Environment variables count has exhausted. Please upgrade
   to nimbuz
   business</c-alert>
 <form [formGroup]="newVariableForm">
@@ -63,24 +63,29 @@
     <!-- Variable Display List -->
     <div class="mb-3">
       <div *ngIf="envList.length > 0">
-        <div *ngFor="let variable of envList; let i = index" class="variable-container">
+        <div *ngFor="let variable of envList; let i = index" class="variable-container row">
           <div class="col-md-4">
             <div class="variable-name">{{ variable.EnvVariable }}</div>
           </div>
-          <div class="col-md-4">
+          <div class="col-md-7">
             <div class="variable-value font-sm password-value">{{ variable.Value }}</div>
           </div>
-          <div class="col-md-4 text-end">
-            <c-dropdown>
-              <button class="btn" data-bs-toggle="dropdown">
-                <i class="bi bi-three-dots-vertical"></i>
-              </button>
-              <ul cDropdownMenu>
-                <li><a cDropdownItem (click)="editDetails(i)">Edit</a></li>
-                <li><a cDropdownItem (click)="deleteDetails(i)">Delete</a></li>
-                <li><a cDropdownItem>&nbsp;</a></li>
-              </ul>
-            </c-dropdown>
+          <div class="col-md-1">
+            <div class="dropdown-wrapper">
+              <c-dropdown class="action-dropdown">
+                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+                <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+                  <li>
+                    <a class="dropdown-item" (click)="editDetails(i)">Edit</a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item" (click)="deleteDetails(i)">Delete</a>
+                  </li>
+                </ul>
+              </c-dropdown>
+            </div>
           </div>
         </div>
       </div>

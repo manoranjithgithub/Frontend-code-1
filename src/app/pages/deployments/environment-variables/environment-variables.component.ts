@@ -16,7 +16,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   imports: [AccordionButtonDirective, AccordionComponent, AccordionItemComponent,
     TemplateIdDirective, CommonModule, ReactiveFormsModule, FormsModule, CalloutComponent, RawEditorComponent,
     AlertComponent, ModalComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
-        DropdownToggleDirective],
+    DropdownToggleDirective],
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
@@ -116,30 +116,30 @@ export class EnvironmentVariablesComponent implements OnInit {
 
   addVariable() {
     console.log(this.newVariableForm.value);
-  this.showNewVariableForm = false;
+    this.showNewVariableForm = false;
 
-  if (this.newVariableForm.valid) {
-    const rules = this.newVariableForm.value.rules;
+    if (this.newVariableForm.valid) {
+      const rules = this.newVariableForm.value.rules;
 
-    if (this.editIndex !== null) {
-      const updatedVar = {
-        EnvVariable: rules[0].name,
-        Value: rules[0].value
-      };
+      if (this.editIndex !== null) {
+        const updatedVar = {
+          EnvVariable: rules[0].name,
+          Value: rules[0].value
+        };
 
-      this.envList[this.editIndex] = updatedVar;
-      this.editIndex = null;
-    } else {
-      const newVars = rules.map((rule: any) => ({
-        EnvVariable: rule.name,
-        Value: rule.value
-      }));
-      this.envList = [...this.envList, ...newVars];
+        this.envList[this.editIndex] = updatedVar;
+        this.editIndex = null;
+      } else {
+        const newVars = rules.map((rule: any) => ({
+          EnvVariable: rule.name,
+          Value: rule.value
+        }));
+        this.envList = [...this.envList, ...newVars];
+      }
+
+      this.addEnvVariables(this.envList);
+      this.rulesFormArray.clear();
     }
-
-    this.addEnvVariables(this.envList);
-    this.rulesFormArray.clear();
-  }
   }
   openRawEditor() {
     this.rawEditorModel.open();
@@ -211,7 +211,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     }));
   }
   deleteDetails(index: number) {
-    const secret = this.envList[index];
+    const envData = this.envList[index];
     this.editIndex = index;
     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
@@ -219,14 +219,29 @@ export class EnvironmentVariablesComponent implements OnInit {
     modalRef.result.then(
       (result) => {
         if (result) {
-          console.log('Confirmed delete!');
-          // this.http.deleteConfigs(this.env, this.formId).subscribe((res: any) => {
-          //   if (res.success) {
-          //     this.toaster.success('Deleted Successfully');
-          //   }
-          // })
-        } else {
-          console.log('Cancelled delete!');
+          this.envList.splice(index, 1);
+          this.editIndex = -1;
+          const req = {
+            name: this.deploymentdetails?.name,
+            data: this.envList.reduce((acc: any, item: any) => {
+              acc[item.EnvVariable] = item.Value;
+              return acc;
+            }, {} as { [key: string]: string })
+          }
+          this.deploymentsService.createConfigdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
+            console.log(res);
+            if (res?.status == 'Success') {
+              this.toaster.success('Deleted successfully!');
+              this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+                console.log(res);
+                const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+                  EnvVariable: key,
+                  Value: value
+                }));
+                this.envList = [...envVariables];
+              })
+            }
+          })
         }
       });
   }
