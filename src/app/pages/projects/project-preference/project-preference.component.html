@@ -339,8 +339,11 @@
               "
             >
               <option value="" disabled selected hidden>Select Role</option>
-              <option value="admin">Admin</option>
-              <option value="member">Member</option>
+              <option value="Guest">Guest</option>
+              <option value="Planner">Planner</option>
+              <option value="Reporter">Reporter</option>
+              <option value="Maintainer">Devloper</option>
+              <option value="Owner">Owner</option>
             </select>
           </div>
           <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched" class="text-danger small mt-1">
