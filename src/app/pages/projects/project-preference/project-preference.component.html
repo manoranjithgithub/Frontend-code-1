@@ -172,6 +172,20 @@
               <div>Members access count</div>
               <small class="fw-semibold">{{ env.members }}</small>
             </div>
+            <div class="custom-dropdown position-relative" [class.open]="activeEnv === env">
+              <button class="ellipsis-button border-0 bg-transparent p-0 me-3" (click)="toggleDropdown(env)">
+                ⋮
+              </button>
+              <ul
+                *ngIf="activeEnv === env"
+                class="dropdown-menu show"
+                style="right: 0; top: 100%; z-index: 1000;"
+              >
+                <li><a class="dropdown-item" (click)="onActionSelected('view', env)">View details</a></li>
+                <li><a class="dropdown-item" (click)="onActionSelected('edit', env)">Edit details</a></li>
+                <li><a class="dropdown-item" (click)="onActionSelected('delete', env)">Delete details</a></li>
+              </ul>
+            </div>
             <!-- <c-dropdown>
               <button class="btn" data-bs-toggle="dropdown">
                 <i class="bi bi-three-dots-vertical"></i>
@@ -182,12 +196,12 @@
                 <li><a cDropdownItem>Delete environment</a></li>
               </ul>
             </c-dropdown> -->
-            <select id="moreOptions"   (change)="onOptionSelected($event, env)"> 
+            <!-- <select id="moreOptions"   (change)="onOptionSelected($event, env)"> 
               <option value="three-dots" style="display: none;">⋮</option>
-              <option value="view">View details</option>
-              <option value="edit">Edit details</option>
-              <option value="delete">Delete details</option>
-            </select>
+              <option value="view" >View details</option>
+              <option value="edit" >Edit details</option>
+              <option value="delete" class="p-2">Delete details</option>
+            </select> -->
           </div>
         </div>
       </ng-template>
@@ -282,36 +296,66 @@
             </button>
           </div>
 
-          <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
-            <div class="d-flex align-items-start gap-2">
-              <div class="flex-fill">
-                <input
-                  class="form-control"
-                  formControlName="name"
-                  placeholder="Name"
-                  [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }"
-                />
-              </div>
-              <div class="flex-fill">
-                <input
-                  class="form-control"
-                  formControlName="email"
-                  placeholder="Email"
-                  [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }"
-                />
-              </div>
-              <button class="btn btn-primary" type="submit" [disabled]="userForm.invalid">Add</button>
+      <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <input
+              class="form-control"
+              formControlName="name"
+              placeholder="Name"
+              [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }"
+            />
+            <div *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched" class="text-danger small mt-1">
+              Name is required
             </div>
+          </div>
 
-            <div class="d-flex gap-2 mt-1">
-              <small class="text-danger w-50" *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched">
-                Name is required
-              </small>
-              <small class="text-danger w-50" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
-                Valid email required
-              </small>
+          <div class="col-md-4">
+            <input
+              class="form-control"
+              formControlName="email"
+              placeholder="Email"
+              [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }"
+            />
+            <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched" class="text-danger small mt-1">
+              Valid email required
             </div>
-          </form>
+          </div>
+
+        <div class="col-md-4">
+          <div class="position-relative">
+            <select
+              formControlName="role"
+              class="form-control"
+              [ngClass]="{ 'is-invalid': userForm.get('role')?.invalid && userForm.get('role')?.touched }"
+              style="
+                width: 100%;
+                height: 40px;
+                border: 1px solid #ced4da;
+                border-radius: 0.375rem;
+                padding: 0.375rem 0.75rem;
+                appearance: none;
+                background-color: #fff;
+              "
+            >
+              <option value="" disabled selected hidden>Select Role</option>
+              <option value="admin">Admin</option>
+              <option value="member">Member</option>
+            </select>
+          </div>
+          <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched" class="text-danger small mt-1">
+            Role is required
+          </div>
+        </div>
+        </div>
+
+        <div class="row mt-3">
+          <div class="col text-end">
+            <button class="btn btn-secondary me-2" type="button" (click)="cancelAddUser()">Cancel</button>
+            <button class="btn btn-primary" type="submit" [disabled]="userForm.invalid">Add</button>
+          </div>
+        </div>
+      </form>
 
           <div class="table-responsive">
             <table class="table align-middle">
@@ -320,7 +364,6 @@
                   <th>Name</th>
                   <th>Email</th>
                   <th>Role</th>
-                  <!-- <th class="text-end">Actions</th> -->
                 </tr>
               </thead>
 
@@ -330,7 +373,7 @@
                     <i class="bi bi-check-circle-fill text-success me-2"></i>{{ user.name }}
                   </td>
                   <td class="py-3">{{ user.email }}</td>
-                  <td class="py-3">Role details</td>
+                  <td class="py-3">{{ user.role }}</td>
                   <td class="py-3 text-end">
                     <!-- <div class="dropdown">
                       <button class="btn btn-link p-0" data-bs-toggle="dropdown">
