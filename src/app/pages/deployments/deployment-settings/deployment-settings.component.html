@@ -9,21 +9,39 @@
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
           <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
+            <div class="d-flex flex-wrap gap-2">
+              <div class="w-50 mb-3">
                 <label for="name" class="custom-label">Name
                 </label>
                 <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
               </div>
-              <div class="flex-fill mb-3">
-                <label for="instanceType" class="custom-label">Instance Type
+              <div class="flex-grow-1 mb-3" style="min-width: 0;">
+                <label class="form-label w-100">
+                  <div class="d-flex custom-label justify-content-between align-items-center text-nowrap">
+                    <span>
+                      Instance Type <span class="required text-danger">*</span>
+                    </span>
+                    <span class="text-gray ml-auto text-nowrap custom-label">
+                      ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
+                      <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
+                      <span class="mx-1"><b>Price:</b> {{selectedResource?.price}}</span> )
+                    </span>
+                  </div>
                 </label>
-                <input id="instanceType" type="text" for="instanceType" formControlName="instanceType"
-                  class="form-control custom-values">
-                <div
-                  *ngIf="generalSettingsForm.get('instanceType')?.invalid && generalSettingsForm.get('instanceType')?.touched"
-                  class="text-danger text-format">
-                  <small>Instance type is required</small>
+                <select formControlName="instanceType" id="resource" class="form-select custom-values" (change)="onInstanceTypeChange()">
+                  <!-- <option value="">Select a Resource</option> -->
+                  <option *ngFor="let resource of resources" [value]="resource.name">
+                    {{ resource.name }}
+                  </option>
+                </select>
+                <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">
+                  Instance type is required.
+                </div>
+                <div class="text-danger my-1" *ngIf="cpuExhausted">
+                  CPU usage exceeded.
+                </div>
+                <div class="text-danger my-1" *ngIf="ramExhausted">
+                  RAM usage exceeded.
                 </div>
               </div>
             </div>
@@ -46,27 +64,48 @@
               </div>
             </div>
 
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
-                <label for="region" class="custom-label">Port
-                </label>
-                <input id="port" type="text" for="port" formControlName="port" class="form-control custom-values">
+            <div class="d-flex flex-wrap gap-2">
+              <!-- Port -->
+              <div class="w-50 mb-3">
+                <label for="port" class="custom-label">Port</label>
+                <input id="port" type="text" formControlName="port" class="form-control custom-values">
               </div>
-              <div class="flex-fill mb-3">
-                <label for="ephemeralStorage" class="custom-label">Ephemeral storage
+            
+              <div class="flex-grow-1 mb-3" style="min-width: 0;">
+                <label class="custom-label d-flex justify-content-between align-items-center text-nowrap">
+                  <span>
+                    Ephemeral Storage
+                    <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
+                      <i class="bi bi-exclamation-circle"></i>
+                    </span>
+                  </span>
+                  <span class="text-gray ml-auto text-nowrap custom-label">
+                    ( <span class="mx-1"> <b>Current:</b> {{ ephemeralQuota?.current_usage }} </span>
+                    <span class="mx-1"><b>Max:</b> {{ ephemeralQuota?.max_limit }}</span>
+                    <span class="mx-1"><b>Unused:</b> {{ ephemeralQuota?.remaining }}</span> )
+                  </span>
                 </label>
-                <input id="ephemeralStorage" type="text" for="ephemeralStorage" formControlName="ephemeralStorage"
-                  class="form-control custom-values">
+                <input type="text" class="form-control custom-values" formControlName="ephemeralStorage" (blur)="onEphemeralMouseOut()">
+                <div class="text-danger my-1" *ngIf="ephemeralExhausted">
+                  Ephemeral storage usage exceeded.
+                </div>
+                <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'pattern')">
+                  Ephemeral storage must be a number.
+                </div>
               </div>
-
-            </div>
+            </div>            
 
             <div class="d-flex gap-2">
               <div class="flex-fill mb-3">
                 <label for="storage" class="custom-label">Storage
+                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
+                    <i class="bi bi-exclamation-circle"></i>
+                </span>
                 </label>
-                <input id="storage" type="text" for="storage" formControlName="storage"
-                  class="form-control custom-values">
+                <input  id="storage" type="text" for="storage" class="form-control custom-values" formControlName="storage">
+                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
+                  Storage must be a number.
+                </div>
               </div>
               <div class="flex-fill mb-3">
                 <label for="healthEndpoint" class="custom-label">Health Endpoint

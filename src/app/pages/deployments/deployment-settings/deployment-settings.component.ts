@@ -18,6 +18,8 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { Router } from '@angular/router';
+import {TooltipDirective
+} from '@coreui/angular';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -25,7 +27,7 @@ import { Router } from '@angular/router';
     AccordionItemComponent,
     TemplateIdDirective, ModalComponent,
     AccordionButtonDirective, ReactiveFormsModule, ResourceQuotaComponent, CommonModule, CalloutComponent,
-    FormCheckComponent, FormsModule],
+    FormCheckComponent, FormsModule, TooltipDirective],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService]
@@ -57,6 +59,15 @@ export class DeploymentSettingsComponent implements OnInit {
   isHostDisabled = true;
   isView: boolean = false;
   showCustomDnsHost: boolean = false;
+  storageValidation: string = 'Enter in unit: Mi/Gi';
+  cpuQuota: any = 0;
+  ramQuota: any = 0;
+  ephemeralQuota: any = 0;
+  ephemeralExhausted: boolean = false;
+  cpuExhausted: boolean = false;
+  ramExhausted: boolean = false;
+  resources: any[] = [];
+  selectedResource: any;
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -85,10 +96,10 @@ export class DeploymentSettingsComponent implements OnInit {
       instanceType: ['', Validators.required],
       region: [{ value: '', disabled: true }],
       replicas: ['', Validators.required],
-      ephemeralStorage: [''],
-      storage: [''],
+      ephemeralStorage: [null, Validators.pattern("^[0-9]+$")],
+      storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [''],
-      port: [''],
+      port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
       buildCommand: [''],
       startCommand: ['']
     })
@@ -140,6 +151,41 @@ export class DeploymentSettingsComponent implements OnInit {
       this.networkSettingsForm.get('customDnsHost')?.setValue(value)
     })
     //.dev.ap-south-1a.lb.nimbuz.cloud
+    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const cpuResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'CPU'
+    );
+    const ramResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'RAM'
+    );
+    const ephemeralResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'ephemeral_storage'
+    );
+
+    this.cpuQuota = cpuResource;
+    this.ramQuota = ramResource;
+    this.ephemeralQuota = ephemeralResource;
+
+    this.deploymentService.getInstanceTypes().subscribe((res: any) => {
+      // this.configForm.patchValue(res.data)
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key.trim(),
+        ...(value as object)
+      }));
+      // const defaultResource = this.resources.find(r => r.name === 'atto.r');
+
+      // if (defaultResource) {
+      //   this.generalSettingsForm.get('instanceType')?.setValue(defaultResource.name);
+      //   this.selectedResource = defaultResource;
+      // }
+    });
+
+    this.generalSettingsForm.get('instanceType')?.valueChanges.subscribe(selectedValue => {
+      this.selectedResource = this.resources.find(
+        resource => resource.name === selectedValue
+      );
+      // console.log("Selected Object:", this.selectedResource);
+    });
   }
 
   getDeploymentById(): void {
@@ -189,6 +235,48 @@ export class DeploymentSettingsComponent implements OnInit {
         // this.deploySettingsForm.setValue({ start_command: res.data.start_command });
       }
     });
+  }
+
+  onInstanceTypeChange(): void {
+    const selectedName = this.generalSettingsForm.get('instanceType')?.value;
+
+    const selectedResource = this.resources.find(r => r.name === selectedName);
+
+    if (!selectedResource) return;
+
+    this.selectedResource = selectedResource;
+    // CPU conversion from m to core
+    let selectedCPU = 0;
+    if (selectedResource.cpu.endsWith('m')) {
+      selectedCPU = parseFloat(selectedResource.cpu.replace('m', '')) / 1000;
+    } else {
+      selectedCPU = parseFloat(selectedResource.cpu);
+    }
+
+    // Memory Conversion from mi/gi to GB 
+    let selectedRAM = 0;
+    if (selectedResource.memory.toLowerCase().endsWith('gi')) {
+      selectedRAM = parseFloat(selectedResource.memory);
+    } else if (selectedResource.memory.toLowerCase().endsWith('mi')) {
+      selectedRAM = parseFloat(selectedResource.memory) / 1024;
+    }
+    // Calculate remaining values
+    if (selectedCPU > this.cpuQuota?.remaining) {
+      this.cpuExhausted = true;
+      this.generalSettingsForm.setErrors({ invalid: true });
+    }
+    else {
+      this.cpuExhausted = false;
+      this.generalSettingsForm.setErrors(null);
+    }
+    if (selectedRAM > this.ramQuota?.remaining) {
+      this.ramExhausted = true;
+      this.generalSettingsForm.setErrors({ invalid: true });
+    }
+    else {
+      this.ramExhausted = false;
+      this.generalSettingsForm.setErrors(null);
+    }
   }
 
   fileValidator(control: any): { [key: string]: boolean } | null {
@@ -467,6 +555,22 @@ export class DeploymentSettingsComponent implements OnInit {
     document.execCommand('copy');
     inputElement.setSelectionRange(0, 0);
   }
+
+  onEphemeralMouseOut() {
+    const value = this.generalSettingsForm.get('ephemeralStorage')?.value;
+    const ephemeralStorage = parseFloat(value.replace(/[^\d.]/g, ''));
+    if (ephemeralStorage > this.ephemeralQuota?.remaining) {
+      this.ephemeralExhausted = true;
+      this.generalSettingsForm.setErrors({ invalid: true });
+    }
+    else {
+      this.ephemeralExhausted = false;
+      this.generalSettingsForm.setErrors(null);
+    }
+  }
+
+  isError(controlName: string, errorType: string): boolean {
+    const control = this.generalSettingsForm.controls[controlName];
+    return control.hasError(errorType) && control.touched;
+  }
 }
-
-
