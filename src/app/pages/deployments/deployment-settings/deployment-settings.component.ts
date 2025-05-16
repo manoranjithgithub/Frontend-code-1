@@ -18,7 +18,8 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { Router } from '@angular/router';
-import {TooltipDirective
+import {
+  TooltipDirective
 } from '@coreui/angular';
 @Component({
   selector: 'app-deployment-settings',
@@ -409,10 +410,14 @@ export class DeploymentSettingsComponent implements OnInit {
     console.log(this.networkSettingsForm.value)
     this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
       if (res && res.status.toLowerCase() === 'success') {
-        this.showCustomDnsHost = true;
+        if (res.data?.customDomain) {
+          this.showCustomDnsHost = true;
+        } else {
+          this.ingressDomain = res.data?.domain;
+        }
         this.toaster.success(res.message)
-      }else{
-         this.showCustomDnsHost = false;
+      } else {
+        this.showCustomDnsHost = false;
       }
       console.log(res);
       this.closeModal();
@@ -543,7 +548,7 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   closeModal() {
-     this.networkSettingsForm.get('customDns')?.setValue(false)
+    this.networkSettingsForm.get('customDns')?.setValue(false)
     this.customDnsHost?.setValue('');
     this.networkSettingsForm.get('customDnsHost')?.setValue('');
     this.showCustomDnsHost = false;

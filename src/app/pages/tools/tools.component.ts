@@ -14,6 +14,7 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
 import { ToolsService } from './tools.service';
+import { ActionCellRendererComponent } from 'src/app/shared/components/action-cell-renderer/action-cell-renderer.component';
 @Component({
   selector: 'app-tools',
   standalone: true,
@@ -45,6 +46,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
     //this.tableTheme = this.sharedService.getCookie('theme')
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue && storedValue !== "undefined") {
+      this.envId = JSON.parse(storedValue).id
       this.getAvailableTools(JSON.parse(storedValue).id);
     }
   }
@@ -54,6 +56,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       const savedEnv = this.sharedService.getCookie('environment');
       const envObj = JSON.parse(savedEnv);
       const envId = envObj.id;
+      this.envId = envId
       this.getAvailableTools(envId);
     });
   }
@@ -61,12 +64,31 @@ export class ToolsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      cellStyle: { textTransform: 'capitalize', cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
     { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
-
+    {
+      headerName: 'Endpoint',
+      field: 'name',
+      sortable: true,
+      filter: true,
+      flex: 1,
+      cellRenderer: (params: any) => {
+        const url = `https://${params.value}`;
+        return `<a href="${url}" target="_blank">${url}</a>`;
+      }
+    },
+    {
+      headerName: "Actions",
+      field: "actions",
+      cellStyle: { cursor: 'pointer' },
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'tools',
+      },
+    }
   ];
 
   addTools() {
