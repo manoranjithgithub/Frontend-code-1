@@ -168,6 +168,18 @@ export class SwitchProjectComponent implements OnInit {
     if (!env) return;
     this.selectedEnvironmentObj = env;
     this.selectedEnvironment = this.selectedEnvironmentObj?.name;
+
+   this.getResourceUsage(env.id);
+  }
+
+  getResourceUsage(envId: string): void {
+    if (!envId) return;
+    this.projectService.getResourceUsage(envId).subscribe((res: any) => {
+      if (res?.status && res?.data) {
+        console.log('Resource quota:', res.data);
+        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+      }
+    });
   }
 
   showEnvironment(): void {

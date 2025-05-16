@@ -47,11 +47,6 @@ export class CreateEnvironmentComponent implements OnInit {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
-    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
-    const environmentResource = resourceUsage.find(
-      (res: any) => res.resource_type === 'environments'
-    );
-    this.environmentExhausted = environmentResource?.remaining === 0;
   }
 
   ngOnInit(): void {
@@ -133,26 +128,39 @@ export class CreateEnvironmentComponent implements OnInit {
   }
 
   getPlanLimits() {
-    const plan = 'Trial';
+    const plan = 'lite';
     this.project.getPlanLimits(plan).subscribe(
       (res: any) => {
-        this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(res.data.details[0]?.default_limit);
-        this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
-        this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(res.data.details[0]?.max_limit);
-        this.resourceQuotaForm.get('cpu.unit')?.setValue(res.data.details[0]?.unit);
+        const data = res.data;
 
-        this.resourceQuotaForm.get('ram.current_ram')?.setValue(res.data.details[1]?.default_limit);
-        this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
-        this.resourceQuotaForm.get('ram.max_ram')?.setValue(res.data.details[1]?.max_limit);
-        this.resourceQuotaForm.get('ram.unit')?.setValue(res.data.details[1]?.unit);
-
-        this.resourceQuotaForm.get('storage.current_storage')?.patchValue(res.data.details[2]?.default_limit);
-        this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
-        this.resourceQuotaForm.get('storage.max_storage')?.patchValue(res.data.details[2]?.max_limit);
-        this.resourceQuotaForm.get('storage.unit')?.setValue(res.data.details[2]?.unit);
+        const cpu = data.find((d: any) => d.resource_type === 'CPU');
+        const ram = data.find((d: any) => d.resource_type === 'RAM');
+        const ephemeralStorage = data.find((d: any) => d.resource_type === 'ephemeral_storage');
+      
+        if (cpu) {
+          this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(cpu.default_limit);
+          this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
+          this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(cpu.max_limit);
+          this.resourceQuotaForm.get('cpu.unit')?.setValue(cpu.unit);
+        }
+      
+        if (ram) {
+          this.resourceQuotaForm.get('ram.current_ram')?.setValue(ram.default_limit);
+          this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
+          this.resourceQuotaForm.get('ram.max_ram')?.setValue(ram.max_limit);
+          this.resourceQuotaForm.get('ram.unit')?.setValue(ram.unit);
+        }
+      
+        if (ephemeralStorage) {
+          this.resourceQuotaForm.get('storage.current_storage')?.patchValue(ephemeralStorage.default_limit);
+          this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+          this.resourceQuotaForm.get('storage.max_storage')?.patchValue(ephemeralStorage.max_limit);
+          this.resourceQuotaForm.get('storage.unit')?.setValue(ephemeralStorage.unit);
+        }
       },
       error => {
         console.error('Error:', error);
       });
   }
+
 }

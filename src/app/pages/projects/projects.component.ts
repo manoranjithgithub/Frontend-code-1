@@ -25,90 +25,8 @@ export class ProjectsComponent implements OnInit {
   selectedProjectId: string = '';
   selectedEnvId: string = '';
   selectedRegion: string = '';
-  deploymentResourceExhausted: boolean = false;
-  resourceQuota = [
-    {
-      "resource_type": "projects",
-      "current_usage": 31,
-      "default_limit": 2,
-      "unit": "count",
-      "max_limit": 2,
-      "remaining": 0
-    },
-    {
-      "resource_type": "environments",
-      "current_usage": 73,
-      "default_limit": 5,
-      "unit": "count",
-      "max_limit": 5,
-      "remaining": 0
-    },
-    {
-      "resource_type": "deployments",
-      "current_usage": 0,
-      "default_limit": 20,
-      "unit": "count",
-      "max_limit": 20,
-      "remaining": 20
-    },
-    {
-      "resource_type": "pods",
-      "current_usage": 6,
-      "default_limit": 50,
-      "unit": "count",
-      "max_limit": 50,
-      "remaining": 44
-    },
-    {
-      "resource_type": "endpoints",
-      "current_usage": 5,
-      "default_limit": 20,
-      "unit": "count",
-      "max_limit": 20,
-      "remaining": 15
-    },
-    {
-      "resource_type": "config_map",
-      "current_usage": 8,
-      "default_limit": 50,
-      "unit": "count",
-      "max_limit": 50,
-      "remaining": 42
-    },
-    {
-      "resource_type": "secrets",
-      "current_usage": 19,
-      "default_limit": 50,
-      "unit": "count",
-      "max_limit": 50,
-      "remaining": 31
-    },
-    {
-      "resource_type": "CPU",
-      "current_usage": 1.35,
-      "default_limit": 2,
-      "unit": "core",
-      "max_limit": 2,
-      "remaining": 2
-    },
-    {
-      "resource_type": "RAM",
-      "current_usage": 4.6875,
-      "default_limit": 2,
-      "unit": "gb",
-      "max_limit": 2,
-      "remaining": 2
-    },
-    {
-      "resource_type": "ephemeral_storage",
-      "current_usage": 14,
-      "default_limit": 100,
-      "unit": "gb",
-      "max_limit": 100,
-      "remaining": 86
-    }
-  ];
-  
+  projectExhausted: boolean = false;
+  environmentExhausted: boolean = false;
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
@@ -117,47 +35,31 @@ export class ProjectsComponent implements OnInit {
 
   ngOnInit(): void {
 
-
-
     if (this.authService.isTokenReady()) {
       this.getAllProjects();
-      this.getResourceUsage();
-      if (this.sharedService.getCookie('resourceUsage')) {
-        const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
-        const deploymentResource = resourceUsage.find(
-          (res: any) => res.resource_type === 'projects'
-        );
-        this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
-      }
     } else {
       this.authService.tokenReady$.subscribe((ready) => {
         if (ready) {
           this.getAllProjects();
-          this.getResourceUsage();
-          if (this.sharedService.getCookie('resourceUsage')) {
-            const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
-            const deploymentResource = resourceUsage.find(
-              (res: any) => res.resource_type === 'projects'
-            );
-            this.deploymentResourceExhausted = deploymentResource?.remaining === 0;
-          }
         }
       });
     }
-
   }
 
-  getResourceUsage(): void {
-    // this.projectService.getResourceUsage().subscribe((res: any) => {
-    //   if (res.status) {
-    //     if(res.data)
-    //      {
-    //     console.log("get resource usage");
-    //     this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
-    //      }
-    //   }
-    // });
-    this.sharedService.setCookie('resourceUsage', JSON.stringify(this.resourceQuota), 10);
+  getResourceUsage(envId: string): void {
+    if (!envId) return;
+    this.projectService.getResourceUsage(envId).subscribe((res: any) => {
+      if (res.status && res.data) {
+        console.log("get resource usage");
+        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+  
+        const projectResource = res.data.find((r: any) => r.resource_type === 'projects');
+        this.projectExhausted = projectResource?.remaining === 0;
+  
+        const environmentResource = res.data.find((r: any) => r.resource_type === 'environments');
+        this.environmentExhausted = environmentResource?.remaining === 0;
+      }
+    });
   }
 
   getAllProjects(): void {
@@ -178,9 +80,26 @@ export class ProjectsComponent implements OnInit {
 
       // console.log( this.environmentList)
       // this.filterEnvironments();
+      this.loadResourceUsageFromCookie();
     });
   }
 
+  loadResourceUsageFromCookie(): void {
+    const usageStr = this.sharedService.getCookie('resourceUsage');
+    if (!usageStr) {
+      console.log('No resourceUsage cookie found.');
+      return;
+    }
+      const resourceUsage = JSON.parse(usageStr);
+      console.log('Resource usage from cookie:', resourceUsage);
+  
+      // Example: extract projects and environments usage
+      const projectQuota = resourceUsage.find((res: any) => res.resource_type === 'projects');
+      const envQuota = resourceUsage.find((res: any) => res.resource_type === 'environments');
+  
+      this.projectExhausted = projectQuota?.remaining === 0;
+      this.environmentExhausted = envQuota?.remaining === 0;
+  }
 
   private safeParseJSON(json: string | null): any {
     try {
@@ -229,6 +148,7 @@ export class ProjectsComponent implements OnInit {
     this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     // this.filterEnvironments();
+    this.getResourceUsage(env?.id); 
   }
 
   filterEnvironments() {

@@ -1,11 +1,14 @@
 <hr>
 
-<c-alert color="warning" *ngIf="deploymentResourceExhausted">
- <i class="bi bi-exclamation-triangle-fill"></i> Projects count has exhausted. Please upgrade to nimbuz business</c-alert>
+<c-alert color="warning" *ngIf="projectExhausted">
+ <i class="bi bi-exclamation-triangle-fill"></i> Projects count has exhausted. Please upgrade to <a
+ class="cursor">Nimbuz business</a></c-alert>
+ <c-alert color="warning" *ngIf="environmentExhausted"> <i class="bi bi-exclamation-triangle-fill"></i> Environment count has exhausted. Please upgrade to <a
+  class="cursor">Nimbuz business</a></c-alert>
 <label class="header-format">Projects</label>
 <div class="scrollable-row-wrapper mt-2">
   <div class="project-grid"> 
-    <div class="my-2" *ngIf="!deploymentResourceExhausted">
+    <div class="my-2" *ngIf="!projectExhausted">
       <div class="card custom-card-height dotted-outline h-100">
         <div class="card-body d-flex align-items-center justify-content-center p-2 h-100">
           <span [routerLink]="['/create-project']" class="cursor text-dark text-decoration-none fw-semibold">+ Create project</span>
@@ -63,7 +66,7 @@
 <label class="header-format">Environments</label>
 <div class="scrollable-row-wrapper mt-4">
   <div class="env-grid"> 
-    <div class="my-2">
+    <div class="my-2" *ngIf="!environmentExhausted">
       <div class="card custom-card-height dotted-outline">
         <div class="card-body d-flex flex-column p-0">
           <div class="d-flex justify-content-between align-items-start w-100 h-100">

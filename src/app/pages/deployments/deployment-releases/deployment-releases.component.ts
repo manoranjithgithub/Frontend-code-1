@@ -38,6 +38,7 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentLogs: string = '';
   showActiveLogs: boolean = false;
   showHistoryLogs: boolean = false;
+  selectedHistoryId: string = '';
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
 
   ngOnInit(): void {
@@ -82,6 +83,7 @@ export class DeploymentReleasesComponent implements OnInit {
           this.showHistoryLogs = false;
         }
         else if (sectionName === 'history') {
+          this.selectedHistoryId = releaseId;
           this.showHistoryLogs = true;
           this.showActiveLogs = false;
         }

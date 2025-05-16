@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
 import {
@@ -20,13 +20,18 @@ import { Preferencedata } from '../../../core/constants/preference-data.constant
 import { ProjectsService } from '../projects.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SidebarService } from '../../../shared/services/sidebar.service';
+import { SharedService } from 'src/app/shared/services/shared.service';
+import { ModalComponent } from 'src/app/shared/components/model/model.component';
+import { ToastrService } from 'ngx-toastr';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-project-preference',
   standalone: true,
   imports: [RouterModule, AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective,
     CalloutComponent, CommonModule, FormsModule, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
-    DropdownToggleDirective, ReactiveFormsModule, 
+    DropdownToggleDirective, ReactiveFormsModule, ConfirmationModalComponent,ModalComponent
   ],
   providers: [ProjectsService],
   templateUrl: './project-preference.component.html',
@@ -41,11 +46,15 @@ export class ProjectPreferenceComponent implements OnInit {
   projectDescriptionnew: any = '';
   projectEnvNames: any = '';
 
+  envId: any = '';
+  nameValidation : string  = "Name must be alphanumeric & may contain hyphen. No special characters allowed.";
+
   generalSettingForm!: FormGroup;
   emailIDForm!: FormGroup;
   usageForm!: FormGroup;
   preferencesForm!: FormGroup;
   userForm!: FormGroup;
+  environmentForm !: FormGroup;
 
   isGeneralEditMode = false;
   showAddUserForm = false;
@@ -54,7 +63,7 @@ export class ProjectPreferenceComponent implements OnInit {
   estimatedUsageFields = estimatedUsageFields;
   userList = userList;
   integrations = Integrations;
-  environments = [{ name: '', resourceLimit: '', members: 1 }];
+  environments = [{ id:'',name: '', resourceLimit: '', members: 1 }];
   preferenceData = Preferencedata;
   newUser = { name: '', email: '' };
 
@@ -78,8 +87,19 @@ get estimatedUsageTotal() {
   return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
 }
 
+ @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
+  
+    public editEnvironmentsModelConfig: any = {
+      modalTitle: 'Edit environment',
+      width: '500px',
+      height: '1500px',
+      hideDismissButton: () => true,
+      hideCloseButton: () => true
+    };
+
   constructor(private fb: FormBuilder , private projectService: ProjectsService , private route: ActivatedRoute
-    , private authService: AuthService, private sideNavService: SidebarService ) {}
+    , private authService: AuthService, private sideNavService: SidebarService, private shared:SharedService, 
+    private toastr:ToastrService, private modalService: NgbModal,  private router:Router ) {}
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
@@ -89,8 +109,12 @@ get estimatedUsageTotal() {
     this.projectService.getProjectDetailsById(this.projectIdnew).subscribe((res: any) => {
       if(res.status === "Success"){
         this.projectDetails = res.data;
-        this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
-        this.updateEnvironments();
+       // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
+       this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
+        name: env.name,
+        id: env.id
+      }));
+       this.updateEnvironments();
       }
 
       this.generalSettingForm = this.fb.group({
@@ -116,16 +140,122 @@ get estimatedUsageTotal() {
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]]
     });
+
+    this.environmentForm = this.fb.group({
+      envName : ['',this.shared.isValidName()]
+    });
   }
 
   updateEnvironments() {
     const envCount = this.projectEnvNames.length;
-    this.environments = this.projectEnvNames.map((name:any) => ({
-      name,
+    this.environments = this.projectEnvNames.map((env:any) => ({
+      id: env.id,
+      name: env.name,
       resourceLimit: 'CPU',   
       members: 1,  
     }));
   }
+
+  onOptionSelected(event: Event, env: any): void {
+    const moreOptions = event.target as HTMLSelectElement;
+    const selectedValue = moreOptions.value;
+    this.onActionSelected(selectedValue, env);
+    if (selectedValue !== "three-dots") {
+      moreOptions.options[0].text = '⋮';
+      moreOptions.value = "three-dots";
+    }
+  }
+
+  onActionSelected(action: any, env: any): void {
+    switch (action) {
+      case 'view':
+        this.viewEnvironment(env)
+        break;
+      case 'edit':
+        this.editEnvironment(env)
+        break;
+      case 'delete':
+        this.deleteEnvironment(env)
+        break;
+    }
+  }
+
+  viewEnvironment(env: any) : void{
+    this.router.navigate(['/environment-preferences'], {
+      queryParams: {
+        envName: env.name,
+        region: env.region,
+        envId: env.id, 
+        projectId: this.projectIdnew 
+      }
+    });
+  }
+
+  editEnvironment(env: any) : void{
+      this.envId = env.id;
+      this.environmentForm.patchValue({
+        envName: env.name
+      });
+      this.editEnvironmentsModel.open();
+    }
+  
+    updateEnvironment() : void{
+      const req = {
+        name: this.environmentForm.get('envName')?.value,
+      }
+      this.projectService.updateEnvironment(this.projectIdnew,this.envId, req).subscribe((res: any) => {
+        if(res.status === 'Success'){
+          this.toastr.success("Updated successfully");
+           this.projectService.getEnvironmentsByProject(this.projectIdnew).subscribe((envRes: any) => {
+             this.shared.emitEnvDDChange(envRes.data);
+             this.environments = this.mapEnvironments(envRes.data);
+           });
+        }
+      },
+      err => {
+        console.error("Updated failed");
+      });
+     this.editEnvironmentsModel.close();
+    }
+  
+    closeModal() : void{
+      this.editEnvironmentsModel.close();
+    }
+  
+    deleteEnvironment(env: any) : void{
+      console.log("delete environment action");
+      const modalRef = this.modalService.open(ConfirmationModalComponent);
+      modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+  
+      modalRef.result.then(
+        (result) => {
+          if (result) {
+            this.projectService.deleteEnvironment(this.projectIdnew,env.id).subscribe((res: any) => {
+              if(res.status === 'Success'){
+                this.toastr.success(res.message);
+                this.projectService.getEnvironmentsByProject(this.projectIdnew).subscribe((envRes: any) => {
+                this.shared.emitEnvDDChange(envRes.data);
+                this.environments = this.mapEnvironments(envRes.data);
+                 });
+                // this.router.navigate(['/project']);
+                console.log('Deleted environment');
+              }
+          });
+          } else {
+            console.log('Cancelled delete environment!');
+          }
+        });
+    }
+
+    private mapEnvironments(envData: any[]): any[] {
+      return envData.map((env: any) => ({
+        id: env.id,
+        name: env.name,
+        resourceLimit: 'CPU',
+        members: 1,
+      }));
+    }
+  
 
   saveGeneralChanges() {
     console.log('Saved values:', this.generalSettingForm.value);
