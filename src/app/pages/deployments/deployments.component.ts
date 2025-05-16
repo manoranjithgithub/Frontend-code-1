@@ -134,12 +134,15 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.getDeployment(JSON.parse(storedEnvironment));
       this.startPolling(JSON.parse(storedEnvironment));
     }
-    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
-    const deploymentResource = resourceUsage.find(
-      (res: any) => res.resource_type === 'deployments'
-    );
+    if (this.sharedService.getCookie('resourceUsage')) {
+      const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+      const deploymentResource = resourceUsage.find(
+        (res: any) => res.resource_type === 'deployments'
+      );
 
-    this.deploymentsExhausted = deploymentResource?.remaining === 0;
+      this.deploymentsExhausted = deploymentResource?.remaining === 0;
+    }
+
 
     this.deployForm = this.fb.group({
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
