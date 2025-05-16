@@ -11,6 +11,8 @@ import { environment } from '../../../environments/environment';
 export class ProjectsService {
   private apiUrl = environment.projectsApiUrl;
   private baseUrl = environment.projectsBaseUrl;
+ private deploymentUrl = environment.deploymentManagement;
+ private userManagementBaseUrl = environment.usermanagementBaseUrl;
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
@@ -97,21 +99,20 @@ export class ProjectsService {
   }
 
   getPlanLimits(plan:string){
-    return this.http.get(`${this.baseUrl}/plans/${plan}`)
+    return this.http.get(`${this.userManagementBaseUrl}/plans/${plan}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getResourceUsage() {
-    // const params = new HttpParams()
-    //   .set('plan', plan);
-    // return this.http.get(`${this.apiUrl}/${projectId}`,{ params })
-    return this.http.get(`https://9890610c-6d09-47b5-88f4-532d51f7cf5f.mock.pstmn.io/deployment-management/v1/environments/env-9zkzm7/resource-quotas/usage?plan=lite`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
-  }
+  getResourceUsage(envId: string) {
+    const params = new HttpParams()
+     .set('plan', 'lite');
+   return this.http.get(`${this.deploymentUrl}/environments/${envId}/resource-quotas/usage`,{ params })
+   .pipe(
+     catchError(this.handleError.bind(this))
+   );
+ }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

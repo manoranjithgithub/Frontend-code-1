@@ -6,6 +6,7 @@ export const environment = {
   projectsApiUrl: 'https://api.prod.nimbuz.cloud/project-management/v1/projects',
   projectsBaseUrl: 'https://api.prod.nimbuz.cloud/project-management/v1',
   usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
+  usermanagementBaseUrl: 'https://api.dev.nimbuz.cloud/user-management/v1',
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
   jobExecutorBaseUrl: 'https://api.dev.nimbuz.cloud/job-executor/v1',
 
