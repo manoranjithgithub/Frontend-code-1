@@ -118,6 +118,41 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   deployForm: FormGroup;
   statusData: any;
   private pollingSubscription!: Subscription;
+  columnDefs: ColDef[] = [
+    {
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
+    },
+    { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
+    {
+      headerName: 'Date',
+      field: 'created_at',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      width: 100,
+      //sort: 'desc',
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+    },
+    {
+      headerName: 'Status',
+      //field: 'availableReplicas',
+      field: 'status',
+      sortable: true,
+      filter: false,
+      flex: 1, width: 50,
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
+    },
+    {
+      headerName: "",
+      field: "actions",
+      cellStyle: { cursor: 'pointer' },
+      width: 50,
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'deployment',
+      },
+    }
+  ];
 
   constructor(
     private fb: FormBuilder,
@@ -160,14 +195,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getDeployment(value);
     });
-    // this.buttonText = "Integrate with GitHub";
-    // this.deploymentsService.integrateWithGitHub().subscribe((data: any) => {
-    //   this.authUrl = data["authUrl"]
-    // },
-    //   err => {
-    //     console.log(err)
-    //   });
-    // this.getUserProfile();
+
     this.filteredOptions = this.searchControl.valueChanges.pipe(
       startWith(''),
       map(value => this._filter(value || ''))
@@ -187,6 +215,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
           this.tableData = res.data;
+          this.mergeStatusIntoTable();
         }
       },
         err => {
@@ -200,65 +229,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
 
-  columnDefs: ColDef[] = [
-    {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
-      // cellStyle: { cursor: 'pointer', textDecoration: 'underline', },
-      // onCellClicked: (event: CellClickedEvent) =>
-      //   this.gotoAction(event.data)
-    },
-    // {
-    //   headerName: 'Status',
-    //   field: 'availableReplicas',
-    //   field: 'status',
-    //   sortable: true,
-    //   filter: false,
-    //   flex: 1,
-    //   cellRenderer: (params: any) => this.statusCellRenderer(params),
-    //   width: 50
-    // },
-    { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
-    //{ headerName: 'Replicas', field: 'replicas', sortable: true, filter: false, flex: 1 },
-    {
-      headerName: 'Date',
-      field: 'created_at',
-      sortable: true,
-      filter: false,
-      flex: 1,
-      width: 100,
-      //sort: 'desc',
-      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
-    },
-    {
-      headerName: 'Status',
-      //field: 'availableReplicas',
-      field: 'status',
-      sortable: true,
-      filter: false,
-      flex: 1, width: 50,
-      cellRenderer: (params: any) => this.statusCellRenderer(params),
-    },
-    {
-      headerName: "",
-      field: "actions",
-      cellStyle: { cursor: 'pointer' },
-      width: 50,
-      cellRenderer: ActionCellRendererComponent,
-      cellRendererParams: {
-        additionalParam: 'deployment',
-      },
-    }
-  ];
+
 
   statusCellRenderer(params: any): string {
-    // const { availableReplicas, replicas } = params.data;
-    // const status = availableReplicas === replicas
-    //   ? { text: 'Running', class: 'badge-success' }
-    //   : availableReplicas > 0
-    //     ? { text: 'Degraded', class: 'badge-warning' }
-    //     : { text: 'Down', class: 'badge-danger' };
-
-    //return `<span class="badge ${status.class}">${status.text}</span>`;
     const status = params.value;
     if (status === "active")
       return `<span>Active</span>`;
@@ -269,48 +242,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   gotoAction(params: any) {
-    //this.router.navigate(['/deployment-logs'], { queryParams: { id: params.name } })
     this.sidebarService.hideSidebar();
     this.openDetailsModal(params);
   }
 
-  // integrateWithGit() {
-  //   if (this.githubAuthenticated) {
-  //     this.getRepos();
-  //   }
-  //   else {
-  //     if (this.authUrl)
-  //       window.location.href = this.authUrl;
-  //     else
-  //       this.toaster.warning("GitHub integration is not available");
-  //   }
-  // }
-
-  // getRepos() {
-  //   this.deploymentsService.getUserRepos().subscribe((data: any) => {
-  //     this.reposList = data;
-  //     this.deployGitHubReposModel.open();
-  //   },
-  //     err => {
-  //       console.log(err)
-  //       this.toaster.error('Error in getting user repository');
-  //     })
-  // }
-
-  // getUserProfile() {
-  //   this.deploymentsService.getUserProfile().subscribe((data: any) => {
-  //     if (data !== undefined) {
-  //       this.user = data;
-  //       this.githubAuthenticated = true;
-  //       this.buttonText = "Deploy GitHub repos";
-  //       // localStorage.setItem('userId', this.user?.user_id);
-  //     }
-  //   },
-  //     err => {
-  //       console.log(err)
-  //       this.toaster.error('Error in getting user profile');
-  //     })
-  // }
 
   onDropdownChange() {
     if (this.selectedRepo) {
@@ -354,18 +289,33 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.deployementDetailsModel.close();
   }
   startPolling(env: any) {
-    this.pollingSubscription = interval(60000)
+    this.pollingSubscription = interval(30000)
       .pipe(
         switchMap(() => this.deploymentsService.getDeploymentStatus(env.id))
       )
       .subscribe({
-        next: (data) => {
-          this.statusData = data;
+        next: (data:any) => {
+          if (data && data.status == 'Success') {
+            this.statusData = data.data;
+            this.mergeStatusIntoTable();
+          }
         },
         error: (err) => {
           console.error('Polling error:', err);
         }
       });
+  }
+
+  mergeStatusIntoTable(): void {
+    if (!this.tableData || !this.statusData) return;
+
+    this.tableData = this.tableData.map(deployment => {
+      const matchedStatus = this.statusData.find((status: any) => status.name === deployment.name);
+      return {
+        ...deployment,
+        status: matchedStatus ? matchedStatus.status : 'Unavailable'
+      };
+    });
   }
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
