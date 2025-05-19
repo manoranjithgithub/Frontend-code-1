@@ -126,9 +126,9 @@ export class DefaultLayoutComponent implements OnInit {
     const savedRegion = this.sharedService.getCookie('region');
     const savedEnvironment = this.sharedService.getCookie('environment');
 
-    this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' &&
-      savedRegion && savedRegion !== 'undefined' &&
-      savedEnvironment && savedEnvironment !== 'undefined');
+    this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
+      savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
+      savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
 
   }
 
