@@ -14,7 +14,7 @@
   </div>
 
 </header>
-<div class="project-switch-section" *ngIf="!isProjectsPage()">
+<div class="project-switch-section" *ngIf="!isProjectsPage() || showSwitchProject">
   <app-switch-project></app-switch-project>
 </div>
 <c-sidebar #sidebar1="cSidebar" class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
