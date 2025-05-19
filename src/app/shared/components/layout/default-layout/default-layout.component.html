@@ -1,4 +1,3 @@
-
 <app-loader></app-loader>
 
 <header class="fixed-header-section">
@@ -11,14 +10,14 @@
       </c-sidebar-brand>
     </c-sidebar-header>
     <app-default-header [cShadowOnScroll]="'sm'" class="d-print-none header header-sticky p-0" position="sticky"
-      sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" />
+      sidebarId="sidebar1" [ngClass]="{'shadow-sm': isScrolled}" [userData]="userInfo" />
   </div>
-  
+
 </header>
 <div class="project-switch-section" *ngIf="!isProjectsPage()">
   <app-switch-project></app-switch-project>
 </div>
-<c-sidebar #sidebar1="cSidebar"  class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
+<c-sidebar #sidebar1="cSidebar" class="d-print-none sidebar sidebar-fixed" colorScheme="dark" id="sidebar1" visible>
   <ng-scrollbar #scrollbar="ngScrollbar" (updated)="onScrollbarUpdate(scrollbar.state)" class="overflow"
     pointerEventsMethod="scrollbar" visibility="hover">
     <c-sidebar-nav #overflow [navItems]="navItems" dropdownMode="close" compact />
