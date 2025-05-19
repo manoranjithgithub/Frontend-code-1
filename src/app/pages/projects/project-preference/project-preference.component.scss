@@ -7,6 +7,10 @@
     box-shadow: none !important;
 }
 
+.accordion-body {
+  overflow: visible !important;
+}
+
 bi-three-dots-vertical {
     box-shadow: none !important;
 }
@@ -49,3 +53,24 @@ select {
   background-position: right 0.75rem center;
   background-size: 16px 12px;
   }
+
+  .dropdown-menu.show {
+  display: block;
+  background-color: #fff; /* Ensure it's not transparent */
+  padding: 0.5rem 0;
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15); /* Optional shadow */
+  border-radius: 0.25rem;
+  min-width: 10rem;
+  z-index: 2000; /* Already correct */
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+  color: #212529;
+  text-decoration: none;
+  display: block;
+
+  &:hover {
+    background-color: #f8f9fa;
+  }
+}
