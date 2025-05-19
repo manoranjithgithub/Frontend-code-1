@@ -117,7 +117,7 @@ export class DeploymentReleasesComponent implements OnInit {
 
   pauseDeployment(): void {
     const req = {
-      replica: 0,
+      replicas: 0,
       stageToExecute: "Deploy",
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
