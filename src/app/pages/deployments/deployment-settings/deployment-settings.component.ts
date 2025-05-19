@@ -60,7 +60,7 @@ export class DeploymentSettingsComponent implements OnInit {
   isHostDisabled = true;
   isView: boolean = false;
   showCustomDnsHost: boolean = false;
-  storageValidation: string = 'Enter in unit: Mi/Gi';
+  storageValidation: string = 'Enter in unit: Gi';
   cpuQuota: any = 0;
   ramQuota: any = 0;
   ephemeralQuota: any = 0;
@@ -97,7 +97,7 @@ export class DeploymentSettingsComponent implements OnInit {
       instanceType: ['', Validators.required],
       region: [{ value: '', disabled: true }],
       replicas: ['', Validators.required],
-      ephemeralStorage: [null, Validators.pattern("^[0-9]+$")],
+      ephemeralStorage: [null, Validators.pattern("^[0-9]*\\.?[0-9]+$")],
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [''],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
@@ -201,7 +201,7 @@ export class DeploymentSettingsComponent implements OnInit {
           instanceType: res.data.instance_type,
           region: regionCookie,
           replicas: res.data.replicas,
-          ephemeralStorage: res.data.ephemeral_storage,
+          ephemeralStorage: res.data.ephemeral_storage ? res.data.ephemeral_storage.replace(/Gi$/, '') : null,
           storage: res.data.storage,
           healthEndpoint: res.data.health_endpoint,
           port: res.data.port,
@@ -345,11 +345,12 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   onGeneralSubmit(): void {
-    console.log(this.generalSettingsForm.value);
     const regionCookie = this.sharedService.getCookie('region');
     const formValue = this.generalSettingsForm.value;
+    const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi`: null;
     const req = {
       ...formValue,
+      ephemeralStorage,
       region: regionCookie,
       stageToExecute: "Deploy",
       status: this.deploymentdetails?.status,

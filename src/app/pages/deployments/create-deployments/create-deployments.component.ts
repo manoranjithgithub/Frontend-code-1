@@ -113,7 +113,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ramExhausted: boolean = false;
   currentProjectId: string = '';
   fileFormData: any;
-  storageValidation: string = 'Enter in unit: Mi/Gi';
+  storageValidation: string = 'Enter in unit: Gi';
 
   constructor(private _fb: FormBuilder, private route: ActivatedRoute, private router: Router,
     private deploymentsService: DeploymentsService, private toaster: ToastrService,
@@ -128,7 +128,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       instanceType: ['', Validators.required],
       buildCommand: [null],
       startCommand: [null],
-      ephemeralStorage: [null, Validators.pattern("^[0-9]+$")],
+      ephemeralStorage: [null, Validators.pattern("^[0-9]*\\.?[0-9]+$")],
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [null],
       zipFilename: [{ value: null, disabled: true }],
@@ -509,6 +509,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       formData.append('configFilePath', filePathControl);
       formData.append('name', this.stepOneForm.value.name);
     }
+    const ephemeralStorage = this.stepOneForm.value.ephemeralStorage ? `${this.stepOneForm.value.ephemeralStorage}Gi`: null;
 
     const req = {
       envId: JSON.parse(this.shared.getCookie('environment')).id,
@@ -524,7 +525,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       healthEndpoint: this.stepOneForm.value.healthEndpoint,
       storage: this.stepOneForm.value.storage,
       port: this.stepOneForm.value.port == '' ? null : Number(this.stepOneForm.value.port),
-      ephemeralStorage: this.stepOneForm.value.ephemeralStorage,
+      ephemeralStorage,
       stageToExecute: 'BuildDeploy',
       configFileEnabled: filePathControl ? true : false,
       configFilePath: filePathControl,
