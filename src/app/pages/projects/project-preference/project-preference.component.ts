@@ -58,6 +58,7 @@ export class ProjectPreferenceComponent implements OnInit {
 
   isGeneralEditMode = false;
   showAddUserForm = false;
+  activeEnv: any = null;
 
   currentUsageFields = currentUsageFields;
   estimatedUsageFields = estimatedUsageFields;
@@ -138,7 +139,8 @@ get estimatedUsageTotal() {
 
     this.userForm = this.fb.group({
     name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
+    role: ['', Validators.required]
     });
 
     this.environmentForm = this.fb.group({
@@ -217,6 +219,10 @@ get estimatedUsageTotal() {
       });
      this.editEnvironmentsModel.close();
     }
+
+  toggleDropdown(env: any) {
+     this.activeEnv = this.activeEnv === env ? null : env;
+  }
   
     closeModal() : void{
       this.editEnvironmentsModel.close();
@@ -304,6 +310,11 @@ get estimatedUsageTotal() {
     } else {
       this.userForm.markAllAsTouched();
     }
+  }
+
+  cancelAddUser() {
+  this.userForm.reset();
+  this.showAddUserForm = false;
   }
 
   addEmail(): void {
