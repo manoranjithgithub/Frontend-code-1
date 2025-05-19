@@ -24,7 +24,7 @@ export class ProjectsComponent implements OnInit {
   // environmentsList: any;
   selectedProjectId: string = '';
   selectedEnvId: string = '';
-  selectedRegion: string = '';
+  selectedRegion: string = 'ap-south-1';
   projectExhausted: boolean = false;
   environmentExhausted: boolean = false;
 
@@ -132,8 +132,8 @@ export class ProjectsComponent implements OnInit {
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
-    this.onRegionChange(this.selectedRegion);
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
+    this.onRegionChange(this.selectedRegion);
 
     // this.filterEnvironments();
   }
