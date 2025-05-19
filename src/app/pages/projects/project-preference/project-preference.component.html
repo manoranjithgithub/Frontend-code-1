@@ -172,36 +172,21 @@
               <div>Members access count</div>
               <small class="fw-semibold">{{ env.members }}</small>
             </div>
-            <div class="custom-dropdown position-relative" [class.open]="activeEnv === env">
-              <button class="ellipsis-button border-0 bg-transparent p-0 me-3" (click)="toggleDropdown(env)">
+            <div class="custom-dropdown position-relative me-3">
+              <button class="ellipsis-button border-0 bg-transparent p-0" (click)="toggleDropdown(env)">
                 ⋮
               </button>
+
               <ul
                 *ngIf="activeEnv === env"
-                class="dropdown-menu show"
-                style="right: 0; top: 100%; z-index: 1000;"
+                class="dropdown-menu show position-absolute"
+                style="top: 100%; right: 0; z-index: 105000;"
               >
                 <li><a class="dropdown-item" (click)="onActionSelected('view', env)">View details</a></li>
                 <li><a class="dropdown-item" (click)="onActionSelected('edit', env)">Edit details</a></li>
                 <li><a class="dropdown-item" (click)="onActionSelected('delete', env)">Delete details</a></li>
               </ul>
             </div>
-            <!-- <c-dropdown>
-              <button class="btn" data-bs-toggle="dropdown">
-                <i class="bi bi-three-dots-vertical"></i>
-              </button>
-              <ul cDropdownMenu>
-                <li><a cDropdownItem>View details</a></li>
-                <li><a cDropdownItem>Edit details</a></li>
-                <li><a cDropdownItem>Delete environment</a></li>
-              </ul>
-            </c-dropdown> -->
-            <!-- <select id="moreOptions"   (change)="onOptionSelected($event, env)"> 
-              <option value="three-dots" style="display: none;">⋮</option>
-              <option value="view" >View details</option>
-              <option value="edit" >Edit details</option>
-              <option value="delete" class="p-2">Delete details</option>
-            </select> -->
           </div>
         </div>
       </ng-template>
@@ -454,6 +439,7 @@
     </div>
   </div>
 </div>
+
 <app-modal #editEnvironmentsModel [modalConfig]="editEnvironmentsModelConfig">
   
   <div class="container">
