@@ -37,6 +37,8 @@ import { AuthService } from '../../../../../core/services/auth.service';
 
 export class DefaultHeaderComponent extends HeaderComponent implements OnInit, OnDestroy {
 
+  @Input() userData: any;
+
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
 
@@ -78,18 +80,19 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
 
 
   ngOnInit(): void {
-    if (this.authService.isTokenReady()) {
-      this.deployemntService.getAccountInfo().subscribe((res: any) => {
-        this.userInfo = res.data;
-        console.log(this.userInfo)
-      });
-    } else {
-      this.authService.tokenReady$.subscribe((ready) => {
-        if (ready) {
-          console.log(this.userInfo)
-        }
-      });
-    }
+    // if (this.authService.isTokenReady()) {
+    //   this.deployemntService.getAccountInfo().subscribe((res: any) => {
+    //     this.userInfo = res.data;
+    //     console.log(this.userInfo)
+    //   });
+    // } else {
+    //   this.authService.tokenReady$.subscribe((ready) => {
+    //     if (ready) {
+    //       console.log(this.userInfo)
+    //     }
+    //   });
+    // }
+    console.log(this.userData)
   }
 
   private getEnvironment() {

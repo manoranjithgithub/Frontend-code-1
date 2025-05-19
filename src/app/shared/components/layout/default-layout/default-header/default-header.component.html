@@ -76,10 +76,10 @@
 </ng-container>
 
 <ng-template #userDropdown>
-  <span class="text-white user-name">{{userInfo?.name}}</span>
+  <span class="text-white user-name">{{userData?.name}}</span>
   <c-dropdown [popperOptions]="{ placement: 'bottom-start' }" variant="nav-item">
     <button [caret]="false" cDropdownToggle class="py-0 pe-0">
-      <c-avatar shape="rounded-1" [size]="'s'" [src]="userInfo?.avatar  || './assets/images/avatars/avatar.jpg'"
+      <c-avatar shape="rounded-1" [size]="'s'" [src]="userData?.avatar  || './assets/images/avatars/avatar.jpg'"
         textColor="primary" />
     </button>
     <ul cDropdownMenu class="pt-0 w-auto">
