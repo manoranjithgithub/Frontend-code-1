@@ -29,6 +29,7 @@ import { SharedService } from '../../../services/shared.service';
   providers: [DeploymentsService, ProjectsService]
 })
 export class SwitchProjectComponent implements OnInit {
+  showSwitchProject = false;
   @ViewChild('showEnvironmentModel') private showEnvironmentModel!: ModalComponent;
 
   form!: FormGroup;
@@ -99,6 +100,10 @@ export class SwitchProjectComponent implements OnInit {
     const savedRegion = this.sharedService.getCookie('region');
     const savedEnvironment = this.sharedService.getCookie('environment');
 
+    this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' &&
+      savedRegion && savedRegion !== 'undefined' &&
+      savedEnvironment && savedEnvironment !== 'undefined');
+
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.listOfProjects = res?.data || [];
       const projectFromCookie = this.listOfProjects.find(p => p.name === JSON.parse(savedProject || '{}')?.name);
@@ -117,7 +122,7 @@ export class SwitchProjectComponent implements OnInit {
       const envs = res?.data || [];
       this.listOfEnviroinments = envs;
 
-      const environmentFromCookie = envs.find((env:any) => env.name === JSON.parse(savedEnvironment || '{}')?.name);
+      const environmentFromCookie = envs.find((env: any) => env.name === JSON.parse(savedEnvironment || '{}')?.name);
       this.getSelectedEnv(environmentFromCookie || envs[0]);
     }, () => {
       this.selectedEnvironment = '';
@@ -133,7 +138,7 @@ export class SwitchProjectComponent implements OnInit {
       const data = res?.data;
       this.listOfRegions = data?.regions || [];
 
-      const regionFromCookie = data?.regions?.find((r:any) => r.name === savedRegion);
+      const regionFromCookie = data?.regions?.find((r: any) => r.name === savedRegion);
       this.getSelectedRegion(regionFromCookie || data?.regions?.[0]);
     }, () => this.clearEnvAndRegion());
   }
@@ -160,7 +165,7 @@ export class SwitchProjectComponent implements OnInit {
     this.listOfEnviroinments = region.environments || [];
     const savedEnv = this.sharedService.getCookie('environment');
     const parsedEnv = savedEnv ? JSON.parse(savedEnv) : null;
-    const envFromCookie = region.environments.find((env:any) => env.name === parsedEnv?.name);
+    const envFromCookie = region.environments.find((env: any) => env.name === parsedEnv?.name);
     this.getSelectedEnv(envFromCookie || region.environments?.[0]);
   }
 
@@ -169,7 +174,7 @@ export class SwitchProjectComponent implements OnInit {
     this.selectedEnvironmentObj = env;
     this.selectedEnvironment = this.selectedEnvironmentObj?.name;
 
-   this.getResourceUsage(env.id);
+    this.getResourceUsage(env.id);
   }
 
   getResourceUsage(envId: string): void {
