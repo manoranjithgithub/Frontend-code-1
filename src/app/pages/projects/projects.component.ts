@@ -132,9 +132,8 @@ export class ProjectsComponent implements OnInit {
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
-    this.onRegionChange(this.selectedRegion);
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
-
+    this.onRegionChange(this.selectedRegion);
     // this.filterEnvironments();
   }
 
