@@ -6,7 +6,7 @@
 
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
-          General settings
+          General Settings
         </button>
       </ng-template>
 
@@ -31,7 +31,7 @@
                     <p>{{ projectIdControl.value }}</p>
                   </ng-container>
                   <ng-template #editId>
-                    <input formControlName="projectId" class="form-control" placeholder="Enter project ID" />
+                    <input class="form-control" [value]="projectIdControl.value" disabled />
                   </ng-template>
                 </div>
               </div>
@@ -41,7 +41,7 @@
                   <i class="bi bi-pencil-square edit-icon"></i>
                 </button>
                 <button *ngIf="isGeneralEditMode" class="btn btn-sm border border-2 border-black text-black"
-                  (click)="saveChanges()">
+                  (click)="saveGeneralChanges()">
                   Save
                 </button>
               </div>
@@ -68,7 +68,7 @@
 
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
-          Usage details
+          Usage Details
         </button>
       </ng-template>
 
@@ -176,7 +176,6 @@
               <button class="ellipsis-button border-0 bg-transparent p-0" (click)="toggleDropdown(env)">
                 ⋮
               </button>
-
               <ul
                 *ngIf="activeEnv === env"
                 class="dropdown-menu show position-absolute"
@@ -197,7 +196,7 @@
     <c-accordion-item #item3="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item3.toggleItem()" [collapsed]="!item3.visible" cAccordionButton>
-          Notification settings
+          Notification Settings
         </button>
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">

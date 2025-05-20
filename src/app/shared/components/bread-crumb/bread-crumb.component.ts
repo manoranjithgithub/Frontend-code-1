@@ -16,5 +16,6 @@ export class BreadCrumbComponent {
 
   constructor(private breadcrumbService: BreadcrumbService) {
     this.breadcrumbs$ = this.breadcrumbService.breadcrumbs$;
+    console.log('Breadcrumbs:', this.breadcrumbs$);
   }
 }
