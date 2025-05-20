@@ -23,6 +23,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   additionalParam: string = '';
   envId: string = '';
   replicaCount: number = 0;
+  toolName: any;
+  toolsDetails: any;
   @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
 
   public scaleDeploymentsModelConfig: any = {
@@ -87,6 +89,9 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
   delete(data: any) {
+    this.toolsDetails = data;
+    this.envId = this.toolsDetails.namespace;
+    this.toolName = this.toolsDetails.name;
     this.openConfirmationDialog();
   }
 
@@ -142,7 +147,14 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
             });
 
           }
-
+          if (this.additionalParam === "tools") {
+            this.http.deleteTools(this.envId, this.toolName).subscribe((res: any) => {
+              if (res.status) {
+                this.toaster.success('Delete Successfully');
+                window.location.reload();
+              }
+            });
+          }
         } else {
           console.log('Cancelled delete!');
         }
