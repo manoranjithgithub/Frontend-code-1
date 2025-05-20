@@ -14,7 +14,7 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
 import { ToolsService } from './tools.service';
-import { ActionCellRendererComponent } from 'src/app/shared/components/action-cell-renderer/action-cell-renderer.component';
+import { ActionCellRendererComponent } from '../../shared/components/action-cell-renderer/action-cell-renderer.component';
 @Component({
   selector: 'app-tools',
   standalone: true,
@@ -79,6 +79,20 @@ export class ToolsComponent implements OnInit, OnDestroy {
         const url = `https://${params.value}`;
         return `<a href="${url}" target="_blank">${url}</a>`;
       }
+    },
+    {
+      headerName: 'Host',
+      field: 'host',
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: 'Port',
+      field: 'port',
+      sortable: true,
+      filter: true,
+      flex: 1,
     },
     {
       headerName: "Actions",
