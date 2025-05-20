@@ -49,6 +49,7 @@ export class ViewEnvironmentComponent implements OnInit {
   
     isGeneralEditMode = false;
     showAddUserForm = false;
+    activeEnv: any = null;
   
     currentUsageFields = currentUsageFields;
     estimatedUsageFields = estimatedUsageFields;
@@ -125,7 +126,8 @@ export class ViewEnvironmentComponent implements OnInit {
 
     this.userForm = this.fb.group({
     name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]]
+    email: ['', [Validators.required, Validators.email]],
+    role: ['', Validators.required]
     });
   }
 
@@ -180,6 +182,15 @@ export class ViewEnvironmentComponent implements OnInit {
     } else {
       this.userForm.markAllAsTouched();
     }
+  }
+
+    toggleDropdown(env: any) {
+     this.activeEnv = this.activeEnv === env ? null : env;
+  }
+
+  cancelAddUser() {
+    this.userForm.reset();
+    this.showAddUserForm = false;
   }
 
   addEmail(): void {

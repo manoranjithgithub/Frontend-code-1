@@ -408,7 +408,6 @@ export class DeploymentSettingsComponent implements OnInit {
     delete formValue.host;
     if (!formValue.customDns) delete formValue.customDnsHost;
 
-    console.log(this.networkSettingsForm.value)
     this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
       if (res && res.status.toLowerCase() === 'success') {
         if (res.data?.customDomain) {
@@ -416,12 +415,13 @@ export class DeploymentSettingsComponent implements OnInit {
         } else {
           this.ingressDomain = res.data?.domain;
         }
-        this.toaster.success(res.message)
+        this.toaster.success(res.message);
+         this.confirmationModel.close();
       } else {
         this.showCustomDnsHost = false;
+        this.closeModal()
       }
-      console.log(res);
-      this.closeModal();
+     
     })
   }
 
