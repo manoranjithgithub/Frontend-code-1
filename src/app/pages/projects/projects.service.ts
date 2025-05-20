@@ -141,5 +141,4 @@ export class ProjectsService {
     }
     return throwError('Something bad happened; please try again later.');
   }
-
 }

@@ -264,8 +264,22 @@ get estimatedUsageTotal() {
   
 
   saveGeneralChanges() {
-    console.log('Saved values:', this.generalSettingForm.value);
-    this.isGeneralEditMode = false;
+  // const { projectName, description } = this.generalSettingForm.value;
+
+  //   const reqBody = {
+  //     "name": projectName,
+  //     "description": description ?? ""
+  //   };
+
+  // this.projectService.updateProject(this.projectIdnew, reqBody).subscribe((res: any) => {
+  //   if (res.status === 'Success') {
+  //     this.toastr.success('Updated Successfully');
+  //     this.router.navigate(['/project']);
+  //   } else {
+  //     this.toastr.error(res.message);
+  //   }
+  // });
+  this.isGeneralEditMode = false;
   }
 
   toggleGeneralEditMode() {

@@ -4,7 +4,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./create-project.component').then(m => m.CreateProjectComponent),
     data: {
-      title: $localize`Create Project`
+      title: $localize`Create Project`,
     }
   }
 ];
