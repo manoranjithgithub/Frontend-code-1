@@ -24,7 +24,7 @@ export class ProjectsComponent implements OnInit {
   // environmentsList: any;
   selectedProjectId: string = '';
   selectedEnvId: string = '';
-  selectedRegion: string = '';
+  selectedRegion: string = 'ap-south-1';
   projectExhausted: boolean = false;
   environmentExhausted: boolean = false;
 
@@ -52,10 +52,10 @@ export class ProjectsComponent implements OnInit {
       if (res.status && res.data) {
         console.log("get resource usage");
         this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
-  
+
         const projectResource = res.data.find((r: any) => r.resource_type === 'projects');
         this.projectExhausted = projectResource?.remaining === 0;
-  
+
         const environmentResource = res.data.find((r: any) => r.resource_type === 'environments');
         this.environmentExhausted = environmentResource?.remaining === 0;
       }
@@ -90,15 +90,15 @@ export class ProjectsComponent implements OnInit {
       console.log('No resourceUsage cookie found.');
       return;
     }
-      const resourceUsage = JSON.parse(usageStr);
-      console.log('Resource usage from cookie:', resourceUsage);
-  
-      // Example: extract projects and environments usage
-      const projectQuota = resourceUsage.find((res: any) => res.resource_type === 'projects');
-      const envQuota = resourceUsage.find((res: any) => res.resource_type === 'environments');
-  
-      this.projectExhausted = projectQuota?.remaining === 0;
-      this.environmentExhausted = envQuota?.remaining === 0;
+    const resourceUsage = JSON.parse(usageStr);
+    console.log('Resource usage from cookie:', resourceUsage);
+
+    // Example: extract projects and environments usage
+    const projectQuota = resourceUsage.find((res: any) => res.resource_type === 'projects');
+    const envQuota = resourceUsage.find((res: any) => res.resource_type === 'environments');
+
+    this.projectExhausted = projectQuota?.remaining === 0;
+    this.environmentExhausted = envQuota?.remaining === 0;
   }
 
   private safeParseJSON(json: string | null): any {
@@ -134,6 +134,7 @@ export class ProjectsComponent implements OnInit {
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
     this.onRegionChange(this.selectedRegion);
+
     // this.filterEnvironments();
   }
 
@@ -148,7 +149,7 @@ export class ProjectsComponent implements OnInit {
     this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     // this.filterEnvironments();
-    this.getResourceUsage(env?.id); 
+    this.getResourceUsage(env?.id);
   }
 
   filterEnvironments() {
@@ -193,7 +194,7 @@ export class ProjectsComponent implements OnInit {
       this.toastr.warning('Please create a project before creating an environment.');
     }
   }
-    gotoViewEnvironment() {
+  gotoViewEnvironment() {
     if (this.selectedEnvId) {
       const selectedEnv = this.environmentList.find((env: any) => env.id === this.selectedEnvId);
       if (selectedEnv) {
@@ -201,8 +202,8 @@ export class ProjectsComponent implements OnInit {
           queryParams: {
             envName: selectedEnv.name,
             region: selectedEnv.region,
-            envId: selectedEnv.id, 
-            projectId: this.selectedProjectId 
+            envId: selectedEnv.id,
+            projectId: this.selectedProjectId
           }
         });
       } else {

@@ -75,15 +75,15 @@ export class ToolsService {
 
 
     private handleError(error: HttpErrorResponse) {
-        if (error.error instanceof ErrorEvent) {
-            console.error('An error occurred:', error.error.message);
-            this.toastr.error(error.error?.message);
-        } else {
-            const errorMessage = error.error?.error || 'Please try again later';
-            this.toastr.error(errorMessage, 'Error');
-            console.error(errorMessage);
+        let errorMessage = 'Something went wrong. Please try again later.';
+        if (error.error) {
+            if (error.error.error?.details) {
+                errorMessage = error.error.error.details;
+            } else if (error.error.message) {
+                errorMessage = error.error.message;
+            }
         }
-        return throwError(() => new Error('Something bad happened; please try again later.'));
+        // this.toastr.error(errorMessage, 'Error');
+        return throwError(() => new Error(errorMessage));
     }
-
 }

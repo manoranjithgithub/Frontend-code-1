@@ -16,7 +16,8 @@ import { ToolsService } from '../tools.service';
 @Component({
   selector: 'app-create-tool',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective,
+    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent],
   templateUrl: './create-tool.component.html',
   styleUrl: './create-tool.component.scss',
   providers: [ToolsService]
@@ -35,6 +36,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toolName: string = '';
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
+  markdownText: string = '';
 
 
 
@@ -81,7 +83,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   private gigabyteValidator(control: FormControl) {
     const value = control.value;
-    const regex = /^\d{1,}(\s{0,3})(GB|gb|GI|Gi|gi)\s{0,4}$/;
+    const regex = /^\d+(\.\d+)?$/;
     if (value && !regex.test(value)) {
       return { gigabyteValidator: true };
     }
@@ -219,7 +221,22 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     const { name, ...formValues } = this.form.getRawValue();
 
+
     if (this.form.valid) {
+      const sizeFields = [
+        'mysql.primary.persistance.size',
+        'postgresql.primary.persistence.size',
+        'mongodb.persistence.size',
+        'postgresql.readReplicas.persistence.size'
+      ];
+
+      sizeFields.forEach(path => {
+        const value = this.getValueByPath(formValues, path);
+        if (value && /^\d+$/.test(value)) {
+          this.setValueByPath(formValues, path, `${value}Gi`);
+        }
+      });
+
       const req = {
         name: name,
         chart: this.toolDetails.chart,
@@ -276,6 +293,23 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     }
     this.isShowForm = false;
     this.formStructure = [];
+  }
+
+  getmarkData(description: any) {
+    return description
+      .replace(/\\n/g, '\n')
+      .replace(/\\#/g, '#');
+  }
+
+  getValueByPath(obj: any, path: string): any {
+    return path.split('.').reduce((acc, part) => acc?.[part], obj);
+  }
+
+  setValueByPath(obj: any, path: string, value: any): void {
+    const parts = path.split('.');
+    const last = parts.pop()!;
+    const target = parts.reduce((acc, part) => acc[part] ||= {}, obj);
+    target[last] = value;
   }
 
   ngOnDestroy() {
