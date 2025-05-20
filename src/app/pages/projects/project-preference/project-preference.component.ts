@@ -110,6 +110,7 @@ get estimatedUsageTotal() {
     this.projectService.getProjectDetailsById(this.projectIdnew).subscribe((res: any) => {
       if(res.status === "Success"){
         this.projectDetails = res.data;
+        console.log("Project Details",this.projectDetails);
        // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
        this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
         name: env.name,
@@ -121,7 +122,7 @@ get estimatedUsageTotal() {
       this.generalSettingForm = this.fb.group({
         projectName: [this.projectDetails.name],
         projectId: [this.projectDetails.id],
-        description: [this.projectDetails.descriptions],
+        description: [this.projectDetails.description],
       });
     });
 
@@ -264,21 +265,21 @@ get estimatedUsageTotal() {
   
 
   saveGeneralChanges() {
-  // const { projectName, description } = this.generalSettingForm.value;
+  const { projectName, description } = this.generalSettingForm.value;
 
-  //   const reqBody = {
-  //     "name": projectName,
-  //     "description": description ?? ""
-  //   };
+    const reqBody = {
+      "name": projectName,
+      "description": description ?? ""
+    };
 
-  // this.projectService.updateProject(this.projectIdnew, reqBody).subscribe((res: any) => {
-  //   if (res.status === 'Success') {
-  //     this.toastr.success('Updated Successfully');
-  //     this.router.navigate(['/project']);
-  //   } else {
-  //     this.toastr.error(res.message);
-  //   }
-  // });
+  this.projectService.updateProject(this.projectIdnew, reqBody).subscribe((res: any) => {
+    if (res.status === 'Success') {
+      this.toastr.success('Updated Successfully');
+      this.router.navigate(['/project']);
+    } else {
+      this.toastr.error(res.message);
+    }
+  });
   this.isGeneralEditMode = false;
   }
 

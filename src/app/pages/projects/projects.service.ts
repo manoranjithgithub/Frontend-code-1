@@ -10,6 +10,7 @@ import { environment } from '../../../environments/environment';
 })
 export class ProjectsService {
   private apiUrl = environment.projectsApiUrl;
+  private projectsApiUrl = environment.projectsApiUrl;
   private baseUrl = environment.projectsBaseUrl;
  private deploymentUrl = environment.deploymentManagement;
  private userManagementBaseUrl = environment.usermanagementBaseUrl;
@@ -63,7 +64,7 @@ export class ProjectsService {
   }
 
   updateProject(projectId: string, req: any) {
-    return this.http.put(`${this.apiUrl}/${projectId}`, req)
+    return this.http.put(`${this.projectsApiUrl}/${projectId}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
