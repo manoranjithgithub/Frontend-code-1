@@ -72,8 +72,8 @@ export class DefaultLayoutComponent implements OnInit {
   isScrolled = false;
   userInfo: any;
   pageHeaders = pageHeaders;
-  pageTitle: string = 'Project';
-  subText: string = 'Project';
+  pageTitle: string = '';
+  subText: string = '';
   currentUrl: string = '';
   showSwitchProject = false;
 
@@ -195,16 +195,16 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   updateTitle(): void {
-    const currentUrl = this.router.url.split('?')[0];
-    const matchedTitle = this.pageHeaders.find((title: any) => title.url === currentUrl);
+   const currentUrl = this.router.url.split('?')[0];
+   const matchedTitle = this.pageHeaders.find((title: any) => title.url === currentUrl);
     if (matchedTitle) {
-      this.titleService.setTitle(matchedTitle.title);
-      this.pageTitle = matchedTitle.title;
-      this.subText = matchedTitle.subText
-    } else {
-      this.titleService.setTitle('Project');
-      this.pageTitle = 'Project';
-    }
+     this.titleService.setTitle(matchedTitle.title);
+     this.pageTitle = matchedTitle.title;
+     this.subText = matchedTitle.subText
+   } else {
+      this.titleService.setTitle('');
+      this.pageTitle = '';
+   }
   }
   setTheme(event: Event) {
     const color = (event.target as HTMLInputElement).checked ? 'light' : 'dark';

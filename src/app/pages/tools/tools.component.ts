@@ -14,7 +14,7 @@ import { LoaderComponent } from '../../shared/components/loader/loader.component
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
 import { ToolsService } from './tools.service';
-import { ActionCellRendererComponent } from 'src/app/shared/components/action-cell-renderer/action-cell-renderer.component';
+import { ActionCellRendererComponent } from '../../shared/components/action-cell-renderer/action-cell-renderer.component';
 @Component({
   selector: 'app-tools',
   standalone: true,
@@ -64,7 +64,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { textTransform: 'capitalize', cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      cellStyle: { textTransform: 'capitalize', cursor: 'pointer', color: '#181d1f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
