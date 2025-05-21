@@ -140,10 +140,12 @@ export class ViewEnvironmentComponent implements OnInit {
   }
 
   saveEnvChanges() {
-    this.envName = this.environmentForm.get('name')?.value || '';
+    if (this.envName !== this.environmentForm.get('name')?.value) {
+          this.envName = this.environmentForm.get('name')?.value || '';
     const reqBody = {
       name: this.envName
     };
+
     this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
       if (res.success) {
         this.toaster.success('Updated Successfully');
@@ -152,6 +154,7 @@ export class ViewEnvironmentComponent implements OnInit {
         this.toaster.success(res.message);
       }
     });
+    }
     this.isGeneralEditMode = false;
   }
 
