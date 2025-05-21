@@ -70,7 +70,7 @@
               </div>
 
               <div class="d-flex justify-content-between align-items-center mb-2">
-                <div class="custom-label fs-12px">{{ item?.created_at | date }}</div>
+                <div class="custom-label fs-12px mx-5">{{ item?.created_at | date }}</div>
                 <div>
                   <select id="moreOptions" (change)="onOptionSelected($event, item?.id, 'history')">
                     <option value="three-dots" style="display: none;">⋮</option>
