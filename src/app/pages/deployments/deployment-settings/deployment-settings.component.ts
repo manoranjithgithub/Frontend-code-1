@@ -69,6 +69,10 @@ export class DeploymentSettingsComponent implements OnInit {
   ramExhausted: boolean = false;
   resources: any[] = [];
   selectedResource: any;
+  originalCommands = {
+    buildCommand: '',
+    startCommand: ''
+  };  
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -214,10 +218,12 @@ export class DeploymentSettingsComponent implements OnInit {
           storage: res.data.storage,
           healthEndpoint: res.data.health_endpoint,
           port: res.data.port,
-          buildCommand: res.data.start_command,
-          startCommand: res.data.build_command
+          buildCommand: res.data.build_command,
+          startCommand: res.data.start_command
         });
 
+        this.originalCommands.buildCommand = res.data.build_command;
+        this.originalCommands.startCommand = res.data.start_command;
         //Source
         this.sourceSettingsForm.setValue({
           type: res.data.type.toLowerCase() ,
@@ -356,12 +362,17 @@ export class DeploymentSettingsComponent implements OnInit {
   onGeneralSubmit(): void {
     const regionCookie = this.sharedService.getCookie('region');
     const formValue = this.generalSettingsForm.value;
-    const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null;
+    const buildChanged = formValue.buildCommand?.trim() !== this.originalCommands.buildCommand?.trim();
+    const startChanged = formValue.startCommand?.trim() !== this.originalCommands.startCommand?.trim();
+  
+    const stageToExecute = buildChanged || startChanged ? 'BuildDeploy' : 'Deploy';
+
+    const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi`: null;
     const req = {
       ...formValue,
       ephemeralStorage,
       region: regionCookie,
-      stageToExecute: "Deploy",
+      stageToExecute,
       status: this.deploymentdetails?.status,
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {

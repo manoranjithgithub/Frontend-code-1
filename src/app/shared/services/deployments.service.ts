@@ -88,6 +88,12 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+   deleteTools(env: string, name: string) {
+    return this.http.delete(`${this.deploymentManagement}/tools/${env}/deleteTool/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

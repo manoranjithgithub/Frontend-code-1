@@ -142,17 +142,6 @@
                 <input type="text" class="form-control" formControlName="healthEndpoint" placeholder="/health">
               </div>
               <div class="col-md-4">
-                <label class="form-label">Storage
-                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
-                    <i class="bi bi-exclamation-circle"></i>
-                </span>
-                </label>
-                <input type="text" class="form-control" formControlName="storage">
-                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
-                  Storage must be a number.
-                </div>
-              </div>
-              <div class="col-md-4">
                 <label class="form-label w-100">
                   <div class="d-flex justify-content-between align-items-center text-nowrap">
                     <span>
@@ -166,9 +155,9 @@
                       </span>
                     </span>
                     ( <span class="text-gray ml-auto text-nowrap">
-                      <span class="mx-1"><b>Current:</b> {{ephemeralQuota?.current_usage}}</span>
-                      <span class="mx-1"><b>Max:</b> {{ephemeralQuota?.max_limit}}</span>
-                      <span class="mx-1"><b>Unused:</b> {{ephemeralQuota?.remaining}}</span> )
+                      <span class="mx-1"><b>Current:</b> {{ephemeralQuota?.current_usage}}Gi</span>
+                      <span class="mx-1"><b>Max:</b> {{ephemeralQuota?.max_limit}}Gi</span>
+                      <span class="mx-1"><b>Unused:</b> {{ephemeralQuota?.remaining}}Gi</span> )
                     </span>
                   </div>
                 </label>
@@ -180,7 +169,17 @@
                   Only numbers are allowed.The value will be considered in 'Gi'.
                 </div>
               </div>
-              
+              <div class="col-md-4">
+                <!-- <label class="form-label">Storage
+                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
+                    <i class="bi bi-exclamation-circle"></i>
+                </span>
+                </label>
+                <input type="text" class="form-control" formControlName="storage">
+                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
+                  Storage must be a number.
+                </div> -->
+              </div>
             </div>
           </div>
         </div>

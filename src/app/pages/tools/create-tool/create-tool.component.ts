@@ -78,7 +78,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   private lowercaseValidator(control: FormControl) {
     const value = control.value;
-    return /^[a-z]+$/.test(value) ? null : { lowercase: true };
+    return /^[a-z-]+$/.test(value) ? null : { lowercase: true };
   }
 
   private gigabyteValidator(control: FormControl) {

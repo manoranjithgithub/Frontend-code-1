@@ -6,7 +6,7 @@
 
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton>
-          General settings
+          General Settings
         </button>
       </ng-template>
 
@@ -31,9 +31,7 @@
                    <p>{{ environmentForm.get('region')?.value }}</p>
                 </ng-container>
                 <ng-template #editRegion>
-                  <select formControlName="region" class="form-control">
-                    <option *ngFor="let r of regionOptions" [value]="r.name">{{ r.name }}</option>
-                  </select>
+                    <p>{{ environmentForm.get('region')?.value }}</p>
                 </ng-template>
               </div>
             </div>
@@ -61,7 +59,7 @@
 
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
-          Usage details
+          Usage Details
         </button>
       </ng-template>
 

@@ -110,18 +110,19 @@ export class ProjectPreferenceComponent implements OnInit {
     this.projectService.getProjectDetailsById(this.projectIdnew).subscribe((res: any) => {
       if (res.status === "Success") {
         this.projectDetails = res.data;
-        // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
-        this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
-          name: env.name,
-          id: env.id
-        }));
-        this.updateEnvironments();
+        console.log("Project Details",this.projectDetails);
+       // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
+       this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
+        name: env.name,
+        id: env.id
+      }));
+       this.updateEnvironments();
       }
 
       this.generalSettingForm = this.fb.group({
         projectName: [this.projectDetails.name],
         projectId: [this.projectDetails.id],
-        description: [this.projectDetails.descriptions],
+        description: [this.projectDetails.description],
       });
     });
 
@@ -264,8 +265,22 @@ export class ProjectPreferenceComponent implements OnInit {
 
 
   saveGeneralChanges() {
-    console.log('Saved values:', this.generalSettingForm.value);
-    this.isGeneralEditMode = false;
+  const { projectName, description } = this.generalSettingForm.value;
+
+    const reqBody = {
+      "name": projectName,
+      "description": description ?? ""
+    };
+
+  this.projectService.updateProject(this.projectIdnew, reqBody).subscribe((res: any) => {
+    if (res.status === 'Success') {
+      this.toastr.success('Updated Successfully');
+      this.router.navigate(['/project']);
+    } else {
+      this.toastr.error(res.message);
+    }
+  });
+  this.isGeneralEditMode = false;
   }
 
   toggleGeneralEditMode() {
