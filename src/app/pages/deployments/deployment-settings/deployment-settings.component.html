@@ -97,26 +97,6 @@
 
             <div class="d-flex gap-2">
               <div class="flex-fill mb-3">
-                <label for="storage" class="custom-label">Storage
-                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
-                    <i class="bi bi-exclamation-circle"></i>
-                </span>
-                </label>
-                <input  id="storage" type="text" for="storage" class="form-control custom-values" formControlName="storage">
-                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
-                  Storage must be a number.
-                </div>
-              </div>
-              <div class="flex-fill mb-3">
-                <label for="healthEndpoint" class="custom-label">Health Endpoint
-                </label>
-                <input id="healthEndpoint" type="text" for="healthEndpoint" formControlName="healthEndpoint"
-                  placeholder="/health" class="form-control custom-values custom-txt-width">
-              </div>
-            </div>
-
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
                 <label for="buildCommand" class="custom-label">Build command</label>
                 <input type="text" placeholder="npm run build" class="form-control custom-values"
                   formControlName="buildCommand">
@@ -125,6 +105,26 @@
                 <label for="startCommand" class="custom-label">Start command</label>
                 <input type="text" placeholder="npm run start" class="form-control custom-values"
                   formControlName="startCommand">
+              </div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <div class="flex-fill mb-3">
+                <label for="healthEndpoint" class="custom-label">Health Endpoint
+                </label>
+                <input id="healthEndpoint" type="text" for="healthEndpoint" formControlName="healthEndpoint"
+                  placeholder="/health" class="form-control custom-values custom-txt-width">
+              </div>
+              <div class="flex-fill mb-3">
+                <!-- <label for="storage" class="custom-label">Storage
+                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
+                    <i class="bi bi-exclamation-circle"></i>
+                </span>
+                </label>
+                <input  id="storage" type="text" for="storage" class="form-control custom-values" formControlName="storage">
+                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
+                  Storage must be a number.
+                </div> -->
               </div>
             </div>
 

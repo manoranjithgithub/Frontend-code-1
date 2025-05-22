@@ -209,8 +209,8 @@ export class DeploymentSettingsComponent implements OnInit {
           storage: res.data.storage,
           healthEndpoint: res.data.health_endpoint,
           port: res.data.port,
-          buildCommand: res.data.start_command,
-          startCommand: res.data.build_command
+          buildCommand: res.data.build_command,
+          startCommand: res.data.start_command
         });
 
         this.originalCommands.buildCommand = res.data.build_command;
