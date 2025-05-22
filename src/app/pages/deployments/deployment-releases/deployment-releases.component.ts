@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -8,7 +8,13 @@ import {
   DropdownComponent,
   DropdownItemDirective,
   DropdownMenuDirective,
-  DropdownToggleDirective
+  DropdownToggleDirective,
+  NavComponent,
+  NavItemComponent,
+  NavLinkDirective,
+  TabContentRefDirective,
+  TabContentComponent,
+  TabPaneComponent
 } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { AgGridTableComponent } from '../../../shared/components/ag-grid-table/ag-grid-table.component';
@@ -16,6 +22,8 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
 import { SharedService } from '../../../shared/services/shared.service';
+import { ActivatedRoute } from '@angular/router';
+import { ModalComponent } from '../../../shared/components/model/model.component';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -24,8 +32,10 @@ import { SharedService } from '../../../shared/services/shared.service';
     AccordionItemComponent,
     TemplateIdDirective,
     AccordionButtonDirective,
-    CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule,
-    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective],
+    CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule, ModalComponent,
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
+    NavComponent, NavItemComponent, NavLinkDirective,
+    TabContentRefDirective, TabContentComponent, TabPaneComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
@@ -35,29 +45,83 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
-  deploymentLogs: string = '';
+  deploymentLogs: { timestamp: string; message: string }[] = [];
   showActiveLogs: boolean = false;
   showHistoryLogs: boolean = false;
   selectedHistoryId: string = '';
-  constructor(private deploymentService: DeploymentsService, private sharedService: SharedService, private toaster: ToastrService,) { }
+  steps: {
+    title: string;
+    status: 'success' | 'failed' | 'pending';
+    time: string;
+    message?: string;
+  }[] = [];
+
+
+  @ViewChild('logsModal') private logsModal!: ModalComponent;
+
+  public logsModalConfig: any = {
+    modalTitle: 'View log',
+    width: '780px',
+    height: 'auto',
+    hideDismissButton: () => true,
+    hideCloseButton: () => false
+  };
+
+  constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
+    private toaster: ToastrService, private ac: ActivatedRoute) { }
 
   ngOnInit(): void {
-    this.sharedService.deploymentData$.subscribe(data => {
-      if (data) {
-        this.deploymentdetails = data;
+    // this.sharedService.deploymentData$.subscribe(data => {
+    //   if (data) {
+    //     this.deploymentdetails = data;
+    //     this.getReleasesByDeploymentId();
+    //   }
+    // });
+    this.ac.queryParams.subscribe(params => {
+      const depolyementId = params['id']
+      this.deploymentService.getDeploymentById(depolyementId).subscribe((res: any) => {
+        console.log(res)
+        this.deploymentdetails = res.data;
         this.getReleasesByDeploymentId();
-      }
+        this.steps = [
+          {
+            title: "Initialisation",
+            status: "success",
+            time: "00.23",
+            message: ""
+          },
+          {
+            title: "Build › Build image",
+            status: "failed",
+            time: "00.23",
+            message: "Failed to build an image. Please check the build logs for more details."
+          },
+          {
+            title: "Deploy",
+            status: "pending",
+            time: "00.18",
+            message: ""
+          },
+          {
+            title: "Post-deploy",
+            status: "pending",
+            time: "00.11",
+            message: ""
+          }
+        ]
+      });
     });
+
   }
 
-  onOptionSelected(event: Event, releaseId: string, sectionName: string): void {
-    const moreOptions = event.target as HTMLSelectElement;
-    const selectedValue = moreOptions.value;
+  onOptionSelected(selectedValue: string, releaseId: string, sectionName: string): void {
+    // const moreOptions = event.target as HTMLSelectElement;
+    // const selectedValue = moreOptions.value;
     this.onActionSelected(selectedValue, releaseId, sectionName);
-    if (selectedValue !== "three-dots") {
-      moreOptions.options[0].text = '⋮';
-      moreOptions.value = "three-dots";
-    }
+    // if (selectedValue !== "three-dots") {
+    //   moreOptions.options[0].text = '⋮';
+    //   moreOptions.value = "three-dots";
+    // }
   }
 
   onActionSelected(action: any, releaseId: string, sectionName: string): void {
@@ -75,12 +139,22 @@ export class DeploymentReleasesComponent implements OnInit {
   }
 
   viewDeploymentLogs(releaseId: string, sectionName: string): void {
+    this.openModal()
     this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
       if (res.status === "success") {
-        this.deploymentLogs = res.data;
+        // this.deploymentLogs = res.data;
+        this.deploymentLogs = res.data.map((line:any) => {
+          const splitIndex = line.indexOf(' ');
+          return {
+            timestamp: line.slice(0, splitIndex),
+            message: line.slice(splitIndex + 1)
+          };
+        });
+        console.log(this.deploymentLogs)
         if (sectionName === 'active') {
           this.showActiveLogs = true;
           this.showHistoryLogs = false;
+
         }
         else if (sectionName === 'history') {
           this.selectedHistoryId = releaseId;
@@ -135,5 +209,50 @@ export class DeploymentReleasesComponent implements OnInit {
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
       [this.active, ...this.history] = res.data;
     });
+  }
+  hasFailedStatus(): boolean {
+    return this.steps.some(s => s.status === 'failed');
+  }
+  getStatusClass(status: string): string {
+    const map: Record<string, string> = {
+      'Initiated': 'pending',
+      'Building': 'pending',
+      'Deploying': 'pending',
+      'Active': 'success',
+      'Paused': 'paused',
+      'Superseded': 'paused',
+      'DeployFailed': 'failed',
+      'BuildFailed': 'failed',
+      'BuildTimeout': 'warning',
+      'DeployTimeout': 'warning'
+    };
+    return map[status] || 'pending';
+  }
+  getIcons(status: string) {
+
+    const map: Record<string, string> = {
+      'Initiated': 'bi-check-circle-fill',
+      'Building': 'bi-check-circle-fill',
+      'Deploying': 'bi-check-circle-fill',
+      'Active': 'bi-check-circle-fill',
+      'Paused': 'bi-pause-circle-fill',
+      'Superseded': 'paused',
+      'DeployFailed': 'bi-x-circle-fill',
+      'BuildFailed': 'bi-x-circle-fill',
+      'BuildTimeout': 'bi-x-circle-fill',
+      'DeployTimeout': 'bi-x-circle-fill'
+    };
+    return map[status] || '';
+  }
+
+  getClassList(status: string): string {
+    return `${this.getIcons(status)} ${this.getStatusClass(status)}`;
+  }
+
+  openModal() {
+    this.logsModal.open('right');
+  }
+  onTabChange(event: any) {
+    console.log(event)
   }
 }

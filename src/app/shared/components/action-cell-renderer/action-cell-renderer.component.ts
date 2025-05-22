@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef,  Renderer2, ViewChild } from '@angular/core';
+import { Component, ElementRef, Renderer2, ViewChild } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -9,13 +9,16 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../services/shared.service';
 import { ModalComponent } from '../model/model.component';
 import { FormsModule, NgModel } from '@angular/forms';
+import { DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
 
 @Component({
-    selector: 'app-action-cell-renderer',
-    imports: [CommonModule, ModalComponent, FormsModule],
-    standalone:true,
-    templateUrl: './action-cell-renderer.component.html',
-    styleUrl: './action-cell-renderer.component.scss'
+  selector: 'app-action-cell-renderer',
+  imports: [CommonModule, ModalComponent, FormsModule,
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective
+  ],
+  standalone: true,
+  templateUrl: './action-cell-renderer.component.html',
+  styleUrl: './action-cell-renderer.component.scss'
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
 

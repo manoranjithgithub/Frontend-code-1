@@ -100,7 +100,7 @@
   z-index: 11;
 }
 
-.wrapper  {
+.wrapper {
   margin: auto;
   position: relative;
   top: 65;
@@ -121,6 +121,18 @@
   top: 65;
   z-index: 1;
 }
-.main-container{
+
+.main-container {
   margin: auto 25px;
+}
+
+.page-title {
+  color: #F60;
+  font-family: Poppins;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 500;
+}
+.mb-6{
+  margin-bottom: 40px;
 }

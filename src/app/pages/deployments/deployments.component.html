@@ -21,7 +21,7 @@
   <div>
     <app-ag-grid-table [rowData]="tableData" [columnDefs]="columnDefs" [showProjectButton]="true"
       [showDeployButton]="!deploymentsExhausted" (goToNewDeployModel)="goToNewDeployModel()"
-      (rowClicked)="this.gotoAction($event)"></app-ag-grid-table>
+      (rowClicked)="gotoAction($event)"></app-ag-grid-table>
   </div>
 </div>
 
@@ -134,6 +134,6 @@
   </div>
 </app-modal>
 
-<app-modal #deployementDetailsModel [modalConfig]="modalConfig">
+<!-- <app-modal #deployementDetailsModel [modalConfig]="modalConfig">
   <app-deployment-details (closeModalEvent)="closeDetailsModal()"></app-deployment-details>
-</app-modal>
+</app-modal> -->

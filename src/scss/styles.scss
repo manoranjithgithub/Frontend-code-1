@@ -73,7 +73,7 @@ body {
 }
 
 .mat-typography {
-  font: 400 16px 'Plus Jakarta Sans', sans-serif !important;
+  font: 400 16px 'plusFont', sans-serif !important;
   // font-family: 'Roboto', 'Helvetica Neue', sans-serif !important;
 }
 
@@ -679,8 +679,19 @@ fieldset:disabled .btn {
   vertical-align: middle;
   margin: 10px;
 }
-.warn-text{
+
+.warn-text {
   font-size: 13px;
   font-weight: 600;
   font-family: 'plusFont', sans-serif !important;
+}
+
+.c-dropdown-menu {
+  position: absolute;
+  z-index: 1050;
+}
+
+.accordion-body {
+  overflow: visible;
+  position: relative;
 }

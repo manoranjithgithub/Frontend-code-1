@@ -10,7 +10,8 @@ import {
   AccordionComponent,
   AccordionItemComponent,
   TemplateIdDirective,
-  TooltipDirective
+  TooltipDirective,
+  AlertComponent
 } from '@coreui/angular';
 import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
 
@@ -18,7 +19,8 @@ import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
   selector: 'app-create-project',
   standalone: true,
   imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
-    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective
+    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective,
+    AlertComponent
   ],
   providers: [ProjectsService],
   templateUrl: './create-project.component.html',
@@ -32,6 +34,8 @@ export class CreateProjectComponent implements OnInit {
   tableTheme = 'ag-theme-alpine';
   showButtonInChild = false;
   regionOptions: any = REGION_OPTIONS;
+  projectExhausted: boolean = false;
+  environmentExhausted: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -40,9 +44,16 @@ export class CreateProjectComponent implements OnInit {
     private shared: SharedService,
     private project: ProjectsService) {
     this.tableTheme = this.shared.getCookie('theme');
+
   }
 
   ngOnInit(): void {
+
+    const envCookie = this.shared.getCookie('environment');
+    if (envCookie) {
+      const envId = JSON.parse(envCookie).id
+      this.getResourceUsage(envId);
+    }
     this.projectForm = this.fb.group({
       projectName: ['', this.shared.isValidName()],
       projectDesc: [''],
@@ -71,7 +82,10 @@ export class CreateProjectComponent implements OnInit {
       })
     });
 
+
+
     this.getPlanLimits();
+
   }
 
   createProject() {
@@ -124,21 +138,21 @@ export class CreateProjectComponent implements OnInit {
         const cpu = data.find((d: any) => d.resource_type === 'CPU');
         const ram = data.find((d: any) => d.resource_type === 'RAM');
         const ephemeralStorage = data.find((d: any) => d.resource_type === 'ephemeral_storage');
-      
+
         if (cpu) {
           this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(cpu.default_limit);
           this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
           this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(cpu.max_limit);
           this.resourceQuotaForm.get('cpu.unit')?.setValue(cpu.unit);
         }
-      
+
         if (ram) {
           this.resourceQuotaForm.get('ram.current_ram')?.setValue(ram.default_limit);
           this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
           this.resourceQuotaForm.get('ram.max_ram')?.setValue(ram.max_limit);
           this.resourceQuotaForm.get('ram.unit')?.setValue(ram.unit);
         }
-      
+
         if (ephemeralStorage) {
           this.resourceQuotaForm.get('storage.current_storage')?.patchValue(ephemeralStorage.default_limit);
           this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
@@ -150,5 +164,18 @@ export class CreateProjectComponent implements OnInit {
         console.error('Error:', error);
       });
   }
+  getResourceUsage(envId: string): void {
+    if (!envId) return;
+    this.project.getResourceUsage(envId).subscribe((res: any) => {
+      if (res.status && res.data) {
+        this.shared.setCookie('resourceUsage', JSON.stringify(res.data), 10);
 
+        const projectResource = res.data.find((r: any) => r.resource_type === 'projects');
+        this.projectExhausted = projectResource?.remaining === 0;
+
+        const environmentResource = res.data.find((r: any) => r.resource_type === 'environments');
+        this.environmentExhausted = environmentResource?.remaining === 0;
+      }
+    });
+  }
 }

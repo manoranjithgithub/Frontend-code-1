@@ -10,6 +10,7 @@ import { RawEditorComponent } from '../../../shared/components/raw-editor/raw-ed
 import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-deployment-secrets',
@@ -19,6 +20,7 @@ import { ConfirmationModalComponent } from '../../../shared/components/modal/con
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
     DropdownToggleDirective
   ],
+  providers: [DeploymentsService],
   templateUrl: './deployment-secrets.component.html',
   styleUrl: './deployment-secrets.component.scss'
 })
@@ -51,7 +53,8 @@ export class DeploymentSecretsComponent implements OnInit {
   editIndex: number | null = null;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
-    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal
+    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
+    private ac: ActivatedRoute
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
 
@@ -68,24 +71,34 @@ export class DeploymentSecretsComponent implements OnInit {
     this.secretForm = this.fb.group({
       rules: this.fb.array([]),
     });
-    this.sharedService.deploymentData$.subscribe(data => {
-      console.log('Data from super parent:', data);
-      this.deploymentdetails = data;
-    });
-    if (this.deploymentData) {
-      this.deploymentdetails = this.deploymentData;
-    }
-    if (this.storedEnvironment && this.canAddVariables) {
-      this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-        console.log(res);
-        const envVariables = this.mapEnvVariables(res?.data?.data || {});
-        this.secretList = [...this.secretList, ...envVariables];
+    // this.sharedService.deploymentData$.subscribe(data => {
+    //   console.log('Data from super parent:', data);
+    //   this.deploymentdetails = data;
+    // });
+    this.ac.queryParams.subscribe(params => {
+      const depolyementId = params['id'];
+      this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
+        this.deploymentdetails = res.data;
+        if (this.deploymentData) {
+          this.deploymentdetails = this.deploymentData;
+        }
+        if (this.deploymentData) {
+          this.deploymentdetails = this.deploymentData;
+        }
+        if (this.storedEnvironment && this.canAddVariables) {
+          this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+            console.log(res);
+            const envVariables = this.mapEnvVariables(res?.data?.data || {});
+            this.secretList = [...this.secretList, ...envVariables];
+          })
+        }
+        if (!this.canAddVariables && this.secretDataFromParent?.data) {
+          const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
+          this.secretList = [...this.secretList, ...newVariables];
+        }
       })
-    }
-    if (!this.canAddVariables && this.secretDataFromParent?.data) {
-      const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
-      this.secretList = [...this.secretList, ...newVariables];
-    }
+    })
+
   }
 
   get rulesFormArray(): FormArray {

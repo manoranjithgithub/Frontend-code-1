@@ -24,10 +24,10 @@ import {
   FormControlDirective, FormCheckInputDirective,
   FormCheckLabelDirective, FormDirective, FormCheckComponent, AlertComponent
 } from '@coreui/angular';
-import { DeploymentDetailsComponent } from './deployment-details/deployment-details.component';
 import { SidebarService } from '../../shared/services/sidebar.service';
 
 import { interval, switchMap } from 'rxjs';
+import { UrlCellRendererComponent } from '../../shared/components/url-cell-renderer/url-cell-renderer.component';
 
 @Component({
   selector: 'app-deployments',
@@ -37,7 +37,7 @@ import { interval, switchMap } from 'rxjs';
     DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective,
     AgGridTableComponent, AgGridModule, MatIconModule, LoaderComponent, FormsModule, MatAutocompleteModule, MatFormFieldModule,
     MatInputModule, FormControlDirective, ModalComponent, AlertComponent,
-    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent, DeploymentDetailsComponent
+    FormCheckInputDirective, FormCheckLabelDirective, FormDirective, FormCheckComponent
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
@@ -48,7 +48,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   @ViewChild('deployGitHubReposModel') private deployGitHubReposModel!: ModalComponent;
   @ViewChild('newDeployModel') private newDeployModel!: ModalComponent;
   @ViewChild('showDeployModel') private showDeployModel!: ModalComponent;
-  @ViewChild('deployementDetailsModel') private deployementDetailsModel!: ModalComponent;
+  // @ViewChild('deployementDetailsModel') private deployementDetailsModel!: ModalComponent;
 
   deployments: any[] = [];
   authUrl: string = '';
@@ -65,14 +65,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   public newDeployConfig: any = {
     modalTitle: 'New Project',
     width: '500px',
-    height: 'auto',
-    hideDismissButton: () => true,
-    hideCloseButton: () => true
-  };
-
-  public showDeployConfig: any = {
-    modalTitle: 'Deployment details',
-    width: 'auto',
     height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => true
@@ -122,7 +114,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
     },
-    { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
+    // { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
     {
       headerName: 'Date',
       field: 'created_at',
@@ -134,13 +126,34 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
     },
     {
-      headerName: 'Status',
+      headerName: 'URL',
+      field: 'name',
+      sortable: true,
+      filter: false,
+      // flex: 1,
+      width: 300,
+      autoHeight: true,
+      tooltipField: 'urlTooltip',
+      cellRenderer: UrlCellRendererComponent
+    },
+    {
+      headerName: 'Application Status',
+      field: 'status',
+      sortable: true,
+      filter: false,
+      flex: 1,
+      width: 100,
+      //sort: 'desc',
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
+    },
+    {
+      headerName: 'Last Release Status',
       //field: 'availableReplicas',
       field: 'status',
       sortable: true,
       filter: false,
       flex: 1, width: 50,
-      cellRenderer: (params: any) => this.statusCellRenderer(params),
+      // cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     // {
     //   headerName: "",
@@ -241,9 +254,12 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       return `<span>${status}</span>`;
   }
 
+
   gotoAction(params: any) {
-    this.sidebarService.hideSidebar();
-    this.openDetailsModal(params);
+    console.log(params)
+    // this.sidebarService.hideSidebar();
+    this.router.navigate(['/deployment-details'], { queryParams: { id: params.id } })
+    // this.openDetailsModal(params);
   }
 
 
@@ -282,11 +298,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     console.log(data);
     this.sharedService.setData(data);
     this.modalConfig.modalTitle = data.name;
-    this.deployementDetailsModel.open('right');
+    // this.deployementDetailsModel.open('right');
   }
 
   closeDetailsModal() {
-    this.deployementDetailsModel.close();
+    // this.deployementDetailsModel.close();
   }
   startPolling(env: any) {
     this.pollingSubscription = interval(30000)
@@ -294,7 +310,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         switchMap(() => this.deploymentsService.getDeploymentStatus(env.id))
       )
       .subscribe({
-        next: (data:any) => {
+        next: (data: any) => {
           if (data && data.status == 'Success') {
             this.statusData = data.data;
             this.mergeStatusIntoTable();

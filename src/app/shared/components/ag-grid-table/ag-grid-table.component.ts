@@ -35,6 +35,7 @@ export class AgGridTableComponent implements OnInit {
 
   gridOptions: GridOptions = {
     rowHeight: 50,
+    suppressRowTransform: true,
     onGridReady: (params) => this.onGridReady(params),
   };
 
