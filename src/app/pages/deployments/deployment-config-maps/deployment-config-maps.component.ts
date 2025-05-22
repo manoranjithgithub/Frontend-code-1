@@ -44,11 +44,13 @@ export class DeploymentConfigMapsComponent implements OnInit {
 
     this.ac.queryParams.subscribe(params => {
       const depolyementId = params['id'];
-      this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
-        this.deploymentdetails = res.data;
-        this.fileUploadForm.get('filePath')?.setValue(this.deploymentdetails?.config_file_path)
-        this.fileUploadForm.get('fileName')?.setValue(this.deploymentdetails?.config_file_name)
-      })
+      if (depolyementId) {
+        this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
+          this.deploymentdetails = res.data;
+          this.fileUploadForm.get('filePath')?.setValue(this.deploymentdetails?.config_file_path)
+          this.fileUploadForm.get('fileName')?.setValue(this.deploymentdetails?.config_file_name)
+        })
+      }
     });
   }
 
