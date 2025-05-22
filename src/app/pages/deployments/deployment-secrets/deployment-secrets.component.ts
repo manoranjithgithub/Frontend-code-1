@@ -77,26 +77,25 @@ export class DeploymentSecretsComponent implements OnInit {
     // });
     this.ac.queryParams.subscribe(params => {
       const depolyementId = params['id'];
-      this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
-        this.deploymentdetails = res.data;
-        if (this.deploymentData) {
-          this.deploymentdetails = this.deploymentData;
-        }
-        if (this.deploymentData) {
-          this.deploymentdetails = this.deploymentData;
-        }
-        if (this.storedEnvironment && this.canAddVariables) {
-          this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-            console.log(res);
-            const envVariables = this.mapEnvVariables(res?.data?.data || {});
-            this.secretList = [...this.secretList, ...envVariables];
-          })
-        }
-        if (!this.canAddVariables && this.secretDataFromParent?.data) {
-          const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
-          this.secretList = [...this.secretList, ...newVariables];
-        }
-      })
+      if (depolyementId) {
+        this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
+          this.deploymentdetails = res.data;
+          if (this.deploymentData) {
+            this.deploymentdetails = this.deploymentData;
+          }
+        });
+      }
+      if (this.storedEnvironment && this.canAddVariables) {
+        this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+          console.log(res);
+          const envVariables = this.mapEnvVariables(res?.data?.data || {});
+          this.secretList = [...this.secretList, ...envVariables];
+        })
+      }
+      if (!this.canAddVariables && this.secretDataFromParent?.data) {
+        const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
+        this.secretList = [...this.secretList, ...newVariables];
+      }
     })
 
   }
