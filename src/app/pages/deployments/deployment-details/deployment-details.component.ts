@@ -9,7 +9,8 @@ import { EnvironmentVariablesComponent } from '../environment-variables/environm
 @Component({
   selector: 'app-deployment-details',
   standalone: true,
-  imports: [CardGroupComponent, CardComponent, CardBodyComponent, CommonModule, NavComponent, NavItemComponent, NavLinkDirective,
+  imports: [CardGroupComponent, CardComponent, CardBodyComponent, CommonModule, 
+    NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent,
     DeploymentReleasesComponent, DeploymentSettingsComponent,
     DeploymentSecretsComponent, DeploymentConfigMapsComponent, EnvironmentVariablesComponent],

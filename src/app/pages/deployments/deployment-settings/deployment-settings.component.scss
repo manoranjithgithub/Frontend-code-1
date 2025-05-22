@@ -12,7 +12,11 @@
   background-color: rgba(233, 131, 29, 0.1);
   /* Change the color when the button is expanded */
   color: #EA7131;
-  ;
+  font-family: Poppins;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
 }
 
 .custom-label {
@@ -64,4 +68,13 @@
 .copy-icon {
   padding: 15px 10px;
   border-radius: 0;
+}
+
+.sub-header {
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+.fz-13 {
+  font-size: 13px;
 }

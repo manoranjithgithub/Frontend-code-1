@@ -8,137 +8,203 @@
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
-          <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
-            <div class="d-flex flex-wrap gap-2">
-              <div class="w-50 mb-3">
-                <label for="name" class="custom-label">Name
-                </label>
-                <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
+          <div>
+            <div class="sub-header">Source</div>
+            <form cForm [formGroup]="sourceSettingsForm" (ngSubmit)="onSourceSubmit()">
+              <div class="row gap-2">
+                <div class="col-md-4 mb-3 w-50">
+                  <label for="type" class="custom-label">Type</label>
+                  <select id="type" formControlName="type" class="form-select custom-values py-2">
+                    <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
+                  </select>
+                </div>
+                <ng-container *ngIf="!zipUpload && vcsDeploy">
+                  <div class="col-md-4 mb-3 w-100">
+                    <label for="provider" class="custom-label">Provider</label>
+                    <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="zipUpload && !vcsDeploy">
+                  <div class="col-md-4 mb-3  w-100">
+                    <label for="fileName" class="custom-label">Zip Filename</label>
+                    <input id="fileName" type="text" formControlName="fileName" class="form-control custom-values">
+                  </div>
+                </ng-container>
               </div>
-              <div class="flex-grow-1 mb-3" style="min-width: 0;">
-                <label class="form-label w-100">
-                  <div class="d-flex custom-label justify-content-between align-items-center text-nowrap">
+              <ng-container *ngIf="!zipUpload && vcsDeploy">
+                <div class="d-flex gap-2">
+                  <div class="flex-fill mb-3">
+                    <label for="branchName" class="custom-label">Branch Name</label>
+                    <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values">
+                  </div>
+
+                  <div class="flex-fill mb-3">
+                    <label for="repoUrl" class="custom-label">Repo URL</label>
+                    <input id="repoUrl" type="text" formControlName="repoUrl" class="form-control custom-values">
+                  </div>
+                </div>
+              </ng-container>
+
+              <div *ngIf="zipUpload && !vcsDeploy" class="d-flex gap-2">
+                <div class="flex-fill mb-3">
+                  <label for="fileInput" class="custom-label">Select a file to upload (.zip or .tar):</label>
+                  <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                    [accept]="'.zip,.tar'" (change)="onFileSelect($event)" />
+                  <div
+                    *ngIf="sourceSettingsForm.get('fileInput')?.hasError('invalidFileType') && sourceSettingsForm.get('fileInput')?.touched"
+                    class="text-danger">
+                    Invalid file type. Only .zip and .tar files are allowed.
+                  </div>
+                </div>
+
+                <div class="flex-fill mt-4">
+                  <button type="button" class="btn btn-primary custom-label" [disabled]="sourceSettingsForm.invalid"
+                    (click)="onZipUpload()">
+                    <i class="bi bi-upload"></i> Upload
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <hr>
+          <div>
+            <div class="sub-header">Settings</div>
+            <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
+              <div class="d-flex flex-wrap gap-2">
+                <div class="w-50 mb-3">
+                  <label for="name" class="custom-label">Name
+                  </label>
+                  <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
+                </div>
+                <div class="flex-grow-1 mb-3" style="min-width: 0;">
+                  <label class="form-label w-100">
+                    <div class="d-flex custom-label justify-content-between align-items-center text-nowrap">
+                      <span>
+                        Instance Type <span class="required text-danger">*</span>
+                      </span>
+                      <span class="text-gray ml-auto text-nowrap custom-label">
+                        ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
+                        <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
+                        <span class="mx-1"><b>Price:</b> {{selectedResource?.price}}</span> )
+                      </span>
+                    </div>
+                  </label>
+                  <select formControlName="instanceType" id="resource" class="form-select custom-values"
+                    (change)="onInstanceTypeChange()">
+                    <!-- <option value="">Select a Resource</option> -->
+                    <option *ngFor="let resource of resources" [value]="resource.name">
+                      {{ resource.name }}
+                    </option>
+                  </select>
+                  <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">
+                    Instance type is required.
+                  </div>
+                  <div class="text-danger my-1" *ngIf="cpuExhausted">
+                    CPU usage exceeded.
+                  </div>
+                  <div class="text-danger my-1" *ngIf="ramExhausted">
+                    RAM usage exceeded.
+                  </div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <div class="flex-fill mb-3">
+                  <label for="region" class="custom-label">Region
+                  </label>
+                  <input id="region" type="text" for="region" formControlName="region"
+                    class="form-control custom-values">
+                </div>
+                <div class="flex-fill mb-3">
+                  <label for="replicas" class="custom-label">Replicas
+                  </label>
+                  <input id="replicas" type="text" for="replicas" formControlName="replicas"
+                    class="form-control custom-values">
+                  <div
+                    *ngIf="generalSettingsForm.get('replicas')?.invalid && generalSettingsForm.get('replicas')?.touched"
+                    class="text-danger text-format">
+                    <small>Replicas is required</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2">
+                <!-- Port -->
+                <div class="w-50 mb-3">
+                  <label for="port" class="custom-label">Port</label>
+                  <input id="port" type="text" formControlName="port" class="form-control custom-values">
+                </div>
+
+                <div class="flex-grow-1 mb-3" style="min-width: 0;">
+                  <label class="custom-label d-flex justify-content-between align-items-center text-nowrap">
                     <span>
-                      Instance Type <span class="required text-danger">*</span>
+                      Ephemeral Storage
+                      <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
+                        <i class="bi bi-exclamation-circle"></i>
+                      </span>
                     </span>
                     <span class="text-gray ml-auto text-nowrap custom-label">
-                      ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
-                      <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
-                      <span class="mx-1"><b>Price:</b> {{selectedResource?.price}}</span> )
+                      ( <span class="mx-1"> <b>Current:</b> {{ ephemeralQuota?.current_usage }} </span>
+                      <span class="mx-1"><b>Max:</b> {{ ephemeralQuota?.max_limit }}</span>
+                      <span class="mx-1"><b>Unused:</b> {{ ephemeralQuota?.remaining }}</span> )
                     </span>
+                  </label>
+                  <input type="text" class="form-control custom-values" formControlName="ephemeralStorage"
+                    (blur)="onEphemeralMouseOut()">
+                  <div class="text-danger my-1" *ngIf="ephemeralExhausted">
+                    Ephemeral storage usage exceeded.
                   </div>
-                </label>
-                <select formControlName="instanceType" id="resource" class="form-select custom-values" (change)="onInstanceTypeChange()">
-                  <!-- <option value="">Select a Resource</option> -->
-                  <option *ngFor="let resource of resources" [value]="resource.name">
-                    {{ resource.name }}
-                  </option>
-                </select>
-                <div class="text-danger my-1" *ngIf="isError('instanceType', 'required')">
-                  Instance type is required.
-                </div>
-                <div class="text-danger my-1" *ngIf="cpuExhausted">
-                  CPU usage exceeded.
-                </div>
-                <div class="text-danger my-1" *ngIf="ramExhausted">
-                  RAM usage exceeded.
+                  <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'pattern')">
+                    Only numbers are allowed.The value will be considered in 'Gi'.
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
-                <label for="region" class="custom-label">Region
-                </label>
-                <input id="region" type="text" for="region" formControlName="region" class="form-control custom-values">
-              </div>
-              <div class="flex-fill mb-3">
-                <label for="replicas" class="custom-label">Replicas
-                </label>
-                <input id="replicas" type="text" for="replicas" formControlName="replicas"
-                  class="form-control custom-values">
-                <div
-                  *ngIf="generalSettingsForm.get('replicas')?.invalid && generalSettingsForm.get('replicas')?.touched"
-                  class="text-danger text-format">
-                  <small>Replicas is required</small>
-                </div>
-              </div>
-            </div>
 
-            <div class="d-flex flex-wrap gap-2">
-              <!-- Port -->
-              <div class="w-50 mb-3">
-                <label for="port" class="custom-label">Port</label>
-                <input id="port" type="text" formControlName="port" class="form-control custom-values">
-              </div>
-            
-              <div class="flex-grow-1 mb-3" style="min-width: 0;">
-                <label class="custom-label d-flex justify-content-between align-items-center text-nowrap">
-                  <span>
-                    Ephemeral Storage
-                    <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
+              <div class="d-flex gap-2">
+                <div class="flex-fill mb-3">
+                  <label for="storage" class="custom-label">Storage
+                    <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
                       <i class="bi bi-exclamation-circle"></i>
                     </span>
-                  </span>
-                  <span class="text-gray ml-auto text-nowrap custom-label">
-                    ( <span class="mx-1"> <b>Current:</b> {{ ephemeralQuota?.current_usage }}Gi </span>
-                    <span class="mx-1"><b>Max:</b> {{ ephemeralQuota?.max_limit }}Gi</span>
-                    <span class="mx-1"><b>Unused:</b> {{ ephemeralQuota?.remaining }}Gi</span> )
-                  </span>
-                </label>
-                <input type="text" class="form-control custom-values" formControlName="ephemeralStorage" (blur)="onEphemeralMouseOut()">
-                <div class="text-danger my-1" *ngIf="ephemeralExhausted">
-                  Ephemeral storage usage exceeded.
+                  </label>
+                  <input id="storage" type="text" for="storage" class="form-control custom-values"
+                    formControlName="storage">
+                  <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
+                    Storage must be a number.
+                  </div>
                 </div>
-                <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'pattern')">
-                  Only numbers are allowed.The value will be considered in 'Gi'.
+                <div class="flex-fill mb-3">
+                  <label for="healthEndpoint" class="custom-label">Health Endpoint
+                  </label>
+                  <input id="healthEndpoint" type="text" for="healthEndpoint" formControlName="healthEndpoint"
+                    placeholder="/health" class="form-control custom-values custom-txt-width">
                 </div>
               </div>
-            </div>            
 
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
-                <label for="buildCommand" class="custom-label">Build command</label>
-                <input type="text" placeholder="npm run build" class="form-control custom-values"
-                  formControlName="buildCommand">
+              <div class="d-flex gap-2">
+                <div class="flex-fill mb-3">
+                  <label for="buildCommand" class="custom-label">Build command</label>
+                  <input type="text" placeholder="npm run build" class="form-control custom-values"
+                    formControlName="buildCommand">
+                </div>
+                <div class="flex-fill mb-3">
+                  <label for="startCommand" class="custom-label">Start command</label>
+                  <input type="text" placeholder="npm run start" class="form-control custom-values"
+                    formControlName="startCommand">
+                </div>
               </div>
-              <div class="flex-fill mb-3">
-                <label for="startCommand" class="custom-label">Start command</label>
-                <input type="text" placeholder="npm run start" class="form-control custom-values"
-                  formControlName="startCommand">
-              </div>
-            </div>
 
-            <div class="d-flex gap-2">
-              <div class="flex-fill mb-3">
-                <label for="healthEndpoint" class="custom-label">Health Endpoint
-                </label>
-                <input id="healthEndpoint" type="text" for="healthEndpoint" formControlName="healthEndpoint"
-                  placeholder="/health" class="form-control custom-values custom-txt-width">
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary custom-label mt-2"
+                  [disabled]="generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
+                </button>
               </div>
-              <div class="flex-fill mb-3">
-                <!-- <label for="storage" class="custom-label">Storage
-                  <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor">
-                    <i class="bi bi-exclamation-circle"></i>
-                </span>
-                </label>
-                <input  id="storage" type="text" for="storage" class="form-control custom-values" formControlName="storage">
-                <div class="text-danger my-1" *ngIf="isError('storage', 'pattern')">
-                  Storage must be a number.
-                </div> -->
-              </div>
-            </div>
-
-            <div class="d-flex justify-content-end">
-              <button type="submit" class="btn btn-primary custom-label mt-2"
-                [disabled]="generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
-              </button>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </ng-template>
     </c-accordion-item>
   </c-accordion>
-  <c-accordion class="accordion-gap">
+  <!-- <c-accordion class="accordion-gap">
     <c-accordion-item #item1="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item1.toggleItem()" [collapsed]="!item1.visible" cAccordionButton>
@@ -201,17 +267,12 @@
                 </button>
               </div>
             </div>
-            <!-- <div class="d-flex justify-content-end">
-              <button type="submit" class="btn btn-primary custom-label mt-2" [disabled]="vcsDeploy">
-                <i class="bi bi-save"></i> Save changes
-              </button>
-            </div> -->
           </form>
 
         </div>
       </ng-template>
     </c-accordion-item>
-  </c-accordion>
+  </c-accordion> -->
   <c-accordion class="accordion-gap">
     <c-accordion-item #item2="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
@@ -239,7 +300,7 @@
                   <label cFormCheckLabel for="checkOne" class="mx-2">Enable custom DNS</label>
                 </c-form-check> -->
                 <div class="mb-3 d-flex align-items-center toggle-bar">
-                  <label for="customDns" class="mr-5"><b>Enable custom DNS</b> </label>
+                  <label for="customDns" class="mr-5 fz-13"><b>Enable custom DNS</b> </label>
                   <div class="form-check form-switch">
                     <input id="customDns" type="checkbox" class="form-check-input" formControlName="customDns"
                       (change)="toggleHost($event)" />
@@ -247,7 +308,7 @@
                 </div>
 
                 <div class="mb-3 d-flex align-items-center toggle-bar">
-                  <label for="toggleAuthentication" class="mr-5"><b>Enable Authentication</b> </label>
+                  <label for="toggleAuthentication" class="mr-5 fz-13"><b>Enable Authentication</b> </label>
                   <div class="form-check form-switch">
                     <input id="toggleAuthentication" type="checkbox" class="form-check-input"
                       formControlName="showAuthentication" (change)="toggleAuthentication($event)" />
@@ -314,13 +375,13 @@
           <div class="my-4">
             <div class="custom-heading">Private Networking</div>
             <div class="custom-content">Access this service from within the network.</div>
-            <c-callout color="light">
-              <div><label for="privateNetworkUrl"
-                  formContolName="privateNetworkUrl">https://{{generalSettingsForm.get('name')?.value}}</label>
-              </div>
-              <!-- <div class="custom-content">This private URL will be functional after the next deployment of this
-                service.</div> -->
-            </c-callout>
+            <div><label for="privateNetworkUrl">https://{{generalSettingsForm.get('name')?.value}}</label>
+            </div>
+            <!-- <c-callout color="light">
+              <input type="text" [value]="'https://' + generalSettingsForm.get('name')?.value" class="form-control"
+                readonly>
+              
+            </c-callout> -->
           </div>
         </div>
       </ng-template>

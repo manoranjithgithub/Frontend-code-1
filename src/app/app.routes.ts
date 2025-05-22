@@ -32,11 +32,11 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
       },
-      // {
-      //   path: 'deployment-details',
-      //   canActivate: [AuthGuard],
-      //   loadChildren: () => import('./pages/deployments/deployment-details/routes').then((m) => m.routes)
-      // },
+      {
+        path: 'deployment-details',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/deployments/deployment-details/routes').then((m) => m.routes)
+      },
       // {
       //   path: 'edit-deployment',
       //   canActivate: [AuthGuard],

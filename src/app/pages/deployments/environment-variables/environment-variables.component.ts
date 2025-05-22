@@ -9,6 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-environment-variables',
@@ -17,6 +18,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
     TemplateIdDirective, CommonModule, ReactiveFormsModule, FormsModule, CalloutComponent, RawEditorComponent,
     AlertComponent, ModalComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
     DropdownToggleDirective],
+  providers: [DeploymentsService],
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
@@ -46,7 +48,8 @@ export class EnvironmentVariablesComponent implements OnInit {
   editIndex: number | null = null;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
-    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal
+    private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
+    private ac: ActivatedRoute
   ) {
     this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
 
@@ -63,27 +66,36 @@ export class EnvironmentVariablesComponent implements OnInit {
     this.newVariableForm = this.fb.group({
       rules: this.fb.array([]),
     });
-    this.sharedService.deploymentData$.subscribe(data => {
-      console.log('Data from super parent:', data);
-      this.deploymentdetails = data;
-    });
-    if (this.deploymentData) {
-      this.deploymentdetails = this.deploymentData;
-    }
-    if (this.storedEnvironment && this.canAddVariables) {
-      this.deploymentsService
-        .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
-        .subscribe((res: any) => {
-          console.log(res);
-          const envVariables = this.mapEnvVariables(res?.data?.data || {});
-          this.envList = [...this.envList, ...envVariables];
-        });
-    }
+    this.ac.queryParams.subscribe(params => {
+      const depolyementId = params['id'];
+      this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
+        this.deploymentdetails = res.data;
+        if (this.deploymentData) {
+          this.deploymentdetails = this.deploymentData;
+        }
+        if (this.storedEnvironment && this.canAddVariables) {
+          this.deploymentsService
+            .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
+            .subscribe((res: any) => {
+              console.log(res);
+              const envVariables = this.mapEnvVariables(res?.data?.data || {});
+              this.envList = [...this.envList, ...envVariables];
+            });
+        }
 
-    if (!this.canAddVariables && this.envDataFromParent?.data) {
-      const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
-      this.envList = [...this.envList, ...envVariables];
-    }
+        if (!this.canAddVariables && this.envDataFromParent?.data) {
+          const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
+          this.envList = [...this.envList, ...envVariables];
+        }
+      })
+    })
+    // this.sharedService.deploymentData$.subscribe(data => {
+    //   console.log('Data from super parent:', data);
+    //   this.deploymentdetails = data;
+    // });
+
+
+
 
   }
 

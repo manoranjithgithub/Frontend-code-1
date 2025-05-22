@@ -1,5 +1,24 @@
 <div class="container mt-2">
     <hr>
+
+    <ng-container *ngIf="projectExhausted || environmentExhausted">
+        <c-alert color="warning">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div class="warn-text">
+                    <ng-container *ngIf="projectExhausted && environmentExhausted">
+                        Projects and environment count has exhausted. Please upgrade to Nimbuz business.
+                    </ng-container>
+                    <ng-container *ngIf="projectExhausted && !environmentExhausted">
+                        Projects count has exhausted. Please upgrade to Nimbuz business.
+                    </ng-container>
+                    <ng-container *ngIf="!projectExhausted && environmentExhausted">
+                        Environment count has exhausted. Please upgrade to Nimbuz business.
+                    </ng-container>
+                </div>
+            </div>
+        </c-alert>
+    </ng-container>
     <form [formGroup]="projectForm">
         <div class="mb-4">
             <div class="header-text-format">Project</div>
@@ -165,7 +184,7 @@
             </c-accordion-item>
         </c-accordion>
 
-        <div class="d-flex justify-content-end  mt-4">
+        <div class="d-flex justify-content-end  mt-4" *ngIf="!projectExhausted && !environmentExhausted">
             <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
             <button type="submit" class="btn button-format-solid" (click)="createProject()"
                 [disabled]="projectForm.invalid">Create project</button>

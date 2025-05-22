@@ -122,13 +122,7 @@ export class DefaultLayoutComponent implements OnInit {
       })
     ).subscribe();
 
-    const savedProject = this.sharedService.getCookie('project');
-    const savedRegion = this.sharedService.getCookie('region');
-    const savedEnvironment = this.sharedService.getCookie('environment');
 
-    this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
-      savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
-      savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
 
   }
 
@@ -218,6 +212,12 @@ export class DefaultLayoutComponent implements OnInit {
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
       localStorage.setItem('userId', res.data?.id);
+      const savedProject = this.sharedService.getCookie('project');
+      const savedRegion = this.sharedService.getCookie('region');
+      const savedEnvironment = this.sharedService.getCookie('environment');
+      this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
+        savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
+        savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
     });
 
   }

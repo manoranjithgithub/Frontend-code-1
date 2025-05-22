@@ -81,6 +81,20 @@ export class ToolsComponent implements OnInit, OnDestroy {
       }
     },
     {
+      headerName: 'Host',
+      field: 'host',
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
+      headerName: 'Port',
+      field: 'port',
+      sortable: true,
+      filter: true,
+      flex: 1,
+    },
+    {
       headerName: "Actions",
       field: "actions",
       cellStyle: { cursor: 'pointer' },

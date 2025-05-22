@@ -1,10 +1,28 @@
-<select id="moreOptions" (change)="onOptionSelected($event)">
+<!-- <select id="moreOptions" (change)="onOptionSelected($event)">
   <option value="three-dots" style="display: none;">⋮</option>
-  <!-- <option value="edit">Edit</option> -->
+  <option value="edit">Edit</option>
   <option value="delete">Delete</option>
-  <!-- <option value="scale">Scale</option> -->
-  <!-- <option value="restart">Restart</option> -->
-</select>
+  <option value="scale">Scale</option>
+  <option value="restart">Restart</option>
+</select> -->
+
+<c-dropdown class="action-dropdown">
+  <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+    (click)="onOptionSelected($event)">
+    <i class="bi bi-three-dots-vertical"></i>
+  </button>
+  <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+    <li>
+      <a class="dropdown-item">View</a>
+    </li>
+    <li>
+      <a class="dropdown-item">Edit</a>
+    </li>
+    <li>
+      <a class="dropdown-item">Delete</a>
+    </li>
+  </ul>
+</c-dropdown>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
   <div class="container">

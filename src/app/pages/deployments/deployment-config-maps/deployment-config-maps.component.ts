@@ -8,12 +8,14 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { SharedService } from '../../../shared/services/shared.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-deployment-config-maps',
   standalone: true,
   imports: [CardBodyComponent, CardComponent, CardGroupComponent, AccordionButtonDirective,
     AccordionComponent, AccordionItemComponent, TemplateIdDirective, CommonModule, FormModule, ReactiveFormsModule],
+  providers: [DeploymentsService],
   templateUrl: './deployment-config-maps.component.html',
   styleUrl: './deployment-config-maps.component.scss'
 })
@@ -25,7 +27,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
 
 
   constructor(private fb: FormBuilder, private sharedService: SharedService,
-    private deploymentsService: DeploymentsService
+    private deploymentsService: DeploymentsService, private ac: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
@@ -34,12 +36,19 @@ export class DeploymentConfigMapsComponent implements OnInit {
       filePath: [''],
       fileName: ['']
     });
-    this.sharedService.deploymentData$.subscribe(data => {
-      console.log('Data from super parent:', data);
-      this.deploymentdetails = data;
-      this.fileUploadForm.get('filePath')?.setValue(data?.config_file_path)
-      this.fileUploadForm.get('fileName')?.setValue(data?.config_file_name)
-      // this.fileUploadForm.patchValue(data)
+    // this.sharedService.deploymentData$.subscribe(data => {
+    //   console.log('Data from super parent:', data);
+    //   this.deploymentdetails = data;
+
+    // });
+
+    this.ac.queryParams.subscribe(params => {
+      const depolyementId = params['id'];
+      this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
+        this.deploymentdetails = res.data;
+        this.fileUploadForm.get('filePath')?.setValue(this.deploymentdetails?.config_file_path)
+        this.fileUploadForm.get('fileName')?.setValue(this.deploymentdetails?.config_file_name)
+      })
     });
   }
 

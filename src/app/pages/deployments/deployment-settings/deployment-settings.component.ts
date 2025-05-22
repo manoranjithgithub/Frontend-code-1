@@ -17,7 +17,7 @@ import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   TooltipDirective
 } from '@coreui/angular';
@@ -87,7 +87,7 @@ export class DeploymentSettingsComponent implements OnInit {
   ingressDomain: string = '';
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
-    private toaster: ToastrService, private modalService: NgbModal, private route: Router
+    private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute
   ) {
   }
 
@@ -141,13 +141,22 @@ export class DeploymentSettingsComponent implements OnInit {
     //   startCommand: ['']
     // });
 
-    this.sharedService.deploymentData$.subscribe(data => {
-      this.deploymentdetails = data;
-      if (this.deploymentdetails) {
+    // this.sharedService.deploymentData$.subscribe(data => {
+    //   this.deploymentdetails = data;
+    //   if (this.deploymentdetails) {
+    //     this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name)
+    //     this.getDeploymentById();
+    //   }
+    // });
+    this.ac.queryParams.subscribe(params => {
+      const depolyementId = params['id'];
+      this.deploymentService.getDeploymentById(depolyementId).subscribe((res: any) => {
+        this.deploymentdetails = res.data;
         this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name)
         this.getDeploymentById();
-      }
+      })
     });
+
     this.getDeployments();
     this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
       this.networkSettingsForm.get('host')?.setValue(`${value}-${envId}.dev.ap-south-1a.lb.nimbuz.cloud`)
@@ -217,7 +226,7 @@ export class DeploymentSettingsComponent implements OnInit {
         this.originalCommands.startCommand = res.data.start_command;
         //Source
         this.sourceSettingsForm.setValue({
-          type: res.data.type,
+          type: res.data.type.toLowerCase() ,
           provider: res.data.provider,
           repoUrl: res.data.repo_url,
           branchName: res.data.branch_name,
@@ -427,12 +436,12 @@ export class DeploymentSettingsComponent implements OnInit {
           this.ingressDomain = res.data?.domain;
         }
         this.toaster.success(res.message);
-         this.confirmationModel.close();
+        this.confirmationModel.close();
       } else {
         this.showCustomDnsHost = false;
         this.closeModal()
       }
-     
+
     })
   }
 

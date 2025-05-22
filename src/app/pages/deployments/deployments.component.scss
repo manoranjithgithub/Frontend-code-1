@@ -27,9 +27,24 @@
 .dropdown li:hover {
     background-color: #f0f0f0;
 }
-// .btn-section{
-//     position: relative;
-//     top: calc(5vh + 60px);
-//     z-index: 111;
-//     right: calc(2% + 30px);
-// }
+.url-cell-wrapper {
+  display: flex;
+  flex-direction: column;
+  max-width: 300px;
+}
+
+.url-line {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ellipsis-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  max-width: 230px;
+}
