@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -46,8 +46,6 @@ export class DeploymentReleasesComponent implements OnInit {
   active: any = [];
   history: any = [];
   deploymentLogs: { timestamp: string; message: string }[] = [];
-  showActiveLogs: boolean = false;
-  showHistoryLogs: boolean = false;
   selectedHistoryId: string = '';
   steps: {
     title: string;
@@ -66,6 +64,9 @@ export class DeploymentReleasesComponent implements OnInit {
     hideDismissButton: () => true,
     hideCloseButton: () => false
   };
+  isLightMode: boolean = false;
+  openDropdown: 'active' | 'history' | null = null;
+
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute) { }
@@ -143,7 +144,7 @@ export class DeploymentReleasesComponent implements OnInit {
     this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
       if (res.status === "success") {
         // this.deploymentLogs = res.data;
-        this.deploymentLogs = res.data.map((line:any) => {
+        this.deploymentLogs = res.data.map((line: any) => {
           const splitIndex = line.indexOf(' ');
           return {
             timestamp: line.slice(0, splitIndex),
@@ -151,20 +152,7 @@ export class DeploymentReleasesComponent implements OnInit {
           };
         });
         console.log(this.deploymentLogs)
-        if (sectionName === 'active') {
-          this.showActiveLogs = true;
-          this.showHistoryLogs = false;
 
-        }
-        else if (sectionName === 'history') {
-          this.selectedHistoryId = releaseId;
-          this.showHistoryLogs = true;
-          this.showActiveLogs = false;
-        }
-        else {
-          this.showActiveLogs = false;
-          this.showHistoryLogs = false;
-        }
       }
     },
       err => {
@@ -216,9 +204,10 @@ export class DeploymentReleasesComponent implements OnInit {
   getStatusClass(status: string): string {
     const map: Record<string, string> = {
       'Initiated': 'pending',
-      'Building': 'pending',
+      'Building': 'success',
       'Deploying': 'pending',
       'Active': 'success',
+      'Running': 'success',
       'Paused': 'paused',
       'Superseded': 'paused',
       'DeployFailed': 'failed',
@@ -236,7 +225,7 @@ export class DeploymentReleasesComponent implements OnInit {
       'Deploying': 'bi-check-circle-fill',
       'Active': 'bi-check-circle-fill',
       'Paused': 'bi-pause-circle-fill',
-      'Superseded': 'paused',
+      'Superseded': 'bi-pause-circle-fill',
       'DeployFailed': 'bi-x-circle-fill',
       'BuildFailed': 'bi-x-circle-fill',
       'BuildTimeout': 'bi-x-circle-fill',
@@ -254,5 +243,18 @@ export class DeploymentReleasesComponent implements OnInit {
   }
   onTabChange(event: any) {
     console.log(event)
+  }
+  toggleMode(event: Event) {
+    this.isLightMode = !this.isLightMode;
+  }
+
+  toggleDropdown(source: 'active' | 'history', event: MouseEvent): void {
+    event.stopPropagation();
+    this.openDropdown = this.openDropdown === source ? null : source;
+  }
+
+  @HostListener('document:click')
+  onOutsideClick(): void {
+    this.openDropdown = null;
   }
 }

@@ -225,6 +225,7 @@ export class DeploymentSecretsComponent implements OnInit {
     const secret = this.secretList[index];
     this.editIndex = index;
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Secret';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

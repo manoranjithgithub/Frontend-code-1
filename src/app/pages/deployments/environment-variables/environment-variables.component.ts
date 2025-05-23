@@ -67,31 +67,17 @@ export class EnvironmentVariablesComponent implements OnInit {
       rules: this.fb.array([]),
     });
     this.ac.queryParams.subscribe(params => {
-      const depolyementId = params['id'];
-      if (depolyementId) {
-        this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
-          this.deploymentdetails = res.data;
-          if (this.deploymentData) {
-            this.deploymentdetails = this.deploymentData;
-          }
+      const deploymentId = params['id'];
 
+      if (deploymentId) {
+        this.deploymentsService.getDeploymentById(deploymentId).subscribe((res: any) => {
+          this.deploymentdetails = this.deploymentData || res.data;
+          this.loadEnvironmentVariables();
         });
+      } else {
+        this.loadEnvironmentVariables();
       }
-      if (this.storedEnvironment && this.canAddVariables) {
-        this.deploymentsService
-          .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
-          .subscribe((res: any) => {
-            console.log(res);
-            const envVariables = this.mapEnvVariables(res?.data?.data || {});
-            this.envList = [...this.envList, ...envVariables];
-          });
-      }
-
-      if (!this.canAddVariables && this.envDataFromParent?.data) {
-        const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
-        this.envList = [...this.envList, ...envVariables];
-      }
-    })
+    });
     // this.sharedService.deploymentData$.subscribe(data => {
     //   console.log('Data from super parent:', data);
     //   this.deploymentdetails = data;
@@ -229,6 +215,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     const envData = this.envList[index];
     this.editIndex = index;
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+     modalRef.componentInstance.selectedItem = 'Enviroinment variable';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(
@@ -259,5 +246,21 @@ export class EnvironmentVariablesComponent implements OnInit {
           })
         }
       });
+  }
+
+  private loadEnvironmentVariables(): void {
+    if (this.storedEnvironment && this.canAddVariables && this.deploymentdetails) {
+      this.deploymentsService
+        .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
+        .subscribe((res: any) => {
+          const envVariables = this.mapEnvVariables(res?.data?.data || {});
+          this.envList = [...this.envList, ...envVariables];
+        });
+    }
+
+    if (!this.canAddVariables && this.envDataFromParent?.data) {
+      const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
+      this.envList = [...this.envList, ...envVariables];
+    }
   }
 }

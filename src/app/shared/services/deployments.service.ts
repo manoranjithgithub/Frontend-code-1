@@ -88,8 +88,28 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-   deleteTools(env: string, name: string) {
+  deleteTools(env: string, name: string) {
     return this.http.delete(`${this.deploymentManagement}/tools/${env}/deleteTool/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getUserProfile(projectID: string, provider: string) {
+    return this.http.get(`${this.deploymentManagement}/${provider}/${projectID}/userprofile`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  disconnectProfile(projectID: string, provider: string) {
+    return this.http.delete(`${this.deploymentManagement}/${provider}/${projectID}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  integrateWithVCS(provider: string) {
+    return this.http.get(`${this.deploymentManagement}/${provider}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );

@@ -1,54 +1,58 @@
 <div class="container">
-    <c-nav variant="underline-border">
-      <c-nav-item>
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
-          Releases
-        </a>
-      </c-nav-item>
-      <c-nav-item (click)="onTabChange(1)">
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
-          Environment Variables
-        </a>
-      </c-nav-item>
-      <c-nav-item  (click)="onTabChange(2)">
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
-          Secrets
-        </a>
-      </c-nav-item>
-      <c-nav-item>
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
-          Code as config
-        </a>
-      </c-nav-item>
-      <c-nav-item>
-        <a [cTabContent]="tabContent1" [tabPaneIdx]="4" cNavLink class="px-4 py-2">
-          Settings
-        </a>
-      </c-nav-item>
-    </c-nav>
-    <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
-      <c-tab-pane class="p-3 preview" role="tabpanel">
-        <app-deployment-releases></app-deployment-releases>
-      </c-tab-pane>
+  <c-nav variant="underline-border">
+    <c-nav-item>
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
+        Releases
+      </a>
+    </c-nav-item>
+    <c-nav-item (click)="onTabChange(1)">
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
+        Environment Variables
+      </a>
+    </c-nav-item>
+    <c-nav-item (click)="onTabChange(2)">
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
+        Secrets
+      </a>
+    </c-nav-item>
+    <c-nav-item>
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
+        Code as config
+      </a>
+    </c-nav-item>
+    <c-nav-item>
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="4" cNavLink class="px-4 py-2">
+        Settings
+      </a>
+    </c-nav-item>
+  </c-nav>
+  <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="selectedTabIndex" cRounded="bottom">
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <app-deployment-releases></app-deployment-releases>
+    </c-tab-pane>
 
-      <c-tab-pane class="p-3 preview" role="tabpanel">
-        <ng-container *ngIf="selectedTabIndex === 1">
-          <app-environment-variables [canAddVariables]="true"></app-environment-variables>
-        </ng-container>
-      </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <ng-container *ngIf="selectedTabIndex === 1">
+        <app-environment-variables [canAddVariables]="true"></app-environment-variables>
+      </ng-container>
+    </c-tab-pane>
 
-      <c-tab-pane class="p-3 preview" role="tabpanel">
-        <ng-container *ngIf="selectedTabIndex === 2">
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <ng-container *ngIf="selectedTabIndex === 2">
         <app-deployment-secrets [canAddVariables]="true"></app-deployment-secrets>
-        </ng-container>
-      </c-tab-pane>
-      <c-tab-pane class="p-3 preview" role="tabpanel">
-        <app-deployment-config-maps></app-deployment-config-maps>
-      </c-tab-pane>
+      </ng-container>
+    </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <app-deployment-config-maps></app-deployment-config-maps>
+    </c-tab-pane>
 
-      <c-tab-pane class="p-3 preview" role="tabpanel">
-        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
-      </c-tab-pane>
-    </c-tab-content>
-    <!-- <app-loader></app-loader> -->
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
+    </c-tab-pane>
+  </c-tab-content>
+
+  <div class="d-flex justify-content-between ">
+    <button class="btn btn-primary mt-3" (click)="goBack()">Deployments</button>
+    <button class="btn btn-primary mt-3" (click)="goToNextTab()">Continue</button>
   </div>
+</div>

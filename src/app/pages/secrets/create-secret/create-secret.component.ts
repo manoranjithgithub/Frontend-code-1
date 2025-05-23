@@ -25,15 +25,15 @@ interface DataFormGroup {
 type DataFormArray = FormArray<FormGroup<DataFormGroup>>;
 
 @Component({
-    selector: 'app-create-secret',
-    standalone:true,
-    imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
-        DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
-        InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
-        FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, ConfirmationModalComponent, LoaderComponent],
-    templateUrl: './create-secret.component.html',
-    styleUrls: ['./create-secret.component.scss'],
-    providers: [SecretsService]
+  selector: 'app-create-secret',
+  standalone: true,
+  imports: [ReactiveFormsModule, CommonModule, RouterLink, RouterOutlet,
+    DefaultHeaderComponent, ContainerComponent, ShadowOnScrollDirective, InputGroupComponent,
+    InputGroupTextDirective, FormControlDirective, CardGroupComponent, CardComponent, FormCheckInputDirective,
+    FormCheckLabelDirective, CardBodyComponent, FormDirective, FormCheckComponent, ConfirmationModalComponent, LoaderComponent],
+  templateUrl: './create-secret.component.html',
+  styleUrls: ['./create-secret.component.scss'],
+  providers: [SecretsService]
 })
 export class CreateSecretComponent implements OnInit, OnDestroy {
   secretForm!: FormGroup;
@@ -44,7 +44,7 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   constructor(private activatedRoute: ActivatedRoute, private fb: FormBuilder, private router: Router,
-    private toaster: ToastrService, private http: SecretsService, private sharedService:SharedService,
+    private toaster: ToastrService, private http: SecretsService, private sharedService: SharedService,
     private modalService: NgbModal
 
   ) {
@@ -61,7 +61,7 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
   }
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-       this.router.navigate(['/secrets']);
+      this.router.navigate(['/secrets']);
     });
     if (this.formId) {
       this.http.getSecretByName(this.envId, this.formId).subscribe((res: any) => {
@@ -183,12 +183,13 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
   toggleVisibility(): void {
     this.hide = !this.hide;
   }
-  enableForm(){
+  enableForm() {
     this.isView = false;
     this.secretForm.enable();
   }
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Secret';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(
@@ -200,7 +201,7 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
               this.toaster.success('Deleted Successfully');
               this.router.navigate(['/secrets'])
             }
-        })
+          })
         } else {
           console.log('Cancelled delete!');
         }

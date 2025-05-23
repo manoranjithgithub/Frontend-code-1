@@ -72,7 +72,7 @@ export class DeploymentSettingsComponent implements OnInit {
   originalCommands = {
     buildCommand: '',
     startCommand: ''
-  };  
+  };
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -226,7 +226,7 @@ export class DeploymentSettingsComponent implements OnInit {
         this.originalCommands.startCommand = res.data.start_command;
         //Source
         this.sourceSettingsForm.setValue({
-          type: res.data.type.toLowerCase() ,
+          type: res.data.type.toLowerCase(),
           provider: res.data.provider,
           repoUrl: res.data.repo_url,
           branchName: res.data.branch_name,
@@ -364,10 +364,10 @@ export class DeploymentSettingsComponent implements OnInit {
     const formValue = this.generalSettingsForm.value;
     const buildChanged = formValue.buildCommand?.trim() !== this.originalCommands.buildCommand?.trim();
     const startChanged = formValue.startCommand?.trim() !== this.originalCommands.startCommand?.trim();
-  
+
     const stageToExecute = buildChanged || startChanged ? 'BuildDeploy' : 'Deploy';
 
-    const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi`: null;
+    const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null;
     const req = {
       ...formValue,
       ephemeralStorage,
@@ -485,6 +485,7 @@ export class DeploymentSettingsComponent implements OnInit {
 
   deleteDeployment(): void {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Depolyment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

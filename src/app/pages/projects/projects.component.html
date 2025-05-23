@@ -2,9 +2,10 @@
 
 <ng-container *ngIf="projectExhausted || environmentExhausted">
   <c-alert color="warning">
-    <div class="d-flex align-items-center">
-      <i class="bi bi-exclamation-triangle-fill"></i>
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-exclamation-circle-fill"></i>
       <div class="warn-text">
+        <p class="title mb-0">Note</p>
         <ng-container *ngIf="projectExhausted && environmentExhausted">
           Projects and environment count has exhausted. Please upgrade to Nimbuz business.
         </ng-container>

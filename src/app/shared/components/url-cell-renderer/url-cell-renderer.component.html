@@ -1,10 +1,15 @@
 <div class="url-wrapper">
-    <div *ngIf="publicUrl" class="url-line" [title]="publicUrl">
-        <strong>Public:</strong>
-        <span class="ellipsis">{{ publicUrl }}</span>
-    </div>
-    <div *ngIf="privateUrl" class="url-line" [title]="privateUrl">
-        <strong>Private:</strong>
-        <span class="ellipsis">{{ privateUrl }}</span>
-    </div>
+    <ng-container *ngIf="publicUrl">
+        <div class="url-line" [title]="publicUrl">
+            <strong>Public:</strong>
+            <span class="ellipsis">{{ publicUrl }}</span>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="privateUrl">
+        <div  class="url-line" [title]="privateUrl">
+            <strong>Private:</strong>
+            <span class="ellipsis">{{ privateUrl }}</span>
+        </div>
+    </ng-container>
+
 </div>

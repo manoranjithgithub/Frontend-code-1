@@ -313,6 +313,7 @@ export class CreateEndpointsComponent implements OnInit, OnDestroy {
 
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+     modalRef.componentInstance.selectedItem = 'Endpoint';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(
