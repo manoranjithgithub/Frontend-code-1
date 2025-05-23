@@ -41,27 +41,24 @@
                 </div>
               </div>
             </div>
-            <div>
-              <c-dropdown class="action-dropdown">
-                <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="bi bi-three-dots-vertical"></i>
-                </button>
-                <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
-                  <li>
-                    <a class="dropdown-item" (click)="onOptionSelected('view', active?.id, 'active')">View logs</a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" (click)="onOptionSelected('redeploy', active?.id, 'active')">Redeploy</a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item" (click)="onOptionSelected('pause', active?.id, 'active')">Pause</a>
-                  </li>
-                </ul>
-              </c-dropdown>
+            <div class="custom-dropdown" (click)="toggleDropdown('active', $event)">
+              <button class="btn btn-icon" type="button">
+                <i class="bi bi-three-dots-vertical"></i>
+              </button>
+              <ul  *ngIf="openDropdown === 'active'" class="custom-dropdown-menu">
+                <li (click)="onOptionSelected('view', active?.id, 'active')">
+                  <a class="custom-dropdown-item">View logs</a>
+                </li>
+                <li (click)="onOptionSelected('redeploy', active?.id, 'active')">
+                  <a class="custom-dropdown-item">Redeploy</a>
+                </li>
+                <li (click)="onOptionSelected('pause', active?.id, 'active')">
+                  <a class="custom-dropdown-item">Pause</a>
+                </li>
+              </ul>
             </div>
+
           </div>
-
-
         </div>
       </ng-template>
     </c-accordion-item>
@@ -99,16 +96,16 @@
                   <td>{{ item?.deploy_job_name }}</td>
                   <td>{{ item?.created_at | date }}</td>
                   <td>
-                    <c-dropdown class="action-dropdown">
-                      <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="custom-dropdown" (click)="toggleDropdown('history', $event)">
+                      <button class="btn btn-icon" type="button">
                         <i class="bi bi-three-dots-vertical"></i>
                       </button>
-                      <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+                      <ul  *ngIf="openDropdown === 'history'" class="custom-dropdown-menu">
                         <li (click)="onOptionSelected('view', item?.id, 'history')">
-                          <a class="dropdown-item">View logs</a>
+                          <a class="custom-dropdown-item">View logs</a>
                         </li>
                       </ul>
-                    </c-dropdown>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -150,124 +147,90 @@
 
 
 <app-modal #logsModal [modalConfig]="logsModalConfig">
+  <!-- <div class="mb-3 d-flex align-items-center toggle-bar">
+    <label for="toggleMode" class="mr-5 fz-13"><b>Mode</b> </label>
+    <div class="form-check form-switch">
+      <input id="toggleMode" type="checkbox" class="form-check-input"
+        (change)="toggleMode($event)" />
+    </div>
+  </div> -->
+  <c-nav variant="underline-border" class="d-flex align-items-center w-100">
+    <div class="d-flex flex-grow-1">
+      <c-nav-item>
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
+          Build log
+        </a>
+      </c-nav-item>
+      <c-nav-item (click)="onTabChange(1)">
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
+          Deploy log
+        </a>
+      </c-nav-item>
+    </div>
 
-  <c-nav variant="underline-border">
-    <c-nav-item>
-      <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
-        Build log
-      </a>
-    </c-nav-item>
-    <c-nav-item (click)="onTabChange(1)">
-      <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
-        Deploy log
-      </a>
-    </c-nav-item>
+    <div class="ms-auto theme-toggle">
+      <span class="switch-label">Switch mode</span>
+      <label class="switch">
+        <input type="checkbox" [checked]="isLightMode" (change)="toggleMode($event)">
+        <span class="slider">
+          <i class="bi bi-moon icon-moon"></i>
+          <i class="bi bi-sun icon-sun"></i>
+        </span>
+      </label>
+    </div>
   </c-nav>
+
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <div class="p-2 background-lightgrey" *ngIf="showActiveLogs">
-        <button class="btn-close position-absolute top-0 end-0 m-2" aria-label="Close" (click)="showActiveLogs = false">
-        </button>
-        <div class="log-container">
+      <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="log-body">
           <table class="log-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Message</th>
+            <tbody>
+              <tr *ngIf="deploymentLogs.length === 0">
+                <td colspan="2" style="text-align: center;">No logs available</td>
               </tr>
-            </thead>
-          </table>
-          <div class="log-body">
-            <table class="log-table">
-              <tbody>
-                <tr *ngFor="let log of deploymentLogs">
-                  <td>{{ log.timestamp }}</td>
-                  <td>{{ log.message }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="p-2 background-lightgrey mt-2" *ngIf="showHistoryLogs">
-        <button class="btn-close position-absolute top-0 end-0 m-2" aria-label="Close"
-          (click)="showHistoryLogs = false">
-        </button>
-        <div class="log-container">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Message</th>
+              <tr *ngFor="let log of deploymentLogs">
+                <td>{{ log.timestamp }}</td>
+                <td>{{ log.message }}</td>
               </tr>
-            </thead>
+            </tbody>
           </table>
-          <div class="log-body">
-            <table class="log-table">
-              <tbody>
-                <tr *ngFor="let log of deploymentLogs">
-                  <td>{{ log.timestamp }}</td>
-                  <td>{{ log.message }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <div class="p-2 background-lightgrey" *ngIf="showActiveLogs">
-        <button class="btn-close position-absolute top-0 end-0 m-2" aria-label="Close" (click)="showActiveLogs = false">
-        </button>
-        <!-- <div *ngFor="let line of deploymentLogs" class="custom-font">
-          {{ line }}
-        </div> -->
-        <div class="log-container">
+      <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="log-body">
           <table class="log-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Message</th>
+            <tbody>
+              <tr *ngIf="deploymentLogs.length === 0">
+                <td colspan="2" style="text-align: center;">No logs available</td>
               </tr>
-            </thead>
+              <tr *ngFor="let log of deploymentLogs">
+                <td>{{ log.timestamp }}</td>
+                <td>{{ log.message }}</td>
+              </tr>
+            </tbody>
           </table>
-          <div class="log-body">
-            <table class="log-table">
-              <tbody>
-                <tr *ngFor="let log of deploymentLogs">
-                  <td>{{ log.timestamp }}</td>
-                  <td>{{ log.message }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
-      <div class="p-2 background-lightgrey mt-2" *ngIf="showHistoryLogs">
-        <button class="btn-close position-absolute top-0 end-0 m-2" aria-label="Close"
-          (click)="showHistoryLogs = false">
-        </button>
-        <div class="log-container">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Message</th>
-              </tr>
-            </thead>
-          </table>
-          <div class="log-body">
-            <table class="log-table">
-              <tbody>
-                <tr *ngFor="let log of deploymentLogs">
-                  <td>{{ log.timestamp }}</td>
-                  <td>{{ log.message }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+
     </c-tab-pane>
   </c-tab-content>
 </app-modal>

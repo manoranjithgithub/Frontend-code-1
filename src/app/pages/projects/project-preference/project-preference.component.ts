@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -25,6 +25,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SharedService } from '../../../shared/services/shared.service';
+import { DeploymentsService } from '../../../shared/services/deployments.service';
 
 @Component({
   selector: 'app-project-preference',
@@ -33,7 +34,7 @@ import { SharedService } from '../../../shared/services/shared.service';
     CalloutComponent, CommonModule, FormsModule, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
     DropdownToggleDirective, ReactiveFormsModule, ConfirmationModalComponent, ModalComponent
   ],
-  providers: [ProjectsService],
+  providers: [ProjectsService, DeploymentsService],
   templateUrl: './project-preference.component.html',
   styleUrl: './project-preference.component.scss'
 })
@@ -42,7 +43,7 @@ export class ProjectPreferenceComponent implements OnInit {
 
   projectDetails: any = '';
   projectNamenew: any = '';
-  projectIdnew: any = '';
+  currentProjectId: any = '';
   projectDescriptionnew: any = '';
   projectEnvNames: any = '';
 
@@ -99,24 +100,24 @@ export class ProjectPreferenceComponent implements OnInit {
   };
 
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
-    private shared: SharedService,
+    private shared: SharedService, private deploymentsService: DeploymentsService,
     private toastr: ToastrService, private modalService: NgbModal, private router: Router) { }
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
-      this.projectIdnew = params['projectId'];
+      this.currentProjectId = params['projectId'];
     });
 
-    this.projectService.getProjectDetailsById(this.projectIdnew).subscribe((res: any) => {
+    this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
         this.projectDetails = res.data;
-        console.log("Project Details",this.projectDetails);
-       // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
-       this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
-        name: env.name,
-        id: env.id
-      }));
-       this.updateEnvironments();
+        console.log("Project Details", this.projectDetails);
+        // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
+        this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
+          name: env.name,
+          id: env.id
+        }));
+        this.updateEnvironments();
       }
 
       this.generalSettingForm = this.fb.group({
@@ -147,8 +148,21 @@ export class ProjectPreferenceComponent implements OnInit {
     this.environmentForm = this.fb.group({
       envName: ['', this.shared.isValidName()]
     });
+    this.checkIntegrationStatus('GitHub');
+    this.checkIntegrationStatus('GitLab');
   }
-
+  updateIntegrationStatus(name: string, isConnected: boolean) {
+    const integration = this.integrations.find(i => i.name === name);
+    if (integration) {
+      integration.status = isConnected ? 'connected' : 'not connected';
+    }
+  }
+  checkIntegrationStatus(provider: string) {
+    this.deploymentsService.getUserProfile(this.currentProjectId, provider.toLowerCase()).subscribe((data: any) => {
+      const isConnected = data && data.status === 'Success' && Object.keys(data.data).length > 0;
+      this.updateIntegrationStatus(provider, isConnected);
+    });
+  }
   updateEnvironments() {
     const envCount = this.projectEnvNames.length;
     this.environments = this.projectEnvNames.map((env: any) => ({
@@ -163,10 +177,7 @@ export class ProjectPreferenceComponent implements OnInit {
     const moreOptions = event.target as HTMLSelectElement;
     const selectedValue = moreOptions.value;
     this.onActionSelected(selectedValue, env);
-    if (selectedValue !== "three-dots") {
-      moreOptions.options[0].text = '⋮';
-      moreOptions.value = "three-dots";
-    }
+
   }
 
   onActionSelected(action: any, env: any): void {
@@ -189,7 +200,7 @@ export class ProjectPreferenceComponent implements OnInit {
         envName: env.name,
         region: env.region,
         envId: env.id,
-        projectId: this.projectIdnew
+        projectId: this.currentProjectId
       }
     });
   }
@@ -206,10 +217,10 @@ export class ProjectPreferenceComponent implements OnInit {
     const req = {
       name: this.environmentForm.get('envName')?.value,
     }
-    this.projectService.updateEnvironment(this.projectIdnew, this.envId, req).subscribe((res: any) => {
+    this.projectService.updateEnvironment(this.currentProjectId, this.envId, req).subscribe((res: any) => {
       if (res.status === 'Success') {
         this.toastr.success("Updated successfully");
-        this.projectService.getEnvironmentsByProject(this.projectIdnew).subscribe((envRes: any) => {
+        this.projectService.getEnvironmentsByProject(this.currentProjectId).subscribe((envRes: any) => {
           this.shared.emitEnvDDChange(envRes.data);
           this.environments = this.mapEnvironments(envRes.data);
         });
@@ -221,9 +232,7 @@ export class ProjectPreferenceComponent implements OnInit {
     this.editEnvironmentsModel.close();
   }
 
-  toggleDropdown(env: any) {
-    this.activeEnv = this.activeEnv === env ? null : env;
-  }
+
 
   closeModal(): void {
     this.editEnvironmentsModel.close();
@@ -232,15 +241,16 @@ export class ProjectPreferenceComponent implements OnInit {
   deleteEnvironment(env: any): void {
     console.log("delete environment action");
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Enviroinment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(
       (result) => {
         if (result) {
-          this.projectService.deleteEnvironment(this.projectIdnew, env.id).subscribe((res: any) => {
+          this.projectService.deleteEnvironment(this.currentProjectId, env.id).subscribe((res: any) => {
             if (res.status === 'Success') {
               this.toastr.success(res.message);
-              this.projectService.getEnvironmentsByProject(this.projectIdnew).subscribe((envRes: any) => {
+              this.projectService.getEnvironmentsByProject(this.currentProjectId).subscribe((envRes: any) => {
                 this.shared.emitEnvDDChange(envRes.data);
                 this.environments = this.mapEnvironments(envRes.data);
               });
@@ -265,22 +275,22 @@ export class ProjectPreferenceComponent implements OnInit {
 
 
   saveGeneralChanges() {
-  const { projectName, description } = this.generalSettingForm.value;
+    const { projectName, description } = this.generalSettingForm.value;
 
     const reqBody = {
       "name": projectName,
       "description": description ?? ""
     };
 
-  this.projectService.updateProject(this.projectIdnew, reqBody).subscribe((res: any) => {
-    if (res.status === 'Success') {
-      this.toastr.success('Updated Successfully');
-      this.router.navigate(['/project']);
-    } else {
-      this.toastr.error(res.message);
-    }
-  });
-  this.isGeneralEditMode = false;
+    this.projectService.updateProject(this.currentProjectId, reqBody).subscribe((res: any) => {
+      if (res.status === 'Success') {
+        this.toastr.success('Updated Successfully');
+        this.router.navigate(['/project']);
+      } else {
+        this.toastr.error(res.message);
+      }
+    });
+    this.isGeneralEditMode = false;
   }
 
   toggleGeneralEditMode() {
@@ -338,5 +348,40 @@ export class ProjectPreferenceComponent implements OnInit {
 
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
+  }
+  toggleDropdown(env: any, event: MouseEvent): void {
+    // event.stopPropagation();
+    this.activeEnv = this.activeEnv === env ? null : env;
+  }
+  @HostListener('document:click', ['$event'])
+  onOutsideClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.custom-dropdown')) {
+      this.activeEnv = null;
+    }
+  }
+  diconnectProfile(provider: string) {
+    if (provider) {
+      this.deploymentsService.disconnectProfile(this.currentProjectId, provider.toLowerCase()).subscribe({
+        next: (res: any) => {
+          this.updateIntegrationStatus(provider, false);
+        },
+        error: (err) => {
+          console.error(`Error disconnecting ${provider} profile`, err);
+        }
+      });
+    }
+  }
+  connectProfile(provider: string) {
+    if (provider) {
+      this.deploymentsService.integrateWithVCS(provider.toLowerCase()).subscribe({
+        next: (res: any) => {
+          this.updateIntegrationStatus(provider, true);
+        },
+        error: (err) => {
+          console.error(`Error connecting to ${provider}`, err);
+        }
+      });
+    }
   }
 }

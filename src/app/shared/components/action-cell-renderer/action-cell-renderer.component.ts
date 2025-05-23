@@ -136,6 +136,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = '';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

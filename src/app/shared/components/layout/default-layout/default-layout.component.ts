@@ -65,7 +65,7 @@ import { ProjectsService } from '../../../../pages/projects/projects.service';
     SwitchProjectComponent,
     LoaderComponent
   ],
-  providers: [DeploymentsService]
+  providers: [DeploymentsService, ProjectsService]
 })
 export class DefaultLayoutComponent implements OnInit {
   public navItems = navItems;
@@ -209,15 +209,20 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   initApp(): void {
+    this.projectService.getAllProjects().subscribe((res: any) => {
+      console.log(res)
+      this.showSwitchProject= true
+    })
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
       localStorage.setItem('userId', res.data?.id);
-      const savedProject = this.sharedService.getCookie('project');
-      const savedRegion = this.sharedService.getCookie('region');
-      const savedEnvironment = this.sharedService.getCookie('environment');
-      this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
-        savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
-        savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
+      // const savedProject = this.sharedService.getCookie('project');
+      // const savedRegion = this.sharedService.getCookie('region');
+      // const savedEnvironment = this.sharedService.getCookie('environment');
+     
+      // this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
+      //   savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
+      //   savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
     });
 
   }

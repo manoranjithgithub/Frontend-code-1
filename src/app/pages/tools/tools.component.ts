@@ -69,17 +69,17 @@ export class ToolsComponent implements OnInit, OnDestroy {
         this.gotoAction(event.data)
     },
     { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
-    {
-      headerName: 'Endpoint',
-      field: 'name',
-      sortable: true,
-      filter: true,
-      flex: 1,
-      cellRenderer: (params: any) => {
-        const url = `https://${params.value}`;
-        return `<a href="${url}" target="_blank">${url}</a>`;
-      }
-    },
+    // {
+    //   headerName: 'Endpoint',
+    //   field: 'name',
+    //   sortable: true,
+    //   filter: true,
+    //   flex: 1,
+    //   cellRenderer: (params: any) => {
+    //     const url = `https://${params.value}`;
+    //     return `<a href="${url}" target="_blank">${url}</a>`;
+    //   }
+    // },
     {
       headerName: 'Host',
       field: 'host',
@@ -287,6 +287,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Tool';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

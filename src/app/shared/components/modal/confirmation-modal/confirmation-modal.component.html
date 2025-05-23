@@ -1,11 +1,16 @@
-<div class="modal-header">
-    <h4 class="modal-title">Delete confirmation</h4>
-    <button type="button" class="btn-close" (click)="cancel()"></button>
+<div class="modal-content text-center p-4 rounded-xl shadow-lg">
+  <div class="flex justify-center">
+    <div class="modal-icon-wrapper p-2">
+      <div class="modal-icon-circle">
+        <i class="bi bi-exclamation-circle-fill text-red-600 text-3xl"></i>
+      </div>
+    </div>
   </div>
-  <div class="modal-body">
-    <p>{{ message }}</p>
+  <h4 class="text-red-600 font-semibold text-lg">Delete {{selectedItem}}?</h4>
+  <p class="mt-2 modal-text">Do you really want to delete this {{selectedItem}}? Press click 'Confirm' to continue.</p>
+
+  <div class="my-4 d-flex justify-content-center align-items-center gap-4">
+    <button type="button" class="px-5 py-2 btn-outline" (click)="cancel()">Cancel</button>
+    <button type="button" class="px-5 py-2 btn-solid" (click)="confirm()">Confirm</button>
   </div>
-  <div class="modal-footer">
-    <button type="button" class="btn button-format-solid" (click)="confirm()">Confirm</button>
-    <button type="button" class="btn button-format-outline" (click)="cancel()">Cancel</button>
-  </div>
+</div>

@@ -6,7 +6,7 @@ export const Integrations = [
       selected: false
     },
     {
-      name: 'GitLAB',
+      name: 'GitLab',
       logo: 'https://cdn-icons-png.flaticon.com/512/5968/5968853.png',
       status: 'connected',
       selected: false
