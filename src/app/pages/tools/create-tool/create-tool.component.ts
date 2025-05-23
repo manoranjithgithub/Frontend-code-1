@@ -37,8 +37,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
   markdownText: string = '';
-
-
+  selectedTool: boolean = true;
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -72,6 +71,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     else {
       this.http.getAvailableToolsList().subscribe((res: any) => {
         this.imgList = res.data
+        this.selectedTool = this.imgList[0].name;
+        this.onImageClick(this.imgList[0]);
       })
     }
   }
@@ -314,6 +315,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription?.unsubscribe();
+  }
+
+  toolsback() {
+    this.route.navigate(['/tools']);
   }
 
 }
