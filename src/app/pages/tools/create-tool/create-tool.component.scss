@@ -32,6 +32,7 @@
   width: 72px;
   height: 72px;
   object-fit: contain;
+  padding: 10px;
 }
 
 .card-body {
@@ -157,4 +158,52 @@ hr {
   height: 10px;
   background-color: #ff6600;
   border-radius: 50%;
+}
+
+.tool-text {
+  color: #f60;
+  font-family: Poppins;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  text-transform: capitalize;
+  margin-right: 12px;
+}
+
+.capitalize-text {
+  text-transform: capitalize;
+}
+
+.custom-btn {
+  display: flex;
+  width: 130px;
+  height: 50px;
+  padding: 10px 9px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+
+  border: none;
+  border-radius: 16px;
+  background: #232323;
+  color: #fff;
+  cursor: pointer;
+
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.custom-btn:hover {
+  background: #333333;
+}
+
+.custom-text {
+  color: #001225;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 16px;
 }

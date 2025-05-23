@@ -1,10 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormField, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
-  ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective,
+  ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective
 } from '@coreui/angular';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
@@ -12,17 +12,19 @@ import { MarkdownModule } from 'ngx-markdown';
 import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { ToolsService } from '../tools.service';
-
+import { ModalComponent } from '../../../shared/components/model/model.component';
 @Component({
   selector: 'app-create-tool',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective,
-    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent],
+    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent, ModalComponent],
   templateUrl: './create-tool.component.html',
   styleUrl: './create-tool.component.scss',
   providers: [ToolsService]
 })
 export class CreateToolComponent implements OnInit, OnDestroy {
+
+  @ViewChild('showToolsModel') private showToolsModel!: ModalComponent;
 
   form!: FormGroup;
   formStructure: FormField[] = [];
@@ -38,6 +40,13 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   allFieldKeyValues: any = [];
   markdownText: string = '';
   selectedTool: boolean = true;
+  showToolsConfig = {
+    modalTitle: 'View details',
+    width: '700px',
+    height: '416px',
+    hideDismissButton: () => false,
+    hideCloseButton: () => false
+  };
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -317,8 +326,21 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.subscription?.unsubscribe();
   }
 
-  toolsback() {
+  toolsBack() {
     this.route.navigate(['/tools']);
+  }
+
+  toolsListBack() {
+    this.isInstall = true;
+    this.isShowForm = false;
+  }
+
+  showTools(): void {
+    this.showToolsModel.open();
+  }
+
+  closeTools(): void {
+    this.showToolsModel.close();
   }
 
 }
