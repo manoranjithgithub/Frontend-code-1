@@ -3,8 +3,8 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./create-tool.component').then(m => m.CreateToolComponent),
-    data: {
-      title: $localize`Tools`
-    }
+    // data: {
+    //   breadcrumb: $localize`Tools`
+    // }
   }
 ];

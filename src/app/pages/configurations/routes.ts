@@ -4,7 +4,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./configurations.component').then(m => m.ConfigurationsComponent),
     data: {
-      title: $localize`Configurations`
+      breadcrumb: $localize`Configurations`
     }
   }
 ];

@@ -4,7 +4,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./project-preference.component').then(m => m.ProjectPreferenceComponent),
     data: {
-      title: $localize`Project Preference`
+      breadcrumb: $localize`Project Preference`
     }
   }
 ];

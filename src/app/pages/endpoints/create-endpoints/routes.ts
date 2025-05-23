@@ -4,7 +4,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./create-endpoints.component').then(m => m.CreateEndpointsComponent),
     data: {
-      title: $localize`Endpoints`
+      breadcrumb: $localize`Endpoints`
     }
   }
 ];

@@ -3,8 +3,8 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./settings.component').then(m => m.SettingsComponent),
-    data: {
-      title: $localize`Settings`
-    }
+    // data: {
+    //   breadcrumb: $localize`Settings`
+    // }
   }
 ];

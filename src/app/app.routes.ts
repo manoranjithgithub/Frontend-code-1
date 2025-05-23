@@ -13,30 +13,36 @@ export const routes: Routes = [
     path: '',
     component: DefaultLayoutComponent,
     data: {
-      title: 'Home'
+      breadcrumb: 'Home'
     },
 
     children: [
       {
         path: 'dashboard',
-        // canActivate: [AuthGuard],
         loadChildren: () => import('./pages/dashboard/routes').then((m) => m.routes)
       },
       {
         path: 'deployment',
-        canActivate: [AuthGuard], 
-        loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes),  
+        canActivate: [AuthGuard],
+        // data: { breadcrumb: 'Deployments' },
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes),
+            // data: { breadcrumb: 'Deployments' },
+          },
+          {
+            path: 'deployment-details',
+            loadChildren: () => import('./pages/deployments/deployment-details/routes').then((m) => m.routes),
+            // data: { breadcrumb: 'Deployments Details' }
+          }]
       },
       {
         path: 'create-deployment',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/create-deployments/routes').then((m) => m.routes)
       },
-      {
-        path: 'deployment-details',
-        canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/deployments/deployment-details/routes').then((m) => m.routes)
-      },
+
       // {
       //   path: 'edit-deployment',
       //   canActivate: [AuthGuard],
@@ -138,16 +144,16 @@ export const routes: Routes = [
   {
     path: '404',
     loadComponent: () => import('./pages/page404/page404.component').then(m => m.Page404Component),
-    data: {
-      title: 'Page 404'
-    }
+    // data: {
+    //   breadcrumb: 'Page 404'
+    // }
   },
   {
     path: '500',
     loadComponent: () => import('./pages/page500/page500.component').then(m => m.Page500Component),
-    data: {
-      title: 'Page 500'
-    }
+    // data: {
+    //   breadcrumb: 'Page 500'
+    // }
   },
   // {
   //   path: 'login',
@@ -163,16 +169,16 @@ export const routes: Routes = [
   {
     path: 'register',
     loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterComponent),
-    data: {
-      title: 'Register Page'
-    }
+    // data: {
+    //   breadcrumb: 'Register Page'
+    // }
   },
   {
     path: 'environment',
     loadComponent: () => import('../app/pages/environment/environment.component').then(m => m.EnvironmentComponent),
-    data: {
-      title: 'Environment Page'
-    }
+    // data: {
+    //   breadcrumb: 'Environment Page'
+    // }
   },
   { path: '**', redirectTo: 'project' }
 ];

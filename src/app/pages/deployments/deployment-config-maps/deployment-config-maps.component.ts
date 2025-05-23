@@ -5,10 +5,11 @@ import {
   FormModule
 } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ActivatedRoute } from '@angular/router';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-deployment-config-maps',
@@ -25,9 +26,10 @@ export class DeploymentConfigMapsComponent implements OnInit {
   deploymentdetails: any;
   selectedFile: any;
 
+  fileName: string | null = null;
 
   constructor(private fb: FormBuilder, private sharedService: SharedService,
-    private deploymentsService: DeploymentsService, private ac: ActivatedRoute
+    private deploymentsService: DeploymentsService, private ac: ActivatedRoute, private toaster: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -54,8 +56,27 @@ export class DeploymentConfigMapsComponent implements OnInit {
     });
   }
 
-  onFileSelect(event: any): void {
-    this.selectedFile = event.target.files[0];
+  onFileSelect(event: Event): void {
+    const fileInput = this.fileUploadForm.get('fileInput');
+    const filePath = this.fileUploadForm.get('filePath');
+    const allowedExtensions = ['json', 'yml', 'yaml'];
+    fileInput?.setValidators([Validators.required, this.fileValidator(allowedExtensions)]);
+    fileInput?.updateValueAndValidity();
+    filePath?.setValidators([Validators.required]);
+    filePath?.updateValueAndValidity();
+
+    const inputElement = event.target as HTMLInputElement;
+    const file = inputElement.files?.[0];
+
+    if (!file) return;
+    this.selectedFile = file;
+    if (file.size > 100_000_000) {
+      this.toaster.error('File size too large.');
+      // this.fileError = 'File size large';
+      return;
+    }
+    this.fileName = file.name;
+    // this.fileError = '';
   }
 
   updateConfigFile() {
@@ -66,12 +87,34 @@ export class DeploymentConfigMapsComponent implements OnInit {
     if (filePathControl && fileName && this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile?.name);
       formData.append('filePath', filePathControl);
-      formData.append('name', this.deploymentdetails?.name);
+      formData.append('appName', this.deploymentdetails?.name);
       formData.append('stageToExecute', 'deploy');
+      formData.append('appName', 'deploy');
     }
     console.log(this.deploymentdetails)
     this.deploymentsService.uploadConfigFile(this.deploymentdetails?.environment_id, formData).subscribe(res => {
       console.log(res)
     })
+  }
+  fileValidator(allowedExtensions: string[]) {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const file = control.value;
+      if (!file) {
+        return null;
+      }
+
+      const extension = file.split('.').pop()?.toLowerCase();
+      const isValidExtension = allowedExtensions.includes(extension!);
+
+      if (!isValidExtension) {
+        return { invalidFileType: true };
+      }
+
+      if (file.size > 100_000_000) {
+        return { fileSizeExceeded: true };
+      }
+
+      return null;
+    };
   }
 }

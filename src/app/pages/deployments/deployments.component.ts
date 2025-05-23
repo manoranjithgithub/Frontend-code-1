@@ -258,7 +258,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     console.log(params)
     // this.sidebarService.hideSidebar();
-    this.router.navigate(['/deployment-details'], { queryParams: { id: params.id } })
+    this.router.navigate(['/deployment/deployment-details'], { queryParams: { id: params.id } })
     // this.openDetailsModal(params);
   }
 
