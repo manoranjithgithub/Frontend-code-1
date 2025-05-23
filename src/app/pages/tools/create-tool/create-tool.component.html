@@ -1,38 +1,43 @@
 <div class="container">
-    <div class="d-flex justify-content-space-between">
-        <span class="cursor arrow-alignment" (click)="showToolsTable()" *ngIf="!isShowForm"><i
-                class="bi bi-arrow-left"></i> Back</span>
-        <span class="cursor arrow-alignment" (click)="showIconList()" *ngIf="isShowForm"><i
-                class="bi bi-arrow-left"></i> Back</span>
-
-        <div class=" d-flex justify-content-end right-control">
-            <div class="my-2" *ngIf="isInstall">
-                <button class="btn btn-primary px-4" (click)="install()">Install</button>
+    <ng-container *ngIf="isInstall">
+        <h2>Tools</h2>
+        <hr />
+        <div class="row g-3 mb-4">
+            <div class="col-md-4" *ngFor="let tool of imgList">
+                <div class="card tool-card" [ngClass]="{'selected-tool-card': selectedTool === tool.name}">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="tool-img-container me-3">
+                                <img [src]="tool.imageSrc" class="tool-img" alt="{{ tool.name }}" />
+                            </div>
+                            <h5 class="mb-0 fw-bold">{{ tool.name }}</h5>
+                        </div>
+                        <label class="custom-radio mb-0">
+                            <input type="radio" name="toolSelect" [value]="tool.name" (click)="onImageClick(tool)"
+                                [(ngModel)]="selectedTool" checked />
+                            <span class="checkmark"></span>
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
+        <hr />
+        <div class="d-flex justify-content-between">
+            <button class="custom-tool-btn" (click)="toolsback()">
+                <i class="bi bi-arrow-left"></i> Tools list
+            </button>
+            <div>
+                <button class="custom-tool-btn me-2">View details</button>
+                <button class="custom-dark-btn">Install</button>
+                <!-- <button class="custom-dark-btn" (click)="install()">Install</button> -->
+            </div>
+        </div>
+    </ng-container>
 
-    <c-card-group>
+    <!-- <c-card-group>
         <c-card class="p-4">
             <c-card-body>
-                <ng-container *ngIf="!isShowForm && !isInstall">
-                    <div class="image-container">
-                        <img *ngFor="let image of imgList" [src]="image.imageSrc" (click)="onImageClick(image)">
-                    </div>
-                </ng-container>
-                <ng-container *ngIf="isInstall">
-                    <c-card-body>
-                        <div class="card-content card-left">
-
-                            <markdown [data]="getmarkData(toolDetails.description)"></markdown>
-                        </div>
-
-                        <div class="card-content card-right image-container-install">
-                            <img [src]="toolDetails.imageSrc">
-                        </div>
-                    </c-card-body>
-                </ng-container>
-                <form [formGroup]="form" *ngIf="isShowForm && !isInstall">
+                <form [formGroup]="form" *ngIf="isShowForm">
                     <div class="row">
                         <div *ngFor="let field of formStructure" class="col-md-6">
                             <label class="key-label text-capitalize my-2" [for]="field.key">
@@ -54,13 +59,11 @@
                                 class="text-danger">
                                 This field is required.
                             </small>
-
                             <small
                                 *ngIf="form.get(field.key)?.errors?.['lowercase'] && form.get(field.key)?.value?.length"
                                 class="text-danger">
                                 Only lowercase letters are allowed.
                             </small>
-
                             <div *ngIf="form.get([field.key])?.errors && form.get([field.key])?.value?.length">
                                 <div *ngIf="form.get([field.key])?.hasError('minLength')">
                                     <small class="text-danger">❌ Minimum length is 10 characters</small>
@@ -81,22 +84,16 @@
                             <small
                                 *ngIf="form.get([field.key])?.hasError('gigabyteValidator') && form.get([field.key])?.value?.length"
                                 class="text-danger">
-                                Only numbers are allowed.  The values will be considered as 'GI'
+                                Only numbers are allowed. The values will be considered as 'GI'
                             </small>
-                            <!-- <small class="text-green"
-                                *ngIf="form.get([field.key])?.hasError('gigabyteValidator') && form.get([field.key])?.value?.length">
-                                The values will be considered as 'GI'
-                            </small> -->
+                        </div>
+                        <div class="text-right my-4">
+                            <button type="submit" class="btn btn-primary w-20">Submit</button>
                         </div>
                     </div>
-
-                    <div class="text-right my-4">
-                        <button type="submit" class="btn btn-primary w-20" (click)="onSubmit()">Submit</button>
-                    </div>
                 </form>
-
             </c-card-body>
         </c-card>
-    </c-card-group>
+    </c-card-group> -->
     <app-loader></app-loader>
 </div>
