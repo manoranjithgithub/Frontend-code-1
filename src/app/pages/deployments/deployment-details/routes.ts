@@ -5,7 +5,7 @@ export const routes: Routes = [
   {
     path: '',
     component: DeploymentDetailsComponent,
-    data: { breadcrumb: 'Deployment Details' }
+    // data: { breadcrumb: 'Deployment Details' }
     // data: { breadcrumb: 'details' }
     // data: {
     //   title: $localize`Deployment Details`
