@@ -1,65 +1,160 @@
+.tool-card {
+  width: 360px;
+  height: 100px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+  padding: 0.5rem 0.75rem;
 
-.image-container {
-    padding: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: left;
-    img {
-      margin: 20px;
-      height: 100px;
-      width: 100px;
-      cursor: pointer;
-      background: #f3f4f7;
-      padding: 15px;
-      border: 1px solid #ccc;
-    }
+  input[type="radio"] {
+    accent-color: #ff6600;
+    width: 20px;
+    height: 20px;
   }
-
-.card-content {
-  flex: 1; 
-  padding: 16px;
-  overflow-y: hidden; 
-  overflow-x: hidden;
-  
 }
 
-.card-left {
-  width:60%;
-  float:left;
+.tool-card:hover {
+  border-color: #ff6b00;
 }
 
-.card-right {
-  width:40%;
-  float:right;
-}
-
-.image-container-install {
-  padding: 20px;
+.tool-img-container {
+  width: 72px;
+  height: 72px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #fafafa;
   display: flex;
   align-items: center;
   justify-content: center;
-  img {
-    margin: 20px;
-    height: 200px;
-    width: 200px;
-    background: #f3f4f7;
-    padding: 15px;
-    border: 1px solid #ccc;
+}
+
+.tool-img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.card-body {
+  padding: 0.5rem 0.75rem !important;
+}
+
+h5 {
+  font-size: 1rem;
+}
+
+.row.g-3 {
+  --bs-gutter-x: 1rem;
+  --bs-gutter-y: 1rem;
+}
+
+.btn {
+  font-weight: 500;
+  padding: 0.5rem 1.25rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #adadad;
+}
+
+.selected-tool-card {
+  background-color: #f8f8f8;
+  input[type="radio"] {
+    accent-color: #ff6600;
   }
-
-  .key-label{
-    text-align: left;
-    width: 300px;
-    display: block; 
-    padding-left: 25px;
-}
 }
 
-.text-danger {
-  color: red;
+.custom-tool-btn {
+  display: inline-flex;
+  height: 50px;
+  padding: 11px 25px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-weight: 500;
+  i {
+    margin-right: 8px;
+  }
+  &:hover {
+    background: #f2f2f2;
+  }
 }
 
-.text-green {
-  color: rgb(15, 100, 2);
+.custom-dark-btn {
+  display: inline-flex;
+  height: 50px;
+  padding: 11px 25px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #232323;
+  border: none;
+  color: #fff;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: 0.32px;
+  i {
+    font-size: 18px;
+  }
+  &:hover {
+    background: #1a1a1a;
+  }
+  &:focus {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+  }
+}
+
+.container {
+  padding: 0;
+}
+
+.custom-radio {
+  position: relative;
+  padding-left: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.custom-radio input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkmark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  height: 17px;
+  width: 17px;
+  border: 2px solid #001225;
+  border-radius: 50%;
+  background-color: #fff;
+}
+
+.custom-radio input:checked ~ .checkmark::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  background-color: #ff6600;
+  border-radius: 50%;
 }
