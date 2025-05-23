@@ -208,12 +208,12 @@
             </div>
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-              class="alert alert-danger">
+              class="text-danger my-2">
               Invalid file type. Only .yml, .json files are allowed.
             </div>
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
-              class="alert alert-danger">
+              class="text-danger my-2">
               File size exceeds the limit of 500MB.
             </div>
 
@@ -221,7 +221,7 @@
           <div class="my-2">
             <label class="form-label">File Path</label>
             <input type="text" formControlName="filePath" name="filePath" class="form-control" />
-            <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')" class="alert alert-danger">
+            <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')" class="text-danger my-2">
               File path is required when a file is uploaded.
             </div>
           </div>

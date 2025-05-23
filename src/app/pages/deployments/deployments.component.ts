@@ -113,6 +113,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
     },
     // { headerName: 'Id', field: 'id', sortable: true, filter: false, flex: 1, width: 200 },
     {
@@ -123,7 +125,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       flex: 1,
       width: 100,
       //sort: 'desc',
-      valueFormatter: (params: any) => this.sharedService.formatDate(params.value)
+      valueFormatter: (params: any) => this.sharedService.formatDate(params.value),
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
     },
     {
       headerName: 'URL',
@@ -145,6 +149,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       width: 100,
       //sort: 'desc',
       cellRenderer: (params: any) => this.statusCellRenderer(params),
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
     },
     {
       headerName: 'Last Release Status',
@@ -153,6 +159,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1, width: 50,
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
       // cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     // {
@@ -258,7 +266,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     console.log(params)
     // this.sidebarService.hideSidebar();
-    this.router.navigate(['/deployment-details'], { queryParams: { id: params.id } })
+    this.router.navigate(['/deployment/deployment-details'], { queryParams: { id: params.id } })
     // this.openDetailsModal(params);
   }
 

@@ -1,6 +1,6 @@
 .dotted-outline {
-  border: 2px dashed lightgrey;
-  border-radius: 1px;
+  border: 1px dashed #F60;
+  border-radius: 10px;
 }
 .scrollable-row-wrapper {
   max-height: 300px;
@@ -18,7 +18,7 @@
   height: 100px;
 }
 .solid-outline {
-  border: 1px dotted lightgrey;
+  border: 1px solid #CCCCCC;
   border-radius: 8px;
 }
 .custom-radio {
@@ -62,7 +62,7 @@
   font-style: normal;
   font-weight: bold;
   line-height: 13px;
-  margin-left: 25px;
+  margin-left: 5px;
 }
 .project-list, .environments-list {
   .card-title{
@@ -73,8 +73,8 @@
   }
 }
 .selected-card {
-  border: 2px solid orange;
-  background-color: #fff7e6; 
+  border: 2px solid #001225;
+  background-color: #F8F8F8; 
 }
 .project-grid {
   display: grid;
@@ -123,4 +123,7 @@
 .env-btn{
   background: transparent;
   border:0;
+}
+.text-break{
+  margin-bottom: 4px;
 }

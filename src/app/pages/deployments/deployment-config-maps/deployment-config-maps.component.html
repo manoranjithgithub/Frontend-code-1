@@ -17,23 +17,38 @@
             <div class="accordion-body">
               <form [formGroup]="fileUploadForm">
                 <div class="my-2">
-                  <label class="form-label"><b>File Path</b></label>
+                  <label class="custom-label my-1"><b>File Path</b></label>
                   <input type="text" formControlName="filePath" name="filePath" class="form-control" />
+                  <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')" class="text-danger my-2">
+                    File path is required when a file is uploaded.
+                  </div>
                 </div>
                 <div class="my-2">
-                  <label class="form-label"><b>File Name</b></label>
+                  <label class="custom-label my-1"><b>File Name</b></label>
                   <input type="text" formControlName="fileName" name="filePath" class="form-control" />
                 </div>
                 <div class="my-2">
                   <!-- <p><small>
                       Manage your build and deployment settings through a config file.
                     </small></p> -->
-                  <label for="fileInput" class="custom-label"><b>Select a file to upload</b></label>
-                  <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
-                    (change)="onFileSelect($event)" />
+                  <div>
+                    <label for="fileInput" class="custom-label my-1"><b>Select a file to upload</b></label>
+                    <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                      (change)="onFileSelect($event)" accept=".json,.yml,.yaml" />
+                    <div
+                      *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
+                      class="text-danger my-2">
+                      Invalid file type. Only .yml, .json files are allowed.
+                    </div>
+                    <div
+                      *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
+                      class="text-danger my-2">
+                      File size exceeds the limit of 100MB.
+                    </div>
+                  </div>
                   <div class="d-flex justify-content-center my-2">
-                    <button class="btn btn-primary custom-label mt-2" (click)="updateConfigFile()" [disabled]="!fileUploadForm.get('fileInput')?.value"><i
-                        class="bi bi-upload"></i> Upload
+                    <button class="btn button-format-solid custom-label mt-2" (click)="updateConfigFile()"
+                      [disabled]="fileUploadForm.invalid"><i class="bi bi-upload"></i> Upload
                     </button>
                   </div>
                 </div>

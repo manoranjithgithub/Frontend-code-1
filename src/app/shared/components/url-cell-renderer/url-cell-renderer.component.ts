@@ -14,8 +14,10 @@ export class UrlCellRendererComponent {
 
   agInit(params: any): void {
     const data = params.data;
-    this.publicUrl = data?.app_ingress_domain ?? null;
-    this.privateUrl = data?.is_custom_dns ? data?.custom_domain : null;
+    this.publicUrl = data?.is_custom_dns
+      ? data?.custom_domain
+      : data?.custom_domain || data?.app_ingress_domain || null;
+    this.privateUrl = data?.name || null;
   }
 
   refresh(): boolean {
