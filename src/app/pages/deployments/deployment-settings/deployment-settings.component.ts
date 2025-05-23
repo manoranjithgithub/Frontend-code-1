@@ -378,6 +378,8 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status === "Success") {
         this.toaster.success(res.message);
+        this.originalCommands.buildCommand = res.data.build_command;
+        this.originalCommands.startCommand = res.data.start_command;
       }
     },
       err => {
