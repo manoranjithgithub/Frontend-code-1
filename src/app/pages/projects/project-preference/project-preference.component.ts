@@ -117,7 +117,6 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       if (res.status === "Success") {
         this.projectDetails = res.data;
         this.layoutActionService.setExtraTitle(this.projectDetails.name);
-        console.log("Project Details", this.projectDetails);
         // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
         this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
           name: env.name,
@@ -252,7 +251,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   deleteEnvironment(env: any): void {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
-    modalRef.componentInstance.selectedItem = 'Enviroinment';
+    modalRef.componentInstance.selectedItem = 'environment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

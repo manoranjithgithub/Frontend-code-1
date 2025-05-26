@@ -54,7 +54,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
 
   private projectSubscription: Subscription | undefined;
   private envSubscription: Subscription | undefined;
-  listOfEnviroinments: ListItem[] = [];
+  listOfenvironments: ListItem[] = [];
   listOfProjects: ListItem[] = [];
   listOfRegions: ListItem[] = [];
   selectedEnvironment: string = '';
@@ -100,16 +100,16 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       if (res?.data && res.data.length > 0) {
         this.getSelectedEnv(res.data[0]);
-        this.listOfEnviroinments = res?.data;
+        this.listOfenvironments = res?.data;
         this.selectedEnvironment = res.data[0]?.name;
       } else {
         this.selectedEnvironment = '';
-        this.listOfEnviroinments = [];
+        this.listOfenvironments = [];
       }
     },
       (err) => {
         this.selectedEnvironment = '';
-        this.listOfEnviroinments = [];
+        this.listOfenvironments = [];
       });
   }
   getSelectedEnv(env: any) {
@@ -126,7 +126,7 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
       this.sharedService.setCookie('region', JSON.stringify(region), 10);
       this.selectedRegion = region?.name;
       this.selectedEnvironment = region.environments[0]?.name;
-      this.listOfEnviroinments = region.environments;
+      this.listOfenvironments = region.environments;
     }
   }
 
@@ -171,14 +171,14 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   //       this.selectedRegion = '';
   //       this.listOfRegions = [];
   //       this.selectedEnvironment = '';
-  //       this.listOfEnviroinments = [];
+  //       this.listOfenvironments = [];
   //     }
   //   },
   //     (err) => {
   //       this.selectedRegion = '';
   //       this.listOfRegions = [];
   //       this.selectedEnvironment = '';
-  //       this.listOfEnviroinments = [];
+  //       this.listOfenvironments = [];
   //     });
   // }
 

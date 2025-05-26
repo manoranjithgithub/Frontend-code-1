@@ -186,7 +186,7 @@
       </form>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Environment variable'">
-      <app-environment-variables (envDetails)="getEnviroinmentList($event)" [deploymentData]="stepOneForm.value"
+      <app-environment-variables (envDetails)="getenvironmentList($event)" [deploymentData]="stepOneForm.value"
         [canAddVariables]="false" [envDataFromParent]="envData" #envDetails></app-environment-variables>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Secrets'">

@@ -39,7 +39,7 @@ export class SwitchProjectComponent implements OnInit {
   selectedEnvironment = '';
   listOfProjects: ListItem[] = [];
   listOfRegions: ListItem[] = [];
-  listOfEnviroinments: ListItem[] = [];
+  listOfenvironments: ListItem[] = [];
   showEnvironmentConfig = {
     modalTitle: 'Switch project and environment',
     width: '800px',
@@ -86,7 +86,7 @@ export class SwitchProjectComponent implements OnInit {
     });
 
     this.envSubscription = this.sharedService.envDDChange$.subscribe((envs: any[]) => {
-      this.listOfEnviroinments = envs || [];
+      this.listOfenvironments = envs || [];
       this.getSelectedEnv(envs[0]);
     });
 
@@ -120,13 +120,13 @@ export class SwitchProjectComponent implements OnInit {
     const savedEnvironment = this.sharedService.getCookie('environment');
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       const envs = res?.data || [];
-      this.listOfEnviroinments = envs;
+      this.listOfenvironments = envs;
 
       const environmentFromCookie = envs.find((env: any) => env.name === JSON.parse(savedEnvironment || '{}')?.name);
       this.getSelectedEnv(environmentFromCookie || envs[0]);
     }, () => {
       this.selectedEnvironment = '';
-      this.listOfEnviroinments = [];
+      this.listOfenvironments = [];
     });
   }
 
@@ -147,7 +147,7 @@ export class SwitchProjectComponent implements OnInit {
     this.selectedRegion = '';
     this.listOfRegions = [];
     this.selectedEnvironment = '';
-    this.listOfEnviroinments = [];
+    this.listOfenvironments = [];
   }
 
   getSelectedProject(project: any): void {
@@ -162,7 +162,7 @@ export class SwitchProjectComponent implements OnInit {
     if (!region) return;
     this.selectedRegion = region.name;
     this.form.get('region')?.setValue(region, { emitEvent: false });
-    this.listOfEnviroinments = region.environments || [];
+    this.listOfenvironments = region.environments || [];
     const savedEnv = this.sharedService.getCookie('environment');
     const parsedEnv = savedEnv ? JSON.parse(savedEnv) : null;
     const envFromCookie = region.environments.find((env: any) => env.name === parsedEnv?.name);

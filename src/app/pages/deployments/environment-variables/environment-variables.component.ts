@@ -215,7 +215,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     const envData = this.envList[index];
     this.editIndex = index;
     const modalRef = this.modalService.open(ConfirmationModalComponent);
-     modalRef.componentInstance.selectedItem = 'Enviroinment variable';
+     modalRef.componentInstance.selectedItem = 'environment variable';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

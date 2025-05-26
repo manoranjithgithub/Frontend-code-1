@@ -51,7 +51,7 @@
           </button>
           <ul cDropdownMenu>
             <li><a [routerLink]="['/environment']" cDropdownItem class="b-0"> + New Environment</a></li>
-            <li *ngFor="let list of listOfEnviroinments" [class.active]="isSelectedEnv(list)"
+            <li *ngFor="let list of listOfenvironments" [class.active]="isSelectedEnv(list)"
               (click)="getSelectedEnv(list)"><a [routerLink]="[]" cDropdownItem>{{list?.name}}</a></li>
           </ul>
         </c-dropdown>

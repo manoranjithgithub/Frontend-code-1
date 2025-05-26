@@ -46,7 +46,7 @@
     <div class="env-section ">
       <label class="form-label">Environments</label>
       <div class="d-flex gap-3 flex-wrap">
-        <div *ngFor="let environment of listOfEnviroinments" (click)="getSelectedEnv(environment)"
+        <div *ngFor="let environment of listOfenvironments" (click)="getSelectedEnv(environment)"
           [class.active]="isSelectedEnv(environment)" class="environment-card rounded-4 p-2">
           <div class="env-icon">
             <img [src]="isSelectedEnv(environment)
