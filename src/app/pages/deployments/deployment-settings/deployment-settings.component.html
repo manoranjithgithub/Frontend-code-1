@@ -11,21 +11,21 @@
           <div>
             <div class="sub-header">Source</div>
             <form cForm [formGroup]="sourceSettingsForm" (ngSubmit)="onSourceSubmit()">
-              <div class="row gap-2">
-                <div class="col-md-4 mb-3 w-50">
+              <div class="d-flex gap-2">
+                <div class=" mb-3 w-50">
                   <label for="type" class="custom-label">Type</label>
                   <select id="type" formControlName="type" class="form-select custom-values py-2">
                     <option *ngFor="let item of type" [value]="item.name">{{ item.name }}</option>
                   </select>
                 </div>
                 <ng-container *ngIf="!zipUpload && vcsDeploy">
-                  <div class="col-md-4 mb-3 w-100">
+                  <div class=" mb-3 w-50 ">
                     <label for="provider" class="custom-label">Provider</label>
-                    <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
+                    <input id="provider" type="text" formControlName="provider" class="form-control">
                   </div>
                 </ng-container>
                 <ng-container *ngIf="zipUpload && !vcsDeploy">
-                  <div class="col-md-4 mb-3  w-100">
+                  <div class=" mb-3  w-50">
                     <label for="fileName" class="custom-label">Zip Filename</label>
                     <input id="fileName" type="text" formControlName="fileName" class="form-control custom-values">
                   </div>
@@ -315,12 +315,12 @@
                 </div>
               </div>
               <div class="mb-3 w-50" *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value">
-                <label for="host" class="mr-5"><b>Domain URL</b> </label>
+                <label for="host" class="mr-5 form-label"><b>Domain URL</b> </label>
                 <input type="text" value="{{ingressDomain}}" class="form-control" readonly />
               </div>
               <div class="mb-3 w-50"
                 *ngIf="customDnsHost.value && networkSettingsForm.get('customDns')?.value && showCustomDnsHost">
-                <label for="host" class="mr-5"><b>Custom Host</b> </label>
+                <label for="host" class="mr-5 form-label"><b>Custom Host</b> </label>
                 <input type="text" value="" class="form-control" [formControl]="customDnsHost" name="customDnsHost"
                   readonly />
               </div>
@@ -374,7 +374,10 @@
           <div class="my-4">
             <div class="custom-heading">Private Networking</div>
             <div class="custom-content">Access this service from within the network.</div>
-            <div><label for="privateNetworkUrl">https://{{generalSettingsForm.get('name')?.value}}</label>
+            <div class="w-50">
+              <input type="text" class="form-control"
+                placeholder="Enter a host name" [disabled]="true"
+                 [value]="'https://' + generalSettingsForm.get('name')?.value">
             </div>
             <!-- <c-callout color="light">
               <input type="text" [value]="'https://' + generalSettingsForm.get('name')?.value" class="form-control"

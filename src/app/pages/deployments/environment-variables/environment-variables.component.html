@@ -63,9 +63,9 @@
     </div>
 
     <!-- Variable Display List -->
-    <div class="mb-3">
-      <div *ngIf="envList.length > 0">
-        <div *ngFor="let variable of envList; let i = index" class="variable-container row">
+    <div class="mb-3" *ngIf="envList.length > 0">
+      <c-callout color="light" class="d-flex justify-content-center ">
+         <div *ngFor="let variable of envList; let i = index" class="variable-container row w-100">
           <div class="col-md-4">
             <div class="variable-name">{{ variable.EnvVariable }}</div>
           </div>
@@ -90,8 +90,7 @@
             </div>
           </div>
         </div>
-      </div>
-
+        </c-callout>
       <!-- No Data State -->
       <div *ngIf="envList.length === 0" class="text-center">
         <c-callout color="light" class="d-flex justify-content-center align-items-center" style="height: 100px;">
