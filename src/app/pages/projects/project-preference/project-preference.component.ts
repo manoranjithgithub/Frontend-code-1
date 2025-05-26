@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -26,6 +26,8 @@ import { ConfirmationModalComponent } from '../../../shared/components/modal/con
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
+import { LayoutActionService } from '../../../shared/services/layout-action.service';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-project-preference',
@@ -39,7 +41,7 @@ import { DeploymentsService } from '../../../shared/services/deployments.service
   styleUrl: './project-preference.component.scss'
 })
 
-export class ProjectPreferenceComponent implements OnInit {
+export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   projectDetails: any = '';
   projectNamenew: any = '';
@@ -99,9 +101,12 @@ export class ProjectPreferenceComponent implements OnInit {
     hideCloseButton: () => true
   };
 
+  private destroy$ = new Subject<void>();
+
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
     private shared: SharedService, private deploymentsService: DeploymentsService,
-    private toastr: ToastrService, private modalService: NgbModal, private router: Router) { }
+    private toastr: ToastrService, private modalService: NgbModal, private router: Router,
+    private layoutActionService: LayoutActionService) { }
 
   ngOnInit() {
     this.route.queryParams.subscribe(params => {
@@ -111,6 +116,7 @@ export class ProjectPreferenceComponent implements OnInit {
     this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
         this.projectDetails = res.data;
+        this.layoutActionService.setExtraTitle(this.projectDetails.name);
         console.log("Project Details", this.projectDetails);
         // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
         this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
@@ -150,6 +156,12 @@ export class ProjectPreferenceComponent implements OnInit {
     });
     this.checkIntegrationStatus('GitHub');
     this.checkIntegrationStatus('GitLab');
+
+    this.layoutActionService.actionClick$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.onLayoutButtonClick();
+      });
   }
   updateIntegrationStatus(name: string, isConnected: boolean) {
     const integration = this.integrations.find(i => i.name === name);
@@ -239,7 +251,6 @@ export class ProjectPreferenceComponent implements OnInit {
   }
 
   deleteEnvironment(env: any): void {
-    console.log("delete environment action");
     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = 'Enviroinment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
@@ -384,4 +395,29 @@ export class ProjectPreferenceComponent implements OnInit {
       });
     }
   }
+  onLayoutButtonClick() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Project';
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.projectService.deleteProject(this.currentProjectId).subscribe((res: any) => {
+            if (res.status === 'Success') {
+              this.toastr.success(res.message);
+              this.router.navigate(['/projects']);
+            }
+          });
+        } else {
+          console.log('Cancelled delete environment!');
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.layoutActionService.clearExtraTitle();
+  } 
 }

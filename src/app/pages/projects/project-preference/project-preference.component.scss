@@ -1,10 +1,10 @@
 ::ng-deep .accordion-button:not(.collapsed) {
-    background-color: rgba(233, 131, 29, 0.1);
-    color: #ea7131;
+  background-color: rgba(233, 131, 29, 0.1);
+  color: #ea7131;
 }
 
 ::ng-deep .accordion-button {
-    box-shadow: none !important;
+  box-shadow: none !important;
 }
 
 .accordion-body {
@@ -12,48 +12,111 @@
 }
 
 bi-three-dots-vertical {
-    box-shadow: none !important;
+  box-shadow: none !important;
 }
 
 .custom-email-input {
-    border: 1.5px solid #7a7878;
-    border-radius: 0.75rem;
-    width: 400px;
-  }
+  border: 1.5px solid #7a7878;
+  border-radius: 0.75rem;
+  width: 400px;
+}
 
 .text-secondary {
-    color: #7a7878 !important;
-}  
+  color: #7a7878 !important;
+}
 
 
-select {
-    width: 70px;
-    margin-left: 0px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    appearance: none;
-    outline: none;
-    padding-left: 3px;
-    text-align: center;
-  }
 
-  select option {
-    background-color: white;
-    color: #333;
-    text-align: center;
-  }
-
-  select.form-control {
-  font-size: 1rem;
-  line-height: 1.5;
-  text-align: left !important;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg ... %3E"); /* optional down-arrow */
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 16px 12px;
-  }
 .custom-dropdown-menu {
   right: 50px;
-  top:51%;
+  top: 51%;
+}
+
+.accordion-header {
+  font-family: Poppins;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.field-label {
+  color: #99A0AE;
+  font-family: Poppins;
+  font-size: 16px;
+  margin: 0;
+}
+
+.field-value {
+  color: #232323;
+  font-family: Poppins;
+  font-size: 16px;
+
+}
+
+.accordion-sub-title {
+  color: #001225;
+  font-family: Poppins;
+  font-size: 18px !important;
+  font-weight: 500 !important;
+  ;
+}
+
+.resource-table {
+  thead th {
+    color: #9A9A9A;
+    font-family: Poppins;
+    font-size: 16px;
+    border-bottom: 1px solid #F60;
+    font-weight: 400;
+  }
+
+  tbody tr {
+    td {
+      color: #001225;
+      font-family: Poppins;
+      font-size: 16px;
+      font-weight: 500;
+      border: 0;
+    }
+  }
+
+  tfoot td {
+    border-top: 1px solid #F60;
+    border-bottom: 1px solid #F60;
+  }
+
+  tfoot td:first-child {
+    color: #9A9A9A;
+    font-family: Poppins;
+    font-size: 16px;
+  }
+}
+
+.environment-list {
+  // border-bottom: 1px solid #F60;
+  .items,.border-top{
+    border-bottom: 1px solid #F60;
+  }
+  .env-resource {
+    .title {
+      color: #99A0AE;
+      font-family: Poppins;
+      font-size: 14px;
+    }
+
+    .value {
+      color: #232323;
+      font-family: Poppins;
+      font-size: 14px;
+    }
+  }
+
+  .env-name {
+    color: #001225;
+    font-family: Poppins;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+  }
 }

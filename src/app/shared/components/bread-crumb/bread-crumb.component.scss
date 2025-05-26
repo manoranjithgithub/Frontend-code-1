@@ -7,15 +7,21 @@
 
   .breadcrumb-item {
     a {
-      color: $link-color;
+      color: #001225;
+      font-family: Poppins;
       font-size: 14px;
-      text-decoration: none;
+      font-style: normal;
+      font-weight: 400;
       cursor: pointer;
+      text-decoration: none;
     }
 
     span {
-      font-size: 14px;
       color: #8C8C8C;
+      font-family: Poppins;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
     }
   }
 

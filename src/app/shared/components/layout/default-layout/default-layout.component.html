@@ -55,12 +55,27 @@
 
   <div class="body flex-grow-1 main-container">
     <app-breadcrumb></app-breadcrumb>
-    <div class="mt-2 mb-6">
-      <h2 class="page-title">{{ pageTitle }}</h2>
+    <div class="mt-2 mb-4">
+      <div class="d-flex  align-items-start">
+        <div class="d-flex align-items-center gap-2">
+          <h2 class="page-title">{{ pageTitle }} <span *ngIf="selectedItemFromCom" class="selectedItemFromCom"> - {{
+              selectedItemFromCom }}</span></h2>
+        </div>
+        <div class="mt-1" *ngIf="selectedItemFromCom">
+          <c-dropdown class="action-dropdown">
+            <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" (click)="onPageActionClick()">Delete</a></li>
+            </ul>
+          </c-dropdown>
+        </div>
+      </div>
       <p class="subtitle mb-0">{{subText}}</p>
     </div>
     <c-container breakpoint="lg" class="h-auto px-0">
-      <router-outlet />
+      <router-outlet #routerOutlet="outlet"></router-outlet>
     </c-container>
   </div>
 

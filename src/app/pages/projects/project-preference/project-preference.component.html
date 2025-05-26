@@ -16,9 +16,9 @@
             <div class="d-flex justify-content-between align-items-start mb-3">
               <div class="row w-100">
                 <div class="col-md-6">
-                  <p class="text-secondary small">Project name</p>
+                  <p class="field-label">Project name</p>
                   <ng-container *ngIf="!isGeneralEditMode; else editName">
-                    <p>{{ projectNameControl.value }}</p>
+                    <p class="field-value">{{ projectNameControl.value }}</p>
                   </ng-container>
                   <ng-template #editName>
                     <input formControlName="projectName" class="form-control" placeholder="Enter project name" />
@@ -26,9 +26,9 @@
                 </div>
 
                 <div class="col-md-6">
-                  <p class="text-secondary small">Project ID</p>
+                  <p class="field-label">Project ID</p>
                   <ng-container *ngIf="!isGeneralEditMode; else editId">
-                    <p>{{ projectIdControl.value }}</p>
+                    <p class="field-value">{{ projectIdControl.value }}</p>
                   </ng-container>
                   <ng-template #editId>
                     <input class="form-control" [value]="projectIdControl.value" disabled />
@@ -48,9 +48,9 @@
             </div>
 
             <div class="col-md-12">
-              <p class="text-secondary small">Description</p>
+              <p class="field-label">Description</p>
               <ng-container *ngIf="!isGeneralEditMode; else editDesc">
-                <p>{{ descriptionControl.value }}</p>
+                <p class="field-value">{{ descriptionControl.value }}</p>
               </ng-container>
               <ng-template #editDesc>
                 <textarea formControlName="description" class="form-control" rows="3"
@@ -76,10 +76,10 @@
         <div class="accordion-body">
 
           <div class="pt-2 mt-0">
-            <h6 class="fw-semibold text-dark mb-3">Instance table - Current usage</h6>
+            <h6 class="accordion-sub-title">Instance table - Current usage</h6>
             <div class="table-responsive mb-2">
-              <table class="table">
-                <thead class="text-muted small border-bottom border-warning">
+              <table class="table resource-table">
+                <thead>
                   <tr>
                     <th>Resource type</th>
                     <th>Quantity</th>
@@ -87,7 +87,7 @@
                     <th>Cost</th>
                   </tr>
                 </thead>
-                <tbody class="text-muted small ">
+                <tbody>
                   <tr *ngFor="let usage of currentUsageData">
                     <td class="p-2">{{ usage.resourceType }}</td>
                     <td class="p-2">{{ usage.quantity }}</td>
@@ -95,25 +95,30 @@
                     <td class="p-2">${{ usage.cost }}</td>
                   </tr>
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3">Cost</td>
+                    <td>${{ currentUsageTotal }}</td>
+                  </tr>
+                </tfoot>
               </table>
-              <div class="border-top border-bottom border-1 border-warning py-3 my-3">
+              <!-- <div class="border-top border-bottom border-1 border-warning py-3 my-3">
                 <div class="row g-0">
-                  <div class="col-9"></div>
+                  <div class="col-9 total-title">Cost</div>
                   <div class="col-3 d-flex justify-content-center">
-                    <div class="text-secondary fw-semibold me-2">Cost</div>
                     <div>${{ currentUsageTotal }}</div>
                   </div>
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
 
           <!-- Estimated Usage -->
           <div class="pt-2 ">
-            <h6 class="fw-semibold text-dark mb-3">Instance table - Estimated usage</h6>
+            <h6 class="accordion-sub-title">Instance table - Estimated usage</h6>
             <div class="table-responsive mb-2">
-              <table class="table">
-                <thead class="text-muted small border-bottom border-warning">
+              <table class="table resource-table">
+                <thead>
                   <tr>
                     <th>Resource type</th>
                     <th>Quantity</th>
@@ -121,7 +126,7 @@
                     <th>Cost</th>
                   </tr>
                 </thead>
-                <tbody class="text-muted small ">
+                <tbody>
                   <tr *ngFor="let usage of estimatedUsageData">
                     <td class="p-2">{{ usage.resourceType }}</td>
                     <td class="p-2">{{ usage.quantity }}</td>
@@ -129,16 +134,13 @@
                     <td class="p-2">${{ usage.cost }}</td>
                   </tr>
                 </tbody>
+                 <tfoot>
+                  <tr>
+                    <td colspan="3">Cost</td>
+                    <td>${{ estimatedUsageTotal }}</td>
+                  </tr>
+                </tfoot>
               </table>
-              <div class="border-top border-bottom border-1 border-warning py-3 my-3">
-                <div class="row g-0">
-                  <div class="col-9"></div>
-                  <div class="col-3 d-flex justify-content-center">
-                    <div class="text-secondary fw-semibold me-2">Cost</div>
-                    <div>${{ estimatedUsageTotal}}</div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -155,26 +157,18 @@
         </button>
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">
-        <div class="accordion-body">
-          <div *ngFor="let env of environments; let i = index"
-            class="d-flex justify-content-between align-items-center border-bottom py-2"
-            [ngClass]="{ 'border-top': i === 0 }">
-            <div class="d-flex align-items-center gap-2" style="flex: 1; min-width: 0;">
-              <strong class="text-truncate" style="max-width: 300px;" [title]="env.name">
-                {{ env.name }}
-              </strong>
+        <div class="accordion-body environment-list my-2">
+           <div *ngFor="let env of environments; let i = index"
+            class="d-flex justify-content-between align-items-center items py-1">
+            <p class="env-name w-100 mb-0"  [title]="env.name">  {{ env.name }}</p>
+            <div class="env-resource w-100">
+              <div class="title">Resource limit</div>
+              <div class="value">{{ env.resourceLimit }}</div>
             </div>
-
-            <div style="flex: 1" class="text-muted">
-              <div>Resource limit</div>
-              <small class="fw-semibold">{{ env.resourceLimit }}</small>
+            <div class="env-resource w-100">
+              <div class="title">Members access count</div>
+              <div class="value">{{ env.members }}</div>
             </div>
-
-            <div style="flex: 1" class="text-muted">
-              <div>Members access count</div>
-              <small class="fw-semibold">{{ env.members }}</small>
-            </div>
-
             <div class="custom-dropdown" (click)="toggleDropdown(env, $event)">
               <button class="btn btn-icon" type="button">
                 <i class="bi bi-three-dots-vertical"></i>
@@ -193,7 +187,6 @@
               </ul>
             </div>
           </div>
-
         </div>
       </ng-template>
     </c-accordion-item>
@@ -308,17 +301,7 @@
               </div>
 
               <div class="col-md-4">
-                <div class="position-relative">
-                  <select formControlName="role" class="form-control"
-                    [ngClass]="{ 'is-invalid': userForm.get('role')?.invalid && userForm.get('role')?.touched }" style="
-                width: 100%;
-                height: 40px;
-                border: 1px solid #ced4da;
-                border-radius: 0.375rem;
-                padding: 0.375rem 0.75rem;
-                appearance: none;
-                background-color: #fff;
-              ">
+               <select formControlName="role" class="form-select w-100">
                     <option value="" disabled selected hidden>Select Role</option>
                     <option value="Guest">Guest</option>
                     <option value="Planner">Planner</option>
@@ -326,7 +309,6 @@
                     <option value="Maintainer">Devloper</option>
                     <option value="Owner">Owner</option>
                   </select>
-                </div>
                 <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched"
                   class="text-danger small mt-1">
                   Role is required
@@ -336,8 +318,8 @@
 
             <div class="row mt-3">
               <div class="col text-end">
-                <button class="btn btn-secondary me-2" type="button" (click)="cancelAddUser()">Cancel</button>
-                <button class="btn btn-primary" type="submit" [disabled]="userForm.invalid">Add</button>
+                <button class="btn btn-outline-dark me-2" type="button" (click)="cancelAddUser()">Cancel</button>
+                <button class="btn btn-dark" type="submit" [disabled]="userForm.invalid">Add</button>
               </div>
             </div>
           </form>
@@ -410,7 +392,8 @@
                 </ng-container>
 
                 <ng-template #connectBtn>
-                  <button class="btn btn-outline-success btn-sm" (click)="connectProfile(integration.name)">Connect</button>
+                  <button class="btn btn-outline-success btn-sm"
+                    (click)="connectProfile(integration.name)">Connect</button>
                 </ng-template>
               </div>
             </div>
@@ -458,7 +441,7 @@
         Environment name is invalid
       </div>
       <div class="mt-4 text-right">
-        <button type="submit" class="btn btn-primary mx-2 px-3 py-1" (click)="updateEnvironment()"
+        <button type="submit" class="btn btn-dark mx-2 px-3 py-1" (click)="updateEnvironment()"
           [disabled]="environmentForm.invalid" id="updateButton">Update</button>
         <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
       </div>

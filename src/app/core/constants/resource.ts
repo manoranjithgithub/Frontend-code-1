@@ -22,9 +22,9 @@ export const pageHeaders = [
   { title: 'Settings', url: '/settings', subText:'' },
   { title: 'Deployment Details', url: '/deployment/deployment-details', subText:'' },
   { title: 'Account Settings', url: '/account-settings', subText:'' },
-  { title: 'Projects', url: '/project', subText:'' },
+  { title: 'Projects', url: '/projects', subText:'' },
   { title: 'Create Project', url: '/create-project', subText:'Create and configure your project within minutes to deploy your application.' },
-  { title: 'Project Preference', url: '/project-preference', subText:'' },
+  { title: 'Project Preference', url: '/projects/project-preference', subText:'' },
   { title: 'Create Environment', url: '/create-environment', subText:'Create your Environment' },
   { title: 'Environment Preference', url: '/environment-preferences', subText:'' },
 ];
