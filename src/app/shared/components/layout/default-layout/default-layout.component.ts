@@ -6,6 +6,10 @@ import { IconDirective } from '@coreui/icons-angular';
 import {
   ColorModeService,
   ContainerComponent,
+  DropdownComponent,
+  DropdownItemDirective,
+  DropdownMenuDirective,
+  DropdownToggleDirective,
   ShadowOnScrollDirective,
   SidebarBrandComponent,
   SidebarComponent,
@@ -33,6 +37,7 @@ import { CasdoorService } from '../../../../core/services/casdoor.service';
 import { ToastrService } from 'ngx-toastr';
 import { LoaderComponent } from '../../loader/loader.component';
 import { ProjectsService } from '../../../../pages/projects/projects.service';
+import { LayoutActionService } from '../../../services/layout-action.service';
 
 // function isOverflown(element: HTMLElement) {
 //   return (
@@ -63,7 +68,8 @@ import { ProjectsService } from '../../../../pages/projects/projects.service';
     CommonModule,
     BreadCrumbComponent,
     SwitchProjectComponent,
-    LoaderComponent
+    LoaderComponent,
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective
   ],
   providers: [DeploymentsService, ProjectsService]
 })
@@ -80,11 +86,17 @@ export class DefaultLayoutComponent implements OnInit {
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
   @ViewChild('sidebar1', { read: ElementRef }) sidebarRef!: ElementRef;
+  @ViewChild(RouterOutlet, { static: true }) routerOutlet!: RouterOutlet;
+  showPageActionButton = false;
+  openDropdown = '';
+  selectedItemFromCom: string | null = null;
+
 
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
     private router: Router, private titleService: Title, private ac: ActivatedRoute,
     private sharedService: SharedService, private sidebarService: SidebarService, private renderer: Renderer2,
-    private casdoorService: CasdoorService, private toastr: ToastrService, private projectService: ProjectsService
+    private casdoorService: CasdoorService, private toastr: ToastrService, private projectService: ProjectsService,
+    private layoutActionService: LayoutActionService
   ) {
 
     this.router.events.pipe(
@@ -116,13 +128,16 @@ export class DefaultLayoutComponent implements OnInit {
 
         if (event instanceof NavigationEnd) {
           this.updateTitle();
+          this.updateButtonVisibility();
         }
 
         this.currentUrl = this.router.url;
       })
     ).subscribe();
 
-
+    this.layoutActionService.extraTitle$.subscribe(title => {
+      this.selectedItemFromCom = title;
+    });
 
   }
 
@@ -189,16 +204,16 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   updateTitle(): void {
-   const currentUrl = this.router.url.split('?')[0];
-   const matchedTitle = this.pageHeaders.find((title: any) => title.url === currentUrl);
+    const currentUrl = this.router.url.split('?')[0];
+    const matchedTitle = this.pageHeaders.find((title: any) => title.url === currentUrl);
     if (matchedTitle) {
-     this.titleService.setTitle(matchedTitle.title);
-     this.pageTitle = matchedTitle.title;
-     this.subText = matchedTitle.subText
-   } else {
+      this.titleService.setTitle(matchedTitle.title);
+      this.pageTitle = matchedTitle.title;
+      this.subText = matchedTitle.subText
+    } else {
       this.titleService.setTitle('');
       this.pageTitle = '';
-   }
+    }
   }
   setTheme(event: Event) {
     const color = (event.target as HTMLInputElement).checked ? 'light' : 'dark';
@@ -211,7 +226,7 @@ export class DefaultLayoutComponent implements OnInit {
   initApp(): void {
     this.projectService.getAllProjects().subscribe((res: any) => {
       console.log(res)
-      this.showSwitchProject= true
+      this.showSwitchProject = true
     })
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;
@@ -219,14 +234,23 @@ export class DefaultLayoutComponent implements OnInit {
       // const savedProject = this.sharedService.getCookie('project');
       // const savedRegion = this.sharedService.getCookie('region');
       // const savedEnvironment = this.sharedService.getCookie('environment');
-     
+
       // this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
       //   savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
       //   savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
     });
 
   }
-
+  onPageActionClick() {
+    this.layoutActionService.triggerAction();
+  }
+  updateButtonVisibility() {
+    const currentUrl = this.router.url;
+    this.showPageActionButton = currentUrl.includes('/project-preference');
+  }
+  toggleDropdown(source: string, event: MouseEvent) {
+    this.openDropdown = source;
+  }
   logout() {
     this.authService.logout();
   }

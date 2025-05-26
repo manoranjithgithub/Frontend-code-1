@@ -9,7 +9,7 @@ export const navItems: INavData[] = [
   // },
   {
     name: 'Projects',
-    url: '/project',
+    url: '/projects',
     icon: 'bi bi-folder'
   },
   {

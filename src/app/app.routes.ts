@@ -6,7 +6,7 @@ import '@angular/localize/init';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'project',
+    redirectTo: 'projects',
     pathMatch: 'full',
   },
   {
@@ -54,20 +54,26 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/deployments/deployment-logs/routes').then((m) => m.routes)
       },
       {
-        path: 'project',
+        path: 'projects',
         // canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/projects/routes').then((m) => m.routes)
+        children: [
+          {
+            path: '',
+            loadChildren: () => import('./pages/projects/routes').then((m) => m.routes),
+          },
+          {
+            path: 'project-preference',
+            canActivate: [AuthGuard],
+            loadChildren: () => import('./pages/projects/project-preference/routes').then((m) => m.routes)
+          },
+        ]
       },
       {
         path: 'create-project',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/projects/create-project/routes').then((m) => m.routes)
       },
-      {
-        path: 'project-preference',
-        canActivate: [AuthGuard],
-        loadChildren: () => import('./pages/projects/project-preference/routes').then((m) => m.routes)
-      },
+
       {
         path: 'endpoints',
         // canActivate: [AuthGuard],
