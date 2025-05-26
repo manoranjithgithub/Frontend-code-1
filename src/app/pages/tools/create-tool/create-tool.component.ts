@@ -231,7 +231,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   onSubmit(): void {
     const { name, ...formValues } = this.form.getRawValue();
 
-
     if (this.form.valid) {
       const sizeFields = [
         'mysql.primary.persistance.size',
@@ -240,12 +239,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         'postgresql.readReplicas.persistence.size'
       ];
 
-      sizeFields.forEach(path => {
-        const value = this.getValueByPath(formValues, path);
-        if (value && /^\d+$/.test(value)) {
-          this.setValueByPath(formValues, path, `${value}Gi`);
-        }
-      });
+      sizeFields.forEach(key => {
+      if (formValues.hasOwnProperty(key)) {
+        formValues[key] = formValues[key] + 'Gi';
+      }
+    });
 
       const req = {
         name: name,
