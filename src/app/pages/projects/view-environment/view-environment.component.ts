@@ -19,14 +19,16 @@ import { userList } from '../../../core/constants/user-list.constants';
 import { currentUsageFields, estimatedUsageFields } from '../../../core/constants/usage.fields.constants';
 import { Integrations } from '../../../core/constants/integrations.constant';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import { LayoutActionService } from '../../../shared/services/layout-action.service';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-view-environment',
   standalone: true,
-  imports: [ ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
-      AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective , RouterLink ],
+  imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
+    AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective, RouterLink],
   providers: [ProjectsService],
   templateUrl: './view-environment.component.html',
   styleUrl: './view-environment.component.scss',
@@ -42,41 +44,41 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   regionOptions = RegionOptions;
   envName: string = '';
   region: string = '';
-  
-    generalSettingForm!: FormGroup;
-    emailIDForm!: FormGroup;
-    usageForm!: FormGroup;
-    preferencesForm!: FormGroup;
-    userForm!: FormGroup;
-  
-    isGeneralEditMode = false;
-    showAddUserForm = false;
-    activeEnv: any = null;
-  
-    currentUsageFields = currentUsageFields;
-    estimatedUsageFields = estimatedUsageFields;
-    userList = userList;
-    integrations = Integrations;
-    environments = [{ name: '', resourceLimit: '', members: 1 }];
-    preferenceData = Preferencedata;
-    newUser = { name: '', email: '' };
-  
-    currentUsageData = [
+
+  generalSettingForm!: FormGroup;
+  emailIDForm!: FormGroup;
+  usageForm!: FormGroup;
+  preferencesForm!: FormGroup;
+  userForm!: FormGroup;
+
+  isGeneralEditMode = false;
+  showAddUserForm = false;
+  activeEnv: any = null;
+
+  currentUsageFields = currentUsageFields;
+  estimatedUsageFields = estimatedUsageFields;
+  userList = userList;
+  integrations = Integrations;
+  environments = [{ name: '', resourceLimit: '', members: 1 }];
+  preferenceData = Preferencedata;
+  newUser = { name: '', email: '' };
+
+  currentUsageData = [
     { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
     { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
     { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
   ];
-  
+
   estimatedUsageData = [
     { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
     { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
     { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
   ];
-  
+
   get currentUsageTotal() {
     return this.currentUsageData.reduce((sum, item) => sum + item.cost, 0);
   }
-  
+
   get estimatedUsageTotal() {
     return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
   }
@@ -85,7 +87,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
     private toaster: ToastrService, private router: Router, private route: ActivatedRoute,
-    private layoutActionService: LayoutActionService  ) {
+    private layoutActionService: LayoutActionService, private modalService: NgbModal) {
 
     this.tableTheme = this.shared.getCookie('theme');
     this.isOpen = true;
@@ -95,9 +97,9 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       this.projectId = JSON.parse(storedValue).id;
     }
   }
- 
+
   ngOnInit(): void {
-    
+
     this.route.queryParams.subscribe(params => {
       const envName = params['envName'] || 'default';
       const region = params['region'] || this.regionOptions[0].name;
@@ -106,8 +108,15 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
       this.envName = envName;
       this.region = region;
-      this.envId = envId; 
+      this.envId = envId;
       this.projectId = projectId;
+      this.project.getEnvironmentById(this.projectId, this.envId).subscribe((res: any) => {
+        if (res.status === 'Success') {
+          // this.envName = res.data.name;
+          this.layoutActionService.setExtraTitle(res.data.name);
+        }
+      }
+      );
 
       this.environmentForm = this.fb.group({
         project: [{ value: this.projectName, disabled: true }],
@@ -129,10 +138,15 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     });
 
     this.userForm = this.fb.group({
-    name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
-    role: ['', Validators.required]
+      name: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      role: ['', Validators.required]
     });
+    this.layoutActionService.actionClick$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.onLayoutButtonClick();
+      });
   }
 
   cancel() {
@@ -145,19 +159,19 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
   saveEnvChanges() {
     if (this.envName !== this.environmentForm.get('name')?.value) {
-          this.envName = this.environmentForm.get('name')?.value || '';
-    const reqBody = {
-      name: this.envName
-    };
+      this.envName = this.environmentForm.get('name')?.value || '';
+      const reqBody = {
+        name: this.envName
+      };
 
-    this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
-      if (res.success) {
-        this.toaster.success('Updated Successfully');
-        this.router.navigate(['/project']);
-      } else {
-        this.toaster.success(res.message);
-      }
-    });
+      this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
+        if (res.success) {
+          this.toaster.success('Updated Successfully');
+          this.router.navigate(['/project']);
+        } else {
+          this.toaster.success(res.message);
+        }
+      });
     }
     this.isGeneralEditMode = false;
   }
@@ -180,7 +194,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       emailID: ['', Validators.required]
     });
   }
-  
+
   addUser() {
     if (this.userForm.valid) {
       this.userList.push({ ...this.userForm.value });
@@ -191,8 +205,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     }
   }
 
-    toggleDropdown(env: any) {
-     this.activeEnv = this.activeEnv === env ? null : env;
+  toggleDropdown(env: any) {
+    this.activeEnv = this.activeEnv === env ? null : env;
   }
 
   cancelAddUser() {
@@ -207,9 +221,29 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
   }
+
+  onLayoutButtonClick() {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Environment';
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.project.deleteEnvironment(this.projectId, this.envId).subscribe((res: any) => {
+            if (res.status === 'Success') {
+              this.toaster.success(res.message);
+              // this.router.navigate(['/projects']);
+            }
+          });
+        } else {
+          console.log('Cancelled delete environment!');
+        }
+      });
+  }
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
-  } 
+  }
 }

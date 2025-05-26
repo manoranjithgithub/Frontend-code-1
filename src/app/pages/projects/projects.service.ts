@@ -93,7 +93,6 @@ export class ProjectsService {
 
   deleteEnvironment(projectId: string, envId: string) {
     return this.http.delete(`${this.apiUrl}/${projectId}/environments/${envId}`)
-    //return this.http.delete(`https://e7d27103-7e26-4c37-8b1f-b3dcd1d1b2aa.mock.pstmn.io/project-management/v1/projects/d5492734-616e-4715-b891-ac6a71b8e945/environments/env-7ztr94`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -114,6 +113,13 @@ export class ProjectsService {
      catchError(this.handleError.bind(this))
    );
  }
+
+  getEnvironmentById(projectId: string, envId: string) {
+    return this.http.get(`${this.baseUrl}//environments/${envId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
