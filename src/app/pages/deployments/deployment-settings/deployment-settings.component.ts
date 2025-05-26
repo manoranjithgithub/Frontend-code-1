@@ -352,7 +352,7 @@ export class DeploymentSettingsComponent implements OnInit {
           }
         },
           err => {
-            this.toaster.error('Error uploading file');
+            // this.toaster.error('Error uploading file');
             console.error(err);
           })
       }
@@ -383,7 +383,7 @@ export class DeploymentSettingsComponent implements OnInit {
       }
     },
       err => {
-        this.toaster.error('Error updating general settings in deployment');
+        // this.toaster.error('Error updating general settings in deployment');
         console.error(err);
       });
   }
@@ -415,7 +415,7 @@ export class DeploymentSettingsComponent implements OnInit {
       }
     },
       err => {
-        this.toaster.error('Error updating source settings in deployment');
+        // this.toaster.error('Error updating source settings in deployment');
         console.error(err);
       });
   }
@@ -461,7 +461,7 @@ export class DeploymentSettingsComponent implements OnInit {
       }
     },
       err => {
-        this.toaster.error('Error updating build settings in deployment');
+        // this.toaster.error('Error updating build settings in deployment');
         console.error(err);
       });
   }
@@ -480,7 +480,7 @@ export class DeploymentSettingsComponent implements OnInit {
       }
     },
       err => {
-        this.toaster.error('Error updating deploy settings in deployment');
+        // this.toaster.error('Error updating deploy settings in deployment');
         console.error(err);
       });
   }

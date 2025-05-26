@@ -46,6 +46,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   @Input({ required: false }) envDataFromParent: any;
   deploymentResourceExhausted: boolean = false;
   editIndex: number | null = null;
+  updatedReq:any
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
@@ -155,7 +156,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     this.addEnvVariables(this.envList);
   }
   addEnvVariables(data: any) {
-    const req = {
+    this.updatedReq = {
       name: this.deploymentdetails?.name,
       data: data.reduce((acc: any, item: any) => {
         acc[item.EnvVariable] = item.Value;
@@ -163,24 +164,10 @@ export class EnvironmentVariablesComponent implements OnInit {
       }, {} as { [key: string]: string })
     }
     if (!this.canAddVariables) {
-      this.envDetails.emit(req);
+      this.envDetails.emit(this.updatedReq);
       return;
     }
-    this.deploymentsService.createConfigdata(this.storedEnvironment?.id, req).subscribe((res: any) => {
-      console.log(res);
-      if (res?.status == 'Success') {
-        this.toaster.success(res.message);
-        this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-          console.log(res);
-          const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
-            EnvVariable: key,
-            Value: value
-          }));
-          this.envList = [...envVariables];
-        })
-        // this.envDetails.emit(true)
-      }
-    })
+
   }
   private mapEnvVariables(data: Record<string, any>): { EnvVariable: string; Value: any }[] {
     return Object.entries(data).map(([key, value]) => ({
@@ -215,7 +202,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     const envData = this.envList[index];
     this.editIndex = index;
     const modalRef = this.modalService.open(ConfirmationModalComponent);
-     modalRef.componentInstance.selectedItem = 'environment variable';
+    modalRef.componentInstance.selectedItem = 'environment variable';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(
@@ -262,5 +249,25 @@ export class EnvironmentVariablesComponent implements OnInit {
       const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
       this.envList = [...this.envList, ...envVariables];
     }
+  }
+  createEnvironmentVariable() {
+    if(this.updatedReq && this.updatedReq.data && Object.keys(this.updatedReq.data).length === 0) {
+      return
+    }
+    this.deploymentsService.createConfigdata(this.storedEnvironment?.id, this.updatedReq).subscribe((res: any) => {
+      console.log(res);
+      if (res?.status == 'Success') {
+        this.toaster.success(res.message);
+        this.deploymentsService.getConfigList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
+          console.log(res);
+          const envVariables = Object.entries(res.data.data).map(([key, value]) => ({
+            EnvVariable: key,
+            Value: value
+          }));
+          this.envList = [...envVariables];
+        })
+        // this.envDetails.emit(true)
+      }
+    })
   }
 }

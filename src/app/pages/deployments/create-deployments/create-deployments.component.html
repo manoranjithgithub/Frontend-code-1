@@ -204,7 +204,7 @@
                 <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
                   accept=".json,.yml,.yaml" (change)="onFileSelect($event, 'config')" />
               </div>
-              <div class="mx-2" *ngIf="fileName">{{ fileName }}</div>
+              <!-- <div class="mx-2" *ngIf="fileName">{{ fileName }}</div> -->
             </div>
             <div
               *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
