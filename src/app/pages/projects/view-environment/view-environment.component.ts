@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ProjectsService } from '../projects.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import {
@@ -19,6 +19,8 @@ import { userList } from '../../../core/constants/user-list.constants';
 import { currentUsageFields, estimatedUsageFields } from '../../../core/constants/usage.fields.constants';
 import { Integrations } from '../../../core/constants/integrations.constant';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Subject } from 'rxjs';
+import { LayoutActionService } from '../../../shared/services/layout-action.service';
 
 @Component({
   selector: 'app-view-environment',
@@ -30,7 +32,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
   styleUrl: './view-environment.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ViewEnvironmentComponent implements OnInit {
+export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
@@ -78,10 +80,12 @@ export class ViewEnvironmentComponent implements OnInit {
   get estimatedUsageTotal() {
     return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
   }
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
-    private toaster: ToastrService, private router: Router, private route: ActivatedRoute  ) {
+    private toaster: ToastrService, private router: Router, private route: ActivatedRoute,
+    private layoutActionService: LayoutActionService  ) {
 
     this.tableTheme = this.shared.getCookie('theme');
     this.isOpen = true;
@@ -203,4 +207,9 @@ export class ViewEnvironmentComponent implements OnInit {
   removeEmail(index: number): void {
     this.rulesFormArray.removeAt(index);
   }
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.layoutActionService.clearExtraTitle();
+  } 
 }

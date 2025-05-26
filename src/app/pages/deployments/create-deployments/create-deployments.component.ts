@@ -95,7 +95,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   provider: any;
   messages: any[] = [];
   private wsSubscription!: Subscription;
-  enviroinmentChanges: boolean = false;
+  environmentChanges: boolean = false;
   secretsChanges: boolean = false;
   envData: any;
   secretData: any;
@@ -798,12 +798,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     return true;
   }
 
-  getEnviroinmentList(event: any) {
-    // this.enviroinmentChanges = event;
+  getenvironmentList(event: any) {
+    // this.environmentChanges = event;
     this.envData = event;
   }
   getSecretList(event: any) {
-    // this.enviroinmentChanges = event;
+    // this.environmentChanges = event;
     this.secretData = event;
   }
   isStepCompleted(index: number): boolean {
@@ -812,7 +812,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         return this.stepOneForm.valid;
       case 1:
         return true;
-      // return this.enviroinmentChanges === true;
+      // return this.environmentChanges === true;
       case 2:
         return true;
       default:
