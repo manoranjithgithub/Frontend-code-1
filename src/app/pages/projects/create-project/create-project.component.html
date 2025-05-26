@@ -1,11 +1,16 @@
 <div class="container mt-2">
-    <hr>
-
     <ng-container *ngIf="projectExhausted || environmentExhausted">
         <c-alert color="warning">
-            <div class="d-flex align-items-center">
-                <i class="bi bi-exclamation-circle-fill"></i>
+            <div class="d-flex align-items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 48 47" fill="none">
+                    <rect width="48" height="47" rx="23.5" fill="#FF9800" />
+                    <path
+                        d="M22.4 28.8H25.6V32H22.4V28.8ZM22.4 16H25.6V25.6H22.4V16ZM23.984 8C15.152 8 8 15.168 8 24C8 32.832 15.152 40 23.984 40C32.832 40 40 32.832 40 24C40 15.168 32.832 8 23.984 8ZM24 36.8C16.928 36.8 11.2 31.072 11.2 24C11.2 16.928 16.928 11.2 24 11.2C31.072 11.2 36.8 16.928 36.8 24C36.8 31.072 31.072 36.8 24 36.8Z"
+                        fill="white" />
+                </svg>
+
                 <div class="warn-text">
+                    <p class="title">Note</p>
                     <ng-container *ngIf="projectExhausted && environmentExhausted">
                         Projects and environment count has exhausted. Please upgrade to Nimbuz business.
                     </ng-container>
@@ -19,6 +24,7 @@
             </div>
         </c-alert>
     </ng-container>
+    <hr>
     <form [formGroup]="projectForm">
         <div class="mb-4">
             <div class="header-text-format">Project</div>
