@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CardBodyComponent, CardComponent, CardGroupComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentComponent, TabContentRefDirective, TabPaneComponent } from '@coreui/angular';
 import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deployment-config-maps.component';
 import { DeploymentReleasesComponent } from '../deployment-releases/deployment-releases.component';
@@ -33,6 +33,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   selectedTabIndex = 0;
   private destroy$ = new Subject<void>();
   deploymentId: string = '';
+  @ViewChild(EnvironmentVariablesComponent) child!: EnvironmentVariablesComponent;
 
   constructor(private router: Router, private modalService: NgbModal,
     private layoutActionService: LayoutActionService, private deploymentService: DeploymentsService,
@@ -68,6 +69,9 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   goToNextTab(): void {
     if (this.selectedTabIndex < 4) {
       this.selectedTabIndex++;
+    }
+    if(this.selectedTabIndex === 1) {
+      this.child.createEnvironmentVariable()
     }
   }
   goBack() {
