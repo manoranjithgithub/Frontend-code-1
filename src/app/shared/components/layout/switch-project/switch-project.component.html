@@ -1,7 +1,7 @@
 <nav class="project-switch-nav">
   <ul class="list-unstyled d-flex m-0 align-items-center gap-2">
     <li *ngFor="let item of [selectedProject, selectedRegion, selectedEnvironment]; let last = last">
-      <a class="text-decoration-none text-body fw-medium">{{ item }}</a>
+      <a class="text-decoration-none project-env">{{ item }}</a>
       <span *ngIf="!last" class="text-theme mx-1"> > </span>
     </li>
 
@@ -12,7 +12,6 @@
     <li class="change-env">
       <a class="text-decoration-none text-theme fw-medium d-flex align-items-center gap-1" (click)="showEnvironment()">
         <img src="assets/images/swap-arrow.svg" /> <span class="px-2">Switch</span>
-
       </a>
     </li>
   </ul>
