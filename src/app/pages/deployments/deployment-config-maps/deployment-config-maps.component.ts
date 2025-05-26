@@ -76,7 +76,8 @@ export class DeploymentConfigMapsComponent implements OnInit {
       return;
     }
     this.fileName = file.name;
-    // this.fileError = '';
+    this.fileUploadForm.get('fileName')?.setValue(file.name);
+      // this.fileError = '';
   }
 
   updateConfigFile() {
@@ -89,7 +90,6 @@ export class DeploymentConfigMapsComponent implements OnInit {
       formData.append('filePath', filePathControl);
       formData.append('appName', this.deploymentdetails?.name);
       formData.append('stageToExecute', 'deploy');
-      formData.append('appName', 'deploy');
     }
     console.log(this.deploymentdetails)
     this.deploymentsService.uploadConfigFile(this.deploymentdetails?.environment_id, formData).subscribe(res => {

@@ -52,7 +52,7 @@ export class CreateProjectComponent implements OnInit {
     const envCookie = this.shared.getCookie('environment');
     if (envCookie) {
       const envId = JSON.parse(envCookie).id
-      // this.getResourceUsage(envId);
+      this.getResourceUsage(envId);
     }
     this.projectForm = this.fb.group({
       projectName: ['', this.shared.isValidName()],
