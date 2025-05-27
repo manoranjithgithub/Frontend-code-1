@@ -134,7 +134,7 @@
                     <td class="p-2">${{ usage.cost }}</td>
                   </tr>
                 </tbody>
-                 <tfoot>
+                <tfoot>
                   <tr>
                     <td colspan="3">Cost</td>
                     <td>${{ estimatedUsageTotal }}</td>
@@ -158,9 +158,9 @@
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body environment-list my-2">
-           <div *ngFor="let env of environments; let i = index"
+          <div *ngFor="let env of environments; let i = index"
             class="d-flex justify-content-between align-items-center items py-1">
-            <p class="env-name w-100 mb-0"  [title]="env.name">  {{ env.name }}</p>
+            <p class="env-name w-100 mb-0" [title]="env.name"> {{ env.name }}</p>
             <div class="env-resource w-100">
               <div class="title">Resource limit</div>
               <div class="value">{{ env.resourceLimit }}</div>
@@ -169,22 +169,25 @@
               <div class="title">Members access count</div>
               <div class="value">{{ env.members }}</div>
             </div>
-            <div class="custom-dropdown" (click)="toggleDropdown(env, $event)">
-              <button class="btn btn-icon" type="button">
-                <i class="bi bi-three-dots-vertical"></i>
-              </button>
 
-              <ul *ngIf="activeEnv === env" class="custom-dropdown-menu">
-                <li (click)="onActionSelected('view', env)">
-                  <a class="custom-dropdown-item">View details</a>
-                </li>
-                <li (click)="onActionSelected('edit', env)">
-                  <a class="custom-dropdown-item">Edit details</a>
-                </li>
-                <li (click)="onActionSelected('delete', env)">
-                  <a class="custom-dropdown-item">Delete details</a>
-                </li>
-              </ul>
+            <div style="position: absolute;right: 50px;">
+              <div class="custom-dropdown" (click)="toggleDropdown(env, $event)" style="position: relative;">
+                <button class="btn btn-icon" type="button">
+                  <i class="bi bi-three-dots-vertical"></i>
+                </button>
+
+                <ul *ngIf="activeEnv === env" class="custom-dropdown-menu">
+                  <li (click)="onActionSelected('view', env)">
+                    <a class="custom-dropdown-item">View details</a>
+                  </li>
+                  <li (click)="onActionSelected('edit', env)">
+                    <a class="custom-dropdown-item">Edit details</a>
+                  </li>
+                  <li (click)="onActionSelected('delete', env)">
+                    <a class="custom-dropdown-item">Delete details</a>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -301,14 +304,14 @@
               </div>
 
               <div class="col-md-4">
-               <select formControlName="role" class="form-select w-100">
-                    <option value="" disabled selected hidden>Select Role</option>
-                    <option value="Guest">Guest</option>
-                    <option value="Planner">Planner</option>
-                    <option value="Reporter">Reporter</option>
-                    <option value="Maintainer">Devloper</option>
-                    <option value="Owner">Owner</option>
-                  </select>
+                <select formControlName="role" class="form-select w-100">
+                  <option value="" disabled selected hidden>Select Role</option>
+                  <option value="Guest">Guest</option>
+                  <option value="Planner">Planner</option>
+                  <option value="Reporter">Reporter</option>
+                  <option value="Maintainer">Devloper</option>
+                  <option value="Owner">Owner</option>
+                </select>
                 <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched"
                   class="text-danger small mt-1">
                   Role is required

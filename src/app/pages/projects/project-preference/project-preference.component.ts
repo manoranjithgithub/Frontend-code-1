@@ -102,6 +102,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   };
 
   private destroy$ = new Subject<void>();
+   isDropdownOpen: { [key: number]: boolean } = {};
+
 
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
     private shared: SharedService, private deploymentsService: DeploymentsService,
@@ -372,14 +374,28 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
   diconnectProfile(provider: string) {
     if (provider) {
-      this.deploymentsService.disconnectProfile(this.currentProjectId, provider.toLowerCase()).subscribe({
-        next: (res: any) => {
-          this.updateIntegrationStatus(provider, false);
-        },
-        error: (err) => {
-          console.error(`Error disconnecting ${provider} profile`, err);
-        }
-      });
+
+      const modalRef = this.modalService.open(ConfirmationModalComponent);
+      modalRef.componentInstance.selectedItem = 'disconnect';
+      modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+      modalRef.result.then(
+        (result) => {
+          if (result) {
+            this.deploymentsService.disconnectProfile(this.currentProjectId, provider.toLowerCase()).subscribe({
+              next: (res: any) => {
+                this.updateIntegrationStatus(provider, false);
+              },
+              error: (err) => {
+                console.error(`Error disconnecting ${provider} profile`, err);
+              }
+            });
+          } else {
+            console.log('Cancelled!');
+          }
+        });
+
+
     }
   }
   connectProfile(provider: string) {
@@ -422,5 +438,9 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
+  }
+
+  toggleDropdownOption(index: number){
+    this.isDropdownOpen[index] = !this.isDropdownOpen[index];
   }
 }
