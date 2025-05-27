@@ -312,18 +312,18 @@
 
               <div class="d-flex gap-4">
                 <!-- Left: DNS Setup -->
-                <div class="border p-3 rounded w-50" *ngIf="networkSettingsForm.get('customDns')?.value">
+                <div class="border p-3 rounded w-50">
                   <h6 class="mb-3">Setup your domain manually by adding following records</h6>
 
                   <div class="mb-3">
                     <label><b>DNS name</b></label>
-                    <input type="text" class="form-control" [value]="ingressDomain" readonly />
+                    <input type="text" class="form-control" [value]="networkSettingsForm.get('host')?.value" readonly />
                   </div>
 
                   <div class="mb-3">
                     <label><b>Host</b></label>
                     <input type="text" class="form-control" [formControl]="customDnsHost" name="customDnsHost"
-                      readonly />
+                      />
                   </div>
 
                   <div class="text-end">
@@ -333,7 +333,7 @@
                 </div>
 
                 <!-- Right: Authentication -->
-                <div class="border p-3 rounded w-50" *ngIf="networkSettingsForm.get('showAuthentication')?.value">
+                <div class="border p-3 rounded w-50">
                   <h6 class="mb-3">Setup your domain sample text</h6>
 
                   <div class="mb-3">
