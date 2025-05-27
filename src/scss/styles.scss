@@ -132,36 +132,34 @@ body {
   }
 
   .form-check-input {
-    width: 3em;
-    height: 1.6em;
+    width: 40px;
+    height: 21px;
     background-color: #ddd;
     border-radius: 15px;
     position: relative;
     cursor: pointer;
     transition: background-color 0.3s ease;
-  }
-
-  .form-check-input:checked {
-    background-color: #fff;
+    border: 1px solid #ccc;
   }
 
   .form-check-input::before {
     content: "";
     position: absolute;
-    width: 1.3em;
-    height: 1.3em;
-    background-color: #FF6600;
+    width: 15px;
+    height: 15px;
+    background-color: #aaa;
     border-radius: 50%;
-    top: 0.1em;
-    left: 0.1em;
-    transition: transform 0.3s ease;
+    top: 3px;
+    left: 2px;
+    transition: transform 0.3s ease, background-color 0.3s ease;
   }
 
   .form-check-input:checked::before {
     transform: translateX(1.5em);
+    background-color: #FF6600;
+    top: 2px;
+    left: -2px;
   }
-
-
 }
 
 .arrow-alignment {
@@ -778,4 +776,9 @@ fieldset:disabled .btn {
     margin-bottom: 0;
     // line-height: 20px;
   }
+}
+
+::ng-deep .accordion-button:not(.collapsed) {
+  background-color: rgba(233, 131, 29, 0.1) !important;
+  color: #ea7131 !important;
 }

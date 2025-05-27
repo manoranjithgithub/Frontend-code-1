@@ -206,15 +206,15 @@ export class DeploymentReleasesComponent implements OnInit {
     const map: Record<string, string> = {
       'Initiated': 'pending',
       'Building': 'success',
-      'Deploying': 'pending',
+      'Deploying': 'success',
       'Active': 'success',
       'Running': 'success',
       'Paused': 'paused',
       'Superseded': 'paused',
-      'DeployFailed': 'failed',
-      'BuildFailed': 'failed',
-      'BuildTimeout': 'warning',
-      'DeployTimeout': 'warning'
+      'Deploy Failed': 'failed',
+      'Build Failed': 'failed',
+      'Build Timeout': 'warning',
+      'Deploy Timeout': 'warning'
     };
     return map[status] || 'pending';
   }
@@ -227,10 +227,10 @@ export class DeploymentReleasesComponent implements OnInit {
       'Active': 'bi-check-circle-fill',
       'Paused': 'bi-pause-circle-fill',
       'Superseded': 'bi-pause-circle-fill',
-      'DeployFailed': 'bi-x-circle-fill',
-      'BuildFailed': 'bi-x-circle-fill',
-      'BuildTimeout': 'bi-x-circle-fill',
-      'DeployTimeout': 'bi-x-circle-fill'
+      'Deploy Failed': 'bi-x-circle-fill',
+      'Build Failed': 'bi-x-circle-fill',
+      'Build Timeout': 'bi-x-circle-fill',
+      'Deploy Timeout': 'bi-x-circle-fill'
     };
     return map[status] || '';
   }
