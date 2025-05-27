@@ -3,8 +3,8 @@ export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./view-environment.component').then((m) => m.ViewEnvironmentComponent),
-    data: {
-      breadcrumb: $localize`Environment Preference`,
-    }
+    // data: {
+    //   breadcrumb: $localize`Environment Preference`,
+    // }
   }
 ];

@@ -152,10 +152,10 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   isProjectsPage(): boolean {
-    //  return ['/project', '/create-environment', '/create-project'].some(path =>
-    //   this.currentUrl.includes(path)
-    // );
-    return this.currentUrl.includes('/project');
+     return ['/project', '/environment'].some(path =>
+      this.currentUrl.includes(path)
+    );
+    // return this.currentUrl.includes('/project');
   }
 
   ngOnInit(): void {
@@ -246,7 +246,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
   updateButtonVisibility() {
     const currentUrl = this.router.url;
-    this.showPageActionButton = currentUrl.includes('/project-preference');
+    this.showPageActionButton = currentUrl.includes('/project-preferences');
   }
   toggleDropdown(source: string, event: MouseEvent) {
     this.openDropdown = source;

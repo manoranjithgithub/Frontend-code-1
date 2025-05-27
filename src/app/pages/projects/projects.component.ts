@@ -182,7 +182,7 @@ export class ProjectsComponent implements OnInit {
   }
 
   navigateToProjectPreference() {
-    this.router.navigate(['/projects/project-preference'], {
+    this.router.navigate(['/projects/project-preferences'], {
       queryParams: { projectId: this.selectedProjectId }
     });
   }

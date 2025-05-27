@@ -62,7 +62,7 @@ export const routes: Routes = [
             loadChildren: () => import('./pages/projects/routes').then((m) => m.routes),
           },
           {
-            path: 'project-preference',
+            path: 'project-preferences',
             canActivate: [AuthGuard],
             loadChildren: () => import('./pages/projects/project-preference/routes').then((m) => m.routes)
           },
