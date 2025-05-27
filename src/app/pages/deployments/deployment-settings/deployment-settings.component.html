@@ -284,100 +284,97 @@
           <div class="my-2">
             <div class="custom-heading">Public Networking</div>
             <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
+
             <div class="d-flex gap-2 my-4" *ngIf="!isGenerateDomain && !ingressDomain">
-              <button class="btn button-format-solid custom-label mt-2" (click)="onNetworkingSubmit()"><i
-                  class="bi bi-lightning-charge mx-1"></i> Generate Domain
+              <button class="btn button-format-solid custom-label mt-2" (click)="onNetworkingSubmit()">
+                <i class="bi bi-lightning-charge mx-1"></i> Generate domain
               </button>
-              <!-- <button class="btn btn-primary custom-label mt-2" (click)="isCustomDomain = true"> Enable Custom Domain
-              </button> -->
             </div>
+
             <form cForm [formGroup]="networkSettingsForm">
-              <div class="d-flex gap-4">
-                <!-- <c-form-check>
-                  <input cFormCheckInput id="checkOne" type="checkbox" [checked]="!isHostDisabled"
-                    (change)="toggleHost($event)" [disabled]="isView" formControlName="customDns" />
-                  <label cFormCheckLabel for="checkOne" class="mx-2">Enable custom DNS</label>
-                </c-form-check> -->
-                <div class="mb-3 d-flex align-items-center toggle-bar">
-                  <label for="customDns" class="mr-5 fz-13"><b>Enable custom DNS</b> </label>
+              <div class="d-flex gap-4 mb-4">
+                <div class="d-flex align-items-center toggle-bar">
+                  <label for="customDns" class="me-2 fz-13"><b>Enable DNS</b></label>
                   <div class="form-check form-switch">
                     <input id="customDns" type="checkbox" class="form-check-input" formControlName="customDns"
                       (change)="toggleHost($event)" />
                   </div>
                 </div>
 
-                <div class="mb-3 d-flex align-items-center toggle-bar">
-                  <label for="toggleAuthentication" class="mr-5 fz-13"><b>Enable Authentication</b> </label>
+                <div class="d-flex align-items-center toggle-bar">
+                  <label for="toggleAuthentication" class="me-2 fz-13"><b>Enable authentication</b></label>
                   <div class="form-check form-switch">
                     <input id="toggleAuthentication" type="checkbox" class="form-check-input"
                       formControlName="showAuthentication" (change)="toggleAuthentication($event)" />
                   </div>
                 </div>
               </div>
-              <div class="mb-3 w-50" *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value">
-                <label for="host" class="mr-5 form-label"><b>Domain URL</b> </label>
-                <input type="text" value="{{ingressDomain}}" class="form-control" readonly />
-              </div>
-              <div class="mb-3 w-50"
-                *ngIf="customDnsHost.value && networkSettingsForm.get('customDns')?.value && showCustomDnsHost">
-                <label for="host" class="mr-5 form-label"><b>Custom Host</b> </label>
-                <input type="text" value="" class="form-control" [formControl]="customDnsHost" name="customDnsHost"
-                  readonly />
-              </div>
-              <div class="mb-3" *ngIf="networkSettingsForm.get('showAuthentication')?.value">
-                <c-callout color="light">
-                  <div class="d-flex gap-2">
-                    <div class="flex-fill mb-3">
-                      <input type="text" formControlName="service" class="form-control" hidden>
-                    </div>
-                    <div class="flex-fill mb-3">
-                      <input type="text" formControlName="host" class="form-control" hidden />
+
+              <div class="d-flex gap-4">
+                <!-- Left: DNS Setup -->
+                <div class="border p-3 rounded w-50" *ngIf="networkSettingsForm.get('customDns')?.value">
+                  <h6 class="mb-3">Setup your domain manually by adding following records</h6>
+
+                  <div class="mb-3">
+                    <label><b>DNS name</b></label>
+                    <input type="text" class="form-control" [value]="ingressDomain" readonly />
+                  </div>
+
+                  <div class="mb-3">
+                    <label><b>Host</b></label>
+                    <input type="text" class="form-control" [formControl]="customDnsHost" name="customDnsHost"
+                      readonly />
+                  </div>
+
+                  <div class="text-end">
+                    <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Generate</button>
+                    <button class="btn button-format-outline" (click)="isGenerateDomain = false">Cancel</button>
+                  </div>
+                </div>
+
+                <!-- Right: Authentication -->
+                <div class="border p-3 rounded w-50" *ngIf="networkSettingsForm.get('showAuthentication')?.value">
+                  <h6 class="mb-3">Setup your domain sample text</h6>
+
+                  <div class="mb-3">
+                    <label for="username"><b>User name</b></label>
+                    <input id="username" formControlName="username" class="form-control" autocomplete="off" />
+                    <div *ngIf="isInvalid('authentication.username')" class="text-danger small">
+                      Username is required.
                     </div>
                   </div>
 
-                  <div formGroupName="authentication" class="d-flex gap-3 mb-3">
-                    <div class="mb-3 flex-fill">
-                      <label for="username">Username</label>
-                      <input id="username" formControlName="username" class="form-control" autocomplete="off" />
-                      <div *ngIf="isInvalid('authentication.username')" class="text-danger">
-                        <div *ngIf="authentication.get('username')?.errors?.['required']" class="small">Username
-                          is required.</div>
-                      </div>
+                  <div class="mb-3">
+                    <label for="password"><b>Password</b></label>
+                    <div class="input-group">
+                      <input id="password" formControlName="password" [type]="hide ? 'password' : 'text'"
+                        class="form-control" autocomplete="new-password" />
+                      <span class="input-group-addon">
+                        <i class="positioning glyphicon bi" [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}"
+                          (click)="toggleVisibility()"></i>
+                      </span>
                     </div>
-                    <div class="mb-3 flex-fill">
-                      <label for="password">Password</label>
-                      <div class="input-group">
-                        <input id="password" formControlName="password" [type]="hide ? 'password' : 'text'"
-                          class="form-control" autocomplete="new-password" />
-                        <span class="input-group-addon"><i class="positioning glyphicon bi"
-                            [ngClass]="{'bi-eye': hide, 'bi-eye-slash': !hide}" (click)="toggleVisibility()"></i></span>
-                      </div>
-                      <div *ngIf="isInvalid('authentication.password')" class="text-danger">
-                        <div *ngIf="authentication.get('password')?.errors?.['required']" class="small">Password is
-                          required.</div>
-                      </div>
+                    <div *ngIf="isInvalid('authentication.password')" class="text-danger small">
+                      Password is required.
                     </div>
                   </div>
 
-                  <div class="text-right">
-                    <button class="btn button-format-solid mt-2 mx-2" (click)="onNetworkingSubmit()"> Generate
-                      Domain</button>
-                    <button class="btn button-format-outline mt-2" (click)="isGenerateDomain = false">
-                      Cancel</button>
+                  <div class="text-end">
+                    <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Generate domain</button>
+                    <button class="btn button-format-outline" (click)="isGenerateDomain = false">Cancel</button>
                   </div>
-                </c-callout>
+                </div>
               </div>
             </form>
-
           </div>
+
 
           <div class="my-4">
             <div class="custom-heading">Private Networking</div>
             <div class="custom-content">Access this service from within the network.</div>
             <div class="w-50">
-              <input type="text" class="form-control"
-                placeholder="Enter a host name" [disabled]="true"
-                 [value]="'https://' + generalSettingsForm.get('name')?.value">
+              <input type="text" class="form-control" placeholder="Enter a host name" [disabled]="true"
+                [value]="'https://' + generalSettingsForm.get('name')?.value">
             </div>
             <!-- <c-callout color="light">
               <input type="text" [value]="'https://' + generalSettingsForm.get('name')?.value" class="form-control"

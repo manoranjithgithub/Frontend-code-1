@@ -45,7 +45,7 @@
               <button class="btn btn-icon" type="button">
                 <i class="bi bi-three-dots-vertical"></i>
               </button>
-              <ul  *ngIf="openDropdown === 'active'" class="custom-dropdown-menu">
+              <ul *ngIf="openDropdown === 'active'" class="custom-dropdown-menu">
                 <li (click)="onOptionSelected('view', active?.id, 'active')">
                   <a class="custom-dropdown-item">View logs</a>
                 </li>
@@ -80,8 +80,52 @@
           </div>
 
           <div *ngIf="history?.length > 0" class="my-4">
+            <div class="deployment-history">
+              <div class="history-item" *ngFor="let item of history; let last = last">
+                <div class="history-timeline-line" [class.hide-line]="last"></div>
 
-            <table class="table align-middle custom-table">
+                <div class="history-content">
+                  <div class="history-left">
+                    <i class="bi me-2" [ngClass]="getClassList(item?.status)"></i>
+                    <div class="history-text">
+                      <div class="job-title">
+                        <a class="job-link">
+                          {{ item?.deploy_job_name }}
+                        </a>
+                      </div>
+                      <div class="status-date">
+                        <span>
+                          {{ item?.status }}
+                        </span>
+                        <span class="date">On {{ item?.created_at | date: 'dd MMM yyyy' }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="history-right">
+                    <div class="dropdown" (click)="toggleDropdown(item?.id, $event)">
+                      <button class="btn btn-icon" type="button">
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul *ngIf="openDropdown === item?.id" class="dropdown-menu show">
+                        <li (click)="onOptionSelected('view', item?.id, 'history')">
+                          <a class="dropdown-item">View logs</a>
+                        </li>
+                        <li (click)="onOptionSelected('rollback', item?.id, 'history')">
+                          <a class="dropdown-item">Rollback</a>
+                        </li>
+                        <li (click)="onOptionSelected('redeploy', item?.id, 'history')">
+                          <a class="dropdown-item">Re-deploy</a>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <!-- <table class="table align-middle custom-table">
               <thead class="table-light py-4">
                 <tr>
                   <th>Status</th>
@@ -109,7 +153,7 @@
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </table> -->
 
             <!-- <div class="d-flex justify-content-between align-items-start">
               <div>
