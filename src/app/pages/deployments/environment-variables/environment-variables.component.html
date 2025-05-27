@@ -17,12 +17,13 @@
       <c-callout color="light" *ngIf="showNewVariableForm">
         <div formArrayName="rules">
           <div *ngFor="let rule of rulesFormArray.controls; let i = index; let isLast = last" [formGroupName]="i">
-            <div class="d-flex gap-2 mb-1 align-items-center">
-              <div class="flex-fill">
+            <div class="d-flex gap-2 mb-2 align-items-start">
+              <!-- Variable Name -->
+              <div class="flex-fill w-100">
                 <label class="custom-label mb-2">Variable Name</label>
                 <input type="text" formControlName="name" class="form-control custom-values"
                   placeholder="VARIABLE_NAME">
-                <div class="mb-0 ps-1">
+                <div class="ps-1  my-1" style="min-height: 1.25rem;">
                   <small
                     *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']"
                     class="text-danger">
@@ -31,12 +32,12 @@
                 </div>
               </div>
 
-              <div class="flex-fill">
+              <!-- Value -->
+              <div class="flex-fill w-100">
                 <label class="custom-label mb-2">Value</label>
                 <input type="text" formControlName="value" class="form-control custom-values" placeholder="VALUE">
-                <div class="mb-0 ps-1">
-                  <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)"
-                    class="text-danger d-block">
+                <div class="ps-1 my-1" style="min-height: 1.25rem;">
+                  <small *ngIf="rule.errors?.['valueRequired'] && (rule.dirty || rule.touched)" class="text-danger">
                     Value is required if name is provided.
                   </small>
                 </div>
@@ -52,11 +53,13 @@
                 </button>
               </div>
             </div>
+
           </div>
         </div>
 
         <div class="d-flex justify-content-end gap-3 add-variables mt-3">
-          <button type="button" class="btn button-format-solid btn-sm" (click)="addVariable()">Add Env to List</button>
+          <button type="button" class="btn button-format-solid custom-label" (click)="addVariable()">Add Env to
+            List</button>
           <button type="button" class="btn btn-light btn-sm" (click)="cancelVariableForm()">Cancel</button>
         </div>
       </c-callout>
@@ -64,8 +67,8 @@
 
     <!-- Variable Display List -->
     <div class="mb-3" *ngIf="envList.length > 0">
-      <c-callout color="light" class="d-flex justify-content-center ">
-         <div *ngFor="let variable of envList; let i = index" class="variable-container row w-100">
+      <c-callout color="light" class="d-flex justify-content-center row ">
+        <div *ngFor="let variable of envList; let i = index" class="variable-container row w-100">
           <div class="col-md-4">
             <div class="variable-name">{{ variable.EnvVariable }}</div>
           </div>
@@ -90,13 +93,14 @@
             </div>
           </div>
         </div>
-        </c-callout>
+      </c-callout>
       <!-- No Data State -->
-      <div *ngIf="envList.length === 0" class="text-center">
-        <c-callout color="light" class="d-flex justify-content-center align-items-center" style="height: 100px;">
-          <div class="custom-content">No Environment Variables</div>
-        </c-callout>
-      </div>
+
+    </div>
+    <div *ngIf="envList.length === 0" class="text-center">
+      <c-callout color="light" class="d-flex justify-content-center align-items-center" style="height: 100px;">
+        <div class="custom-content">No Environment Variables</div>
+      </c-callout>
     </div>
   </div>
 </form>

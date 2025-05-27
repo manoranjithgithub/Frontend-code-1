@@ -195,6 +195,7 @@ export class DeploymentReleasesComponent implements OnInit {
 
   getReleasesByDeploymentId(): void {
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
+      console.log(res);
       [this.active, ...this.history] = res.data;
     });
   }

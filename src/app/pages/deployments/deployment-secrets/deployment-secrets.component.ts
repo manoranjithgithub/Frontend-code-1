@@ -76,27 +76,22 @@ export class DeploymentSecretsComponent implements OnInit {
     //   this.deploymentdetails = data;
     // });
     this.ac.queryParams.subscribe(params => {
-      const depolyementId = params['id'];
-      if (depolyementId) {
-        this.deploymentsService.getDeploymentById(depolyementId).subscribe((res: any) => {
-          this.deploymentdetails = res.data;
-          if (this.deploymentData) {
-            this.deploymentdetails = this.deploymentData;
-          }
+      const deploymentId = params['id'];
+
+      if (deploymentId) {
+        this.deploymentsService.getDeploymentById(deploymentId).subscribe((res: any) => {
+          this.deploymentdetails = this.deploymentData || res.data;
+
+          this.handleSecretListLoading();
         });
+      } else {
+        // If there's no deploymentId but we still want to process secrets (maybe with deploymentData)
+        if (this.deploymentData) {
+          this.deploymentdetails = this.deploymentData;
+          this.handleSecretListLoading();
+        }
       }
-      if (this.storedEnvironment && this.canAddVariables) {
-        this.deploymentsService.getSecreteList(this.storedEnvironment?.id, this.deploymentdetails.name).subscribe((res: any) => {
-          console.log(res);
-          const envVariables = this.mapEnvVariables(res?.data?.data || {});
-          this.secretList = [...this.secretList, ...envVariables];
-        })
-      }
-      if (!this.canAddVariables && this.secretDataFromParent?.data) {
-        const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
-        this.secretList = [...this.secretList, ...newVariables];
-      }
-    })
+    });
 
   }
 
@@ -256,5 +251,21 @@ export class DeploymentSecretsComponent implements OnInit {
           })
         }
       });
+  }
+
+  private handleSecretListLoading(): void {
+    if (!this.deploymentdetails?.name) return;
+
+    if (this.storedEnvironment && this.canAddVariables) {
+      this.deploymentsService.getSecreteList(this.storedEnvironment.id, this.deploymentdetails.name).subscribe((res: any) => {
+        const envVariables = this.mapEnvVariables(res?.data?.data || {});
+        this.secretList = [...this.secretList, ...envVariables];
+      });
+    }
+
+    if (!this.canAddVariables && this.secretDataFromParent?.data) {
+      const newVariables = this.mapEnvVariables(this.secretDataFromParent.data);
+      this.secretList = [...this.secretList, ...newVariables];
+    }
   }
 }

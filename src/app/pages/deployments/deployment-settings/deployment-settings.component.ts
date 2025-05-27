@@ -438,7 +438,7 @@ export class DeploymentSettingsComponent implements OnInit {
           this.ingressDomain = res.data?.domain;
         }
         this.toaster.success(res.message);
-        this.confirmationModel.close();
+        // this.confirmationModel.close();
       } else {
         this.showCustomDnsHost = false;
         this.closeModal()
@@ -566,7 +566,7 @@ export class DeploymentSettingsComponent implements OnInit {
       this.networkSettingsForm.get('customDnsHost')?.setValue('')
       this.onNetworkingSubmit()
     } else {
-      this.confirmationModel.open();
+      // this.confirmationModel.open();
       hostControl?.enable();
     }
   }
@@ -576,7 +576,7 @@ export class DeploymentSettingsComponent implements OnInit {
     this.customDnsHost?.setValue('');
     this.networkSettingsForm.get('customDnsHost')?.setValue('');
     this.showCustomDnsHost = false;
-    this.confirmationModel.close()
+    // this.confirmationModel.close()
   }
 
   copyDomainValue(inputElement: HTMLInputElement): void {
