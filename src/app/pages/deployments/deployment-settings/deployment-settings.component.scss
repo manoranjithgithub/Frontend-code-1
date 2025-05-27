@@ -25,13 +25,22 @@
 }
 
 .custom-heading {
-  font-weight: bold;
-  font-size: 0.9em;
+  color: #001225;
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
 }
 
 .custom-content {
-  font-size: 0.8em;
-  margin: 5px auto;
+  color: #001225;
+  // font-family: Poppins;
+  margin: 10px auto;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
 }
 
 .custom-values {
@@ -78,4 +87,8 @@
 
 .fz-13 {
   font-size: 13px;
+}
+.custom-domain-section{
+  background: #F8F8F8;
+  margin: 10px auto;
 }
