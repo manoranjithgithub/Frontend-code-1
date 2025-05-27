@@ -15,12 +15,12 @@
         Secrets
       </a>
     </c-nav-item>
-    <c-nav-item>
+    <c-nav-item (click)="onTabChange(3)"> 
       <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
         Code as config
       </a>
     </c-nav-item>
-    <c-nav-item>
+    <c-nav-item (click)="onTabChange(4)">
       <a [cTabContent]="tabContent1" [tabPaneIdx]="4" cNavLink class="px-4 py-2">
         Settings
       </a>
@@ -43,11 +43,16 @@
       </ng-container>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <app-deployment-config-maps></app-deployment-config-maps>
+      <ng-container *ngIf="selectedTabIndex === 3">
+        <app-deployment-config-maps></app-deployment-config-maps>
+      </ng-container>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
+      <ng-container *ngIf="selectedTabIndex === 4">
+        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
+      </ng-container>
+
     </c-tab-pane>
   </c-tab-content>
 
