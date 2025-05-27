@@ -1,6 +1,4 @@
 .tool-card {
-  width: 360px;
-  height: 100px;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   transition: all 0.3s ease;
@@ -10,6 +8,32 @@
     accent-color: #ff6600;
     width: 20px;
     height: 20px;
+  }
+  .card-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    @media (max-width: 576px) {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 10px;
+    }
+  }
+  .custom-radio {
+    @media (max-width: 576px) {
+      margin-left: auto;
+    }
+  }
+  .custom-text {
+    @media (max-width: 576px) {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 576px) {
+    width: 100%;
+    height: auto;
+    padding: 0.5rem;
   }
 }
 

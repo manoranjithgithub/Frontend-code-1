@@ -70,11 +70,11 @@ select.form-select {
   ul {
     li {
       a {
-        color: #232343;
+        color: #232343 !important;
         font-family: 'Poppins';
         font-size: 14px;
         font-style: normal;
-        font-weight: 500;
+        font-weight: 500 !important;
         line-height: 150%;
         span {
           cursor: pointer;
