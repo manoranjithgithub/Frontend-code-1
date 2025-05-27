@@ -142,7 +142,7 @@ body {
   }
 
   .form-check-input:checked {
-    background-color: #0d6efd;
+    background-color: #fff;
   }
 
   .form-check-input::before {
@@ -150,7 +150,7 @@ body {
     position: absolute;
     width: 1.3em;
     height: 1.3em;
-    background-color: white;
+    background-color: #FF6600;
     border-radius: 50%;
     top: 0.1em;
     left: 0.1em;

@@ -386,7 +386,11 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     if (provider) {
       this.deploymentsService.integrateWithVCS(provider.toLowerCase()).subscribe({
         next: (res: any) => {
-          this.updateIntegrationStatus(provider, true);
+          if (res) {
+            const githubAuthUrl = res?.authUrl;
+            window.location.href = githubAuthUrl;
+            this.updateIntegrationStatus(provider, true);
+          }
         },
         error: (err) => {
           console.error(`Error connecting to ${provider}`, err);
@@ -418,5 +422,5 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.destroy$.next();
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
-  } 
+  }
 }
