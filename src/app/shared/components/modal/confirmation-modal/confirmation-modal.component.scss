@@ -1,3 +1,7 @@
+
+.modal-content{
+    min-width: 680px;
+}
 .modal-icon-wrapper {
     display: flex;
     justify-content: center;
@@ -6,18 +10,20 @@
 
 .modal-icon-circle {
     background-color: #fdecea;
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
 
     i {
-        color: #e53935;
-        font-size: 28px;
-        font-weight: bold;
-        line-height: 1;
+        color: #DB2719;
+        font-family: Poppins;
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
     }
 }
 
