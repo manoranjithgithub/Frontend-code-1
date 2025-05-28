@@ -3,11 +3,11 @@ label {
 }
 
 .link {
+   display: inline-block;
    color: blue;
    font-size: 14px;
    text-align: center;
    cursor: pointer;
-   padding-left: 300px;
 }
 .spacing-left{
   padding-left: 30px;
@@ -19,6 +19,7 @@ label {
 .cursor{
    cursor: pointer;
 }
+
 .header-text-format{
    font-family: 'Poppins', sans-serif;
    font-size: 16;
@@ -125,7 +126,6 @@ label {
    margin-top: 25px;
  }
  
- 
  .custom-range-orange::-webkit-slider-thumb {
    -webkit-appearance: none;
    width: 16px;
@@ -175,4 +175,81 @@ label {
  ::ng-deep .accordion-button:not(.collapsed) {
   background-color: rgba(233, 131, 29, 0.1); 
   color: #EA7131;;
+}
+
+.accordion-body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.accordion-body label span {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+
+}
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+  min-width: 0; /* Prevent child overflow */
+}
+
+.input-slider-container {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  min-width: 0;
+}
+
+.input-slider-container span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-size: 0.875rem;
+}
+
+.slider-value {
+  margin-top: 0.75rem;
+  text-align: left;
+  word-break: break-word;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  flex-wrap: nowrap;
+  margin-top: 0;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  vertical-align: middle; 
+}
+
+.slider-row .value-display {
+  white-space: nowrap;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1;
+  vertical-align: middle;
+  display: inline-block;    
+  padding-top: 20px;     
 }
