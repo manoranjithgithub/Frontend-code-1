@@ -25,7 +25,7 @@
                   placeholder="VARIABLE_NAME">
                 <div class="ps-1  my-1" style="min-height: 1.25rem;">
                   <small
-                    *ngIf="rule.get('name')?.invalid && rule.get('name')?.touched && rule.get('name')?.errors?.['pattern']"
+                    *ngIf="rule.get('name')?.invalid && rule.get('name')?.dirty && rule.get('name')?.errors?.['pattern']"
                     class="text-danger">
                     Only letters (A-Z, a-z) and underscores (_) are allowed.
                   </small>
