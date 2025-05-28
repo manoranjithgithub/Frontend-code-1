@@ -67,12 +67,13 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
     this.closeModalEvent.emit();
   }
   goToNextTab(): void {
+     if(this.selectedTabIndex === 1) {
+      this.child.createEnvironmentVariable()
+    }
     if (this.selectedTabIndex < 4) {
       this.selectedTabIndex++;
     }
-    if(this.selectedTabIndex === 1) {
-      this.child.createEnvironmentVariable()
-    }
+   
   }
   goBack() {
     this.router.navigate(['/deployment'])
