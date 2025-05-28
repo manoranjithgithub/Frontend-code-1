@@ -175,6 +175,7 @@ export class EnvironmentVariablesComponent implements OnInit {
       Value: value
     }));
   }
+  
   nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
     const name = group.get('name')?.value;
     const value = group.get('value')?.value;
