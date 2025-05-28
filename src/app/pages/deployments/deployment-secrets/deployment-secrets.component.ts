@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertComponent, CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators , AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
@@ -103,7 +103,7 @@ export class DeploymentSecretsComponent implements OnInit {
     return this.fb.group({
       name: ['', [Validators.required, Validators.pattern('^[A-Za-z0-9_-]+$')]],
       value: ['', Validators.required],
-    });
+    }, { validators: this.nameValueDependencyValidator });
   }
 
   addRule(): void {
@@ -203,6 +203,17 @@ export class DeploymentSecretsComponent implements OnInit {
       Value: value
     }));
   }
+
+    nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
+      const name = group.get('name')?.value;
+      const value = group.get('value')?.value;
+  
+      if (name && !value) {
+        return { valueRequired: true };
+      }
+  
+      return null;
+    }
 
   editSecret(index: number): void {
     const secret = this.secretList[index];
