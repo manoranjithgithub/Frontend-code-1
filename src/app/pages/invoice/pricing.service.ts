@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
-import { throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ToastrService } from 'ngx-toastr';
 import { environment } from '../../../environments/environment';
@@ -15,7 +15,13 @@ export class PricingsService {
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
   getInvoiceList(userId: string) {
-    return this.http.get(`${this.pricingManagement}/pricing-engine/invoice/${userId}`)
+    return this.http.get(`${this.pricingManagement}/invoice/${userId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  paynow(invoiceId: string): Observable<any> {
+    return this.http.post<any>(`${this.pricingManagement}/pay`, { invoiceId })
       .pipe(
         catchError(this.handleError.bind(this))
       );

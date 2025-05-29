@@ -24,5 +24,5 @@ gitlab: {
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
   jobExecutorBaseUrl: 'https://api.dev.nimbuz.cloud/job-executor/v1',
   wss: 'wss://api.dev.nimbuz.cloud/job-executor',
-  pricingManagement: 'http://pricing-engine-sme.nimbuz.dev',
+  pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
 };

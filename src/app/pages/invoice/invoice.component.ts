@@ -2,7 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { PricingsService } from './pricing.service';
-import { ColDef } from 'ag-grid-community';
+import { CellClickedEvent, ColDef } from 'ag-grid-community';
+declare const Cashfree: any;
 
 @Component({
   selector: 'app-invoice',
@@ -17,31 +18,95 @@ export class InvoiceComponent implements OnInit {
   tableData: any[] = [];
   columnDefs: ColDef[] = [
     {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
-
+      field: 'invoiceNumber', headerName: 'Invoice Number', minWidth: 250, tooltipField: 'invoiceNumber',
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1, width: 100
+      field: 'amount', headerName: 'Amount', width: 120,
+      valueFormatter: params =>
+        new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: params.data.currency || 'USD',
+          minimumFractionDigits: 4,
+        }).format(params.value),
     },
     {
-      headerName: 'Created At', field: 'createdAt', sortable: true, filter: true, flex: 1, width: 150
+      field: 'invoiceAmount', headerName: 'Invoice Amount', width: 150,
+      valueFormatter: params =>
+        new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: params.data.currency || 'USD',
+          minimumFractionDigits: 4,
+        }).format(params.value)
     },
     {
-      headerName: 'Actions', field: 'actions', cellRenderer: 'actionCellRenderer', flex: 1, width: 150
-    }
+      field: 'creditApplied', headerName: 'Credit Applied', width: 150,
+      valueFormatter: params =>
+        new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: params.data.currency || 'USD',
+          minimumFractionDigits: 4,
+        }).format(params.value),
+    },
+    // { field: 'currency', headerName: 'Currency' },
+    {
+      field: 'status',
+      headerName: 'Status',
+      width: 120,
+      cellRenderer: (params: any) => {
+        const wrapper = document.createElement('div');
+        wrapper.style.textAlign = 'center';
+        wrapper.style.color = '#659711';
+        wrapper.style.textTransform = 'capitalize';
 
+        if (params.value === 'unpaid') {
+          const link = document.createElement('a');
+          link.className = 'pay-now-link';
+          link.textContent = 'Pay now';
+          link.style.textDecoration = 'underline';
+          link.style.color = '#F60';
+          link.style.cursor = 'pointer';
 
+          wrapper.appendChild(link);
+        } else {
+          wrapper.textContent = params.value;
+        }
 
+        return wrapper;
+      },
+      onCellClicked: (event: CellClickedEvent) => {
+        if (
+          event.colDef.field === 'status' &&
+          event.value === 'unpaid'
+        ) {
+          this.openPayNow(event.data);
+        }
+      }
+    },
+
+    {
+      field: 'issueDate', headerName: 'Issue Date', width: 120,
+      valueFormatter: params => new Date(params.value).toLocaleDateString()
+    },
+    {
+      field: 'dueDate', headerName: 'Due Date',
+      width: 100, valueFormatter: params => new Date(params.value).toLocaleDateString()
+    },
+    { field: 'createdAt', headerName: 'Created At', valueFormatter: params => new Date(params.value).toLocaleString() },
+    { field: 'updatedAt', headerName: 'Updated At', valueFormatter: params => new Date(params.value).toLocaleString() },
   ];
+  cashfree: any;
+
   constructor(private http: PricingsService) { }
 
   ngOnInit(): void {
-    const userId = localStorage.getItem('userId');
+    const userId = '274299a1-6e04-4614-8156-1a3442bf97d3';
     if (userId) {
       this.http.getInvoiceList(userId).subscribe({
-        next: (data) => {
-          console.log('Invoice data:', data);
-          // Handle the invoice data as needed
+        next: (data: any) => {
+          if (data.status.toLowerCase() === 'success') {
+            this.tableData = data.data || [];
+          }
         },
         error: (error) => {
           console.error('Error fetching invoice data:', error);
@@ -49,9 +114,25 @@ export class InvoiceComponent implements OnInit {
         }
       });
     }
-
+    this.cashfree = Cashfree({ mode: 'sandbox' });
   }
+
   goToNewDeployModel(data: any) {
     console.log('Navigating to new deployment modal with data:', data);
+  }
+
+  openPayNow(data: any) {
+    this.http.paynow(data.invoiceNumber).subscribe({
+      next: (data: any) => {
+        const sessionId = data.order.payment_session_id;
+
+        const checkoutOptions = {
+          paymentSessionId: sessionId,
+          redirectTarget: '_modal',
+        };
+        this.cashfree.checkout(checkoutOptions);
+      }
+
+    });
   }
 }

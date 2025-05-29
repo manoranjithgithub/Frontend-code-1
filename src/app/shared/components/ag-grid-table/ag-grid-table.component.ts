@@ -30,6 +30,7 @@ export class AgGridTableComponent implements OnInit {
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
+    //  params.api.sizeColumnsToFit(); 
   }
 
 
