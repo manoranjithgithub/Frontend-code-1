@@ -25,6 +25,16 @@
         Settings
       </a>
     </c-nav-item>
+    <c-nav-item (click)="onTabChange(5)">
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="5" cNavLink class="px-4 py-2">
+        Observability
+      </a>
+    </c-nav-item>
+    <c-nav-item (click)="onTabChange(6)">
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="6" cNavLink class="px-4 py-2">
+        Metrics
+      </a>
+    </c-nav-item>
   </c-nav>
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="selectedTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
@@ -51,6 +61,18 @@
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 4">
         <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
+      </ng-container>
+
+    </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <ng-container *ngIf="selectedTabIndex === 5">
+        <app-deployment-observability (closeModalEvent)="closeModalEvent.emit()"></app-deployment-observability>
+      </ng-container>
+
+    </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <ng-container *ngIf="selectedTabIndex === 6">
+        <app-deployment-metrics (closeModalEvent)="closeModalEvent.emit()"></app-deployment-metrics>
       </ng-container>
 
     </c-tab-pane>
