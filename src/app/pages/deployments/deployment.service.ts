@@ -212,6 +212,13 @@ export class DeploymentsService {
       );
   }
 
+  getAuthenticatedresponse(env: string,deploymentId: string) {
+    return this.http.get(`${this.deploymentManagement}/${env}/endpoint/${deploymentId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );  
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 
