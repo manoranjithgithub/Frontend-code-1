@@ -153,7 +153,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         this.gotoAction(event.data)
     },
     {
-      headerName: 'Last Release Status',
+      headerName: 'Release Status',
       //field: 'availableReplicas',
       field: 'status',
       sortable: true,
