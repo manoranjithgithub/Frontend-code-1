@@ -66,6 +66,10 @@ export class DeploymentReleasesComponent implements OnInit {
   };
   isLightMode: boolean = false;
   openDropdown: 'active' | 'history' | null = null;
+  realeseId: string = '';
+  pageSize = 15;
+  currentPage = 1;
+  paginatedLogs: { timestamp: string; message: string }[] = [];
 
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
@@ -84,32 +88,32 @@ export class DeploymentReleasesComponent implements OnInit {
         console.log(res)
         this.deploymentdetails = res.data;
         this.getReleasesByDeploymentId();
-        this.steps = [
-          {
-            title: "Initialisation",
-            status: "success",
-            time: "00.23",
-            message: ""
-          },
-          {
-            title: "Build › Build image",
-            status: "failed",
-            time: "00.23",
-            message: "Failed to build an image. Please check the build logs for more details."
-          },
-          {
-            title: "Deploy",
-            status: "pending",
-            time: "00.18",
-            message: ""
-          },
-          {
-            title: "Post-deploy",
-            status: "pending",
-            time: "00.11",
-            message: ""
-          }
-        ]
+        // this.steps = [
+        //   {
+        //     title: "Initialisation",
+        //     status: "success",
+        //     time: "00.23",
+        //     message: ""
+        //   },
+        //   {
+        //     title: "Build › Build image",
+        //     status: "failed",
+        //     time: "00.23",
+        //     message: "Failed to build an image. Please check the build logs for more details."
+        //   },
+        //   {
+        //     title: "Deploy",
+        //     status: "pending",
+        //     time: "00.18",
+        //     message: ""
+        //   },
+        //   {
+        //     title: "Post-deploy",
+        //     status: "pending",
+        //     time: "00.11",
+        //     message: ""
+        //   }
+        // ]
       });
     });
 
@@ -140,25 +144,26 @@ export class DeploymentReleasesComponent implements OnInit {
   }
 
   viewDeploymentLogs(releaseId: string, sectionName: string): void {
-    this.openModal()
-    this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
-      if (res.status === "success") {
-        // this.deploymentLogs = res.data;
-        this.deploymentLogs = res.data.map((line: any) => {
-          const splitIndex = line.indexOf(' ');
-          return {
-            timestamp: line.slice(0, splitIndex),
-            message: line.slice(splitIndex + 1)
-          };
-        });
-        console.log(this.deploymentLogs)
+    this.openModal();
+    this.realeseId = releaseId;
+    this.getLogData('build');
+    // this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
+    //   if (res.status === "success") {
+    //     this.deploymentLogs = res.data.map((line: any) => {
+    //       const splitIndex = line.indexOf(' ');
+    //       return {
+    //         timestamp: line.slice(0, splitIndex),
+    //         message: line.slice(splitIndex + 1)
+    //       };
+    //     });
+    //     console.log(this.deploymentLogs)
 
-      }
-    },
-      err => {
-        this.toaster.error('Error viewing deployment logs');
-        console.error(err);
-      });
+    //   }
+    // },
+    //   err => {
+    //     this.toaster.error('Error viewing deployment logs');
+    //     console.error(err);
+    //   });
   }
 
   redeployDeployment(): void {
@@ -197,7 +202,44 @@ export class DeploymentReleasesComponent implements OnInit {
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
       console.log(res);
       [this.active, ...this.history] = res.data;
+      const buildStatus = this.active.status === "Build Failed" ? "failed" : "success";
+      const deployStatus = this.active.status === "Deploy Failed"
+        ? "failed"
+        : buildStatus === "failed"
+          ? "pending"
+          : "success";
+      this.steps = [
+        {
+          title: "Initialisation",
+          status: "success",
+          time: this.active.created_at,
+          message: ""
+        },
+        {
+          title: "Build › Build image",
+          status: buildStatus,
+          time: this.active.updated_at,
+          message: buildStatus === "failed"
+            ? "Failed to build an image. Please check the build logs for more details."
+            : ""
+        },
+        {
+          title: "Deploy",
+          status: deployStatus,
+          time: buildStatus === 'failed' ? '' :this.active.updated_at,
+          message: deployStatus === "failed"
+            ? "Failed to Deploy . Please check the build logs for more details."
+            : ""
+        },
+        {
+          title: "Post-deploy",
+          status: deployStatus,
+          time: buildStatus === 'failed' ? '' :this.active.updated_at,
+          message:  " "
+        }
+      ];
     });
+    //  time: this.getDuration(this.active.created_at, this.active.updated_at),
   }
   hasFailedStatus(): boolean {
     return this.steps.some(s => s.status === 'failed');
@@ -242,8 +284,26 @@ export class DeploymentReleasesComponent implements OnInit {
   openModal() {
     this.logsModal.open('right');
   }
-  onTabChange(event: any) {
-    console.log(event)
+  getLogData(type: string) {
+    if (type && this.realeseId) {
+      this.deploymentService.getDeploymentLogs(this.realeseId, type).subscribe((res: any) => {
+        if (res.status.toLowerCase() === 'success') {
+          this.deploymentLogs = res.data.map((line: any) => {
+            const splitIndex = line.indexOf(' ');
+            return {
+              timestamp: line.slice(0, splitIndex),
+              message: line.slice(splitIndex + 1)
+            };
+          });
+          this.updatePaginatedLogs();
+        } else {
+          this.toaster.error(res.message);
+        }
+      })
+
+    } else {
+      this.toaster.error('Invalid release ID or type');
+    }
   }
   toggleMode(event: Event) {
     this.isLightMode = !this.isLightMode;
@@ -257,5 +317,36 @@ export class DeploymentReleasesComponent implements OnInit {
   @HostListener('document:click')
   onOutsideClick(): void {
     this.openDropdown = null;
+  }
+
+  get totalPages(): number {
+    return Math.ceil(this.deploymentLogs.length / this.pageSize);
+  }
+
+  updatePaginatedLogs(): void {
+    const start = (this.currentPage - 1) * this.pageSize;
+    const end = start + this.pageSize;
+    this.paginatedLogs = this.deploymentLogs.slice(start, end);
+  }
+  previousPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.updatePaginatedLogs();
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.updatePaginatedLogs();
+    }
+  }
+  getDuration(start: string, end: string): string {
+    const startTime = new Date(start).getTime();
+    const endTime = new Date(end).getTime();
+    const duration = Math.floor((endTime - startTime) / 1000); // seconds
+    const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
+    const seconds = (duration % 60).toString().padStart(2, '0');
+    return `${minutes}.${seconds}`;
   }
 }

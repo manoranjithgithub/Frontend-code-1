@@ -83,13 +83,18 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Host',
       field: 'host',
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
+      cellRenderer: (params: any) => {
+        const url = `https://${params.value}`;
+        return `<a href="${url}" target="_blank" title=${params.value}>${url}</a>`;
+      },
       sortable: true,
       filter: true,
       flex: 1,
     },
     {
       headerName: 'Port',
-      field: 'port',
+      field: 'ports',
       sortable: true,
       filter: true,
       flex: 1,

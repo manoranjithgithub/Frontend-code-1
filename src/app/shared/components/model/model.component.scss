@@ -79,3 +79,11 @@
   padding: 15px;
   max-height: calc(100vh - 100px);
 }
+
+::ng-deep .modal-title {
+  color: #232323;
+  font-family: Poppins;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 400;
+}

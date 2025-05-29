@@ -113,7 +113,7 @@ export class CreateProjectComponent implements OnInit {
           this.shared.emitProjectValueChange(projectRes.data[0]);
           this.shared.setCookie('environment', JSON.stringify(projectRes.data[0]?.environments[0]), 10);
           this.shared.emitProjectValueChange(projectRes.data[0]?.environments[0]);
-          this.route.navigate(['/project']);
+          this.route.navigate(['/projects']);
         });
       }
 
