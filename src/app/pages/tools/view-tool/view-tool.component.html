@@ -1,0 +1,67 @@
+<div class="container">
+    <form [formGroup]="form">
+        <div class="d-flex align-items-center">
+            <div class="tool-text me-3">{{ toolViewName }}</div>
+            <!-- <i class="bi bi-info-circle"></i> -->
+        </div>
+        <hr class="mb-2" />
+        <div class="row">
+            <div *ngFor="let field of formStructure" class="col-md-6">
+                <label class="form-label text-capitalize" [for]="field.key">
+                    {{ field.label }}
+                    <span *ngIf="field.help" title="{{ field.help }}" class="cursor">
+                        <i class="bi bi-info-circle"></i>
+                    </span>
+                </label>
+                <div class="my-1">
+                    <ng-container [ngSwitch]="field.type">
+                        <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key"
+                            [id]="field.key" type="text" [value]="field.key" readonly>
+                        <input class="form-control" *ngSwitchCase="'password'" [formControlName]="field.key"
+                            [id]="field.key" type="password" [value]="field.key" readonly>
+                    </ng-container>
+                </div>
+                <small
+                    *ngIf="form.get([field.key])?.errors?.['required'] && (form.get([field.key])?.touched || submitted)"
+                    class="text-danger">
+                    This field is required.
+                </small>
+                <small *ngIf="form.get(field.key)?.errors?.['lowercase'] && form.get(field.key)?.value?.length"
+                    class="text-danger">
+                    Only lowercase letters are allowed.
+                </small>
+                <div *ngIf="form.get([field.key])?.errors && form.get([field.key])?.value?.length">
+                    <div *ngIf="form.get([field.key])?.hasError('minLength')">
+                        <small class="text-danger">❌ Minimum length is 10 characters</small>
+                    </div>
+                    <div *ngIf="form.get([field.key])?.hasError('letter')">
+                        <small class="text-danger">❌ At least one letter</small>
+                    </div>
+                    <div *ngIf="form.get([field.key])?.hasError('specialChar')">
+                        <small class="text-danger">❌ At least one special character</small>
+                    </div>
+                    <div *ngIf="form.get([field.key])?.hasError('number')">
+                        <small class="text-danger">❌ At least one number</small>
+                    </div>
+                    <div *ngIf="form.get([field.key])?.hasError('noSpaces')">
+                        <small class="text-danger">❌ No spaces allowed</small>
+                    </div>
+                </div>
+                <!-- <small
+                        *ngIf="form.get([field.key])?.hasError('gigabyteValidator') && form.get([field.key])?.value?.length"
+                        class="text-danger">
+                        Only numbers are allowed. The values will be considered as 'GI'
+                    </small> -->
+            </div>
+        </div>
+        <hr class="my-4" />
+        <div class="d-flex justify-content-between  my-4">
+            <button class="custom-tool-btn" (click)="showToolsTable()">
+                <i class="bi bi-arrow-left"></i> Tools list
+            </button>
+            <!-- <div>
+                <button class="custom-dark-btn" (click)="onSubmit()">Submit</button>
+            </div> -->
+        </div>
+    </form>
+</div>
