@@ -1,0 +1,98 @@
+<form [formGroup]="filterForm" (ngSubmit)="onFilter()" class="filter-bar d-flex align-items-center gap-3 p-3 bg-light border rounded flex-wrap w-100">
+
+    <!-- Multi-select dropdown
+    <mat-form-field appearance="fill" class="w-30">
+      <mat-label>Pod names</mat-label>
+      <mat-select formControlName="options" multiple>
+        <mat-option *ngFor="let option of availableOptions" [value]="option">
+          {{ option }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+   -->
+    <!-- Text input -->
+    <div class="form-group mb-0">
+      <label>Search by Text</label>
+      <input type="text" class="form-control" placeholder="Search..." formControlName="searchText">
+    </div>
+  
+    <!-- Time picker -->
+    <div class="form-group mb-0">
+      <label for="duration">Time Duration:</label>
+      <select id="duration" formControlName="duration" class="form-control w-30">
+        <option *ngFor="let duration of durations" [value]="duration.value">
+          {{ duration.label }}
+        </option>
+      </select>
+    </div>
+    <div *ngIf="filterForm.get('duration')?.value === 'custom'" class="d-flex gap-3 mt-2">
+        <div class="form-group mb-0">
+          <label>From:</label>
+          <input type="datetime-local" formControlName="fromTimestamp" class="form-control">
+        </div>
+      
+        <div class="form-group mb-0">
+          <label>To:</label>
+          <input type="datetime-local" formControlName="toTimestamp" class="form-control">
+        </div>
+      </div>
+  
+    <!-- <div class="ms-auto p-2 mt-2">
+        <span>Auto Refresh</span>
+        <label class="switch">
+          <input type="checkbox" [checked]="isAutoRefresh" (change)="toggleAutoRefresh($event)">
+          <span class="slider">
+             <i class="bi bi-moon icon-moon"></i>
+            <i class="bi bi-sun icon-sun"></i> 
+          </span>
+        </label>
+      </div> -->
+
+    <!-- Filter Button -->
+    <div class="form-group mb-0 mt-4">
+      <button type="submit" class="btn btn-primary">Apply Filter</button>
+    </div>
+  
+    <!-- Refresh Button on the far right -->
+    <div class="ms-auto mt-4">
+      <button type="button" class="btn btn-outline-secondary" (click)="onRefresh()">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+  </form>
+  
+  <hr>
+
+<div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Message</th>
+        </tr>
+      </thead>
+    </table>
+    <div class="log-body">
+      <table class="log-table">
+        <tbody>
+          <tr *ngIf="deploymentLogs.length === 0">
+            <td colspan="2" style="text-align: center;">No logs available</td>
+          </tr>
+          <tr *ngFor="let log of parsedLogs">
+            <td>{{ log.timestamp }}</td>
+            <td>{{ log.message }}</td>
+          </tr> 
+        </tbody>
+      </table>
+    </div>
+    <div class="ms-auto theme-toggle d-flex justify-content-end p-2 mt-2">
+        <span class="switch-label">Switch mode</span>
+        <label class="switch">
+          <input type="checkbox" [checked]="isLightMode" (change)="toggleMode($event)">
+          <span class="slider">
+            <i class="bi bi-moon icon-moon"></i>
+            <i class="bi bi-sun icon-sun"></i>
+          </span>
+        </label>
+      </div>
+  </div>
