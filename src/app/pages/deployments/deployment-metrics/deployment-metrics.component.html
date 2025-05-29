@@ -1,0 +1,84 @@
+<form [formGroup]="filterForm" (ngSubmit)="onFilter()" class="filter-bar d-flex align-items-center gap-3 p-3 bg-light border rounded flex-wrap w-100">
+
+    <mat-form-field appearance="fill" class="w-30">
+      <mat-label>Pod names</mat-label>
+      <mat-select formControlName="options" multiple>
+        <mat-option *ngFor="let option of availableOptions" [value]="option">
+          {{ option }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+   
+    <!-- Time picker -->
+    <div class="form-group mb-0">
+      <label for="duration">Time Duration:</label>
+      <select id="duration" formControlName="duration" class="form-control w-30">
+        <option *ngFor="let duration of durations" [value]="duration.value">
+          {{ duration.label }}
+        </option>
+      </select>
+    </div>
+    <div *ngIf="filterForm.get('duration')?.value === 'custom'" class="d-flex gap-3 mt-2">
+        <div class="form-group mb-0">
+          <label>From:</label>
+          <input type="datetime-local" formControlName="fromTimestamp" class="form-control">
+        </div>
+      
+        <div class="form-group mb-0">
+          <label>To:</label>
+          <input type="datetime-local" formControlName="toTimestamp" class="form-control">
+        </div>
+      </div>
+  
+    <!-- <div class="ms-auto p-2 mt-2">
+        <span>Auto Refresh</span>
+        <label class="switch">
+          <input type="checkbox" [checked]="isAutoRefresh" (change)="toggleAutoRefresh($event)">
+          <span class="slider">
+             <i class="bi bi-moon icon-moon"></i>
+            <i class="bi bi-sun icon-sun"></i> 
+          </span>
+        </label>
+      </div> -->
+
+    <!-- Filter Button -->
+    <div class="form-group mb-0 mt-4">
+      <button type="submit" class="btn btn-primary">Apply Filter</button>
+    </div>
+  
+    <!-- Refresh Button on the far right -->
+    <div class="ms-auto mt-4">
+      <button type="button" class="btn btn-outline-secondary" (click)="onRefresh()">
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+    </div>
+  </form>
+  
+  <hr>
+
+  <div class="usage-container">
+    <div class="usage-box">
+      <h6>CPU Usage</h6>
+      <!-- CPU content or chart goes here -->
+      <div class="metrics-chart my-4">
+     <!--    <h4>CPU Usage</h4>
+        <canvas baseChart
+                [data]="cpuChartData"
+                [options]="cpuChartOptions"
+                [type]="'line'">
+        </canvas> -->
+      </div>
+    </div>
+    <div class="usage-box">
+      <h6>RAM Usage</h6>
+      <!-- RAM content or chart goes here -->
+      
+    </div>
+    <div class="usage-box">
+      <h6>Storage Usage</h6>
+      <!-- Storage content or chart goes here -->
+      
+    </div>
+  </div>
+  
+

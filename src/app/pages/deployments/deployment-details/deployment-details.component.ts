@@ -5,6 +5,8 @@ import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deploym
 import { DeploymentReleasesComponent } from '../deployment-releases/deployment-releases.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { DeploymentSettingsComponent } from '../deployment-settings/deployment-settings.component';
+import {DeploymentMetricsComponent} from '../deployment-metrics/deployment-metrics.component';
+import {DeploymentObservabilityComponent} from '../deployment-observability/deployment-observability.component';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
@@ -23,7 +25,8 @@ import { ToastrService } from 'ngx-toastr';
     NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent,
     DeploymentReleasesComponent, DeploymentSettingsComponent,
-    DeploymentSecretsComponent, DeploymentConfigMapsComponent, EnvironmentVariablesComponent],
+    DeploymentSecretsComponent, DeploymentConfigMapsComponent, EnvironmentVariablesComponent,
+    DeploymentMetricsComponent, DeploymentObservabilityComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-details.component.html',
   styleUrl: './deployment-details.component.scss'
