@@ -89,7 +89,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
     },
     {
       headerName: 'Port',
-      field: 'port',
+      field: 'ports',
       sortable: true,
       filter: true,
       flex: 1,
