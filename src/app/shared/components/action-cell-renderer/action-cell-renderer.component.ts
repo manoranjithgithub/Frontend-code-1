@@ -75,8 +75,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       case 'delete':
         this.delete(this.params.data)
         break;
-      case 'scale':
-        this.scale(this.params.data)
+      case 'view':
+        this.view(this.params.data)
         break;
       case 'restart':
         this.restart(this.params.data)
@@ -168,4 +168,12 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   closeModal() {
     this.scaleDeploymentsModel.close();
   }
+
+  view(data: any) {
+      console.log("additionalParamView", this.additionalParam);
+      console.log("View data", data.name);
+      if (this.additionalParam === "tools") {
+        this.route.navigate(['/view-tool'], { queryParams: { selectedView: data.name } });
+      }
+    }
 }
