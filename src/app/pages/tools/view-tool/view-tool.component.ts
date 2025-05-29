@@ -1,0 +1,258 @@
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormField, } from '../../../core/models/list-item.model';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective
+} from '@coreui/angular';
+import { ToastrService } from 'ngx-toastr';
+import { SharedService } from '../../../shared/services/shared.service';
+import { MarkdownModule } from 'ngx-markdown';
+import { Subscription } from 'rxjs';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import { ToolsService } from '../tools.service';
+import { ModalComponent } from '../../../shared/components/model/model.component';
+
+@Component({
+  selector: 'app-view-tool',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective,
+    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent, ModalComponent],
+  templateUrl: './view-tool.component.html',
+  styleUrl: './view-tool.component.scss',
+  providers: [ToolsService]
+})
+export class ViewToolComponent {
+@ViewChild('showToolsModel') private showToolsModel!: ModalComponent;
+  form!: FormGroup;
+  formStructure: FormField[] = [];
+  submitted: boolean = false;
+  env: string = '';
+  toolDetails: any;
+  toolName: string = '';
+  private subscription: Subscription = new Subscription();
+  selectedTool: boolean = true;
+  selectedView: any;
+  viewdata: any;
+  toolViewName: any;
+  constructor(private http: ToolsService, private ac: ActivatedRoute,
+    private route: Router, private fb: FormBuilder, private toastr: ToastrService,
+    private sharedService: SharedService
+  ) {
+    this.form = this.fb.group({})
+    const storedValue = this.sharedService.getCookie('environment');
+    if (storedValue) {
+      this.env = JSON.parse(storedValue).id;
+      console.log('envedit', this.env);
+    }
+    this.ac.queryParams.subscribe(params => {
+      console.log('params', params);
+      this.toolName = params['id'];
+      this.selectedView = params['selectedView'];
+      console.log('selectedView', this.selectedView);
+    })
+  }
+  ngOnInit(): void {
+    this.subscription = this.sharedService.envValueChange$.subscribe(value => {
+      this.route.navigate(['/tools']);
+    });
+    this.viewToolDetails();
+  }
+  private lowercaseValidator(control: FormControl) {
+    const value = control.value;
+    return /^[a-z-]+$/.test(value) ? null : { lowercase: true };
+  }
+  private gigabyteValidator(control: FormControl) {
+    const value = control.value;
+    const regex = /^\d+(\.\d+)?$/;
+    if (value && !regex.test(value)) {
+      return { gigabyteValidator: true };
+    }
+    return null;
+  }
+  private passwordValidator(control: FormControl) {
+    const value = control.value || '';
+    const errors: any = {};
+    if (value.length < 10) {
+      errors.minLength = true;
+    }
+    if (!/[a-zA-Z]/.test(value)) {
+      errors.letter = true;
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>_\-\\[\]/+=`~;]/.test(value)) {
+      errors.specialChar = true;
+    }
+    if (!/[0-9]/.test(value)) {
+      errors.number = true;
+    }
+    if (/\s/.test(value)) {
+      errors.noSpaces = true;
+    }
+    return Object.keys(errors).length ? errors : null;
+  }
+  createForm(fields: { [key: string]: FormField }): void {
+    const group: { [key: string]: FormControl } = {};
+    this.formStructure = [];
+    for (const key in fields) {
+      if (fields.hasOwnProperty(key)) {
+        const field = fields[key];
+        console.log('field', field)
+        const validators = [Validators.required];
+        if (
+          field.key === 'name'
+        ) {
+          validators.push(this.lowercaseValidator);
+        }
+        if (
+          field.key === 'root_password' ||
+          field.key === 'auth.password' ||
+          field.key === 'auth.postgresPassword' ||
+          field.key === 'auth.rootPassword' ||
+          field.key === 'auth.replicaSetKey'
+        ) {
+          validators.push(this.passwordValidator);
+        }
+        if (field.key === 'mysql.primary.persistance.size' ||
+          field.key === 'postgresql.primary.persistence.size' ||
+          field.key === 'mongodb.persistence.size' ||
+          field.key === 'postgresql.readReplicas.persistence.size'
+        ) {
+          validators.push(this.gigabyteValidator);
+        }
+        const initialValue = field.value || field.default_value || '';
+        const control = new FormControl(initialValue, validators);
+        group[field.key] = control;
+        this.formStructure.push(field);
+      }
+    }
+    this.form = this.fb.group(group);
+  }
+  addNameField(schema: FormField): any {
+    return {
+      name: {
+        key: 'name',
+        type: 'text',
+        label: 'Name',
+        children: {},
+        depends_on: null,
+        default_value: '',
+        value: this.toolDetails.name
+      },
+      ...schema
+    };
+  }
+  populateForm(fields: { [key: string]: FormField }): void {
+    const group: { [key: string]: FormControl } = {};
+    this.formStructure = [];
+    for (const key in fields) {
+      if (fields.hasOwnProperty(key)) {
+        const field = fields[key];
+        console.log('field', field)
+        const validators = [Validators.required];
+        if (
+          field.key === 'name'
+        ) {
+          validators.push(this.lowercaseValidator);
+        }
+        if (
+          field.key === 'root_password' ||
+          field.key === 'auth.password' ||
+          field.key === 'auth.postgresPassword' ||
+          field.key === 'auth.rootPassword' ||
+          field.key === 'auth.replicaSetKey'
+        ) {
+          validators.push(this.passwordValidator);
+        }
+        if (field.key === 'mysql.primary.persistance.size' ||
+          field.key === 'postgresql.primary.persistence.size' ||
+          field.key === 'mongodb.persistence.size' ||
+          field.key === 'postgresql.readReplicas.persistence.size'
+        ) {
+          validators.push(this.gigabyteValidator);
+        }
+        const control = new FormControl(field.default_value || '', validators);
+        group[field.key] = control;
+        this.formStructure.push(field);
+      }
+    }
+    this.form = this.fb.group(group);
+  }
+  onSubmit(): void {
+    const { name, ...formValues } = this.form.getRawValue();
+    if (this.form.valid) {
+      const sizeFields = [
+        'mysql.primary.persistance.size',
+        'postgresql.primary.persistence.size',
+        'mongodb.persistence.size',
+        'postgresql.readReplicas.persistence.size'
+      ];
+      sizeFields.forEach(key => {
+        if (formValues.hasOwnProperty(key)) {
+          formValues[key] = formValues[key] + 'Gi';
+        }
+      });
+      const req = {
+        name: name,
+        chart: this.toolDetails.chart,
+        version: this.toolDetails.version,
+        repository: this.toolDetails.repository,
+        values: formValues
+      }
+      if (this.toolName) {
+        req.name = this.toolDetails.name;
+        this.http.updateTools(this.env, this.toolName, req).subscribe((res: any) => {
+          if (res.success) {
+            this.toastr.success('Updated successfully');
+            this.route.navigate(['/tools'])
+          }
+        })
+      }
+      else {
+        this.http.createTools(this.env, req).subscribe((res: any) => {
+          if (res.status) {
+            this.toastr.success('Created successfully');
+            this.route.navigate(['/tools'])
+          }
+        })
+      }
+    } else {
+      this.submitted = true;
+      return
+    }
+  }
+  showToolsTable() {
+    this.route.navigate(['/tools'])
+  }
+  ngOnDestroy() {
+    this.subscription?.unsubscribe();
+  }
+  showTools(): void {
+    this.showToolsModel.open();
+  }
+  viewToolDetails() {
+    this.http.getToolDetailsById(this.env, this.selectedView).subscribe((res: any) => {
+      this.toolDetails = res.data;
+      this.toolViewName = this.toolDetails.data.name;
+      this.viewdata = res.data.data.schema;
+      this.submitted = false;
+      const modifiedSchema = this.addNameViewField(this.viewdata);
+      this.createForm(modifiedSchema);
+    });
+  }
+  addNameViewField(schema: FormField): any {
+    return {
+      name: {
+        key: 'name',
+        type: 'text',
+        label: 'Name',
+        children: {},
+        depends_on: null,
+        default_value: '',
+        value: this.toolDetails.data.name
+      },
+      ...schema
+    };
+  }
+
+}

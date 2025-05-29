@@ -46,7 +46,7 @@ export class ToolsService {
     }
 
     getToolDetailsById(env: string, id: any) {
-        return this.http.get(`${this.deploymentUrl}/${env}/tools/${id}/resources`)
+        return this.http.get(`${this.deploymentUrl}/tools/${env}/getToolValues/${id}`)
             .pipe(
                 catchError(this.handleError)
             );
