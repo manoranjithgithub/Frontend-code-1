@@ -41,7 +41,8 @@
                 </div>
             </div>
         </div>
-        <c-accordion>
+
+            <c-accordion>
             <c-accordion-item #item0="cAccordionItem" [visible]="false">
                 <ng-template cTemplateId="accordionHeaderTemplate">
                     <button class="header-text-format" (click)="item0.toggleItem()" [collapsed]="!item0.visible"
@@ -50,109 +51,101 @@
                     </button>
                 </ng-template>
                 <ng-template cTemplateId="accordionBodyTemplate">
-                    <div class="accordion-body">
-                        <form cForm [formGroup]="resourceQuotaForm">
-                            <div class="row">
-                                <div class="col-4 my-2">
-                                    <div class="card h-100 outline-blue">
-                                        <div class="card-body d-flex flex-column p-0">
-                                            <div class="d-flex justify-content-between align-items-start w-100 h-100">
-                                                <div class="mh-100">
-                                                    <div formGroupName="ram" class="text-format">
-                                                        <label for="current_ram">Max <b>RAM</b></label>
-                                                        <div class="text-format">
-                                                            <input id="current_ram" type="range"
-                                                                [min]="resourceQuotaForm.get('ram.min_ram')?.value"
-                                                                class="custom-range-blue"
-                                                                [max]="resourceQuotaForm.get('ram.max_ram')?.value"
-                                                                formControlName="current_ram" />
-                                                            <span class="mx-2">{{
-                                                                resourceQuotaForm.get('ram.max_ram')?.value }}
-                                                                {{resourceQuotaForm.get('ram.unit')?.value}}</span>
-                                                        </div>
-                                                        <div
-                                                            class="d-flex justify-content-between my-4 custom-ram-label">
-                                                            <span><small>{{
-                                                                    resourceQuotaForm.get('ram.current_ram')?.value }}
-                                                                    {{resourceQuotaForm.get('ram.unit')?.value}}</small></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-4 my-2">
-                                    <div class="card h-100 outline-green">
-                                        <div class="card-body d-flex flex-column p-0">
-                                            <div class="d-flex justify-content-between align-items-start w-100 h-90">
-                                                <div class="mh-100">
-                                                    <div formGroupName="cpu" class="text-format">
-                                                        <label for="current_cpu">Max <b>CPU</b></label>
-                                                        <div class="text-format">
-                                                            <input id="current_cpu" type="range" step="0.5"
-                                                                [min]="resourceQuotaForm.get('cpu.min_cpu')?.value"
-                                                                class="custom-range-green"
-                                                                [max]="resourceQuotaForm.get('cpu.max_cpu')?.value"
-                                                                formControlName="current_cpu" />
-                                                            <span class="mx-2">{{
-                                                                resourceQuotaForm.get('cpu.max_cpu')?.value }}
-                                                                {{resourceQuotaForm.get('cpu.unit')?.value}}</span>
-                                                        </div>
-                                                        <div
-                                                            class="d-flex justify-content-between my-4 custom-cpu-label">
-                                                            <span><small>{{
-                                                                    resourceQuotaForm.get('cpu.current_cpu')?.value }}
-                                                                    {{resourceQuotaForm.get('cpu.unit')?.value}}</small></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-4 my-2">
-                                    <div class="card h-100 outline-orange">
-                                        <div class="card-body d-flex flex-column p-0">
-                                            <div class="d-flex justify-content-between align-items-start w-100 h-100">
-                                                <div class="mh-100">
-                                                    <div formGroupName="storage" class="text-format">
-                                                        <label for="current_storage">Max <b>Storage</b></label>
-                                                        <div class="text-format">
-                                                            <input id="current_storage" type="range"
-                                                                [min]="resourceQuotaForm.get('storage.min_storage')?.value"
-                                                                class="custom-range-orange"
-                                                                [max]="resourceQuotaForm.get('storage.max_storage')?.value"
-                                                                formControlName="current_storage" />
-                                                            <span class="mx-2">{{
-                                                                resourceQuotaForm.get('storage.max_storage')?.value }}
-                                                                {{resourceQuotaForm.get('storage.unit')?.value}}</span>
-                                                        </div>
-                                                        <div
-                                                            class="d-flex justify-content-between my-4 custom-storage-label">
-                                                            <span><small>{{
-                                                                    resourceQuotaForm.get('storage.current_storage')?.value
-                                                                    }}
-                                                                    {{resourceQuotaForm.get('storage.unit')?.value}}</small></span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
-
-                        <div class="d-flex gap-2 mt-5">
-                            <a class="link">Upgrade to Nimbuz Business to enable the resource limits.</a>
+                <div class="accordion-body">
+                <form cForm [formGroup]="resourceQuotaForm">
+                    <div class="resource-grid">
+                    <!-- RAM Card -->
+                    <div class="resource-card outline-blue text-format">
+                        <div formGroupName="ram">
+                        <label for="current_ram">Max <b>RAM</b></label>
+                        <div class="input-slider-container slider-row">
+                            <input
+                            id="current_ram"
+                            type="range"
+                            class="custom-range-blue"
+                            [min]="resourceQuotaForm.get('ram.min_ram')?.value"
+                            [max]="resourceQuotaForm.get('ram.max_ram')?.value"
+                            formControlName="current_ram"
+                            />
+                            <span class="mx-2 value-display">{{
+                            resourceQuotaForm.get('ram.max_ram')?.value
+                            }} {{resourceQuotaForm.get('ram.unit')?.value}}</span>
+                        </div>
+                        <div
+                            class="d-flex justify-content-between my-4 custom-ram-label">
+                            <span><small>{{
+                                    resourceQuotaForm.get('ram.current_ram')?.value }}
+                                    {{resourceQuotaForm.get('ram.unit')?.value}}</small></span>
+                        </div>
                         </div>
                     </div>
+
+                    <!-- CPU Card -->
+                    <div class="resource-card outline-green text-format">
+                        <div formGroupName="cpu">
+                        <label for="current_cpu">Max <b>CPU</b></label>
+                        <div class="input-slider-container slider-row">
+                            <input
+                            id="current_cpu"
+                            type="range"
+                            step="0.5"
+                            class="custom-range-green"
+                            [min]="resourceQuotaForm.get('cpu.min_cpu')?.value"
+                            [max]="resourceQuotaForm.get('cpu.max_cpu')?.value"
+                            formControlName="current_cpu"
+                            />
+                            <span class="mx-2 value-display">{{
+                            resourceQuotaForm.get('cpu.max_cpu')?.value
+                            }} {{resourceQuotaForm.get('cpu.unit')?.value}}</span>
+                        </div>
+                        <div
+                            class="d-flex justify-content-between my-4 custom-cpu-label">
+                            <span><small>{{
+                                    resourceQuotaForm.get('cpu.current_cpu')?.value }}
+                                    {{resourceQuotaForm.get('cpu.unit')?.value}}</small></span>
+                        </div>
+                        </div>
+                    </div>
+
+                    <!-- Storage Card -->
+                    <div class="resource-card outline-orange text-format">
+                        <div formGroupName="storage">
+                        <label for="current_storage">Max <b>Storage</b></label>
+                        <div class="input-slider-container slider-row">
+                            <input
+                            id="current_storage"
+                            type="range"
+                            class="custom-range-orange"
+                            [min]="resourceQuotaForm.get('storage.min_storage')?.value"
+                            [max]="resourceQuotaForm.get('storage.max_storage')?.value"
+                            formControlName="current_storage"
+                            />
+                            <span class="mx-2 value-display">{{
+                            resourceQuotaForm.get('storage.max_storage')?.value
+                            }} {{resourceQuotaForm.get('storage.unit')?.value}}</span>
+                        </div>
+                        <div
+                            class="d-flex justify-content-between my-4 custom-storage-label">
+                            <span><small>{{
+                                    resourceQuotaForm.get('storage.current_storage')?.value
+                                    }}
+                                    {{resourceQuotaForm.get('storage.unit')?.value}}</small></span>
+                        </div>
+                        </div>
+                    </div>
+                    </div>
+                </form>
+
+                <div class="d-flex justify-content-center mt-5">
+                    <a class="link">
+                    Upgrade to Nimbuz Business to enable the resource limits.
+                    </a>
+                </div>
+                </div>
                 </ng-template>
             </c-accordion-item>
         </c-accordion>
+
         <div class="d-flex justify-content-end  mt-4">
             <button type="button" class="btn button-format-outline mx-2" (click)="goBack()">Cancel</button>
             <button type="submit" class="btn button-format-solid" [disabled]="environmentForm.invalid"

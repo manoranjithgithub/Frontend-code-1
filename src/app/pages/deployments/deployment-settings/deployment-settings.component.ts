@@ -46,6 +46,8 @@ export class DeploymentSettingsComponent implements OnInit {
   deploymentdetails: any;
   isGenerateDomain: boolean = false;
   isCustomDomain: boolean = false;
+  deploymentId: string = '';
+  showAuthenticationData: any;
 
   zipUpload: boolean = false;
   vcsDeploy: boolean = false;
@@ -95,6 +97,13 @@ export class DeploymentSettingsComponent implements OnInit {
 
     const environment = this.sharedService.getCookie('environment');
     const envId = environment ? JSON.parse(environment).id : null;
+
+    this.ac.queryParams.subscribe(params => {
+    this.deploymentId = params['id'];
+    if (!this.deploymentId) {
+      this.toaster.error('Deployment ID is missing in the URL');
+      return;
+    }});
 
     this.generalSettingsForm = this.fb.group({
       name: [{ value: '', disabled: true }],
@@ -200,6 +209,27 @@ export class DeploymentSettingsComponent implements OnInit {
       );
       // console.log("Selected Object:", this.selectedResource);
     });
+
+    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+      this.showAuthenticationData = res.data;
+      const customDomain = res.data.customDomain || '';
+      const authentication = this.showAuthenticationData?.authentication || {};
+
+      if (customDomain){this.isHostDisabled = true;}
+      this.customDnsHost.setValue(customDomain);
+      
+      if (authentication) {
+        this.networkSettingsForm.get('showAuthentication')?.setValue(true);
+      }
+
+      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+      if (authGroup && authentication.username && authentication.password) {
+        authGroup.patchValue({
+          username: authentication.username,
+          password: authentication.password
+        });
+      }
+    });
   }
 
   getDeploymentById(): void {
@@ -241,7 +271,7 @@ export class DeploymentSettingsComponent implements OnInit {
           this.zipUpload = true;
           this.vcsDeploy = false;
         }
-
+///////////////////////////
         this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
         this.customDnsHost?.setValue(res.data.custom_domain)
         //Build
@@ -567,7 +597,6 @@ export class DeploymentSettingsComponent implements OnInit {
       this.networkSettingsForm.get('customDnsHost')?.setValue('')
       this.onNetworkingSubmit()
     } else {
-      // this.confirmationModel.open();
       hostControl?.enable();
     }
   }
