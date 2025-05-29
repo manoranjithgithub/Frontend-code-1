@@ -232,9 +232,9 @@ export class ViewToolComponent {
   }
   viewToolDetails() {
     this.http.getToolDetailsById(this.env, this.selectedView).subscribe((res: any) => {
-      this.toolDetails = res.data;
+      this.toolDetails = res;
       this.toolViewName = this.toolDetails.data.name;
-      this.viewdata = res.data.data.schema;
+      this.viewdata = this.toolDetails.data.schema;
       this.submitted = false;
       const modifiedSchema = this.addNameViewField(this.viewdata);
       this.createForm(modifiedSchema);
