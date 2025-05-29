@@ -68,7 +68,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   deployOptions: DeploymentOptions[] = [
     { icon: 'bi-github', name: 'Deploy from GitHub repo', color: '#000', value: 'github' },
     { icon: 'bi-gitlab', name: 'Deploy from GitLab repo', color: 'orange', value: 'gitlab' },
-    { icon: 'bi-file-zip', name: 'Deploy zip', color: 'red', value: 'zip' }
+    { icon: 'bi-file-zip', name: 'Deploy zip/tar', color: 'red', value: 'zip' }
   ];
   filteredOptions!: any;
   selectedDeployType!: DeploymentOptions;

@@ -304,12 +304,8 @@ pre {
   font-size: 13px;
 }
 
-
-
-
-
 .log-body {
-  max-height: 500px;
+  max-height: 400px;
   overflow-y: auto;
 }
 
@@ -505,6 +501,7 @@ pre {
   color: #999;
   border-color: #F0F0F0;
 }
+
 ::ng-deep .accordion-button:not(.collapsed) {
   background-color: rgba(233, 131, 29, 0.1);
   color: #EA7131;
@@ -513,4 +510,33 @@ pre {
   font-style: normal;
   font-weight: 500;
   line-height: normal;
+}
+
+.pagination-controls {
+  text-align: center;
+  margin-top: 10px;
+
+  button {
+    background-color: #f0f0f0;
+    border: none;
+    padding: 5px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-family: Poppins;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    color: #333;
+    margin: 15px;
+
+    &:hover {
+      background-color: #e0e0e0;
+    }
+
+    &.disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+      color: #999;
+    }
+  }
 }

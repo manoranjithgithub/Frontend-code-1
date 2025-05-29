@@ -343,7 +343,7 @@ export class DeploymentSettingsComponent implements OnInit {
           formData.append('file', this.selectedFile, this.selectedFile.name);
         }
         formData.append('type', 'ZIP');
-        formData.append('appName', this.sourceSettingsForm.get('fileName')?.value);
+        formData.append('appName', this.generalSettingsForm.get('name')?.value);
 
         this.deploymentService.uploadZipDeployment(envId, formData).subscribe((res: any) => {
           if (res.status === 'Success') {

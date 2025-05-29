@@ -285,10 +285,16 @@
             <div class="custom-heading">Public Networking</div>
             <div class="custom-content">Access to this service publicly through HTTP/TCP.</div>
 
-            <div class="d-flex gap-2 my-4" *ngIf="!isGenerateDomain && !ingressDomain">
+            <div class="my-4" *ngIf="!isGenerateDomain && !ingressDomain">
               <button class="btn button-format-outline custom-label mt-2" (click)="onNetworkingSubmit()">
                 <i class="bi bi-lightning-charge mx-1"></i> Generate domain
               </button>
+
+            </div>
+            <div *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value" class="w-50 my-3">
+              <label class="form-label">Domain</label>
+              <input type="text" class="form-control custom-values" [(ngModel)]="ingressDomain" name="ingressDomain"
+                readonly>
             </div>
 
             <form cForm [formGroup]="networkSettingsForm">
@@ -341,7 +347,8 @@
                       </label>
                     </div>
                   </div>
-                  <fieldset [disabled]="!networkSettingsForm.get('showAuthentication')?.value" class="custom-domain-section">
+                  <fieldset [disabled]="!networkSettingsForm.get('showAuthentication')?.value"
+                    class="custom-domain-section">
                     <div class="border p-3 rounded">
                       <h6 class="mb-3"><b>Setup your domain sample text</b></h6>
 
@@ -372,8 +379,7 @@
                       </div>
 
                       <div class="text-end">
-                        <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Generate
-                          domain</button>
+                        <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Sumbit</button>
                         <button class="btn button-format-outline" (click)="isGenerateDomain = false">Cancel</button>
                       </div>
                     </div>

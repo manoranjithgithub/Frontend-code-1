@@ -153,6 +153,12 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+  getDeploymentLogs(releaseId: string, logType: string) {
+    return this.http.get(`${this.jobExecutorUrl}/releases/${releaseId}/logs?logType=${logType}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   getConfigList(env: string, name: string) {
     return this.http.get(`${this.deploymentManagement}/${env}/configs/${name}`)
