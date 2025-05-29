@@ -16,5 +16,6 @@ export const environment = {
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
-  wss: 'wss://api.dev.nimbuz.cloud/job-executor'
+  wss: 'wss://api.dev.nimbuz.cloud/job-executor',
+  pricingManagement: 'http://pricing-engine-sme.nimbuz.dev',
 };
