@@ -16,12 +16,22 @@
 </div>
 
 
-<ag-grid-angular style="width: auto; height: 400px;"
-  [ngClass]="tableTheme === 'dark' ? 'ag-theme-alpine-dark' : 'ag-theme-alpine'" [rowData]="rowData"
-  [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
-  [defaultColDef]="{ resizable: true }" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions"
-  overlayNoRowsTemplate="You do not have a deployment, please click 'New Deploy' to create one."
-  (cellClicked)="getSeletedRow($event)">
-</ag-grid-angular>
+
+<div style="overflow-x: auto; width: 100%;">
+  <ag-grid-angular
+    class="ag-theme-alpine"
+    style="width: 100%; height: 400px; min-width: 600px; max-width: 100%;"
+    [rowData]="rowData"
+    [columnDefs]="columnDefs"
+    [pagination]="true"
+    [paginationPageSize]="paginationPageSize"
+    [defaultColDef]="defaultColDef"
+    (gridReady)="onGridReady($event)"
+    [gridOptions]="gridOptions"
+    overlayNoRowsTemplate="You do not have a deployment, please click 'New Deploy' to create one."
+    (cellClicked)="getSeletedRow($event)">
+  </ag-grid-angular>
+</div>
+
 
 <app-loader></app-loader>
