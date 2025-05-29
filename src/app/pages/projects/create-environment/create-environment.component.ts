@@ -106,7 +106,7 @@ export class CreateEnvironmentComponent implements OnInit {
               this.shared.emitProjectValueChange(project);
               this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
               this.shared.emitEnvValueChange(res?.data);
-              this.router.navigate(['/project']);
+              this.router.navigate(['/projects']);
             })
 
           });

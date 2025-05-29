@@ -51,6 +51,7 @@ export class DeploymentSecretsComponent implements OnInit {
 
   showPasswordSet = new Set<number>();
   editIndex: number | null = null;
+  isEditSecret: boolean = false;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
@@ -79,6 +80,7 @@ export class DeploymentSecretsComponent implements OnInit {
       const deploymentId = params['id'];
 
       if (deploymentId) {
+        this.isEditSecret = true;
         this.deploymentsService.getDeploymentById(deploymentId).subscribe((res: any) => {
           this.deploymentdetails = this.deploymentData || res.data;
 
@@ -87,6 +89,7 @@ export class DeploymentSecretsComponent implements OnInit {
       } else {
         // If there's no deploymentId but we still want to process secrets (maybe with deploymentData)
         if (this.deploymentData) {
+          this.isEditSecret = false;
           this.deploymentdetails = this.deploymentData;
           this.handleSecretListLoading();
         }
@@ -161,6 +164,7 @@ export class DeploymentSecretsComponent implements OnInit {
   addEnvVariables(data: any) {
     const req = {
       name: this.deploymentdetails?.name,
+      stageToExecute: this.isEditSecret? 'Deploy' : null,
       data: data.reduce((acc: any, item: any) => {
         acc[item.EnvVariable] = item.Value;
         return acc;

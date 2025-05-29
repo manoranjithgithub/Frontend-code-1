@@ -34,7 +34,7 @@
                       <div class="title">
                         <span>{{ step.title }}</span>
                       </div>
-                      <div class="time">{{ step.time }}</div>
+                      <div class="time">{{ step.time | date}}</div>
                       <div *ngIf="step.status" class="desc">{{ step.message }}</div>
                     </div>
                   </div>
@@ -200,12 +200,12 @@
   </div> -->
   <c-nav variant="underline-border" class="d-flex align-items-center w-100">
     <div class="d-flex flex-grow-1">
-      <c-nav-item>
+      <c-nav-item (click)="getLogData('build')">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
           Build log
         </a>
       </c-nav-item>
-      <c-nav-item (click)="onTabChange(1)">
+      <c-nav-item (click)="getLogData('deploy')">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
           Deploy log
         </a>
@@ -241,13 +241,19 @@
               <tr *ngIf="deploymentLogs.length === 0">
                 <td colspan="2" style="text-align: center;">No logs available</td>
               </tr>
-              <tr *ngFor="let log of deploymentLogs">
+              <tr *ngFor="let log of paginatedLogs">
                 <td>{{ log.timestamp }}</td>
                 <td>{{ log.message }}</td>
               </tr>
             </tbody>
           </table>
+          
         </div>
+        <div class="pagination-controls">
+            <button (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+            <span>Page {{ currentPage }} of {{ totalPages }}</span>
+            <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+          </div>
       </div>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">

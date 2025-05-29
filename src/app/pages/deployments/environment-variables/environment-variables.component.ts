@@ -26,7 +26,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   newVariableForm!: FormGroup;
   showNewVariableForm: boolean = false;
   storedEnvironment: any;
-  deploymentdetails: any;
+  @Input() deploymentdetails: any;
 
   envList: any = [];
 
@@ -46,7 +46,8 @@ export class EnvironmentVariablesComponent implements OnInit {
   @Input({ required: false }) envDataFromParent: any;
   deploymentResourceExhausted: boolean = false;
   editIndex: number | null = null;
-  updatedReq:any
+  updatedReq: any
+  isEditEnv: boolean = false;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
@@ -71,18 +72,20 @@ export class EnvironmentVariablesComponent implements OnInit {
       const deploymentId = params['id'];
 
       if (deploymentId) {
+        this.isEditEnv = true;
         this.deploymentsService.getDeploymentById(deploymentId).subscribe((res: any) => {
           this.deploymentdetails = this.deploymentData || res.data;
           this.loadEnvironmentVariables();
         });
       } else {
+        this.isEditEnv = false;
         this.loadEnvironmentVariables();
+        if (this.deploymentData) {
+          this.deploymentdetails = this.deploymentData;
+        }
       }
     });
-    // this.sharedService.deploymentData$.subscribe(data => {
-    //   console.log('Data from super parent:', data);
-    //   this.deploymentdetails = data;
-    // });
+
 
 
 
@@ -158,6 +161,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   addEnvVariables(data: any) {
     this.updatedReq = {
       name: this.deploymentdetails?.name,
+      stageToExecute: this.isEditEnv ? 'Deploy' : null,
       data: data.reduce((acc: any, item: any) => {
         acc[item.EnvVariable] = item.Value;
         return acc;
@@ -251,7 +255,7 @@ export class EnvironmentVariablesComponent implements OnInit {
     }
   }
   createEnvironmentVariable() {
-    if(this.updatedReq && this.updatedReq.data && Object.keys(this.updatedReq.data).length === 0) {
+    if (this.updatedReq && this.updatedReq.data && Object.keys(this.updatedReq.data).length === 0) {
       return
     }
     this.deploymentsService.createConfigdata(this.storedEnvironment?.id, this.updatedReq).subscribe((res: any) => {
