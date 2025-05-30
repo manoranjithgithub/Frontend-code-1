@@ -213,12 +213,12 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
       const customDomain = res.data.customDomain || '';
-      const authentication = this.showAuthenticationData?.authentication || {};
+      const authentication = this.showAuthenticationData?.authentication || null;
 
       if (customDomain){this.isHostDisabled = true;}
       this.customDnsHost.setValue(customDomain);
       
-      if (authentication) {
+      if (authentication ) {
         this.networkSettingsForm.get('showAuthentication')?.setValue(true);
       }
 
