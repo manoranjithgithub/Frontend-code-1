@@ -79,8 +79,8 @@
             <td colspan="2" style="text-align: center;">No logs available</td>
           </tr>
           <tr *ngFor="let log of parsedLogs">
-            <td>{{ log.timestamp }}</td>
-            <td>{{ log.message }}</td>
+            <td style="width:30%">{{ log.timestamp }}</td>
+            <td style="width:70%" [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
           </tr> 
         </tbody>
       </table>

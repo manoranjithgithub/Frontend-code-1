@@ -1,6 +1,6 @@
 <form [formGroup]="filterForm" (ngSubmit)="onFilter()" class="filter-bar d-flex align-items-center gap-3 p-3 bg-light border rounded flex-wrap w-100">
 
-    <mat-form-field appearance="fill" class="w-30">
+    <!-- <mat-form-field appearance="fill" class="w-30">
       <mat-label>Pod names</mat-label>
       <mat-select formControlName="options" multiple>
         <mat-option *ngFor="let option of availableOptions" [value]="option">
@@ -8,7 +8,25 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-   
+    -->
+    <div class="custom-multiselect w-30">
+        <label>Pod names:</label>
+        <div class="dropdown-box" (click)="toggleDropdown()">
+            {{ selectedOptions.length ? selectedOptions.join(', ') : 'Select Pod Names' }}
+          <span class="arrow">&#9662;</span>
+        </div>
+      
+        <div class="dropdown-list" *ngIf="dropdownOpen">
+          <label *ngFor="let option of availableOptions" class="dropdown-item">
+            <input type="checkbox"
+                   [value]="option"
+                   [checked]="isSelected(option)"
+                   (change)="onOptionChange($event)">
+            {{ option }}
+          </label>
+        </div>
+      </div>
+      
     <!-- Time picker -->
     <div class="form-group mb-0">
       <label for="duration">Time Duration:</label>
@@ -58,26 +76,18 @@
 
   <div class="usage-container">
     <div class="usage-box">
-      <h6>CPU Usage</h6>
-      <!-- CPU content or chart goes here -->
+      <h5>CPU Usage</h5>
       <div class="metrics-chart my-4">
-     <!--    <h4>CPU Usage</h4>
-        <canvas baseChart
-                [data]="cpuChartData"
-                [options]="cpuChartOptions"
-                [type]="'line'">
-        </canvas> -->
+        <canvas #cpuChartCanvas width="800" height="600"></canvas>
       </div>
     </div>
     <div class="usage-box">
-      <h6>RAM Usage</h6>
-      <!-- RAM content or chart goes here -->
-      
+      <h5>RAM Usage</h5>
+      <canvas #ramChartCanvas width="800" height="600"></canvas>
     </div>
     <div class="usage-box">
-      <h6>Storage Usage</h6>
-      <!-- Storage content or chart goes here -->
-      
+      <h5>Storage Usage</h5>
+      <canvas #storageChartCanvas width="800" height="600"></canvas>
     </div>
   </div>
   
