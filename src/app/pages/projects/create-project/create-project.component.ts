@@ -126,7 +126,7 @@ export class CreateProjectComponent implements OnInit {
   }
 
   goBack() {
-    this.route.navigate(['/project']);
+    this.route.navigate(['/projects']);
   }
 
   getPlanLimits() {
