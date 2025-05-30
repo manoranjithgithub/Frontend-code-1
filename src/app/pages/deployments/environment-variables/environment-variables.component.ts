@@ -199,7 +199,7 @@ export class EnvironmentVariablesComponent implements OnInit {
 
     this.rulesFormArray.clear();
     this.rulesFormArray.push(this.fb.group({
-      name: [secret.EnvVariable, [Validators.required, Validators.pattern('^[A-Za-z_]+$')]],
+      name: [secret.EnvVariable, [Validators.required, Validators.pattern('^[A-Za-z0-9_-]+$')]],
       value: [secret.Value, Validators.required]
     }));
   }
