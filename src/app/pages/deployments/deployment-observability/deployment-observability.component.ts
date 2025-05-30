@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { HighlightPipe } from '../../../shared/pipes/highlight.pipe';
 
 @Component({
   selector: 'app-deployment-observability',
@@ -12,7 +13,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, ReactiveFormsModule,
     MatSelectModule,
     MatFormFieldModule,
-    MatCheckboxModule,
+    MatCheckboxModule,HighlightPipe,
   ],
   templateUrl: './deployment-observability.component.html',
   styleUrl: './deployment-observability.component.scss'
