@@ -121,10 +121,10 @@ export class CreateEnvironmentComponent implements OnInit {
   }
   cancel() {
     this.isOpen = false;
-    this.router.navigate(['/project']);
+    this.router.navigate(['/projects']);
   }
   goBack() {
-    this.router.navigate(['/project']);
+    this.router.navigate(['/projects']);
   }
 
   getPlanLimits() {
