@@ -233,7 +233,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
           this.project.deleteEnvironment(this.projectId, this.envId).subscribe((res: any) => {
             if (res.status === 'Success') {
               this.toaster.success(res.message);
-              // this.router.navigate(['/projects']);
+              this.router.navigate(['/projects']);
             }
           });
         } else {

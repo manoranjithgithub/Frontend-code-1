@@ -22,6 +22,11 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/dashboard/routes').then((m) => m.routes)
       },
       {
+        path: 'invoice-list',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/invoice/routes').then((m) => m.routes)
+      },
+      {
         path: 'deployment',
         canActivate: [AuthGuard],
         // data: { breadcrumb: 'Deployments' },

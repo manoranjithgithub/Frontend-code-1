@@ -30,8 +30,17 @@ export class AgGridTableComponent implements OnInit {
 
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
+    //  params.api.sizeColumnsToFit(); 
   }
 
+  defaultColDef =
+   {
+      resizable: true,
+      wrapText: true,
+      autoHeight: true,
+      minWidth: 150,
+      suppressSizeToFit: true, 
+   };
 
   gridOptions: GridOptions = {
     rowHeight: 50,

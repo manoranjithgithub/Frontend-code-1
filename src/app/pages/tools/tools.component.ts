@@ -85,7 +85,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       field: 'host',
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
       cellRenderer: (params: any) => {
-        const url = `https://${params.value}`;
+        const url = `${params.value}`;
         return `<a href="${url}" target="_blank" title=${params.value}>${url}</a>`;
       },
       sortable: true,
