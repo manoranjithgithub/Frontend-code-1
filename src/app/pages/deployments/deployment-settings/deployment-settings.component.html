@@ -1,3 +1,13 @@
+<c-alert color="warning" *ngIf="overprovisioned">
+  <div class="warn-text">
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is overprovisioned. Please consider scaling down the Instance Type.
+  </div>
+</c-alert>
+<c-alert color="warning" *ngIf="underprovisioned">
+  <div class="warn-text">
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is underprovisioned. Please consider scaling up the Instance Type.
+  </div>
+</c-alert>
 <div class="card-child">
   <c-accordion class="accordion-gap">
     <c-accordion-item #item0="cAccordionItem" [visible]="true">

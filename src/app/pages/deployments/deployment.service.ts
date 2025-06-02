@@ -9,6 +9,7 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root'
 })
 export class DeploymentsService {
+  private pricingManagement = environment.pricingManagement;
   private apiUrl = environment.apiUrl;
   private deploymentManagement = environment.deploymentManagement;
   private jobExecutorUrl = environment.jobExecutorBaseUrl;
@@ -207,6 +208,20 @@ export class DeploymentsService {
 
   getDeploymentStatus(env: string) {
     return this.http.get(`${this.deploymentManagement}/environments/${env}/deployments/status`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getDeploymentMetrics(req: any) {
+    return this.http.post(`${this.pricingManagement}/metrics`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getPodsByDeploymentId(deploymentId: string) {
+    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/getPodsByDeployment`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
