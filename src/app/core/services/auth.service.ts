@@ -40,8 +40,8 @@ export class AuthService {
     });
     // window.location.href = this.casdoorService.getLoginUrl();
   }
-  setAccessToken(token: string) {
-    localStorage.setItem('casdoor_token', token);
+  setAccessToken(token: any) {
+    localStorage.setItem('casdoor_token', token?.access_token);
     this.tokenReadySubject.next(true);
   }
   getAccessToken(): string | null {
