@@ -130,7 +130,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       this.generalSettingForm = this.fb.group({
         projectName: [this.projectDetails.name],
         projectId: [this.projectDetails.id],
-        description: [this.projectDetails.description],
+        description: [this.projectDetails.description,Validators.required],
       });
     });
 
@@ -266,7 +266,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
                 this.shared.emitEnvDDChange(envRes.data);
                 this.environments = this.mapEnvironments(envRes.data);
               });
-              // this.router.navigate(['/project']);
+              // this.router.navigate(['/projects']);
               console.log('Deleted environment');
             }
           });
@@ -297,7 +297,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.projectService.updateProject(this.currentProjectId, reqBody).subscribe((res: any) => {
       if (res.status === 'Success') {
         this.toastr.success('Updated Successfully');
-        this.router.navigate(['/project']);
+        this.layoutActionService.setExtraTitle(projectName);
       } else {
         this.toastr.error(res.message);
       }

@@ -165,7 +165,6 @@ export class ProjectsComponent implements OnInit {
     } else {
       this.onEnvironmentChange(matchedEnv);
     }
-
   }
   getEnvironmentsByProjectId(projectId: string) {
     const project = this.projectList.find((p: any) => p.id === projectId);

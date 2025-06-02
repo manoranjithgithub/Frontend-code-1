@@ -6,7 +6,9 @@ import {
   AccordionItemComponent,
   TemplateIdDirective,
   CalloutComponent,
-  FormCheckComponent
+  FormCheckComponent,
+  AlertComponent,
+  TooltipDirective
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
 import { CommonModule } from '@angular/common';
@@ -18,9 +20,6 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  TooltipDirective
-} from '@coreui/angular';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -28,7 +27,7 @@ import {
     AccordionItemComponent,
     TemplateIdDirective, ModalComponent,
     AccordionButtonDirective, ReactiveFormsModule, ResourceQuotaComponent, CommonModule, CalloutComponent,
-    FormCheckComponent, FormsModule, TooltipDirective],
+    FormCheckComponent, FormsModule, TooltipDirective, AlertComponent],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService]
@@ -71,6 +70,9 @@ export class DeploymentSettingsComponent implements OnInit {
   ramExhausted: boolean = false;
   resources: any[] = [];
   selectedResource: any;
+
+  overprovisioned: boolean = false;
+  underprovisioned: boolean = true;
   originalCommands = {
     buildCommand: '',
     startCommand: ''
@@ -213,12 +215,12 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
       const customDomain = res.data.customDomain || '';
-      const authentication = this.showAuthenticationData?.authentication || {};
+      const authentication = this.showAuthenticationData?.authentication || null;
 
       if (customDomain){this.isHostDisabled = true;}
       this.customDnsHost.setValue(customDomain);
       
-      if (authentication) {
+      if (authentication ) {
         this.networkSettingsForm.get('showAuthentication')?.setValue(true);
       }
 
@@ -469,6 +471,7 @@ export class DeploymentSettingsComponent implements OnInit {
           this.ingressDomain = res.data?.domain;
         }
         this.toaster.success(res.message);
+        this.fetchCustomDnsHost();
         // this.confirmationModel.close();
       } else {
         this.showCustomDnsHost = false;
@@ -599,6 +602,31 @@ export class DeploymentSettingsComponent implements OnInit {
     } else {
       hostControl?.enable();
     }
+  }
+
+  fetchCustomDnsHost() {
+      const environment = this.sharedService.getCookie('environment');
+      const envId = environment ? JSON.parse(environment).id : null;
+      this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+      this.showAuthenticationData = res.data;
+      const customDomain = res.data.customDomain || '';
+      const authentication = this.showAuthenticationData?.authentication || null;
+
+      if (customDomain){this.isHostDisabled = true;}
+      this.customDnsHost.setValue(customDomain);
+      
+      if (authentication ) {
+        this.networkSettingsForm.get('showAuthentication')?.setValue(true);
+      }
+
+      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+      if (authGroup && authentication.username && authentication.password) {
+        authGroup.patchValue({
+          username: authentication.username,
+          password: authentication.password
+        });
+      }
+    });
   }
 
   closeModal() {
