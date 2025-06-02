@@ -215,12 +215,12 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
       const customDomain = res.data.customDomain || '';
-      const authentication = this.showAuthenticationData?.authentication || {};
+      const authentication = this.showAuthenticationData?.authentication || null;
 
       if (customDomain){this.isHostDisabled = true;}
       this.customDnsHost.setValue(customDomain);
       
-      if (authentication) {
+      if (authentication ) {
         this.networkSettingsForm.get('showAuthentication')?.setValue(true);
       }
 
@@ -471,6 +471,7 @@ export class DeploymentSettingsComponent implements OnInit {
           this.ingressDomain = res.data?.domain;
         }
         this.toaster.success(res.message);
+        this.fetchCustomDnsHost();
         // this.confirmationModel.close();
       } else {
         this.showCustomDnsHost = false;
@@ -601,6 +602,31 @@ export class DeploymentSettingsComponent implements OnInit {
     } else {
       hostControl?.enable();
     }
+  }
+
+  fetchCustomDnsHost() {
+      const environment = this.sharedService.getCookie('environment');
+      const envId = environment ? JSON.parse(environment).id : null;
+      this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+      this.showAuthenticationData = res.data;
+      const customDomain = res.data.customDomain || '';
+      const authentication = this.showAuthenticationData?.authentication || null;
+
+      if (customDomain){this.isHostDisabled = true;}
+      this.customDnsHost.setValue(customDomain);
+      
+      if (authentication ) {
+        this.networkSettingsForm.get('showAuthentication')?.setValue(true);
+      }
+
+      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+      if (authGroup && authentication.username && authentication.password) {
+        authGroup.patchValue({
+          username: authentication.username,
+          password: authentication.password
+        });
+      }
+    });
   }
 
   closeModal() {

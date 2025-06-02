@@ -167,7 +167,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Updated Successfully');
-          this.router.navigate(['/project']);
+          this.router.navigate(['/projects']);
         } else {
           this.toaster.success(res.message);
         }

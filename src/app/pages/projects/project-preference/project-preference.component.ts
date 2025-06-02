@@ -266,7 +266,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
                 this.shared.emitEnvDDChange(envRes.data);
                 this.environments = this.mapEnvironments(envRes.data);
               });
-              // this.router.navigate(['/project']);
+              // this.router.navigate(['/projects']);
               console.log('Deleted environment');
             }
           });
@@ -297,7 +297,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.projectService.updateProject(this.currentProjectId, reqBody).subscribe((res: any) => {
       if (res.status === 'Success') {
         this.toastr.success('Updated Successfully');
-        this.router.navigate(['/project']);
+        this.router.navigate(['/projects']);
       } else {
         this.toastr.error(res.message);
       }
