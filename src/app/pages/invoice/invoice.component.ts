@@ -117,7 +117,7 @@ export class InvoiceComponent implements OnInit {
           paymentSessionId: sessionId,
           redirectTarget: '_modal',
         };
-        this.cashfree.checkout(checkoutOptions).subscribe((res:any) =>{
+        this.cashfree.checkout(checkoutOptions).subscribe((res: any) => {
           console.log(res)
         })
 
@@ -126,7 +126,7 @@ export class InvoiceComponent implements OnInit {
     });
   }
   getInvoiceList() {
-    const userId = '53a8dfad-c00d-4a7e-a1e5-48d9dd376c50';
+    const userId = localStorage.getItem('userId');
 
     if (userId) {
       this.http.getInvoiceList(userId).subscribe({
