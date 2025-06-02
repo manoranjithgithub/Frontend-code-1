@@ -63,6 +63,36 @@
   height="600px" 
   style="border: none;">
 </iframe> -->
-<div class="d-flex justify-content-center align-items-center">
+<!-- <div class="d-flex justify-content-center align-items-center">
   <button (click)="Caslogin()" class="btn btn-primary ">Login with Casdoor</button>
+</div> -->
+
+
+<div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-light px-3">
+  <ng-container *ngIf="!showOrgInput">
+    <h2 class="mb-4">Choose Your Sign Up Option</h2>
+    <div class="d-flex gap-3">
+      <button class="btn btn-dark px-4 py-2" (click)="signup('individual')">Individuals</button>
+      <button class="btn btn-secondary px-4 py-2" (click)="showOrgInput = true">
+        Organization
+      </button>
+    </div>
+  </ng-container>
+
+  <div *ngIf="showOrgInput">
+    <h2 class="mb-4">Enter your Organization name</h2>
+    <form (ngSubmit)="submitOrg()" #orgForm="ngForm" novalidate>
+      <input type="text" [(ngModel)]="orgName" name="orgName" placeholder="Organization Name" required
+        #orgNameInput="ngModel" class="form-control"
+        [class.is-invalid]="orgNameInput.invalid && orgNameInput.touched" />
+      <div *ngIf="orgNameInput.invalid && orgNameInput.touched" class="text-danger mt-1">
+        Organization name is required.
+      </div>
+
+      <div class="mt-3 d-flex justify-content-end gap-2">
+        <button type="submit" class="btn btn-dark" [disabled]="orgForm.invalid">Submit</button>
+        <button type="button" class="btn btn-secondary" (click)="showOrgInput = false">Back</button>
+      </div>
+    </form>
+  </div>
 </div>

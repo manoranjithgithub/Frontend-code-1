@@ -1,27 +1,31 @@
 import { Component, OnInit } from '@angular/core';
 import { NgStyle, CommonModule } from '@angular/common';
-import { IconDirective } from '@coreui/icons-angular';
-import { ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, FormControlDirective, ButtonDirective } from '@coreui/angular';
 import { RouterLink, RouterOutlet, Router } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { ToastrService } from 'ngx-toastr';
 import { HttpService } from '../../core/services/http-service.service';
 import { CasdoorService } from '../../core/services/casdoor.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  imports: [RouterLink, RouterOutlet, ContainerComponent, RowComponent, ColComponent, CardGroupComponent, TextColorDirective, CardComponent, CardBodyComponent, FormDirective, InputGroupComponent, InputGroupTextDirective, IconDirective, FormControlDirective, ButtonDirective, NgStyle, CommonModule, ReactiveFormsModule, HttpClientModule],
+  imports: [RouterLink, RouterOutlet, CommonModule, FormsModule],
   providers: [HttpService]
 })
 export class LoginComponent implements OnInit {
 
   loginForm !: FormGroup;
   casdoorUrl: SafeResourceUrl;
+
+
+  showOrgInput = false;
+  orgName = '';
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
@@ -81,6 +85,37 @@ export class LoginComponent implements OnInit {
   Caslogin() {
     window.location.href = this.casdoorService.getLoginUrl();
   }
+  signup(type: 'individual' | 'organization') {
+    if (type === 'individual') {
+      window.location.href = this.casdoorService.getLoginUrl();
+    }
+  }
+  submitOrg() {
+    if (!this.orgName.trim()) {
+      return;
+    }
+    const url = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize?client_id=${this.orgName.trim()}&response_type=code&redirect_uri=https://app.dev.nimbuz.cloud/&scope=read&state=random_state`
 
+    console.log('Organization name:', url);
+    this.http.post(environment.userManagement, { orgName: this.orgName.trim() }).subscribe({
+      next: (res: any) => {
+        if (res.status.toLowerCase() === 'success') {
+          window.location.href = url
+        }
+        this.resetOrgInput();
+      },
+      error: (err) => {
+      },
+    });
+  }
+
+  cancelOrg() {
+    this.resetOrgInput();
+  }
+
+  private resetOrgInput() {
+    this.showOrgInput = false;
+    this.orgName = '';
+  }
 }
 
