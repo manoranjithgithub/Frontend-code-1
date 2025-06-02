@@ -54,7 +54,10 @@
               </ng-container>
               <ng-template #editDesc>
                 <textarea formControlName="description" class="form-control" rows="3"
-                  placeholder="Enter description"></textarea>
+                  placeholder="Enter description"></textarea>      
+                  <div class="text-danger mt-1" *ngIf="descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)">
+                    Description is required.
+                  </div>
               </ng-template>
             </div>
           </form>
