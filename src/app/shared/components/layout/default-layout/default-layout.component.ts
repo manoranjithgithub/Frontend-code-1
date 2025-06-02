@@ -152,7 +152,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   isProjectsPage(): boolean {
-     return ['/project', '/environment'].some(path =>
+    return ['/projects', '/environment', '/create-project'].some(path =>
       this.currentUrl.includes(path)
     );
     // return this.currentUrl.includes('/project');
@@ -226,7 +226,9 @@ export class DefaultLayoutComponent implements OnInit {
   initApp(): void {
     this.projectService.getAllProjects().subscribe((res: any) => {
       console.log(res)
-      this.showSwitchProject = true
+      if (res.status.toLowerCase() === 'success' && res.data && res.data.length > 0) {
+        this.showSwitchProject = true
+      }
     })
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;

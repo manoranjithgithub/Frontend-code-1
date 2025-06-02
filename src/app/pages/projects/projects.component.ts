@@ -8,6 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertComponent } from '@coreui/angular';
+import { ConfirmationModalComponent } from 'src/app/shared/components/modal/confirmation-modal/confirmation-modal.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-projects',
@@ -30,7 +32,7 @@ export class ProjectsComponent implements OnInit {
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
-    private toastr: ToastrService
+    private toastr: ToastrService, private modalService: NgbModal
   ) { }
 
   ngOnInit(): void {
@@ -67,7 +69,11 @@ export class ProjectsComponent implements OnInit {
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
       this.sideNavService.setProject(this.projectList);
-      if (!this.projectList.length) return;
+      if (!this.projectList.length) {
+        this.environmentList = [];
+        this.sharedService.setCookie('resourceUsage', '', 10);
+        return;
+      }
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
@@ -75,11 +81,7 @@ export class ProjectsComponent implements OnInit {
         this.onProjectChange(this.projectList[0])
       }
       this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
-      // this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
       this.extractRegions(this.projectList);
-
-      // console.log( this.environmentList)
-      // this.filterEnvironments();
       this.loadResourceUsageFromCookie();
     });
   }
@@ -211,5 +213,50 @@ export class ProjectsComponent implements OnInit {
     } else {
       this.toastr.error('Please select an environment to view');
     }
+  }
+  deleteProject(projectId: string) {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Project';
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result: any) => {
+        if (result) {
+          this.projectService.deleteProject(projectId).subscribe({
+            next: (res: any) => {
+              if (res.status === 'Success') {
+                this.toastr.success('Project deleted successfully');
+                this.getAllProjects();
+              } else {
+                this.toastr.error('Failed to delete project');
+              }
+            },
+            error: (err) => {
+              this.toastr.error('Error deleting project');
+            }
+          });
+        }
+      })
+
+  }
+
+  deleteEnv(env:any) {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Environment';
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.projectService.deleteEnvironment(env.project_id, env.id).subscribe((res: any) => {
+            if (res.status === 'Success') {
+              this.toastr.success(res.message);
+             this.getAllProjects();
+            }
+          });
+        } else {
+          console.log('Cancelled delete environment!');
+        }
+      });
   }
 }
