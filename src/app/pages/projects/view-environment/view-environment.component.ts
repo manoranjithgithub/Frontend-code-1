@@ -169,7 +169,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
           this.toaster.success('Updated Successfully');
         } else {
           this.toaster.success(res.message);
-          this.router.navigate(['/projects']);
+          this.layoutActionService.setExtraTitle(res.data.name);
         }
       });
     }
