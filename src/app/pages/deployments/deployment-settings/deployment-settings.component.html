@@ -1,3 +1,13 @@
+<c-alert color="warning" *ngIf="overprovisioned">
+  <div class="warn-text">
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is overprovisioned. Please consider scaling down the Instance Type.
+  </div>
+</c-alert>
+<c-alert color="warning" *ngIf="underprovisioned">
+  <div class="warn-text">
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is underprovisioned. Please consider scaling up the Instance Type.
+  </div>
+</c-alert>
 <div class="card-child">
   <c-accordion class="accordion-gap">
     <c-accordion-item #item0="cAccordionItem" [visible]="true">
@@ -21,7 +31,7 @@
                 <ng-container *ngIf="!zipUpload && vcsDeploy">
                   <div class=" mb-3 w-50 ">
                     <label for="provider" class="custom-label">Provider</label>
-                    <input id="provider" type="text" formControlName="provider" class="form-control">
+                    <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
                   </div>
                 </ng-container>
                 <ng-container *ngIf="zipUpload && !vcsDeploy">
@@ -71,7 +81,7 @@
             <div class="sub-header">Settings</div>
             <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
               <div class="d-flex flex-wrap gap-2">
-                <div class="w-50 mb-3">
+                <div class="w-50 mb-3 mt-2">
                   <label for="name" class="custom-label">Name
                   </label>
                   <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">

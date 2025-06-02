@@ -54,7 +54,10 @@
               </ng-container>
               <ng-template #editDesc>
                 <textarea formControlName="description" class="form-control" rows="3"
-                  placeholder="Enter description"></textarea>
+                  placeholder="Enter description"></textarea>      
+                  <div class="text-danger mt-1" *ngIf="descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)">
+                    Description is required.
+                  </div>
               </ng-template>
             </div>
           </form>
@@ -178,13 +181,13 @@
 
                 <ul *ngIf="activeEnv === env" class="custom-dropdown-menu">
                   <li (click)="onActionSelected('view', env)">
-                    <a class="custom-dropdown-item">View details</a>
+                    <a class="custom-dropdown-item">View</a>
                   </li>
                   <li (click)="onActionSelected('edit', env)">
-                    <a class="custom-dropdown-item">Edit details</a>
+                    <a class="custom-dropdown-item">Edit</a>
                   </li>
                   <li (click)="onActionSelected('delete', env)">
-                    <a class="custom-dropdown-item">Delete details</a>
+                    <a class="custom-dropdown-item">Delete</a>
                   </li>
                 </ul>
               </div>

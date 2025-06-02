@@ -171,13 +171,13 @@ export const routes: Routes = [
     //   breadcrumb: 'Page 500'
     // }
   },
-  // {
-  //   path: 'login',
-  //   loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),
-  //   data: {
-  //     title: 'Login Page'
-  //   }
-  // },
+  {
+    path: 'sign-up',
+    loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),
+    // data: {
+    //   title: 'Login Page'
+    // }
+  },
   {
     path: 'callback',
     loadComponent: () => import('./shared/components/redirect/redirect.component').then(m => m.RedirectComponent),

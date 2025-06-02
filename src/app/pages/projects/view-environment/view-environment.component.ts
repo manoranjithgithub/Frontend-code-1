@@ -11,7 +11,7 @@ import {
 import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink , RouterModule} from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RegionOptions } from '../../../core/constants/create-environment.constant';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
@@ -27,7 +27,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 @Component({
   selector: 'app-view-environment',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
+  imports: [RouterModule, ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
     AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective, RouterLink],
   providers: [ProjectsService],
   templateUrl: './view-environment.component.html',
@@ -163,17 +163,18 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       const reqBody = {
         name: this.envName
       };
-
+      console.log('Updating environment with body:');
       this.project.updateEnvironment(this.projectId, this.envId, reqBody).subscribe((res: any) => {
         if (res.success) {
           this.toaster.success('Updated Successfully');
-          this.router.navigate(['/projects']);
         } else {
           this.toaster.success(res.message);
+          this.layoutActionService.setExtraTitle(res.data.name);
         }
       });
     }
     this.isGeneralEditMode = false;
+
   }
 
   toggleGeneralEditMode() {

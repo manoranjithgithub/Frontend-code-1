@@ -21,6 +21,7 @@ import { HighlightPipe } from '../../../shared/pipes/highlight.pipe';
 export class DeploymentObservabilityComponent implements OnInit {
   isLightMode: boolean = false;
   parsedLogs: { timestamp: string; message: string }[] = [];
+  filteredLogs: any[] = [];
   filterForm!: FormGroup;
   availableOptions = ['sample-node1-575d4b7f66-fn8n3', 'sample-node1-575d4b7f66-fn8n2', 'sample-node1-575d4b7f66-fn8n4'];
   durations = [
@@ -84,6 +85,7 @@ export class DeploymentObservabilityComponent implements OnInit {
       return { timestamp, message: messageParts.join(' ') };
     });
 
+    this.filteredLogs = [...this.parsedLogs];
     this.filterForm = this.fb.group({
       options: [[]],         
       searchText: [''],      
@@ -92,7 +94,16 @@ export class DeploymentObservabilityComponent implements OnInit {
       fromTimestamp: [''],
   toTimestamp: [''],
     });
+
+    this.filterForm.get('searchText')?.valueChanges.subscribe(search => {
+      const keyword = (search || '').toLowerCase();
+      this.filteredLogs = this.parsedLogs.filter(log =>
+        log.message.toLowerCase().includes(keyword)
+      );
+    }
+    );
   }
+  
 
   toggleMode(event: Event) {
     this.isLightMode = !this.isLightMode;

@@ -142,6 +142,10 @@ pre {
 .step.pending .title {
   color: #999;
 }
+.step.step.in-process .title {
+  color: #ff9800;
+  font-style: italic;
+}
 
 .time {
   font-size: 14px;
@@ -194,6 +198,10 @@ pre {
     &.pending {
       color: #999;
       border-color: #F0F0F0;
+    }
+    &.in-process {
+      color: #ff9800;
+      border-color: #ff9800;
     }
   }
 }
@@ -305,7 +313,7 @@ pre {
 }
 
 .log-body {
-  max-height: 400px;
+  max-height: 600px;
   overflow-y: auto;
 }
 
@@ -538,5 +546,32 @@ pre {
       cursor: not-allowed;
       color: #999;
     }
+  }
+}
+
+
+.step.in-process .circle {
+  border-color: #ffc107;
+  animation: pulse 1.2s infinite;
+  
+}
+
+.step.in-process .desc {
+  font-style: italic;
+  color: #ff9800;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
   }
 }

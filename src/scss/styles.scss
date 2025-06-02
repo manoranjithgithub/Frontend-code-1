@@ -104,20 +104,24 @@ body {
   min-width: 65px;
   margin: 8px auto;
   // font-weight: 600;
+  background: #fff !important;
+  border: 1px solid #CACFD8;
+  color: #525866 
+
 }
 
-.badge-success {
-  background-color: #c3fed0;
+.badge-success i  {
+  // background-color: #c3fed0;
   color: #28a745;
 }
 
-.badge-warning {
-  background-color: #ffe187;
+.badge-warning i {
+  // background-color: #ffe187;
   color: #a37c07;
 }
 
-.badge-danger {
-  background-color: #ffcdd2;
+.badge-danger i {
+  // background-color: #ffcdd2;
   color: #dc3545;
 }
 
@@ -433,6 +437,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
   height: 40px !important;
 }
 
+
 .mat-mdc-select-min-line,
 .mat-mdc-option .mdc-list-item__primary-text {
   font-family: 'plusFont', sans-serif !important;
@@ -444,7 +449,9 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .mdc-notched-outline__leading {
   border-color: #dfe5ef !important;
 }
-
+.mat-mdc-select-arrow-wrapper{
+  display: none !important;
+}
 .card {
   --bs-card-spacer-y: 30px;
   --bs-card-spacer-x: 30px;
@@ -831,4 +838,7 @@ fieldset:disabled .btn {
 .highlight {
   background-color: #FF6600;
   font-weight: bold;
+}
+.form-select{
+  padding: 8px;
 }
