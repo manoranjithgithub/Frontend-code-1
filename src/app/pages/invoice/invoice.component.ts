@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { PricingsService } from './pricing.service';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
+import { ToastrService } from 'ngx-toastr';
 declare const Cashfree: any;
 
 @Component({
@@ -97,11 +98,25 @@ export class InvoiceComponent implements OnInit {
   ];
   cashfree: any;
 
-  constructor(private http: PricingsService) { }
+  constructor(private http: PricingsService, private toastr:ToastrService) { }
 
   ngOnInit(): void {
     this.getInvoiceList()
     this.cashfree = Cashfree({ mode: 'sandbox' });
+    this.cashfree.on('payment.success', (event: any) => {
+      console.log('Payment Success:', event);
+      this.toastr.success(event.transaction.txnId);
+    });
+
+    this.cashfree.on('payment.failed', (event: any) => {
+      console.error('Payment Failed:', event);
+      this.toastr.error(event.transaction.message);
+    });
+
+    this.cashfree.on('payment.dismissed', (event: any) => {
+      console.warn('Payment Dismissed:', event);
+      this.toastr.warning('Payment Dismissed');
+    });
   }
 
   goToNewDeployModel(data: any) {

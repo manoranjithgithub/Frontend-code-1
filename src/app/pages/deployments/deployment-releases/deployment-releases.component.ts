@@ -45,7 +45,6 @@ export class DeploymentReleasesComponent implements OnInit {
   deploymentdetails: any;
   active: any = [];
   history: any = [];
-  deploymentLogs: { timestamp: string; message: string }[] = [];
   selectedHistoryId: string = '';
   steps: {
     title: string;
@@ -67,8 +66,10 @@ export class DeploymentReleasesComponent implements OnInit {
   isLightMode: boolean = false;
   openDropdown: 'active' | 'history' | null = null;
   realeseId: string = '';
-  pageSize = 15;
+  pageSize = 30;
   currentPage = 1;
+  deploymentLogs: { timestamp: string; message: string }[] = [];
+
   paginatedLogs: { timestamp: string; message: string }[] = [];
 
 
@@ -329,29 +330,40 @@ export class DeploymentReleasesComponent implements OnInit {
   }
 
   updatePaginatedLogs(): void {
-    const start = (this.currentPage - 1) * this.pageSize;
-    const end = start + this.pageSize;
-    this.paginatedLogs = this.deploymentLogs.slice(start, end);
+    const end = this.currentPage * this.pageSize;
+    this.paginatedLogs = this.deploymentLogs.slice(0, end);
   }
-  previousPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-      this.updatePaginatedLogs();
-    }
-  }
+  onScroll(event: Event): void {
+    const target = event.target as HTMLElement;
 
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
+    const threshold = 150; // pixels from bottom to trigger load
+    const position = target.scrollTop + target.clientHeight;
+    const height = target.scrollHeight;
+
+    if (height - position < threshold && this.currentPage < this.totalPages) {
       this.currentPage++;
       this.updatePaginatedLogs();
     }
   }
-  getDuration(start: string, end: string): string {
-    const startTime = new Date(start).getTime();
-    const endTime = new Date(end).getTime();
-    const duration = Math.floor((endTime - startTime) / 1000); // seconds
-    const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
-    const seconds = (duration % 60).toString().padStart(2, '0');
-    return `${minutes}.${seconds}`;
+    // previousPage(): void {
+    //   if (this.currentPage > 1) {
+    //     this.currentPage--;
+    //     this.updatePaginatedLogs();
+    //   }
+    // }
+
+    // nextPage(): void {
+    //   if (this.currentPage < this.totalPages) {
+    //     this.currentPage++;
+    //     this.updatePaginatedLogs();
+    //   }
+    // }
+    getDuration(start: string, end: string): string {
+      const startTime = new Date(start).getTime();
+      const endTime = new Date(end).getTime();
+      const duration = Math.floor((endTime - startTime) / 1000); // seconds
+      const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
+      const seconds = (duration % 60).toString().padStart(2, '0');
+      return `${minutes}.${seconds}`;
+    }
   }
-}

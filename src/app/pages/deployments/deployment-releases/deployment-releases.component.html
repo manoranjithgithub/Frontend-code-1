@@ -23,7 +23,8 @@
                   }}</div>
 
                 <p class="mb-0 status-des">Update sequence generator controller.cs...</p>
-                <p class="status-subtitle">Last updated via {{active?.type === 'VCS' ? active?.provider : active?.type}}</p>
+                <p class="status-subtitle">Last updated via {{active?.type === 'VCS' ? active?.provider : active?.type}}
+                </p>
               </div>
 
               <div class="timeline-section">
@@ -235,7 +236,7 @@
             </tr>
           </thead>
         </table>
-        <div class="log-body">
+        <div class="log-body" (scroll)="onScroll($event)">
           <table class="log-table">
             <tbody>
               <tr *ngIf="deploymentLogs.length === 0">
@@ -247,13 +248,13 @@
               </tr>
             </tbody>
           </table>
-          
         </div>
-        <div class="pagination-controls">
-            <button (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
-            <span>Page {{ currentPage }} of {{ totalPages }}</span>
-            <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
-          </div>
+
+        <!-- <div class="pagination-controls">
+          <button (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+          <span>Page {{ currentPage }} of {{ totalPages }}</span>
+          <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
+        </div> -->
       </div>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
@@ -266,7 +267,7 @@
             </tr>
           </thead>
         </table>
-        <div class="log-body">
+        <div class="log-body" (scroll)="onScroll($event)">
           <table class="log-table">
             <tbody>
               <tr *ngIf="deploymentLogs.length === 0">

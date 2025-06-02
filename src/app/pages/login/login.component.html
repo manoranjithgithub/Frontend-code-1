@@ -70,7 +70,7 @@
 
 <div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-light px-3">
   <ng-container *ngIf="!showOrgInput">
-    <h2 class="mb-4">Choose Your Sign Up Option</h2>
+    <h4 class="mb-4">Choose Your Sign Up Option</h4>
     <div class="d-flex gap-3">
       <button class="btn btn-dark px-4 py-2" (click)="signup('individual')">Individuals</button>
       <button class="btn btn-secondary px-4 py-2" (click)="showOrgInput = true">
@@ -80,7 +80,7 @@
   </ng-container>
 
   <div *ngIf="showOrgInput">
-    <h2 class="mb-4">Enter your Organization name</h2>
+    <h4 class="mb-4">Enter your organization name</h4>
     <form (ngSubmit)="submitOrg()" #orgForm="ngForm" novalidate>
       <input type="text" [(ngModel)]="orgName" name="orgName" placeholder="Organization Name" required
         #orgNameInput="ngModel" class="form-control"
