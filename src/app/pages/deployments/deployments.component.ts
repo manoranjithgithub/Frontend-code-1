@@ -147,6 +147,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       filter: false,
       flex: 1,
       width: 100,
+      // cellClass: 'text-center',
       //sort: 'desc',
       cellRenderer: (params: any) => this.statusCellRenderer(params),
       onCellClicked: (event: CellClickedEvent) =>
@@ -159,9 +160,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1, width: 50,
-      onCellClicked: (event: CellClickedEvent) =>
-        this.gotoAction(event.data)
-      // cellRenderer: (params: any) => this.statusCellRenderer(params),
+      // cellClass: 'text-center',
+      // onCellClicked: (event: CellClickedEvent) =>
+      //   this.gotoAction(event.data)
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     // {
     //   headerName: "",
@@ -253,15 +255,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
 
   statusCellRenderer(params: any): string {
-    const status = params.value;
-    if (status === "active")
-      return `<span>Active</span>`;
-    else if (status === "failed")
-      return `<span'>${status}</span>`;
-    else
-      return `<span>${status}</span>`;
-  }
-
+  const status = params.value;
+  if (status === "Active")
+    return `<span class=" badge badge-success"><i class="bi bi-check-circle-fill"> </i> Active</span>`;
+  else if (status === "Failed")
+    return `<span class=" badge badge-danger"><i class="bi bi-x-circle-fill"></i>  ${status}</span>`;
+  else
+    return `<span class=" badge badge-warning"><i class="bi bi-pause-circle-fill"></i> ${status}</span>`;
+}
 
   gotoAction(params: any) {
     console.log(params)
