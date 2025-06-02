@@ -27,7 +27,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value),
     },
     {
@@ -36,7 +36,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value)
     },
     {
@@ -45,7 +45,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value),
     },
     // { field: 'currency', headerName: 'Currency' },
@@ -100,20 +100,7 @@ export class InvoiceComponent implements OnInit {
   constructor(private http: PricingsService) { }
 
   ngOnInit(): void {
-    const userId = '274299a1-6e04-4614-8156-1a3442bf97d3';
-    if (userId) {
-      this.http.getInvoiceList(userId).subscribe({
-        next: (data: any) => {
-          if (data.status.toLowerCase() === 'success') {
-            this.tableData = data.data || [];
-          }
-        },
-        error: (error) => {
-          console.error('Error fetching invoice data:', error);
-          // Handle the error as needed
-        }
-      });
-    }
+    this.getInvoiceList()
     this.cashfree = Cashfree({ mode: 'sandbox' });
   }
 
@@ -130,9 +117,29 @@ export class InvoiceComponent implements OnInit {
           paymentSessionId: sessionId,
           redirectTarget: '_modal',
         };
-        this.cashfree.checkout(checkoutOptions);
+        this.cashfree.checkout(checkoutOptions).subscribe((res:any) =>{
+          console.log(res)
+        })
+
       }
 
     });
+  }
+  getInvoiceList() {
+    const userId = '53a8dfad-c00d-4a7e-a1e5-48d9dd376c50';
+
+    if (userId) {
+      this.http.getInvoiceList(userId).subscribe({
+        next: (data: any) => {
+          if (data.status.toLowerCase() === 'success') {
+            this.tableData = data.data || [];
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching invoice data:', error);
+          // Handle the error as needed
+        }
+      });
+    }
   }
 }

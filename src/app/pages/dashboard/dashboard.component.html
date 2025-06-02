@@ -1,162 +1,65 @@
 <div class="container">
-    <div class="row">
-        <div class="col-lg-8">
-            <div class="card w-100 bg-primary-subtle overflow-hidden shadow-none p-0">
-                <div class="card-body position-relative" style="padding: 30px;">
-                    <div class="row">
-                        <div class="col-sm-7">
-                            <div class="d-flex align-items-center mb-7">
-                                <div class="rounded-circle overflow-hidden me-6">
-                                    <img src="./assets/images/avatars/avatar.jpg" alt="modernize-img" width="40"
-                                        height="40">
-                                </div>
-                                <h5 class="fw-semibold mb-0 fs-5">Welcome back !</h5>
-                            </div>
-                            <div class="d-flex align-items-center">
-                                <div class="border-end pe-4 border-muted border-opacity-10">
-                                    <h3 class="mb-1 fw-semibold fs-8 d-flex align-content-center">{{cumulativeMemoryCost
-                                        | currency}}
-                                        <!-- <i class="bi bi-arrow-up-right fs-5 lh-base text-success"></i> -->
-                                    </h3>
-                                    <p class="mb-0 sub-title">Total Memory Cost</p>
-                                </div>
-                                <div class="ps-4">
-                                    <h3 class="mb-1 fw-semibold fs-8 d-flex align-content-center">35%
-                                        <!-- <i class="bi bi-arrow-up-right fs-5 lh-base text-success"></i> -->
-                                    </h3>
-                                    <p class="mb-0 sub-title">Overall Performance</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-5">
-                            <canvas id="donutChart" width="150" height="150"></canvas>
-                        </div>
-
-                    </div>
-                </div>
+    <div class="d-flex justify-content-between align-items-end my-4">
+        <div class="w-35">
+            <label for="dateRangeInput" class="form-label">Date range</label>
+            <div class="input-group">
+                <input #dateRangeInput type="text" class="form-control" placeholder="Select date range" readonly />
+                <span class="input-group-text">
+                    <i class="bi bi-calendar4-week" (click)="openPicker()"></i>
+                </span>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-2 d-flex align-items-stretch">
-            <div class="card w-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="p-1">
-                            <div class="p-2 bg-primary-subtle rounded-2 d-inline-block mb-3 summary-count">
-                                <i class="bi bi-calculator"></i>
-                            </div>
-                            <div class="fs-4 fw-semibold">{{averageTotalCost | currency}}</div>
-                            <div class="sub-title">Average Cost</div>
-                        </div>
-                    </div>
-                    <div class="progress  progress-thin my-2">
-                        <div class="progress-bar" role="progressbar" [ngStyle]="{ width: averageTotalCost}"
-                            aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-6 col-lg-2 d-flex align-items-stretch">
-            <div class="card w-100">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div class="p-1">
-                            <div class="p-2 bg-primary-subtle rounded-2 d-inline-block mb-3 summary-count">
-                                <i class="bi bi-cloud"></i>
-                            </div>
-                            <div class="fs-4 fw-semibold">{{deploymentCount}}</div>
-                            <div class="sub-title">Deployments</div>
-                        </div>
-                    </div>
-                    <div class="progress  progress-thin my-2">
-                        <div class="progress-bar" role="progressbar" [ngStyle]="{ width: deploymentCount }"
-                            aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                    <div class="text-right">
-                        <button class="btn btn-primary btn-sm" (click)="goToNewDeployModel()">+ New project</button>
-                    </div>
-                </div>
-            </div>
-
+        <div class=" d-flex gap-2 filter-buttons">
+            <button class="btn button-format-outline">
+                Filter <i class="bi bi-funnel"></i></button>
+            <button class="btn button-format-outline">
+                Export <i class="bi bi-upload"></i></button>
         </div>
     </div>
     <div class="row">
-        <div class="col-lg-8 ">
-            <h4 class="card-title fw-semibold mb-4">Data Summary</h4>
-            <div class="card my-1">
-                <div class="card-body">
-                    <div class="button-group text-right">
-                        @for (filter of filters; track filter) {
-                        <button (click)="onFilterChange(filter)" [class.active]="activeFilter === filter.value">
-                            {{ filter.type }}
-                        </button>
-                        }
-                    </div>
-                    <canvas id="stackedBarChart"></canvas>
-                </div>
-            </div>
+        <div class="col-sm-6 col-md-3" *ngFor="let card of cards">
+            <app-summary-card [value]="card.value" [label]="card.label" [change]="card.change"
+                [description]="card.description">
+            </app-summary-card>
         </div>
-        <div class="col-lg-4">
-            <div class="card w-100">
-                <div class="card-body">
-                    <div class="row alig n-items-start">
-                        <div class="col-8">
-                            <h4 class="card-title mb-9 fw-semibold">Total Memory Cost </h4>
-                            <div class="d-flex align-items-center mb-3">
-                                <h4 class="fw-semibold mb-0 me-8 fs-4">{{cumulativeMemoryCost | currency}}</h4>
-                                <!-- <div class="d-flex align-items-center">
-                                    <span
-                                        class="me-2 rounded-circle bg-success-subtle text-success round-20 d-flex align-items-center justify-content-center">
-                                        <i class="bi bi-arrow-up-left"></i>
-                                    </span>
-                                </div> -->
-                            </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="d-flex justify-content-end">
-                                <div class="p-2 bg-primary-subtle rounded-2 d-inline-block summary-count">
-                                    <i class="bi bi-memory"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    </div>
 
-                    <div class="progress progress-thin my-2">
-                        <div class="progress-bar" role="progressbar" [ngStyle]="{ width: cumulativeMemoryCost }"
-                            aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="card w-100">
-                <div class="card-body">
-                    <div class="row alig n-items-start">
-                        <div class="col-8">
-                            <h4 class="card-title mb-9 fw-semibold">Total Storage Cost </h4>
-                            <div class="d-flex align-items-center mb-3">
-                                <h4 class="fw-semibold mb-0 me-8 fs-4">{{cumulativeStorageCost | currency}}</h4>
-                                <!-- <div class="d-flex align-items-center">
-                                    <span
-                                        class="me-2 rounded-circle bg-success-subtle text-success round-20 d-flex align-items-center justify-content-center">
-                                        <i class="bi bi-arrow-up-left"></i>
-                                    </span>
-                                </div> -->
-                            </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="d-flex justify-content-end">
-                                <div class="p-2 bg-primary-subtle rounded-2 d-inline-block summary-count">
-                                    <i class="bi bi-database"></i>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <div class="row my-4">
+        <div class="col-md-4" *ngFor="let chart of utilizationData">
+            <app-utilization-chart [title]="chart.title" [subtitle]="chart.subtitle" [value]="chart.value"
+                [rawValue]="chart.rawValue">
+            </app-utilization-chart>
+        </div>
+    </div>
 
-                    <div class="progress progress-thin my-2">
-                        <div class="progress-bar" role="progressbar" [ngStyle]="{ width: cumulativeStorageCost }"
-                            aria-valuenow="25" aria-valuemin="0" aria-valuemax="100"></div>
-                    </div>
-                </div>
+    <div class="endpoint-list">
+        <div class="row">
+            <div class="col-md-12">
+                <h3 class="">Endpoint list</h3>
+                <p class="">The following table lists the endpoints for your account.</p>
+                <table class="table align-middle">
+                    <thead class="border-0">
+                        <tr class="text-muted">
+                            <th scope="col">Health status</th>
+                            <th scope="col">Endpoint name</th>
+                            <th scope="col">URL</th>
+                            <th scope="col" class="text-end">Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="" *ngFor="let endpoint of endpoints">
+                            <td>
+                                <span class="text-success me-1"><i class="fas fa-check-circle"></i></span> {{
+                                endpoint.status }}
+                            </td>
+                            <td>{{ endpoint.name }}</td>
+                            <td><a [href]="endpoint.url">{{ endpoint.urlText }}</a></td>
+                            <td class="text-end">
+                                <i class="fas fa-ellipsis-v text-muted"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-    <app-loader></app-loader>
-</div>
