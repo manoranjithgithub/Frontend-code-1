@@ -37,14 +37,14 @@ renderGauge(): void {
   const value = Math.min(this.value ?? 0, 100); 
   let fillColor = '#15BB0D';
   if (value > 80) {
-    fillColor = '#B31616'; 
+    fillColor = '#8E2300'; 
   } else if (value > 50) {
-    fillColor = '#FFA200';
+    fillColor = '#E36E00';
   }
 
   const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
   gradient.addColorStop(0, '#99D10B'); 
-  gradient.addColorStop(1, '#FFA100');
+  gradient.addColorStop(1, '#B31616');
 
   if (this.chart) {
     this.chart.destroy();
@@ -75,7 +75,7 @@ renderGauge(): void {
 
   getValueColor(value: number): string {
     if (value <= 50) return '#367E00';
-    if (value <= 80) return '#F4A702';
+    if (value <= 80) return '#E36E00';
     return '#BD2913';
   }
 
