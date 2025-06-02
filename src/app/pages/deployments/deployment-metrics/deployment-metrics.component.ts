@@ -4,8 +4,9 @@ import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { ChartData, ChartOptions } from 'chart.js';
 import {
+  ChartData, 
+  ChartOptions,
   Chart,
   LineElement,
   LineController,
@@ -16,6 +17,8 @@ import {
   Legend,
   Title
 } from 'chart.js';
+import { DeploymentsService } from '../deployment.service';
+import { ActivatedRoute } from '@angular/router';
 
 Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title);
 
@@ -26,20 +29,28 @@ Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointEle
       MatSelectModule,
       MatFormFieldModule,
       MatCheckboxModule ],
+  providers: [DeploymentsService],
   templateUrl: './deployment-metrics.component.html',
   styleUrl: './deployment-metrics.component.scss'
 })
-export class DeploymentMetricsComponent implements AfterViewInit, OnInit {
+export class DeploymentMetricsComponent implements OnInit {
   @ViewChild('cpuChartCanvas', { static: false }) chartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('ramChartCanvas', { static: false }) ramChartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('storageChartCanvas', { static: false }) storageChartRef!: ElementRef<HTMLCanvasElement>;
 
+  dropdownOpen: boolean = false;
+  selectedOptions: string[] = [];
+  deploymentId: string = '';
+
   cpuChart!: Chart;
   ramChart!: Chart;
   storageChart!: Chart;
+  cpuUsageData: any[] = [];
+  ramUsageData: any[] = [];
 
   filterForm!: FormGroup;
-  availableOptions = ['sample-node1-575d4b7f66-fn8n3', 'sample-node1-575d4b7f66-fn8n2', 'sample-node1-575d4b7f66-fn8n4'];
+  availableOptions: string[] = [];
+  // availableOptions = ['sample-node1-575d4b7f66-fn8n3', 'sample-node1-575d4b7f66-fn8n2', 'sample-node1-575d4b7f66-fn8n4'];
   durations = [
     { label: 'Last 15 mins', value: '15m' },
     { label: 'Last 30 mins', value: '30m' },
@@ -48,27 +59,6 @@ export class DeploymentMetricsComponent implements AfterViewInit, OnInit {
     { label: 'Past 7 days', value: '7d' },
     { label: 'Custom', value: 'custom' }
   ];
-
-  // cpu-data.ts
- cpuUsageData = [
-  { _id: "2025-05-22T05:00:00.000Z", cpuAverage: 0.01 },
-  { _id: "2025-05-22T05:03:00.000Z", cpuAverage: 0.02 },
-  { _id: "2025-05-22T05:06:00.000Z", cpuAverage: 0.5 },
-  { _id: "2025-05-22T05:09:00.000Z", cpuAverage: 0.6 },
-  { _id: "2025-05-22T05:12:00.000Z", cpuAverage: 0.7 },
-  { _id: "2025-05-22T05:15:00.000Z", cpuAverage: 0.7 },
-  { _id: "2025-05-22T05:18:00.000Z", cpuAverage: 0.9 }
-];
-
-ramUsageData = [
-  { _id: "2025-05-22T05:00:00.000Z", ramAverage: 0.4 },
-  { _id: "2025-05-22T05:03:00.000Z", ramAverage: 0.5 },
-  { _id: "2025-05-22T05:06:00.000Z", ramAverage: 0.6 },
-  { _id: "2025-05-22T05:09:00.000Z", ramAverage: 0.65 },
-  { _id: "2025-05-22T05:12:00.000Z", ramAverage: 0.7 },
-  { _id: "2025-05-22T05:15:00.000Z", ramAverage: 0.75 },
-  { _id: "2025-05-22T05:18:00.000Z", ramAverage: 0.8 }
-];
 
 storageUsageData = [
   { _id: "2025-05-22T05:00:00.000Z", storageAverage: 20 },
@@ -79,17 +69,8 @@ storageUsageData = [
   { _id: "2025-05-22T05:15:00.000Z", storageAverage: 32 },
   { _id: "2025-05-22T05:18:00.000Z", storageAverage: 35 }
 ];
-  dropdownOpen: boolean = false;
-  selectedOptions: string[] = [];
 
-  constructor(private eRef: ElementRef, private fb: FormBuilder) {}
-
-ngAfterViewInit() {
-  this.renderCpuChart();
-  this.renderRamChart();
-  this.renderStorageChart();
-}
-
+  constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
 
 renderCpuChart(): void {
   const labels = this.cpuUsageData.map(item =>
@@ -160,12 +141,10 @@ renderRamChart(): void {
       },
       scales: {
         x: { title: { display: true, text: 'Time' }},
-        y: { title: { display: true, text: 'RAM (GB)' },
-              min: 0,
-              max: 1,
-              ticks: {
-                  stepSize: 0.1
-                  }, beginAtZero: true }
+        y: {
+                    title: { display: true, text: 'RAM (GB)' },
+                    beginAtZero: true
+                  }
               }
     }
   });
@@ -204,6 +183,12 @@ renderStorageChart(): void {
 }
 
   ngOnInit() {
+    this.activatedRoute.queryParams.subscribe(params => {
+      if (params['id'] != undefined) {
+        this.deploymentId = params['id'];
+      }
+  });
+
   this.filterForm = this.fb.group({
     options: [this.availableOptions],      
     searchText: [''],      
@@ -212,6 +197,39 @@ renderStorageChart(): void {
     fromTimestamp: [''],
     toTimestamp: [''],
   });
+  this.getPodsByDeploymentId(this.deploymentId);
+  this.getDeploymentMetrics();
+}
+
+getPodsByDeploymentId(deploymentId: string): void {
+  this.deploymentService.getPodsByDeploymentId(deploymentId).subscribe((response: any) => {
+    if (response.status === 'Success') {
+      this.availableOptions = response.data;
+      this.filterForm.get('options')?.setValue(this.availableOptions);
+    }
+  });
+}
+
+getDeploymentMetrics() : void{
+const reqBody = {
+      fromTimestamp : '2025-05-26T10:00:00Z', 
+      toTimestamp : '2025-05-26T11:00:00Z', 
+      resourceId: "calculator-master-6c89c9544f-2c565_calculator-master", // Replace with actual resourceId
+      timeInterval: "30"
+    };
+this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
+  this.cpuUsageData = response.data.map((item : any) => ({
+    _id: item._id,
+    cpuAverage: item.cpuAverage
+  }));
+  this.ramUsageData = response.data.map((item : any) => ({
+    _id: item._id,
+    ramAverage: item.memoryAverage
+  }));
+  this.renderCpuChart();
+  this.renderRamChart();
+  this.renderStorageChart();
+});
 }
 
 isSelected(option: string): boolean {

@@ -6,7 +6,9 @@ import {
   AccordionItemComponent,
   TemplateIdDirective,
   CalloutComponent,
-  FormCheckComponent
+  FormCheckComponent,
+  AlertComponent,
+  TooltipDirective
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
 import { CommonModule } from '@angular/common';
@@ -18,9 +20,6 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ActivatedRoute, Router } from '@angular/router';
-import {
-  TooltipDirective
-} from '@coreui/angular';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -28,7 +27,7 @@ import {
     AccordionItemComponent,
     TemplateIdDirective, ModalComponent,
     AccordionButtonDirective, ReactiveFormsModule, ResourceQuotaComponent, CommonModule, CalloutComponent,
-    FormCheckComponent, FormsModule, TooltipDirective],
+    FormCheckComponent, FormsModule, TooltipDirective, AlertComponent],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService]
@@ -71,6 +70,9 @@ export class DeploymentSettingsComponent implements OnInit {
   ramExhausted: boolean = false;
   resources: any[] = [];
   selectedResource: any;
+
+  overprovisioned: boolean = false;
+  underprovisioned: boolean = true;
   originalCommands = {
     buildCommand: '',
     startCommand: ''

@@ -12,7 +12,7 @@
    -->
     <!-- Text input -->
     <div class="form-group mb-0">
-      <label>Search by Text</label>
+      <label>Search by keyword</label>
       <input type="text" class="form-control" placeholder="Search..." formControlName="searchText">
     </div>
   
@@ -78,7 +78,7 @@
           <tr *ngIf="deploymentLogs.length === 0">
             <td colspan="2" style="text-align: center;">No logs available</td>
           </tr>
-          <tr *ngFor="let log of parsedLogs">
+          <tr *ngFor="let log of filteredLogs">
             <td style="width:30%">{{ log.timestamp }}</td>
             <td style="width:70%" [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
           </tr> 
