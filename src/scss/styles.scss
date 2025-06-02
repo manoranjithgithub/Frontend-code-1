@@ -433,6 +433,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
   height: 40px !important;
 }
 
+
 .mat-mdc-select-min-line,
 .mat-mdc-option .mdc-list-item__primary-text {
   font-family: 'plusFont', sans-serif !important;
@@ -444,7 +445,9 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .mdc-notched-outline__leading {
   border-color: #dfe5ef !important;
 }
-
+.mat-mdc-select-arrow-wrapper{
+  display: none !important;
+}
 .card {
   --bs-card-spacer-y: 30px;
   --bs-card-spacer-x: 30px;
@@ -831,4 +834,7 @@ fieldset:disabled .btn {
 .highlight {
   background-color: #FF6600;
   font-weight: bold;
+}
+.form-select{
+  padding: 8px;
 }
