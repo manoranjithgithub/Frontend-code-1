@@ -25,7 +25,7 @@ export class AuthService {
   }
 
   login() {
-    console.log(this.casdoorService.getLoginUrl())
+    // console.log(this.casdoorService.getLoginUrl())
     const hostname = window.location.hostname;
     const subdomain = hostname.split('.')[0];
     let clientId, state;
@@ -33,8 +33,8 @@ export class AuthService {
       clientId = 'b8e9bfbcf2002d7cf6b2';
       state = 'nimbuz-dev';
     } else {
-      clientId = 'tamiz';
-      state = 'tamiz';
+      clientId = subdomain;
+      state = subdomain;
     }
     const redirectUri = `https://app.dev.nimbuz.cloud/`;
     const casdoorUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize` +
@@ -43,7 +43,7 @@ export class AuthService {
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +
       `&scope=profile` +
       `&state=${state}`;
-    console.log(casdoorUrl)
+    // console.log(casdoorUrl)
     window.location.href = casdoorUrl;
   }
 
