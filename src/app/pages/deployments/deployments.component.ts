@@ -256,12 +256,38 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   statusCellRenderer(params: any): string {
   const status = params.value;
-  if (status === "Active")
-    return `<span class=" badge badge-success"><i class="bi bi-check-circle-fill"> </i> Active</span>`;
-  else if (status === "Failed")
-    return `<span class=" badge badge-danger"><i class="bi bi-x-circle-fill"></i>  ${status}</span>`;
-  else
-    return `<span class=" badge badge-warning"><i class="bi bi-pause-circle-fill"></i> ${status}</span>`;
+
+  const iconMap: Record<string, string> = {
+    'Initiated': 'bi-hourglass-split',
+    'Building': 'bi-check-circle-fill',
+    'Deploying': 'bi-cloud-upload',
+    'Active': 'bi-check-circle-fill',
+    'Paused': 'bi-pause-circle-fill',
+    'Superseded': 'bi-arrow-clockwise',
+    'Deploy Failed': 'bi-x-circle-fill',
+    'Failed': 'bi-x-circle-fill',
+    'Build Timeout': 'bi-clock-history',
+    'Deploy Timeout': 'bi-clock-history',
+    'UnAvailable': 'bi-clock-history',
+  };
+
+  const statusClassMap: Record<string, string> = {
+    'Active': 'success',
+    'Initiated': 'success',
+    'Building': 'success',
+    'Deploying': 'success',
+    'Paused': 'warning',
+    'Superseded': 'warning',
+    'Deploy Failed': 'danger',
+    'Failed': 'danger',
+    'Build Timeout': 'danger',
+    'Deploy Timeout': 'danger',
+    'UnAvailable': 'danger',
+  };
+
+  const icon = iconMap[status] || 'bi-question-circle-fill';
+  const statusClass = statusClassMap[status] || 'secondary';
+   return `<span class="${statusClass}"><i class="bi ${icon}"></i> ${status}</span>`;
 }
 
   gotoAction(params: any) {

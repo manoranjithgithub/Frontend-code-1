@@ -1,9 +1,10 @@
 .card {
     min-width: 180px;
+    min-height: 155px;
 
     .card-title {
         color: var(--Greys-Blue-Grey-900, #151D48) !important;
-        font-family: Poppins;
+        font-family: 'plusFont', sans-serif;
         font-size: 32px;
         font-style: normal;
         font-weight: 500
@@ -11,7 +12,7 @@
 
     .card-subtitle {
         color: #425166 !important;
-        font-family: Poppins;
+        font-family: 'plusFont', sans-serif;
         font-size: 16px;
         font-style: normal;
         font-weight: 500;

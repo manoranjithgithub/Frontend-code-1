@@ -108,15 +108,15 @@ pre {
 }
 
 .step.failed .circle {
-  border-color: red;
+  border-color: #DB2719;
 }
 
 .step.success .circle {
-  border-color: green;
+  border-color: #659711;
 }
 
 .step.pending .circle {
-  border-color: grey;
+  border-color: #999;
 }
 
 .step .content {
@@ -162,12 +162,12 @@ pre {
 
   .status-title {
     border-radius: 26px;
-    border: 2px solid #DB2719;
+    border: 1px solid #DB2719;
     background: #fff;
     color: #DB2719;
     font-size: 16px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 14px;
     padding: 10px;
     gap: 10px;
@@ -212,7 +212,7 @@ pre {
 
 .status-des {
   color: #001225;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 700;
@@ -221,7 +221,7 @@ pre {
 
 .status-subtitle {
   color: #8C8C8C;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -231,7 +231,7 @@ pre {
 .custom-table {
   th {
     color: #99A0AE;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -240,7 +240,7 @@ pre {
 
   td {
     color: #001225;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -257,7 +257,7 @@ pre {
 
 .action-dropdown .dropdown-item {
   color: #232323;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 15px;
   font-style: normal;
   font-weight: 500;
@@ -513,7 +513,7 @@ pre {
 ::ng-deep .accordion-button:not(.collapsed) {
   background-color: rgba(233, 131, 29, 0.1);
   color: #EA7131;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -530,7 +530,7 @@ pre {
     padding: 5px 10px;
     cursor: pointer;
     border-radius: 4px;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;

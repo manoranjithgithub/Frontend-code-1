@@ -1,13 +1,13 @@
 <div class="url-wrapper">
     <ng-container *ngIf="publicUrl">
         <div class="url-line" [title]="publicUrl">
-            <strong>Public:</strong>
+            <span>Public:</span>
             <a class="ellipsis" href="https://{{publicUrl}}" target="_blank">{{'https://' + publicUrl }}</a>
         </div>
     </ng-container>
     <ng-container *ngIf="privateUrl">
         <div class="url-line" [title]="privateUrl">
-            <strong>Private:</strong>
+            <span>Private:</span>
             <!-- <span class="ellipsis">{{ privateUrl }}</span> -->
             <a class="ellipsis" href="https://{{privateUrl}}" target="_blank">{{ 'https://' + privateUrl }}</a>
         </div>

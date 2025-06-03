@@ -8,8 +8,6 @@ import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertComponent } from '@coreui/angular';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { ConfirmationModalComponent } from '../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-projects',
@@ -32,7 +30,7 @@ export class ProjectsComponent implements OnInit {
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
-    private toastr: ToastrService, private modalService: NgbModal
+    private toastr: ToastrService
   ) { }
 
   ngOnInit(): void {
@@ -213,50 +211,5 @@ export class ProjectsComponent implements OnInit {
     } else {
       this.toastr.error('Please select an environment to view');
     }
-  }
-  deleteProject(projectId: string) {
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
-    modalRef.componentInstance.selectedItem = 'Project';
-    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
-
-    modalRef.result.then(
-      (result: any) => {
-        if (result) {
-          this.projectService.deleteProject(projectId).subscribe({
-            next: (res: any) => {
-              if (res.status === 'Success') {
-                this.toastr.success('Project deleted successfully');
-                this.getAllProjects();
-              } else {
-                this.toastr.error('Failed to delete project');
-              }
-            },
-            error: (err) => {
-              this.toastr.error('Error deleting project');
-            }
-          });
-        }
-      })
-
-  }
-
-  deleteEnv(env:any) {
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
-    modalRef.componentInstance.selectedItem = 'Environment';
-    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
-
-    modalRef.result.then(
-      (result) => {
-        if (result) {
-          this.projectService.deleteEnvironment(env.project_id, env.id).subscribe((res: any) => {
-            if (res.status === 'Success') {
-              this.toastr.success(res.message);
-             this.getAllProjects();
-            }
-          });
-        } else {
-          console.log('Cancelled delete environment!');
-        }
-      });
   }
 }
