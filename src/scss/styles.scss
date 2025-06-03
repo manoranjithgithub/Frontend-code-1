@@ -842,3 +842,8 @@ fieldset:disabled .btn {
 .form-select{
   padding: 8px;
 }
+.btn:first-child:active, .btn.show {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
