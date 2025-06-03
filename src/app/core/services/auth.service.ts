@@ -36,7 +36,7 @@ export class AuthService {
       clientId = 'tamiz';
       state = 'tamiz';
     }
-    const redirectUri = `https://${hostname}/`;
+    const redirectUri = `https://app.dev.nimbuz.cloud/`;
     const casdoorUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize` +
       `?client_id=${clientId}` +
       `&response_type=code` +
