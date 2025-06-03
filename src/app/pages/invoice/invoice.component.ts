@@ -56,7 +56,7 @@ export class InvoiceComponent implements OnInit {
       width: 120,
       cellRenderer: (params: any) => {
         const wrapper = document.createElement('div');
-        wrapper.style.textAlign = 'center';
+        wrapper.style.textAlign = 'left';
         wrapper.style.color = '#659711';
         wrapper.style.textTransform = 'capitalize';
 

@@ -54,10 +54,11 @@
               </ng-container>
               <ng-template #editDesc>
                 <textarea formControlName="description" class="form-control" rows="3"
-                  placeholder="Enter description"></textarea>      
-                  <div class="text-danger mt-1" *ngIf="descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)">
-                    Description is required.
-                  </div>
+                  placeholder="Enter description"></textarea>
+                <div class="text-danger mt-1"
+                  *ngIf="descriptionControl.invalid && (descriptionControl.dirty || descriptionControl.touched)">
+                  Description is required.
+                </div>
               </ng-template>
             </div>
           </form>
@@ -193,6 +194,9 @@
               </div>
             </div>
           </div>
+          <ng-container *ngIf="environments.length === 0">
+            <p class="text-muted">No environments found.</p>
+          </ng-container>
         </div>
       </ng-template>
     </c-accordion-item>

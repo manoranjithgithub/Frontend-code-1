@@ -28,7 +28,7 @@ bi-three-dots-vertical {
 }
 
 .accordion-header {
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
@@ -37,21 +37,21 @@ bi-three-dots-vertical {
 
 .field-label {
   color: #99A0AE;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   margin: 0;
 }
 
 .field-value {
   color: #232323;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
 
 }
 
 .accordion-sub-title {
   color: #001225;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 18px !important;
   font-weight: 500 !important;
 }
@@ -59,7 +59,7 @@ bi-three-dots-vertical {
 .resource-table {
   thead th {
     color: #9A9A9A;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     border-bottom: 1px solid #F60;
     font-weight: 400;
@@ -68,7 +68,7 @@ bi-three-dots-vertical {
   tbody tr {
     td {
       color: #001225;
-      font-family: Poppins;
+      font-family: 'plusFont', sans-serif;
       font-size: 16px;
       font-weight: 500;
       border: 0;
@@ -78,11 +78,12 @@ bi-three-dots-vertical {
   tfoot td {
     border-top: 1px solid #F60;
     border-bottom: 1px solid #F60;
+    font-weight: 600;
   }
 
   tfoot td:first-child {
     color: #9A9A9A;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
   }
 }
@@ -98,20 +99,20 @@ bi-three-dots-vertical {
   .env-resource {
     .title {
       color: #99A0AE;
-      font-family: Poppins;
+      font-family: 'plusFont', sans-serif;
       font-size: 14px;
     }
 
     .value {
       color: #232323;
-      font-family: Poppins;
+      font-family: 'plusFont', sans-serif;
       font-size: 14px;
     }
   }
 
   .env-name {
     color: #001225;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 500;

@@ -105,7 +105,7 @@ export class DefaultLayoutComponent implements OnInit {
       ),
       tap((event: NavigationStart | NavigationEnd) => {
         if (event instanceof NavigationStart) {
-          const allowedRoutes = ['/projects', '/create-project', '/create-environment', '/account-settings', '/logout'];
+          const allowedRoutes = ['/projects', '/create-project', '/create-environment', '/account-settings', '/logout','/project-preferences'];
 
           const cookies = document.cookie.split(';').reduce((acc, cookie) => {
             const [name, value] = cookie.split('=').map(c => c.trim());

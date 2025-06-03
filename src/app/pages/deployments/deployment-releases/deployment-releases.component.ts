@@ -218,7 +218,7 @@ export class DeploymentReleasesComponent implements OnInit {
           message: ""
         },
         {
-          title: currentStatus ? "Buliding..." : `Build ${buildStatus === 'failed' ? '› Build image' : ''}`,
+          title: currentStatus ? "Building..." : `Build ${buildStatus === 'failed' ? '› Build image' : ''}`,
           status: currentStatus ? "in-process" : buildStatus,
           time: currentStatus ? "" : this.active.updated_at,
           message: currentStatus
@@ -274,11 +274,11 @@ export class DeploymentReleasesComponent implements OnInit {
       'Deploying': 'bi-check-circle-fill',
       'Active': 'bi-check-circle-fill',
       'Paused': 'bi-pause-circle-fill',
-      'Superseded': 'bi-pause-circle-fill',
+      'Superseded': 'bi-arrow-clockwise',
       'Deploy Failed': 'bi-x-circle-fill',
       'Build Failed': 'bi-x-circle-fill',
-      'Build Timeout': 'bi-x-circle-fill',
-      'Deploy Timeout': 'bi-x-circle-fill'
+      'Build Timeout': 'bi-clock-history',
+      'Deploy Timeout': 'bi-clock-history'
     };
     return map[status] || '';
   }
