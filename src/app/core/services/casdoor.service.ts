@@ -25,7 +25,7 @@ export class CasdoorService {
   //   return this.http.post(code);
   // }
   getCasdoorToken(code: any, state: string) {
-    return this.http.get(`${this.loginUrl}/user-management/v1/users/api/signin?code=${code}&state=${state}`).pipe(
+    return this.http.get(`${this.loginUrl}/user-management/v1/users/api/signin?code=${code}&state=nimbuz-dev`).pipe(
       catchError(this.handleError.bind(this))
     );
   }

@@ -8,8 +8,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertComponent } from '@coreui/angular';
-import { ConfirmationModalComponent } from 'src/app/shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-projects',
