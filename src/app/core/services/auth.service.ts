@@ -26,23 +26,25 @@ export class AuthService {
 
   login() {
     console.log(this.casdoorService.getLoginUrl())
-    const currentCasdoorUrl = this.casdoorService.getLoginUrl();
-    let clientId = 'tamiz';
-    let state = 'tamiz';
-    if (currentCasdoorUrl.startsWith('app.dev.nimbuz.cloud')) {
+    const hostname = window.location.hostname;
+    const subdomain = hostname.split('.')[0];
+    let clientId, state;
+    if (subdomain === 'app') {
       clientId = 'b8e9bfbcf2002d7cf6b2';
       state = 'nimbuz-dev';
+    } else {
+      clientId = 'tamiz';
+      state = 'tamiz';
     }
-
-    const redirectUri = `https://${currentCasdoorUrl}/`;
-    const updatedCasdoorUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize` +
+    const redirectUri = `https://${hostname}/`;
+    const casdoorUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize` +
       `?client_id=${clientId}` +
       `&response_type=code` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +
       `&scope=profile` +
       `&state=${state}`;
-    // console.log(updatedCasdoorUrl)
-    window.location.href = this.casdoorService.getLoginUrl();
+    console.log(casdoorUrl)
+    window.location.href = casdoorUrl;
   }
 
   logout() {
