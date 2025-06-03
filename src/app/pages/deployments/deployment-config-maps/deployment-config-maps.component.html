@@ -32,8 +32,12 @@
                 <div class="my-2 w-50">
                   <div>
                     <label for="fileInput" class="custom-label my-1"><b>Select a file to upload</b></label>
-                    <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
-                      (change)="onFileSelect($event)" accept=".json,.yml,.yaml" />
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
+                        (change)="onFileSelect($event)" accept=".json,.yml,.yaml" />
+                      <i class="bi bi-x-circle-fill fs-4 text-danger cursor-pointer" (click)="clearFile()"
+                        title="Clear Selected File"></i>
+                    </div>
                     <div
                       *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
                       class="text-danger my-2">
