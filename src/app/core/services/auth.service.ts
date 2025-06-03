@@ -41,7 +41,7 @@ export class AuthService {
     // window.location.href = this.casdoorService.getLoginUrl();
   }
   setAccessToken(token: any) {
-    localStorage.setItem('casdoor_token', token?.access_token);
+    localStorage.setItem('casdoor_token', token);
     this.tokenReadySubject.next(true);
   }
   getAccessToken(): string | null {
