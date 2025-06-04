@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild, HostListener, OnInit  } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, OnInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -39,7 +39,7 @@ export class DeploymentMetricsComponent implements OnInit {
   @ViewChild('storageChartCanvas', { static: false }) storageChartRef!: ElementRef<HTMLCanvasElement>;
 
   dropdownOpen: boolean = false;
-  selectedOptions: string[] = [];
+  selectedPods: string[] = [];
   deploymentId: string = '';
 
   cpuChart!: Chart;
@@ -49,14 +49,13 @@ export class DeploymentMetricsComponent implements OnInit {
   ramUsageData: any[] = [];
 
   filterForm!: FormGroup;
-  availableOptions: string[] = [];
-  // availableOptions = ['sample-node1-575d4b7f66-fn8n3', 'sample-node1-575d4b7f66-fn8n2', 'sample-node1-575d4b7f66-fn8n4'];
+  podList: string[] = [];
   durations = [
-    { label: 'Last 15 mins', value: '15m' },
-    { label: 'Last 30 mins', value: '30m' },
-    { label: 'Last 1 hour', value: '1h' },
-    { label: 'Past 1 day', value: '1d' },
-    { label: 'Past 7 days', value: '7d' },
+    { label: 'Last 15 mins', value: '15' },
+    { label: 'Last 30 mins', value: '30' },
+    { label: 'Last 1 hour', value: '60' },
+    { label: 'Past 1 day', value: '1440' },
+    { label: 'Past 7 days', value: '10080' },
     { label: 'Custom', value: 'custom' }
   ];
 
@@ -69,10 +68,98 @@ storageUsageData = [
   { _id: "2025-05-22T05:15:00.000Z", storageAverage: 32 },
   { _id: "2025-05-22T05:18:00.000Z", storageAverage: 35 }
 ];
+  showNoDataMessage: boolean = false;
+  deploymentdetails: any;
+  viewInitialized: boolean = false;
 
   constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
 
+  ngOnInit() {
+    this.activatedRoute.queryParams.subscribe(params => {
+      if (params['id'] != undefined) {
+        this.deploymentId = params['id'];
+      }
+      this.deploymentService.getDeploymentById( this.deploymentId).subscribe((res: any) => {
+        console.log(res)
+        this.deploymentdetails = res.data;
+      });
+  });
+
+  this.filterForm = this.fb.group({
+    pods: [this.podList],      
+    duration: ['15'] ,      
+    fromTimestamp: [''],
+    toTimestamp: [''],
+  });
+  this.getPodsByDeploymentId(this.deploymentId);
+}
+
+ngAfterViewInit(): void {
+  this.viewInitialized = true;
+}
+
+getPodsByDeploymentId(deploymentId: string): void {
+  this.deploymentService.getPodsByDeploymentId(deploymentId).subscribe((response: any) => {
+    if (response.status === 'Success') {
+      this.podList = response.data;
+      this.selectedPods = this.podList;
+      this.filterForm.get('pods')?.setValue(this.podList);
+
+      const now = new Date().toISOString().split('.')[0] + 'Z';
+      const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString().split('.')[0] + 'Z';
+      this.podList.forEach((resourceId : string) => {
+    const req = {
+      fromTimestamp: fifteenMinutesAgo,
+      toTimestamp: now,
+      resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+      timeInterval: this.filterForm.get('duration')?.value,
+    };
+  
+    this.getDeploymentMetrics(req);
+    });
+    }
+  });
+}
+
+getDeploymentMetrics(reqBody:any) : void{
+this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
+  if (response.data.length === 0) {
+    this.showNoDataMessage = true;
+    this.cpuUsageData = [];
+    this.ramUsageData = [];
+  } else {
+    this.showNoDataMessage = false;
+  this.cpuUsageData = response.data.map((item : any) => ({
+    _id: item._id,
+    cpuAverage: item.cpuAverage
+  }));
+  this.ramUsageData = response.data.map((item : any) => ({
+    _id: item._id,
+    ramAverage: item.memoryAverage
+  }));
+  if (this.viewInitialized) {
+    this.renderCpuChart();
+    this.renderRamChart();
+    this.renderStorageChart();
+  } else {
+    setTimeout(() => {
+      this.renderCpuChart();
+      this.renderRamChart();
+      this.renderStorageChart();
+    }, 100);
+  }
+  // this.renderCpuChart();
+  // this.renderRamChart();
+  // this.renderStorageChart();
+}
+});
+}
+
 renderCpuChart(): void {
+  if (this.cpuChart) {
+    this.cpuChart.destroy();
+  }
+ 
   const labels = this.cpuUsageData.map(item =>
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -116,6 +203,10 @@ renderCpuChart(): void {
 }
 
 renderRamChart(): void {
+  if (this.ramChart) {
+    this.ramChart.destroy();
+  }
+
   const labels = this.ramUsageData.map(item =>
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -151,6 +242,9 @@ renderRamChart(): void {
 }
 
 renderStorageChart(): void {
+  if (this.storageChart) {
+    this.storageChart.destroy();
+  }
   const labels = this.storageUsageData.map(item =>
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -182,65 +276,49 @@ renderStorageChart(): void {
   });
 }
 
-  ngOnInit() {
-    this.activatedRoute.queryParams.subscribe(params => {
-      if (params['id'] != undefined) {
-        this.deploymentId = params['id'];
-      }
-  });
-
-  this.filterForm = this.fb.group({
-    options: [this.availableOptions],      
-    searchText: [''],      
-    time: [''] ,
-    duration: ['15m'] ,      
-    fromTimestamp: [''],
-    toTimestamp: [''],
-  });
-  this.getPodsByDeploymentId(this.deploymentId);
-  this.getDeploymentMetrics();
-}
-
-getPodsByDeploymentId(deploymentId: string): void {
-  this.deploymentService.getPodsByDeploymentId(deploymentId).subscribe((response: any) => {
-    if (response.status === 'Success') {
-      this.availableOptions = response.data;
-      this.filterForm.get('options')?.setValue(this.availableOptions);
-    }
-  });
-}
-
-getDeploymentMetrics() : void{
-const reqBody = {
-      fromTimestamp : '2025-05-26T10:00:00Z', 
-      toTimestamp : '2025-05-26T11:00:00Z', 
-      resourceId: "calculator-master-6c89c9544f-2c565_calculator-master", // Replace with actual resourceId
-      timeInterval: "30"
-    };
-this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
-  this.cpuUsageData = response.data.map((item : any) => ({
-    _id: item._id,
-    cpuAverage: item.cpuAverage
-  }));
-  this.ramUsageData = response.data.map((item : any) => ({
-    _id: item._id,
-    ramAverage: item.memoryAverage
-  }));
-  this.renderCpuChart();
-  this.renderRamChart();
-  this.renderStorageChart();
-});
-}
-
 isSelected(option: string): boolean {
-  return this.filterForm.get('options')?.value.includes(option);
+  return this.filterForm.get('pods')?.value.includes(option);
 }
 
 onFilter(): void {
   console.log('Filter values:', this.filterForm.value);
-}
-
-onRefresh(): void {
+  let duration = this.filterForm.get('duration')?.value;
+    //Calculate duration, fromts,tots,resourceId
+  if (duration === 'custom') {
+    const fromTimestamp = this.filterForm.get('fromTimestamp')?.value;
+    const toTimestamp = this.filterForm.get('toTimestamp')?.value;
+    if (fromTimestamp && toTimestamp) {
+      this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
+      this.filterForm.get('toTimestamp')?.setValue(toTimestamp);
+    } else {
+      console.error('Please provide both From and To timestamps.');
+      return;
+    }
+    const fromTs = new Date(this.filterForm.get('fromTimestamp')?.value).getTime();
+    const toTs = new Date(this.filterForm.get('toTimestamp')?.value).getTime();
+    duration = Math.floor((toTs - fromTs) / (1000 * 60));
+  }
+  else{
+    const now = new Date().toISOString().split('.')[0] + 'Z';
+    const fromTimestamp = new Date(Date.now() - duration * 60 * 1000).toISOString().split('.')[0] + 'Z';
+    this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
+    this.filterForm.get('toTimestamp')?.setValue(now);
+  }
+  this.selectedPods = this.filterForm.get('pods')?.value || [];
+  if (this.selectedPods.length === 0) {
+    console.error('Please select at least one pod.');
+    return;
+  }else{
+    this.selectedPods.forEach((resourceId: string) => {
+      const req = {
+        fromTimestamp: this.filterForm.get('fromTimestamp')?.value,
+        toTimestamp: this.filterForm.get('toTimestamp')?.value,
+        resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+        timeInterval: "15",
+      };
+      this.getDeploymentMetrics(req);
+    });
+  }
 }
 
 @HostListener('document:click', ['$event'])
@@ -257,9 +335,9 @@ toggleDropdown() {
 onOptionChange(event: any) {
   const value = event.target.value;
   if (event.target.checked) {
-    this.selectedOptions.push(value);
+    this.selectedPods.push(value);
   } else {
-    this.selectedOptions = this.selectedOptions.filter((opt : string) => opt !== value);
+    this.selectedPods = this.selectedPods.filter((opt : string) => opt !== value);
   }
 }
 }

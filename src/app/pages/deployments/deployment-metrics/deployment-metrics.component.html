@@ -2,19 +2,19 @@
       class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100">
 
     <div class="custom-multiselect w-30">
-        <label>Pod names:</label>
+        <label>Pods:</label>
         <div class="dropdown-box" (click)="toggleDropdown()">
-            {{ selectedOptions.length ? selectedOptions.join(', ') : 'Select Pod Names' }}
+            {{ selectedPods.length ? selectedPods.join(', ') : 'Select Pod Names' }}
           <span class="arrow">&#9662;</span>
         </div>
       
         <div class="dropdown-list" *ngIf="dropdownOpen">
-          <label *ngFor="let option of availableOptions" class="dropdown-item">
+          <label *ngFor="let pod of podList" class="dropdown-item">
             <input type="checkbox"
-                   [value]="option"
-                   [checked]="isSelected(option)"
+                   [value]="pod"
+                   [checked]="isSelected(pod)"
                    (change)="onOptionChange($event)">
-            {{ option }}
+            {{ pod }}
           </label>
         </div>
       </div>
@@ -46,11 +46,11 @@
         <button type="submit" class="btn btn-primary">Apply Filter</button>
       </div>
     
-      <div class="ms-auto mb-0">
+      <!-- <div class="ms-auto mb-0">
         <button type="button" class="btn btn-outline-secondary" (click)="onRefresh()">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
-      </div>
+      </div> -->
     </form>
   
   <hr>
@@ -58,15 +58,30 @@
   <div class="usage-container">
     <div class="usage-box">
       <h5>CPU Usage</h5>
+      <div *ngIf="showNoDataMessage">
+        No data to display
+      </div>
+      <div *ngIf="!showNoDataMessage">
         <canvas #cpuChartCanvas></canvas>
+      </div>
     </div>
     <div class="usage-box">
       <h5>RAM Usage</h5>
+      <div *ngIf="showNoDataMessage">
+        No data to display
+      </div>
+      <div *ngIf="!showNoDataMessage">
       <canvas #ramChartCanvas></canvas>
+      </div>
     </div>
     <div class="usage-box">
       <h5>Storage Usage</h5>
+      <div *ngIf="showNoDataMessage">
+        No data to display
+      </div>
+      <div *ngIf="!showNoDataMessage">
       <canvas #storageChartCanvas></canvas>
+      </div>
     </div>
   </div>
   
