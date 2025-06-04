@@ -161,6 +161,35 @@ export class DeploymentsService {
       );
   }
 
+  getApplicationLogs(deploymentId: string, duration?: string, fromTimestamp?: string, toTimestamp?: string, keyword?: string) {
+    let params = new HttpParams();
+
+    if (duration) {
+      params = params.set('timeRange', duration);
+    }
+    if (fromTimestamp) {
+      params = params.set('fromTimestamp', fromTimestamp);
+    }
+    if (toTimestamp) {
+      params = params.set('toTimestamp', toTimestamp);
+    }
+    if (keyword) {
+      params = params.set('keyword', keyword);
+    }
+  
+    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/logs`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getResourceAllocationStatus(deploymentId: string) {
+    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/getResourceAllocationDetails`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   getConfigList(env: string, name: string) {
     return this.http.get(`${this.deploymentManagement}/${env}/configs/${name}`)
       .pipe(
