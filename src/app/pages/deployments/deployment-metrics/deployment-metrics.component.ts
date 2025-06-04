@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, HostListener, OnInit  } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, OnInit, AfterViewInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -33,7 +33,7 @@ Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointEle
   templateUrl: './deployment-metrics.component.html',
   styleUrl: './deployment-metrics.component.scss'
 })
-export class DeploymentMetricsComponent implements OnInit {
+export class DeploymentMetricsComponent implements OnInit, AfterViewInit {
   @ViewChild('cpuChartCanvas', { static: false }) chartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('ramChartCanvas', { static: false }) ramChartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('storageChartCanvas', { static: false }) storageChartRef!: ElementRef<HTMLCanvasElement>;
