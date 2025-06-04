@@ -2,15 +2,16 @@ import { INavData } from '@coreui/angular';
 
 export const navItems: INavData[] = [
   
-  // {
-  //   name: 'Dashboard',
-  //   url: '/dashboard',
-  //   icon: 'bi bi-speedometer'
-  // },
+ 
   {
     name: 'Projects',
     url: '/projects',
     icon: 'bi bi-folder'
+  },
+   {
+    name: 'Dashboard',
+    url: '/dashboard',
+    icon: 'bi bi-speedometer'
   },
   {
     name: 'Deployments',
@@ -52,9 +53,9 @@ export const navItems: INavData[] = [
   //   url: '/review-screen',
   //   iconComponent: { name: 'cil-star' },
   // }
-  // {
-  //   name: 'Invoice',
-  //   url: '/invoice-list',
-  //   icon: 'bi bi-receipt'
-  // },
+  {
+    name: 'Invoice',
+    url: '/invoice-list',
+    icon: 'bi bi-receipt'
+  },
 ]

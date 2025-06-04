@@ -108,15 +108,15 @@ pre {
 }
 
 .step.failed .circle {
-  border-color: red;
+  border-color: #DB2719;
 }
 
 .step.success .circle {
-  border-color: green;
+  border-color: #659711;
 }
 
 .step.pending .circle {
-  border-color: grey;
+  border-color: #999;
 }
 
 .step .content {
@@ -142,6 +142,10 @@ pre {
 .step.pending .title {
   color: #999;
 }
+.step.step.in-process .title {
+  color: #ff9800;
+  font-style: italic;
+}
 
 .time {
   font-size: 14px;
@@ -158,12 +162,12 @@ pre {
 
   .status-title {
     border-radius: 26px;
-    border: 2px solid #DB2719;
+    border: 1px solid #DB2719;
     background: #fff;
     color: #DB2719;
     font-size: 16px;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 14px;
     padding: 10px;
     gap: 10px;
@@ -195,6 +199,10 @@ pre {
       color: #999;
       border-color: #F0F0F0;
     }
+    &.in-process {
+      color: #ff9800;
+      border-color: #ff9800;
+    }
   }
 }
 
@@ -204,7 +212,7 @@ pre {
 
 .status-des {
   color: #001225;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 700;
@@ -213,7 +221,7 @@ pre {
 
 .status-subtitle {
   color: #8C8C8C;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
@@ -223,7 +231,7 @@ pre {
 .custom-table {
   th {
     color: #99A0AE;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -232,7 +240,7 @@ pre {
 
   td {
     color: #001225;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 400;
@@ -249,7 +257,7 @@ pre {
 
 .action-dropdown .dropdown-item {
   color: #232323;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 15px;
   font-style: normal;
   font-weight: 500;
@@ -305,7 +313,7 @@ pre {
 }
 
 .log-body {
-  max-height: 400px;
+  max-height: 600px;
   overflow-y: auto;
 }
 
@@ -505,7 +513,7 @@ pre {
 ::ng-deep .accordion-button:not(.collapsed) {
   background-color: rgba(233, 131, 29, 0.1);
   color: #EA7131;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -522,7 +530,7 @@ pre {
     padding: 5px 10px;
     cursor: pointer;
     border-radius: 4px;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
@@ -538,5 +546,32 @@ pre {
       cursor: not-allowed;
       color: #999;
     }
+  }
+}
+
+
+.step.in-process .circle {
+  border-color: #ffc107;
+  animation: pulse 1.2s infinite;
+  
+}
+
+.step.in-process .desc {
+  font-style: italic;
+  color: #ff9800;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
   }
 }

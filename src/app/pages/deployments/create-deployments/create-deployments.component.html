@@ -20,8 +20,8 @@
     <ng-container *ngIf="steps[currentStep].label === 'General'">
       <form [formGroup]="stepOneForm">
         <div class="container">
-          <div class="row g-3">
-            <div class="col-md-4">
+          <div class="row">
+            <div class="col-md-4" style="margin-top:1px">
               <!-- <label class="form-label">Choose a deployment type</label> -->
               <!-- <select formControlName="type" id="deployOptions" class="form-select" (change)="selectedType($event)">
                 <option value="" disabled selected hidden>Choose a type to continue</option>
@@ -29,8 +29,8 @@
                   {{ option.name }}
                 </option>
               </select> -->
-              <mat-label class="custom-select-label">Choose a deployment type</mat-label>
-              <mat-select formControlName="type" id="deployOptions" class="form-control mt-2">
+              <mat-label class="form-label">Choose a deployment type</mat-label>
+              <mat-select formControlName="type" id="deployOptions" class="form-select mt-2">
                 <mat-option value="" disabled selected hidden>Choose a type to continue</mat-option>
                 <mat-option *ngFor="let option of deployOptions" [value]="option.value" (click)="selectedType(option)">
                   <i class="bi" [ngClass]="option.icon" [style.color]="option.color"></i> {{ option.name }}

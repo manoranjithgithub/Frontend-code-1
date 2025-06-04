@@ -120,7 +120,6 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   addVariable() {
-    console.log(this.newVariableForm.value);
     this.showNewVariableForm = false;
 
     if (this.newVariableForm.valid) {
@@ -139,13 +138,21 @@ export class EnvironmentVariablesComponent implements OnInit {
           EnvVariable: rule.name,
           Value: rule.value
         }));
+
         this.envList = [...this.envList, ...newVars];
       }
+
+      const uniqueMap = new Map<string, any>();
+      this.envList.forEach((item:any) => {
+        uniqueMap.set(item.EnvVariable, item); 
+      });
+      this.envList = Array.from(uniqueMap.values());
 
       this.addEnvVariables(this.envList);
       this.rulesFormArray.clear();
     }
   }
+
   openRawEditor() {
     this.rawEditorModel.open();
   }
@@ -179,7 +186,7 @@ export class EnvironmentVariablesComponent implements OnInit {
       Value: value
     }));
   }
-  
+
   nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
     const name = group.get('name')?.value;
     const value = group.get('value')?.value;

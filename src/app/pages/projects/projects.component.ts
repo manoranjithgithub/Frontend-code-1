@@ -67,7 +67,11 @@ export class ProjectsComponent implements OnInit {
     this.projectService.getAllProjects().subscribe((res: any) => {
       this.projectList = res?.data || [];
       this.sideNavService.setProject(this.projectList);
-      if (!this.projectList.length) return;
+      if (!this.projectList.length) {
+        this.environmentList = [];
+        this.sharedService.setCookie('resourceUsage', '', 10);
+        return;
+      }
       const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
@@ -75,11 +79,7 @@ export class ProjectsComponent implements OnInit {
         this.onProjectChange(this.projectList[0])
       }
       this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
-      // this.environmentList = this.projectList.flatMap((p: any) => p.environments || []);
       this.extractRegions(this.projectList);
-
-      // console.log( this.environmentList)
-      // this.filterEnvironments();
       this.loadResourceUsageFromCookie();
     });
   }

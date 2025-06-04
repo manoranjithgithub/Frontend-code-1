@@ -26,4 +26,5 @@ export const environment = {
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
   wss:'wss://api.dev.nimbuz.cloud/job-executor',
   pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
+  userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
 };

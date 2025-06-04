@@ -104,19 +104,23 @@ body {
   min-width: 65px;
   margin: 8px auto;
   // font-weight: 600;
+  // background: #fff !important;
+  // border: 1px solid #CACFD8;
+  color: #525866 
+
 }
 
-.badge-success {
+.badge-success i  {
   background-color: #c3fed0;
   color: #28a745;
 }
 
-.badge-warning {
+.badge-warning i {
   background-color: #ffe187;
   color: #a37c07;
 }
 
-.badge-danger {
+.badge-danger i {
   background-color: #ffcdd2;
   color: #dc3545;
 }
@@ -433,6 +437,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
   height: 40px !important;
 }
 
+
 .mat-mdc-select-min-line,
 .mat-mdc-option .mdc-list-item__primary-text {
   font-family: 'plusFont', sans-serif !important;
@@ -444,7 +449,9 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .mdc-notched-outline__leading {
   border-color: #dfe5ef !important;
 }
-
+.mat-mdc-select-arrow-wrapper{
+  display: none !important;
+}
 .card {
   --bs-card-spacer-y: 30px;
   --bs-card-spacer-x: 30px;
@@ -614,7 +621,7 @@ input:checked+.slider .icon-sun {
   color: #232323;
   font-weight: 300;
   font-size: 25px;
-  font-family: 'poppins-medium';
+  font-family: ''plusFont', sans-serif-medium';
 }
 
 .subtitle {
@@ -650,8 +657,8 @@ fieldset:disabled .btn {
 }
 
 .button-format-outline {
-  font-family: 'Poppins', sans-serif;
-  font-size: 16;
+  font-family: 'plusFont', sans-serif;
+  font-size: 16px;
   background-color: white;
   color: #232323;
   border: 2px solid #232323;
@@ -659,10 +666,17 @@ fieldset:disabled .btn {
 }
 
 .button-format-solid {
-  font-family: 'Poppins', sans-serif;
-  font-size: 16;
+  font-family: 'plusFont', sans-serif;
+  font-size: 16px;
   background-color: #232323;
-  color: white
+  color: white;
+
+  &:hover{
+    border-color: #000;
+  }
+  &:focus{
+    box-shadow: none;
+  }
 }
 
 .text-theme {
@@ -706,8 +720,13 @@ fieldset:disabled .btn {
 }
 
 .custom-dropdown-menu li {
-  padding: 10px 15px;
+  padding: 5px 15px;
   cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  margin: auto 5px;
+}
+.custom-dropdown-menu li:last-child {
+  border-bottom: none;
 }
 
 .custom-dropdown-menu li:hover {
@@ -762,7 +781,7 @@ fieldset:disabled .btn {
 
   .warn-text {
     color: #001225;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -771,7 +790,7 @@ fieldset:disabled .btn {
 
   .title {
     color: #001225;
-    font-family: Poppins;
+    font-family: 'plusFont', sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -831,4 +850,33 @@ fieldset:disabled .btn {
 .highlight {
   background-color: #FF6600;
   font-weight: bold;
+}
+.form-select{
+  padding: 8px;
+}
+.btn:first-child:active, .btn.show {
+  border-color: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+.success i  {
+  color: #28a745;
+  padding: 0 5px;
+}
+
+.warning i {
+  color: #a37c07;
+  padding: 0 5px;
+}
+
+.danger i {
+  color: #dc3545;
+  padding: 0 5px;
+}
+.table th, .table td{
+  font-family: "plusFont", sans-serif !important;
+  font-size: 14px !important;
+}
+.table th {
+  font-weight: 600 !important;
 }

@@ -105,7 +105,7 @@ export class DefaultLayoutComponent implements OnInit {
       ),
       tap((event: NavigationStart | NavigationEnd) => {
         if (event instanceof NavigationStart) {
-          const allowedRoutes = ['/projects', '/create-project', '/create-environment', '/account-settings', '/logout'];
+          const allowedRoutes = ['/projects', '/create-project', '/create-environment', '/account-settings', '/logout','/project-preferences'];
 
           const cookies = document.cookie.split(';').reduce((acc, cookie) => {
             const [name, value] = cookie.split('=').map(c => c.trim());
@@ -152,7 +152,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   isProjectsPage(): boolean {
-     return ['/project', '/environment'].some(path =>
+    return ['/projects', '/environment', '/create-project'].some(path =>
       this.currentUrl.includes(path)
     );
     // return this.currentUrl.includes('/project');
@@ -161,7 +161,7 @@ export class DefaultLayoutComponent implements OnInit {
   ngOnInit(): void {
     if (window.location.href.includes('code')) {
       this.ac.queryParams.subscribe(params => {
-        this.casdoorService.getCasdoorToken(params['code']).subscribe((res: any) => {
+        this.casdoorService.getCasdoorToken(params['code'], params['state']).subscribe((res: any) => {
           if (res.status === 'success') {
             this.authService.setAccessToken(res.data);
           } else {
@@ -226,7 +226,9 @@ export class DefaultLayoutComponent implements OnInit {
   initApp(): void {
     this.projectService.getAllProjects().subscribe((res: any) => {
       console.log(res)
-      this.showSwitchProject = true
+      if (res.status.toLowerCase() === 'success' && res.data && res.data.length > 0) {
+        this.showSwitchProject = true
+      }
     })
     this.deployemntService.getAccountInfo().subscribe((res: any) => {
       this.userInfo = res.data;

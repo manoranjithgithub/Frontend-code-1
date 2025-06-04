@@ -9,27 +9,32 @@
     width: 20px;
     height: 20px;
   }
+
   .card-body {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
+
     @media (max-width: 576px) {
       flex-direction: row;
       justify-content: flex-start;
       gap: 10px;
     }
   }
+
   .custom-radio {
     @media (max-width: 576px) {
       margin-left: auto;
     }
   }
+
   .custom-text {
     @media (max-width: 576px) {
       font-size: 14px;
     }
   }
+
   @media (max-width: 576px) {
     width: 100%;
     height: auto;
@@ -84,59 +89,9 @@ hr {
 
 .selected-tool-card {
   background-color: #f8f8f8;
+
   input[type="radio"] {
     accent-color: #ff6600;
-  }
-}
-
-.custom-tool-btn {
-  display: inline-flex;
-  height: 50px;
-  padding: 11px 25px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  border: 2px solid #000;
-  background: #fff;
-  color: #000;
-  font-weight: 500;
-  i {
-    margin-right: 8px;
-  }
-  &:hover {
-    background: #f2f2f2;
-  }
-}
-
-.custom-dark-btn {
-  display: inline-flex;
-  height: 50px;
-  padding: 11px 25px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-  border-radius: 12px;
-  background: #232323;
-  border: none;
-  color: #fff;
-  text-align: center;
-  font-family: "Poppins", sans-serif;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: normal;
-  letter-spacing: 0.32px;
-  i {
-    font-size: 18px;
-  }
-  &:hover {
-    background: #1a1a1a;
-  }
-  &:focus {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
   }
 }
 
@@ -173,7 +128,7 @@ hr {
   background-color: #fff;
 }
 
-.custom-radio input:checked ~ .checkmark::after {
+.custom-radio input:checked~.checkmark::after {
   content: "";
   position: absolute;
   top: 2px;
@@ -186,7 +141,7 @@ hr {
 
 .tool-text {
   // color: #f60;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 20px;
   font-style: normal;
   font-weight: 500;
@@ -199,43 +154,20 @@ hr {
   text-transform: capitalize;
 }
 
-.custom-btn {
-  display: flex;
-  width: 130px;
-  height: 50px;
-  padding: 10px 9px;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-
-  border: none;
-  border-radius: 16px;
-  background: #232323;
-  color: #fff;
-  cursor: pointer;
-
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.custom-btn:hover {
-  background: #333333;
-}
 
 .custom-text {
   color: #001225;
-  font-family: "Poppins", sans-serif;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
   line-height: 16px;
 }
 
-.input-style{
+.input-style {
   border-radius: 10px;
 }
 
-.form-label{
-  font-family: poppins !important;
+.form-label {
+  font-family: 'plusFont', sans-serif !important;
 }

@@ -31,7 +31,7 @@
                 <ng-container *ngIf="!zipUpload && vcsDeploy">
                   <div class=" mb-3 w-50 ">
                     <label for="provider" class="custom-label">Provider</label>
-                    <input id="provider" type="text" formControlName="provider" class="form-control">
+                    <input id="provider" type="text" formControlName="provider" class="form-control custom-values">
                   </div>
                 </ng-container>
                 <ng-container *ngIf="zipUpload && !vcsDeploy">
@@ -81,7 +81,7 @@
             <div class="sub-header">Settings</div>
             <form cForm [formGroup]="generalSettingsForm" (ngSubmit)="onGeneralSubmit()">
               <div class="d-flex flex-wrap gap-2">
-                <div class="w-50 mb-3">
+                <div class="w-50 mb-3 mt-2">
                   <label for="name" class="custom-label">Name
                   </label>
                   <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">

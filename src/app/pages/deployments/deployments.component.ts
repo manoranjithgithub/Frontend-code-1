@@ -147,6 +147,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       filter: false,
       flex: 1,
       width: 100,
+      // cellClass: 'text-center',
       //sort: 'desc',
       cellRenderer: (params: any) => this.statusCellRenderer(params),
       onCellClicked: (event: CellClickedEvent) =>
@@ -159,9 +160,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1, width: 50,
-      onCellClicked: (event: CellClickedEvent) =>
-        this.gotoAction(event.data)
-      // cellRenderer: (params: any) => this.statusCellRenderer(params),
+      // cellClass: 'text-center',
+      // onCellClicked: (event: CellClickedEvent) =>
+      //   this.gotoAction(event.data)
+      cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
     // {
     //   headerName: "",
@@ -253,15 +255,40 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
 
   statusCellRenderer(params: any): string {
-    const status = params.value;
-    if (status === "active")
-      return `<span>Active</span>`;
-    else if (status === "failed")
-      return `<span'>${status}</span>`;
-    else
-      return `<span>${status}</span>`;
-  }
+  const status = params.value;
 
+  const iconMap: Record<string, string> = {
+    'Initiated': 'bi-hourglass-split',
+    'Building': 'bi-check-circle-fill',
+    'Deploying': 'bi-cloud-upload',
+    'Active': 'bi-check-circle-fill',
+    'Paused': 'bi-pause-circle-fill',
+    'Superseded': 'bi-arrow-clockwise',
+    'Deploy Failed': 'bi-x-circle-fill',
+    'Failed': 'bi-x-circle-fill',
+    'Build Timeout': 'bi-clock-history',
+    'Deploy Timeout': 'bi-clock-history',
+    'UnAvailable': 'bi-clock-history',
+  };
+
+  const statusClassMap: Record<string, string> = {
+    'Active': 'success',
+    'Initiated': 'success',
+    'Building': 'success',
+    'Deploying': 'success',
+    'Paused': 'warning',
+    'Superseded': 'warning',
+    'Deploy Failed': 'danger',
+    'Failed': 'danger',
+    'Build Timeout': 'danger',
+    'Deploy Timeout': 'danger',
+    'UnAvailable': 'danger',
+  };
+
+  const icon = iconMap[status] || 'bi-question-circle-fill';
+  const statusClass = statusClassMap[status] || 'secondary';
+   return `<span class="${statusClass}"><i class="bi ${icon}"></i> ${status}</span>`;
+}
 
   gotoAction(params: any) {
     console.log(params)

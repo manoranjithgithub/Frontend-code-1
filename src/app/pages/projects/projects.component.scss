@@ -10,9 +10,9 @@
 }
 .header-format {
   color: #232323;
-  font-weight: 200;
+  font-weight: 600;
   font-size: 18px;
-  font-family: "poppins-medium";
+  font-family: 'plusFont', sans-serif;
 }
 .custom-card-height {
   height: 100px;
@@ -127,3 +127,6 @@
 .text-break{
   margin-bottom: 4px;
 }
+.pull-right {
+  float: right;
+} 

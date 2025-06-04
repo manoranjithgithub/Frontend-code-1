@@ -23,7 +23,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   styleUrl: './view-tool.component.scss',
   providers: [ToolsService]
 })
-export class ViewToolComponent {
+export class ViewToolComponent implements OnInit, OnDestroy {
 @ViewChild('showToolsModel') private showToolsModel!: ModalComponent;
   form!: FormGroup;
   formStructure: FormField[] = [];

@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { PricingsService } from './pricing.service';
 import { CellClickedEvent, ColDef } from 'ag-grid-community';
+import { ToastrService } from 'ngx-toastr';
 declare const Cashfree: any;
 
 @Component({
@@ -27,7 +28,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value),
     },
     {
@@ -36,7 +37,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value)
     },
     {
@@ -45,7 +46,7 @@ export class InvoiceComponent implements OnInit {
         new Intl.NumberFormat('en-US', {
           style: 'currency',
           currency: params.data.currency || 'USD',
-          minimumFractionDigits: 4,
+          minimumFractionDigits: 2,
         }).format(params.value),
     },
     // { field: 'currency', headerName: 'Currency' },
@@ -55,7 +56,7 @@ export class InvoiceComponent implements OnInit {
       width: 120,
       cellRenderer: (params: any) => {
         const wrapper = document.createElement('div');
-        wrapper.style.textAlign = 'center';
+        wrapper.style.textAlign = 'left';
         wrapper.style.color = '#659711';
         wrapper.style.textTransform = 'capitalize';
 
@@ -97,24 +98,25 @@ export class InvoiceComponent implements OnInit {
   ];
   cashfree: any;
 
-  constructor(private http: PricingsService) { }
+  constructor(private http: PricingsService, private toastr:ToastrService) { }
 
   ngOnInit(): void {
-    const userId = '274299a1-6e04-4614-8156-1a3442bf97d3';
-    if (userId) {
-      this.http.getInvoiceList(userId).subscribe({
-        next: (data: any) => {
-          if (data.status.toLowerCase() === 'success') {
-            this.tableData = data.data || [];
-          }
-        },
-        error: (error) => {
-          console.error('Error fetching invoice data:', error);
-          // Handle the error as needed
-        }
-      });
-    }
+    this.getInvoiceList()
     this.cashfree = Cashfree({ mode: 'sandbox' });
+    this.cashfree.on('payment.success', (event: any) => {
+      console.log('Payment Success:', event);
+      this.toastr.success(event.transaction.txnId);
+    });
+
+    this.cashfree.on('payment.failed', (event: any) => {
+      console.error('Payment Failed:', event);
+      this.toastr.error(event.transaction.message);
+    });
+
+    this.cashfree.on('payment.dismissed', (event: any) => {
+      console.warn('Payment Dismissed:', event);
+      this.toastr.warning('Payment Dismissed');
+    });
   }
 
   goToNewDeployModel(data: any) {
@@ -130,9 +132,29 @@ export class InvoiceComponent implements OnInit {
           paymentSessionId: sessionId,
           redirectTarget: '_modal',
         };
-        this.cashfree.checkout(checkoutOptions);
+        this.cashfree.checkout(checkoutOptions).subscribe((res: any) => {
+          console.log(res)
+        })
+
       }
 
     });
+  }
+  getInvoiceList() {
+    const userId = localStorage.getItem('userId');
+
+    if (userId) {
+      this.http.getInvoiceList(userId).subscribe({
+        next: (data: any) => {
+          if (data.status.toLowerCase() === 'success') {
+            this.tableData = data.data || [];
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching invoice data:', error);
+          // Handle the error as needed
+        }
+      });
+    }
   }
 }

@@ -12,7 +12,7 @@
   background-color: rgba(233, 131, 29, 0.1);
   /* Change the color when the button is expanded */
   color: #EA7131;
-  font-family: Poppins;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
@@ -26,7 +26,7 @@
 
 .custom-heading {
   color: #001225;
-  font-family: 'Poppins', sans-serif;
+  font-family: 'plusFont', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
@@ -35,8 +35,8 @@
 
 .custom-content {
   color: #001225;
-  // font-family: Poppins;
-  margin: 10px auto;
+  // font-family: 'plusFont', sans-serif;
+  margin: 10px 0;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
@@ -44,7 +44,7 @@
 }
 
 .custom-values {
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .accordion-gap {
