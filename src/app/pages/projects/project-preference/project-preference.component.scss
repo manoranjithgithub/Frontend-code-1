@@ -96,15 +96,42 @@ bi-three-dots-vertical {
 }
 
 .environment-list {
+
   // border-bottom: 1px solid #F60;
-  .items,.border-top{
+  thead {
+
+
+    th {
+      color: #99A0AE;
+      font-family: 'plusFont', sans-serif;
+      font-size: 14px;
+      border-bottom: 1px solid #F60;
+    }
+  }
+
+  td {
+    color: #232323;
+    font-family: 'plusFont', sans-serif;
+    font-size: 14px;
+  }
+
+  td:first-child {
+    font-size: 16px !important;
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .items,
+  .border-top {
     border-bottom: 1px solid #F60;
   }
+
   .env-resource {
     .title {
       color: #99A0AE;
       font-family: 'plusFont', sans-serif;
       font-size: 14px;
+      border-bottom: 1px solid #F60;
     }
 
     .value {

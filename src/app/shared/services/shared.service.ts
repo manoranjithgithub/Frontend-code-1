@@ -3,6 +3,14 @@ import { BehaviorSubject, Subject } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+export interface User {
+  id?: string;
+  avatar: string;
+  email?: string;
+  name?: string;
+  userName?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -25,7 +33,9 @@ export class SharedService {
 
   private deploymentDataSubject = new BehaviorSubject<any>(null);
   deploymentData$ = this.deploymentDataSubject.asObservable();
-  
+
+  private userSubject = new BehaviorSubject<User | null>(null);
+  user$ = this.userSubject.asObservable();
 
   emitEnvDDChange(value: any[]) {
     this.envDDChangeSource.next(value);
@@ -38,7 +48,7 @@ export class SharedService {
   private isLoading = new BehaviorSubject<boolean>(false);
   public isLoading$ = this.isLoading.asObservable();
 
-  constructor(private cookieService: CookieService, ) { }
+  constructor(private cookieService: CookieService,) { }
 
   emitValueChange(value: string) {
     this.valueChangeSource.next(value);
@@ -90,5 +100,13 @@ export class SharedService {
   }
   setData(data: any) {
     this.deploymentDataSubject.next(data);
+  }
+
+  setUser(user: User) {
+    this.userSubject.next(user);
+  }
+
+  getUser(): User | null {
+    return this.userSubject.getValue();
   }
 }

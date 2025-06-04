@@ -156,7 +156,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Release Status',
       //field: 'availableReplicas',
-      field: 'status',
+      field: 'releaseStatus',
       sortable: true,
       filter: false,
       flex: 1, width: 50,
@@ -267,8 +267,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Deploy Failed': 'bi-x-circle-fill',
     'Failed': 'bi-x-circle-fill',
     'Build Timeout': 'bi-clock-history',
+    'Build Failed': 'bi-x-circle-fill',
     'Deploy Timeout': 'bi-clock-history',
-    'UnAvailable': 'bi-clock-history',
+    'Unavailable': 'bi-clock-history',
+    'Running': 'bi-check-circle-fill',
   };
 
   const statusClassMap: Record<string, string> = {
@@ -281,8 +283,10 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Deploy Failed': 'danger',
     'Failed': 'danger',
     'Build Timeout': 'danger',
+    'Build Failed': 'danger',
     'Deploy Timeout': 'danger',
-    'UnAvailable': 'danger',
+    'Unavailable': 'danger',
+    'Running': 'success',
   };
 
   const icon = iconMap[status] || 'bi-question-circle-fill';
@@ -347,7 +351,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data: any) => {
           if (data && data.status == 'Success') {
-            this.statusData = data.data;
+            this.statusData = data.data?.deployments;
             this.mergeStatusIntoTable();
           }
         },

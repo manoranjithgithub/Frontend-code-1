@@ -687,4 +687,10 @@ export class DeploymentSettingsComponent implements OnInit {
     const control = this.generalSettingsForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
   }
+
+  shouldEnableButtons(): boolean {
+  const auth = this.networkSettingsForm.get('showAuthentication')?.value;
+  const dns = this.networkSettingsForm.get('customDns')?.value;
+  return !!auth || !!dns;
+}
 }

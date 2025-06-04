@@ -58,7 +58,7 @@ export class DeploymentReleasesComponent implements OnInit {
 
   public logsModalConfig: any = {
     modalTitle: 'View log',
-    width: '780px',
+    width: '1150px',
     height: 'auto',
     hideDismissButton: () => true,
     hideCloseButton: () => false
@@ -203,47 +203,58 @@ export class DeploymentReleasesComponent implements OnInit {
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
       console.log(res);
       [this.active, ...this.history] = res.data;
-      const currentStatus = this.active.status === "Building" ? true : false;
-      const buildStatus = this.active.status === "Build Failed" ? "failed" : "success";
-      const deployStatus = this.active.status === "Deploy Failed"
+      const status = this.active.status;
+
+      const isBuilding = status === "Building";
+      const isBuildFailed = status === "Build Failed";
+      const isDeploying = status === "Deploying";
+      const isDeployFailed = status === "Deploy Failed";
+
+      const buildStatus = isBuildFailed ? "failed" : "success";
+      const deployStatus = isDeployFailed
         ? "failed"
-        : buildStatus === "failed"
+        : isBuildFailed || isBuilding
           ? "pending"
           : "success";
+
       this.steps = [
         {
-          title: "Initialisation",
+          title: "Initiated",
           status: "success",
           time: this.active.created_at,
           message: ""
         },
         {
-          title: currentStatus ? "Building..." : `Build ${buildStatus === 'failed' ? '› Build image' : ''}`,
-          status: currentStatus ? "in-process" : buildStatus,
-          time: currentStatus ? "" : this.active.updated_at,
-          message: currentStatus
-            ? ""
-            : buildStatus === "failed"
-              ? "Failed to build an image. Please check the build logs for more details."
-              : ""
+          title: isBuilding
+            ? "Building..."
+            : buildStatus === "success"
+              ? "Build:Passed"
+              : "Build › Build image",
+          status: isBuilding ? "in-process" : buildStatus,
+          time: isBuilding ? "" : this.active.updated_at,
+          message: isBuildFailed
+            ? "Failed to build an image. Please check the build logs for more details."
+            : ""
         },
         {
-          title: "Deploy",
-          status: currentStatus ? "pending" : deployStatus,
-          time: currentStatus || buildStatus === 'failed' ? "" : this.active.updated_at,
-          message: currentStatus
-            ? ""
-            : deployStatus === "failed"
-              ? "Failed to Deploy. Please check the build logs for more details."
-              : ""
-        },
-        {
-          title: "Post-deploy",
-          status: currentStatus ? "pending" : deployStatus,
-          time: currentStatus || buildStatus === 'failed' ? "" : this.active.updated_at,
-          message: ""
+          title: isDeploying
+            ? "Deploying..."
+            : deployStatus === "success"
+              ? "Deploy:Passed"
+              : "Deploy",
+          status: isDeploying
+            ? "in-process"
+            : isBuilding || isBuildFailed
+              ? "pending"
+              : deployStatus,
+          time: isBuilding || isBuildFailed ? "" : this.active.updated_at,
+          message: isDeployFailed
+            ? "Failed to Deploy. Please check the build logs for more details."
+            : ""
         }
       ];
+
+
     });
     //  time: this.getDuration(this.active.created_at, this.active.updated_at),
   }
@@ -345,25 +356,25 @@ export class DeploymentReleasesComponent implements OnInit {
       this.updatePaginatedLogs();
     }
   }
-    // previousPage(): void {
-    //   if (this.currentPage > 1) {
-    //     this.currentPage--;
-    //     this.updatePaginatedLogs();
-    //   }
-    // }
+  // previousPage(): void {
+  //   if (this.currentPage > 1) {
+  //     this.currentPage--;
+  //     this.updatePaginatedLogs();
+  //   }
+  // }
 
-    // nextPage(): void {
-    //   if (this.currentPage < this.totalPages) {
-    //     this.currentPage++;
-    //     this.updatePaginatedLogs();
-    //   }
-    // }
-    getDuration(start: string, end: string): string {
-      const startTime = new Date(start).getTime();
-      const endTime = new Date(end).getTime();
-      const duration = Math.floor((endTime - startTime) / 1000); // seconds
-      const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
-      const seconds = (duration % 60).toString().padStart(2, '0');
-      return `${minutes}.${seconds}`;
-    }
+  // nextPage(): void {
+  //   if (this.currentPage < this.totalPages) {
+  //     this.currentPage++;
+  //     this.updatePaginatedLogs();
+  //   }
+  // }
+  getDuration(start: string, end: string): string {
+    const startTime = new Date(start).getTime();
+    const endTime = new Date(end).getTime();
+    const duration = Math.floor((endTime - startTime) / 1000); // seconds
+    const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
+    const seconds = (duration % 60).toString().padStart(2, '0');
+    return `${minutes}.${seconds}`;
   }
+}
