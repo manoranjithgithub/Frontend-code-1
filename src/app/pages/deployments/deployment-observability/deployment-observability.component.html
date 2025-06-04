@@ -3,13 +3,11 @@
 (ngSubmit)="onFilter()"
 class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100"
 >
-<!-- Keyword Search -->
 <div class="form-group mb-0">
   <label class="form-label">Search by keyword</label>
   <input type="text" class="form-control" placeholder="Search..." formControlName="searchText" />
 </div>
 
-<!-- Time Duration Dropdown -->
 <div class="form-group mb-0">
   <label for="duration" class="form-label">Time Duration:</label>
   <select id="duration" formControlName="duration" class="form-select">
@@ -58,7 +56,7 @@ class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-
     <div class="log-body">
       <table class="log-table">
         <tbody>
-          <tr *ngIf="deploymentLogs.length === 0">
+          <tr *ngIf="filteredLogs.length === 0">
             <td colspan="2" style="text-align: center;">No logs available</td>
           </tr>
           <tr *ngFor="let log of filteredLogs">

@@ -70,9 +70,10 @@ export class DeploymentSettingsComponent implements OnInit {
   ramExhausted: boolean = false;
   resources: any[] = [];
   selectedResource: any;
+  resourceAllocationDetails: any;
 
   overprovisioned: boolean = false;
-  underprovisioned: boolean = true;
+  underprovisioned: boolean = false;
   originalCommands = {
     buildCommand: '',
     startCommand: ''
@@ -232,7 +233,33 @@ export class DeploymentSettingsComponent implements OnInit {
         });
       }
     });
+
+    this.getResourceAllocationStatus(this.deploymentId);
   }
+
+  getResourceAllocationStatus(deploymentId: string): void {
+    this.deploymentService.getResourceAllocationStatus(deploymentId).subscribe((res: any) => {
+      if (res.status === "Success") {
+        this.resourceAllocationDetails = res.data;
+        if(this.resourceAllocationDetails){
+        if(this.resourceAllocationDetails.deployment_status === 'overprovisioned') {
+          this.overprovisioned = true;
+          this.underprovisioned = false;
+        }
+        else if(this.resourceAllocationDetails.deployment_status === 'underprovisioned') {
+          this.overprovisioned = false;
+          this.underprovisioned = true;
+        }
+        else{
+          this.overprovisioned = false;
+          this.underprovisioned = false;
+        }
+      }
+      } else {
+        this.toaster.error(res.message);
+      }
+  });
+}
 
   getDeploymentById(): void {
     const regionCookie = this.sharedService.getCookie('region');

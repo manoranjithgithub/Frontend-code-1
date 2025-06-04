@@ -305,7 +305,7 @@
             </div>
             <div *ngIf="ingressDomain && !networkSettingsForm.get('customDns')?.value" class="w-50 my-3">
               <label class="form-label">Domain</label>
-              <input type="text" class="form-control custom-values" [(ngModel)]="ingressDomain" name="ingressDomain"
+              <input type="text" class="form-control custom-values"  [value]="'https://' + ingressDomain" name="ingressDomain"
                 readonly>
             </div>
 
@@ -329,7 +329,7 @@
 
                       <div class="mb-3">
                         <label class="form-label">DNS name</label>
-                        <input type="text" class="form-control" [value]="networkSettingsForm.get('host')?.value"
+                        <input type="text" class="form-control" [value]="'https://' + networkSettingsForm.get('host')?.value"
                           readonly />
                       </div>
 
