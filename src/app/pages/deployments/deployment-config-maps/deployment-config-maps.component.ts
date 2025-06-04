@@ -117,4 +117,16 @@ export class DeploymentConfigMapsComponent implements OnInit {
       return null;
     };
   }
+
+  clearFile() {
+  this.selectedFile = null;
+  this.fileUploadForm.get('fileInput')?.reset();
+  this.fileUploadForm.get('fileName')?.reset();
+  this.fileName = null;
+  const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
+  if (fileInputElement) {
+    fileInputElement.value = '';
+  }
+}
+
 }
