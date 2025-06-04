@@ -92,6 +92,10 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
     //     }
     //   });
     // }
+
+    this.sharedService.user$.subscribe(user => {
+      this.userData = user;
+    });
     console.log(this.userData)
   }
 

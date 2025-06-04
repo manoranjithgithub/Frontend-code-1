@@ -67,15 +67,11 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   estimatedUsageFields = estimatedUsageFields;
   userList = userList;
   integrations = Integrations;
-  environments = [{ id: '', name: '', resourceLimit: '', members: 1 }];
+  environments = [{ id: '', name: '', resourceLimit: '', region: '' }];
   preferenceData = Preferencedata;
   newUser = { name: '', email: '' };
 
-  currentUsageData = [
-    { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
-    { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
-    { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
-  ];
+  currentUsageData: any = [];
 
   estimatedUsageData = [
     { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
@@ -83,8 +79,13 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
   ];
 
-  get currentUsageTotal() {
-    return this.currentUsageData.reduce((sum, item) => sum + item.cost, 0);
+  get currentUsageTotal(): string {
+    const total = this.currentUsageData.reduce((sum: number, item: any) => {
+      const cost = parseFloat(item.totalCost ?? 0);
+      return sum + (isNaN(cost) ? 0 : cost);
+    }, 0);
+
+    return total.toFixed(2);
   }
 
   get estimatedUsageTotal() {
@@ -102,7 +103,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   };
 
   private destroy$ = new Subject<void>();
-   isDropdownOpen: { [key: number]: boolean } = {};
+  isDropdownOpen: { [key: number]: boolean } = {};
 
 
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
@@ -122,7 +123,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
         // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
         this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
           name: env.name,
-          id: env.id
+          id: env.id,
+          region: env.region
         }));
         this.updateEnvironments();
       }
@@ -130,7 +132,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       this.generalSettingForm = this.fb.group({
         projectName: [this.projectDetails.name],
         projectId: [this.projectDetails.id],
-        description: [this.projectDetails.description,Validators.required],
+        description: [this.projectDetails.description, Validators.required],
       });
     });
 
@@ -157,6 +159,29 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     });
     this.checkIntegrationStatus('GitHub');
     this.checkIntegrationStatus('GitLab');
+    const now = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(now.getDate() - 7);
+
+    const req = {
+      fromTimestamp: sevenDaysAgo.toISOString(),
+      toTimestamp: now.toISOString(),
+      userId: localStorage.getItem('userId')
+    };
+    if (req) {
+      this.projectService.getUsageCost(req).subscribe((res: any) => {
+        this.currentUsageData = (res.data || []).map((item: any) => {
+          const hours = parseFloat(item.usageHours) || 0;
+          const cost = parseFloat(item.totalCost) || 0;
+
+          return {
+            ...item,
+            hoursFormatted: `${hours.toFixed(2)} hours`,
+            costFormatted: `$${cost.toFixed(2)}`
+          };
+        });
+      })
+    }
 
     this.layoutActionService.actionClick$
       .pipe(takeUntil(this.destroy$))
@@ -182,7 +207,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       id: env.id,
       name: env.name,
       resourceLimit: 'CPU',
-      members: 1,
+      region: env.region,
     }));
   }
 
@@ -424,6 +449,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
         if (result) {
           this.projectService.deleteProject(this.currentProjectId).subscribe((res: any) => {
             if (res.status === 'Success') {
+              // this.shared.setCookie('resourceUsage', '', 10);
               this.toastr.success(res.message);
               this.router.navigate(['/projects']);
             }
@@ -440,7 +466,11 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.layoutActionService.clearExtraTitle();
   }
 
-  toggleDropdownOption(index: number){
+  toggleDropdownOption(index: number) {
     this.isDropdownOpen[index] = !this.isDropdownOpen[index];
+  }
+
+  deleteAccess(user: any) {
+    this.userList = this.userList.filter(x => x.email === user.email)
   }
 }

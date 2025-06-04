@@ -43,19 +43,19 @@
                             <th scope="col">Health status</th>
                             <th scope="col">Endpoint name</th>
                             <th scope="col">URL</th>
-                            <th scope="col" class="text-end">Manage</th>
+                            <th scope="col" class="text-center">Manage</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr class="" *ngFor="let endpoint of endpoints">
                             <td>
-                                <span class="text-success me-1"><i class="fas fa-check-circle"></i></span> {{
+                                <span class="text-success me-1"><i class="bi bi-check-circle-fill"></i></span> {{
                                 endpoint.status }}
                             </td>
                             <td>{{ endpoint.name }}</td>
                             <td><a [href]="endpoint.url">{{ endpoint.urlText }}</a></td>
-                            <td class="text-end">
-                                <i class="fas fa-ellipsis-v text-muted"></i>
+                            <td class="text-center text-info">
+                                <a (click)="gotoNetworkSection()" class="cursor"><i class="bi bi-box-arrow-up-right"></i></a>
                             </td>
                         </tr>
                     </tbody>

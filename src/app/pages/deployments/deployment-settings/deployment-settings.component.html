@@ -1,11 +1,13 @@
 <c-alert color="warning" *ngIf="overprovisioned">
   <div class="warn-text">
-    <i class="bi bi-exclamation-circle-fill"></i> Deployment is overprovisioned. Please consider scaling down the Instance Type.
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is overprovisioned. Please consider scaling down the
+    Instance Type.
   </div>
 </c-alert>
 <c-alert color="warning" *ngIf="underprovisioned">
   <div class="warn-text">
-    <i class="bi bi-exclamation-circle-fill"></i> Deployment is underprovisioned. Please consider scaling up the Instance Type.
+    <i class="bi bi-exclamation-circle-fill"></i> Deployment is underprovisioned. Please consider scaling up the
+    Instance Type.
   </div>
 </c-alert>
 <div class="card-child">
@@ -336,10 +338,10 @@
                         <input type="text" class="form-control" [formControl]="customDnsHost" name="customDnsHost" />
                       </div>
 
-                      <div class="text-end">
+                      <!-- <div class="text-end">
                         <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Generate</button>
                         <button class="btn button-format-outline" (click)="isGenerateDomain = false">Cancel</button>
-                      </div>
+                      </div> -->
                     </div>
                   </fieldset>
 
@@ -388,14 +390,24 @@
                         </div>
                       </div>
 
-                      <div class="text-end">
+                      <!-- <div class="text-end">
                         <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()">Sumbit</button>
                         <button class="btn button-format-outline" (click)="isGenerateDomain = false">Cancel</button>
-                      </div>
+                      </div> -->
                     </div>
                   </fieldset>
                 </div>
 
+              </div>
+              <div class="text-end">
+                <button class="btn button-format-solid me-2" (click)="onNetworkingSubmit()"
+                  [disabled]="!shouldEnableButtons()">
+                  Generate
+                </button>
+                <button class="btn button-format-outline" (click)="isGenerateDomain = false"
+                  [disabled]="!shouldEnableButtons()">
+                  Cancel
+                </button>
               </div>
             </form>
           </div>

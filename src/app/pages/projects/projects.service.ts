@@ -12,8 +12,9 @@ export class ProjectsService {
   private apiUrl = environment.projectsApiUrl;
   private projectsApiUrl = environment.projectsApiUrl;
   private baseUrl = environment.projectsBaseUrl;
- private deploymentUrl = environment.deploymentManagement;
- private userManagementBaseUrl = environment.usermanagementBaseUrl;
+  private deploymentUrl = environment.deploymentManagement;
+  private userManagementBaseUrl = environment.usermanagementBaseUrl;
+  private pricingManagement = environment.pricingManagement;
 
   constructor(private http: HttpClient, private toastr: ToastrService) { }
 
@@ -31,15 +32,15 @@ export class ProjectsService {
       );
   }
 
-  getProjectById(projectId: string,includeRegions:boolean){
+  getProjectById(projectId: string, includeRegions: boolean) {
     //To get associated regions and environment of a project
     const params = new HttpParams()
       .set('includeRegions', includeRegions);
-    return this.http.get(`${this.apiUrl}/${projectId}`,{ params })
-    //return this.http.get(`https://96855e6f-fcef-405a-8e3f-6b4cf48f7a4b.mock.pstmn.io/project-management/v1/projects/8910b3b1-d25e-4191-80f1-5d8fa5a66db6?includeRegions=true`)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+    return this.http.get(`${this.apiUrl}/${projectId}`, { params })
+      //return this.http.get(`https://96855e6f-fcef-405a-8e3f-6b4cf48f7a4b.mock.pstmn.io/project-management/v1/projects/8910b3b1-d25e-4191-80f1-5d8fa5a66db6?includeRegions=true`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   getEnvironmentsByProject(projectId: string) {
@@ -77,11 +78,11 @@ export class ProjectsService {
       );
   }
 
-  createEnvironment(projectId: string, req: any){
+  createEnvironment(projectId: string, req: any) {
     return this.http.post(`${this.apiUrl}/${projectId}/environments`, req)
-    .pipe(
-      catchError(this.handleError.bind(this))
-    );
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
   }
 
   updateEnvironment(projectId: string, envId: string, req: any) {
@@ -98,7 +99,7 @@ export class ProjectsService {
       );
   }
 
-  getPlanLimits(plan:string){
+  getPlanLimits(plan: string) {
     return this.http.get(`${this.userManagementBaseUrl}/plans/${plan}`)
       .pipe(
         catchError(this.handleError.bind(this))
@@ -107,15 +108,22 @@ export class ProjectsService {
 
   getResourceUsage(envId: string) {
     const params = new HttpParams()
-     .set('plan', 'lite');
-   return this.http.get(`${this.deploymentUrl}/environments/${envId}/resource-quotas/usage`,{ params })
-   .pipe(
-     catchError(this.handleError.bind(this))
-   );
- }
+      .set('plan', 'lite');
+    return this.http.get(`${this.deploymentUrl}/environments/${envId}/resource-quotas/usage`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   getEnvironmentById(projectId: string, envId: string) {
     return this.http.get(`${this.baseUrl}//environments/${envId}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getUsageCost(req: any) {
+    return this.http.post(`${this.pricingManagement}/usage-cost`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -129,20 +137,20 @@ export class ProjectsService {
     else if (error.status === 500 && error.error && error.error?.error.details) {
       const errorMessage = error.error?.error.details;
       console.error('Internal Server Error 500:', errorMessage);
-      this.toastr.error(errorMessage,'Internal Server Error 500:')
-    } 
+      this.toastr.error(errorMessage, 'Internal Server Error 500:')
+    }
     else if (error.status === 404 && error.error && error.error?.error.details) {
       const errorMessage = error.error?.error.details;
       console.error('Internal Server Error 404:', errorMessage);
-      this.toastr.error(errorMessage,'Internal Server Error 404:' )
-    } 
+      this.toastr.error(errorMessage, 'Internal Server Error 404:')
+    }
     else if (error.status === 400) {
       const errorMessage = error.error?.message || 'Bad Request';
-      console.error('Bad Request:', errorMessage); 
+      console.error('Bad Request:', errorMessage);
       this.toastr.error(errorMessage);
     }
     else {
-       const errorMessage = error.error?.error || 'Please try again later';
+      const errorMessage = error.error?.error || 'Please try again later';
       // this.toastr.error(errorMessage, 'Error');
       console.error(errorMessage);
     }

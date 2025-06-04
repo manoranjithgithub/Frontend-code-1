@@ -19,7 +19,8 @@ import { catchError, debounceTime, forkJoin, of, Subscription, switchMap, tap } 
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
-import {TooltipDirective
+import {
+  TooltipDirective
 } from '@coreui/angular';
 
 @Component({
@@ -171,7 +172,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       // console.log("Selected Object:", this.selectedResource);
     });
     this.stepOneForm.get('selectedRepo')?.valueChanges.subscribe(selectedValue => {
-      console.log(selectedValue)
       const repoDetails = this.reposList.find((item: any) => item.id == selectedValue);
       this.selectedRepoDetails = this.selectedRepoDetails || { gitRepoId: null, repoUrl: null, branchName: '', webhook: false };
       this.selectedRepoDetails.repoUrl =
@@ -180,6 +180,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             null;
       this.selectedRepoDetails.gitRepoId = selectedValue?.toString();
       this.selectedRepoName = repoDetails?.name;
+      this.selectedRepoDetails.webhook = repoDetails.webhook;
       this.stepOneForm.get('name')?.setValue(repoDetails.name);
       this.checkAvailablity();
       this.selectedRepoBranch(selectedValue);
@@ -509,7 +510,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       formData.append('configFilePath', filePathControl);
       formData.append('name', this.stepOneForm.value.name);
     }
-    const ephemeralStorage = this.stepOneForm.value.ephemeralStorage ? `${this.stepOneForm.value.ephemeralStorage}Gi`: null;
+    const ephemeralStorage = this.stepOneForm.value.ephemeralStorage ? `${this.stepOneForm.value.ephemeralStorage}Gi` : null;
 
     const req = {
       envId: JSON.parse(this.shared.getCookie('environment')).id,
