@@ -52,8 +52,8 @@ export class ToolsService {
             );
     }
 
-    updateTools(env: string, name: string, req: any) {
-        return this.http.put(`${this.deploymentUrl}/${env}/tools/${name}`, req)
+    updateTools(env: string, req: any) {
+        return this.http.post(`${this.deploymentUrl}/tools/${env}`, req)
             .pipe(
                 catchError(this.handleError.bind(this))
             );
