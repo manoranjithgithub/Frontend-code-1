@@ -154,6 +154,11 @@ export const routes: Routes = [
         path: 'view-tool',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/tools/view-tool/routes').then((m) => m.routes)
+      },
+      {
+        path: 'edit-tool',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/tools/edit-tool/routes').then((m) => m.routes)
       }
     ]
   },
