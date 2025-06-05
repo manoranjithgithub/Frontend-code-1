@@ -11,11 +11,7 @@
     table-layout: fixed;
     font-size: 13px;
   }
-  
-  
-  
-  
-  
+    
   .log-body {
     max-height: 500px;
     overflow-y: auto;
@@ -26,6 +22,17 @@
     letter-spacing: 0.5;
     font-weight: 600;
   }
+
+  
+.custom-label {
+  font-size: 13px !important;
+  font-weight: bold !important;
+}
+
+.custom-values {
+  font-size: 15px;
+}
+
   
   .log-container-dark {
     border: 1px solid #333;
@@ -67,4 +74,11 @@
       // text-overflow: ellipsis;
       color: #333;
     }
+  }
+  .form-control, .form-select{
+    padding: 0.375rem 0.75rem;
+    font-size: 15px;
+  }
+  .form-select{
+    width: 200px;
   }

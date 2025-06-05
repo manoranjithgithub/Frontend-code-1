@@ -80,10 +80,10 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let usage of currentUsageData">
-                    <td class="p-2">{{ usage.resourceType }}</td>
-                    <td class="p-2">{{ usage.quantity }}</td>
-                    <td class="p-2">{{ usage.hours }}</td>
-                    <td class="p-2">${{ usage.cost }}</td>
+                    <td class="p-2">{{ usage.instanceType }}</td>
+                    <td class="p-2">{{ usage.quantity || 1}}</td>
+                    <td class="p-2">{{ usage.hoursFormatted }}</td>
+                    <td class="p-2">{{ usage.costFormatted }}</td>
                   </tr>
                 </tbody>
                 <tfoot>

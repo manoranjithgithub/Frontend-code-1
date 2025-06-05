@@ -12,6 +12,7 @@ export class DashboardsService {
   private apiUrl = environment.apiUrl;
   private legacyUrl = environment.legacyUrl;
   private deploymentManagement = environment.deploymentManagement;
+  private pricingManagement = environment.pricingManagement;
   private userApiUrl = environment.usermanagementApiUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
@@ -36,7 +37,25 @@ export class DashboardsService {
       );
   }
 
-  
+  getDeploymentStatus(env: string) {
+    return this.http.get(`${this.deploymentManagement}/environments/${env}/deployments/status`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getDeploymentUtilization(projectId: string) {
+    return this.http.get(`${this.deploymentManagement}/deployment/${projectId}/getResourceAllocationDetails`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getUsageCost(req: any) {
+    return this.http.post(`${this.pricingManagement}/usage-cost`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {
       console.error('An error occurred:', error.error.message);

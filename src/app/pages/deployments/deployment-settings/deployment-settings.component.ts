@@ -71,12 +71,14 @@ export class DeploymentSettingsComponent implements OnInit {
   resources: any[] = [];
   selectedResource: any;
   resourceAllocationDetails: any;
+  fileUploadedSuccessfully: boolean = false;
 
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
   originalCommands = {
     buildCommand: '',
-    startCommand: ''
+    startCommand: '',
+    zip_file_name: ''
   };
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
@@ -242,11 +244,11 @@ export class DeploymentSettingsComponent implements OnInit {
       if (res.status === "Success") {
         this.resourceAllocationDetails = res.data;
         if(this.resourceAllocationDetails){
-        if(this.resourceAllocationDetails.deployment_status === 'overprovisioned') {
+        if(this.resourceAllocationDetails.deployment_state === 'overprovisioned') {
           this.overprovisioned = true;
           this.underprovisioned = false;
         }
-        else if(this.resourceAllocationDetails.deployment_status === 'underprovisioned') {
+        else if(this.resourceAllocationDetails.deployment_state === 'underprovisioned') {
           this.overprovisioned = false;
           this.underprovisioned = true;
         }
@@ -283,6 +285,7 @@ export class DeploymentSettingsComponent implements OnInit {
 
         this.originalCommands.buildCommand = res.data.build_command;
         this.originalCommands.startCommand = res.data.start_command;
+        this.originalCommands.zip_file_name = res.data.zip_file_name;
         //Source
         this.sourceSettingsForm.setValue({
           type: res.data.type.toLowerCase(),
@@ -408,10 +411,12 @@ export class DeploymentSettingsComponent implements OnInit {
           if (res.status === 'Success') {
             this.fileError = '';
             this.sourceSettingsForm.get('fileName')?.patchValue(this.selectedFile?.name);
+            this.fileUploadedSuccessfully = true;
             this.toaster.success('File uploaded successfully');
           }
         },
           err => {
+            this.fileUploadedSuccessfully = false;
             // this.toaster.error('Error uploading file');
             console.error(err);
           })
@@ -422,16 +427,25 @@ export class DeploymentSettingsComponent implements OnInit {
   onGeneralSubmit(): void {
     const regionCookie = this.sharedService.getCookie('region');
     const formValue = this.generalSettingsForm.value;
+    //const typeValue = this.sourceSettingsForm.getRawValue().type;
+    // if (typeValue === "zip" && !this.fileUploadedSuccessfully) {
+    //   this.toaster.error('Please upload the ZIP file before saving changes.');
+    //   return;
+    // }
+    const sourceFormValue = this.sourceSettingsForm.getRawValue();
+    const fileName = sourceFormValue.fileName?.trim();
     const buildChanged = formValue.buildCommand?.trim() !== this.originalCommands.buildCommand?.trim();
     const startChanged = formValue.startCommand?.trim() !== this.originalCommands.startCommand?.trim();
+    const fileNameChanged = fileName !== this.originalCommands.zip_file_name?.trim();
 
-    const stageToExecute = buildChanged || startChanged ? 'BuildDeploy' : 'Deploy';
+    const stageToExecute = buildChanged || startChanged || fileNameChanged ? 'BuildDeploy' : 'Deploy';
 
     const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null;
     const req = {
       ...formValue,
       ephemeralStorage,
       region: regionCookie,
+      zipFileName: sourceFormValue.fileName,
       stageToExecute,
       status: this.deploymentdetails?.status,
     }
@@ -440,11 +454,16 @@ export class DeploymentSettingsComponent implements OnInit {
         this.toaster.success(res.message);
         this.originalCommands.buildCommand = res.data.build_command;
         this.originalCommands.startCommand = res.data.start_command;
+        this.originalCommands.zip_file_name = res.data.zip_file_name;
+        // this.generalSettingsForm.markAsPristine();
+        // this.generalSettingsForm.markAsUntouched();
       }
     },
       err => {
         // this.toaster.error('Error updating general settings in deployment');
         console.error(err);
+        // this.generalSettingsForm.markAsPristine();
+        // this.generalSettingsForm.markAsUntouched();
       });
   }
 
@@ -687,4 +706,10 @@ export class DeploymentSettingsComponent implements OnInit {
     const control = this.generalSettingsForm.controls[controlName];
     return control.hasError(errorType) && control.touched;
   }
+
+  shouldEnableButtons(): boolean {
+  const auth = this.networkSettingsForm.get('showAuthentication')?.value;
+  const dns = this.networkSettingsForm.get('customDns')?.value;
+  return !!auth || !!dns;
+}
 }

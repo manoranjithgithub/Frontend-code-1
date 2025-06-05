@@ -89,10 +89,10 @@
                 </thead>
                 <tbody>
                   <tr *ngFor="let usage of currentUsageData">
-                    <td class="p-2">{{ usage.resourceType }}</td>
-                    <td class="p-2">{{ usage.quantity }}</td>
-                    <td class="p-2">{{ usage.hours }}</td>
-                    <td class="p-2">${{ usage.cost }}</td>
+                    <td class="p-2">{{ usage.instanceType }}</td>
+                    <td class="p-2">{{ usage.quantity || 1}}</td>
+                    <td class="p-2">{{ usage.hoursFormatted }}</td>
+                    <td class="p-2">{{ usage.costFormatted }}</td>
                   </tr>
                 </tbody>
                 <tfoot>
@@ -158,38 +158,39 @@
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body environment-list my-2">
-          <div *ngFor="let env of environments; let i = index"
-            class="d-flex justify-content-between align-items-center items py-1">
-            <p class="env-name w-100 mb-0" [title]="env.name"> {{ env.name }}</p>
-            <div class="env-resource w-100">
-              <div class="title">Resource limit</div>
-              <div class="value">{{ env.resourceLimit }}</div>
-            </div>
-            <div class="env-resource w-100">
-              <div class="title">Members access count</div>
-              <div class="value">{{ env.members }}</div>
-            </div>
+          <table class="table ">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Resource Limit</th>
+                <th>Region</th>
+                <th style="width: 100px;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let env of environments; let i = index">
+                <td >{{ env.name }}</td>
+                <td>{{ env.resourceLimit }}</td>
+                <td>{{ env.region }}</td>
+                <td class="text-end position-relative">
+                  <div class="custom-dropdown d-inline-block" (click)="toggleDropdown(env, $event)">
+                    <button class="btn btn-icon" type="button">
+                      <i class="bi bi-three-dots-vertical"></i>
+                    </button>
+                    <ul *ngIf="activeEnv === env" class="custom-dropdown-menu">
+                      <li (click)="onActionSelected('view', env)">
+                        <a class="custom-dropdown-item">View / Edit</a>
+                      </li>
+                      <li (click)="onActionSelected('delete', env)">
+                        <a class="custom-dropdown-item">Delete</a>
+                      </li>
+                    </ul>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-            <div style="position: absolute;right: 50px;">
-              <div class="custom-dropdown" (click)="toggleDropdown(env, $event)" style="position: relative;">
-                <button class="btn btn-icon" type="button">
-                  <i class="bi bi-three-dots-vertical"></i>
-                </button>
-
-                <ul *ngIf="activeEnv === env" class="custom-dropdown-menu">
-                  <li (click)="onActionSelected('view', env)">
-                    <a class="custom-dropdown-item">View</a>
-                  </li>
-                  <li (click)="onActionSelected('edit', env)">
-                    <a class="custom-dropdown-item">Edit</a>
-                  </li>
-                  <li (click)="onActionSelected('delete', env)">
-                    <a class="custom-dropdown-item">Delete</a>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
           <ng-container *ngIf="environments.length === 0">
             <p class="text-muted">No environments found.</p>
           </ng-container>
@@ -337,6 +338,7 @@
                   <th>Name</th>
                   <th>Email</th>
                   <th>Role</th>
+                  <th>&nbsp;</th>
                 </tr>
               </thead>
 
@@ -348,6 +350,7 @@
                   <td class="py-3">{{ user.email }}</td>
                   <td class="py-3">{{ user.role }}</td>
                   <td class="py-3 text-end">
+                    <button class="btn btn-outline-danger btn-sm" (click)="deleteAccess(user)">Revoke access</button>
                     <!-- <div class="dropdown">
                       <button class="btn btn-link p-0" data-bs-toggle="dropdown">
                         <i class="bi bi-three-dots-vertical"></i>

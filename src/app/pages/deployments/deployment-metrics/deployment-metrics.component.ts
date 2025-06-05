@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, HostListener, OnInit  } from '@angular/core';
+import { Component, ElementRef, ViewChild, HostListener, OnInit, AfterViewInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -33,7 +33,7 @@ Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointEle
   templateUrl: './deployment-metrics.component.html',
   styleUrl: './deployment-metrics.component.scss'
 })
-export class DeploymentMetricsComponent implements OnInit {
+export class DeploymentMetricsComponent implements OnInit, AfterViewInit {
   @ViewChild('cpuChartCanvas', { static: false }) chartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('ramChartCanvas', { static: false }) ramChartRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('storageChartCanvas', { static: false }) storageChartRef!: ElementRef<HTMLCanvasElement>;
@@ -56,6 +56,7 @@ export class DeploymentMetricsComponent implements OnInit {
     { label: 'Last 1 hour', value: '60' },
     { label: 'Past 1 day', value: '1440' },
     { label: 'Past 7 days', value: '10080' },
+    { label: 'Past 1 month', value: '43834' },
     { label: 'Custom', value: 'custom' }
   ];
 
@@ -131,11 +132,11 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
     this.showNoDataMessage = false;
   this.cpuUsageData = response.data.map((item : any) => ({
     _id: item._id,
-    cpuAverage: item.cpuAverage
+    cpuAverage: item.cpuAverage/ 1000
   }));
   this.ramUsageData = response.data.map((item : any) => ({
     _id: item._id,
-    ramAverage: item.memoryAverage
+    ramAverage: item.memoryAverage/ 1024 // Convert MiB to GB
   }));
   if (this.viewInitialized) {
     this.renderCpuChart();
@@ -156,10 +157,16 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
 }
 
 renderCpuChart(): void {
+  if (!this.chartRef || !this.chartRef.nativeElement) {
+    console.warn('chartRef not ready, retrying...');
+    setTimeout(() => this.renderCpuChart(), 1000);
+    return;
+  }
+
   if (this.cpuChart) {
     this.cpuChart.destroy();
   }
- 
+
   const labels = this.cpuUsageData.map(item =>
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
@@ -195,7 +202,8 @@ renderCpuChart(): void {
         },
         y: {
           title: { display: true, text: 'CPU (Cores)' },
-          beginAtZero: true
+          beginAtZero: true,
+          //type: 'logarithmic',
         }
       }
     }
@@ -203,6 +211,12 @@ renderCpuChart(): void {
 }
 
 renderRamChart(): void {
+  if (!this.chartRef || !this.chartRef.nativeElement) {
+    console.warn('chartRef not ready, retrying...');
+    setTimeout(() => this.renderRamChart(), 1000);
+    return;
+  }
+
   if (this.ramChart) {
     this.ramChart.destroy();
   }
@@ -242,6 +256,12 @@ renderRamChart(): void {
 }
 
 renderStorageChart(): void {
+  if (!this.chartRef || !this.chartRef.nativeElement) {
+    console.warn('chartRef not ready, retrying...');
+    setTimeout(() => this.renderStorageChart(), 100);
+    return;
+  }
+
   if (this.storageChart) {
     this.storageChart.destroy();
   }
