@@ -2,14 +2,14 @@
       class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100">
 
     <div class="custom-multiselect w-30">
-        <label>Pods:</label>
-        <div class="dropdown-box" (click)="toggleDropdown()">
+        <label  class="custom-label">Pods:</label>
+        <div class="dropdown-box custom-values" (click)="toggleDropdown()">
             {{ selectedPods.length ? selectedPods.join(', ') : 'Select Pod Names' }}
           <span class="arrow">&#9662;</span>
         </div>
       
-        <div class="dropdown-list" *ngIf="dropdownOpen">
-          <label *ngFor="let pod of podList" class="dropdown-item">
+        <div class="dropdown-list custom-label" *ngIf="dropdownOpen">
+          <label *ngFor="let pod of podList" class="dropdown-item custom-values">
             <input type="checkbox"
                    [value]="pod"
                    [checked]="isSelected(pod)"
@@ -20,8 +20,8 @@
       </div>
       
       <div class="form-group mb-0" style="min-width: 150px;">
-        <label for="duration">Time Duration:</label>
-        <select id="duration" formControlName="duration" class="form-control">
+        <label for="duration" class="custom-label">Time Duration:</label>
+        <select id="duration" formControlName="duration" class="form-control custom-values">
           <option *ngFor="let duration of durations" [value]="duration.value">
             {{ duration.label }}
           </option>
@@ -31,19 +31,19 @@
       <ng-container *ngIf="filterForm.get('duration')?.value === 'custom'">
         <div class="d-flex gap-3 align-items-end">
           <div class="form-group mb-0">
-            <label>From:</label>
-            <input type="datetime-local" formControlName="fromTimestamp" class="form-control" />
+            <label  class="custom-label">From:</label>
+            <input type="datetime-local" formControlName="fromTimestamp" class="form-control custom-values" />
           </div>
     
           <div class="form-group mb-0">
-            <label>To:</label>
-            <input type="datetime-local" formControlName="toTimestamp" class="form-control" />
+            <label  class="custom-label">To:</label>
+            <input type="datetime-local" formControlName="toTimestamp" class="form-control custom-values" />
           </div>
         </div>
       </ng-container>
     
       <div class="form-group mb-0">
-        <button type="submit" class="btn btn-primary">Apply Filter</button>
+        <button type="submit" class="btn btn-primary custom-label">Apply Filter</button>
       </div>
     
       <!-- <div class="ms-auto mb-0">
@@ -57,29 +57,29 @@
 
   <div class="usage-container">
     <div class="usage-box">
-      <h5>CPU Usage</h5>
+      <h4><b>CPU Usage</b></h4>
       <div *ngIf="showNoDataMessage">
-        No data to display
+        <p>No data to display</p>
       </div>
-      <div *ngIf="!showNoDataMessage">
+      <div *ngIf="!showNoDataMessage" class="chart-container">
         <canvas #cpuChartCanvas></canvas>
       </div>
     </div>
     <div class="usage-box">
-      <h5>RAM Usage</h5>
+      <h4><b>RAM Usage</b></h4>
       <div *ngIf="showNoDataMessage">
-        No data to display
+        <p>No data to display</p>
       </div>
-      <div *ngIf="!showNoDataMessage">
+      <div *ngIf="!showNoDataMessage" class="chart-container">
       <canvas #ramChartCanvas></canvas>
       </div>
     </div>
     <div class="usage-box">
-      <h5>Storage Usage</h5>
+      <h4><b>Storage Usage</b></h4>
       <div *ngIf="showNoDataMessage">
-        No data to display
+        <p>No data to display</p>
       </div>
-      <div *ngIf="!showNoDataMessage">
+      <div *ngIf="!showNoDataMessage"  class="chart-container">
       <canvas #storageChartCanvas></canvas>
       </div>
     </div>

@@ -32,6 +32,7 @@ export class DeploymentObservabilityComponent implements OnInit {
     { label: 'Last 1 hour', value: '1h' },
     { label: 'Past 1 day', value: '1d' },
     { label: 'Past 7 days', value: '7d' },
+    { label: 'Past 1 month', value: '30d' },
     { label: 'Custom', value: 'custom' }
   ];
   deploymentLogs: any;
