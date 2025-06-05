@@ -44,7 +44,8 @@ export class AuthService {
       `&scope=profile` +
       `&state=${state}`;
     // console.log(casdoorUrl)
-    window.location.href = casdoorUrl;
+    // window.location.href = casdoorUrl;
+    window.location.href = this.casdoorService.getLoginUrl();
   }
 
   logout() {

@@ -162,7 +162,6 @@ export class ProjectsComponent implements OnInit {
     this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     // this.filterEnvironments();
-    this.getResourceUsage(env?.id);
   }
 
   filterEnvironments() {
