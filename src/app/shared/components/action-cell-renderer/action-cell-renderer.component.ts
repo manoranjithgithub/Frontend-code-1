@@ -89,6 +89,10 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     if (this.additionalParam === "deployment") {
       this.route.navigate(['/edit-deployment'], { queryParams: { id: data.name } });
     }
+
+      if (this.additionalParam === "tools") {
+        this.route.navigate(['/edit-tool'], { queryParams: { selectedEdit: data.name } });
+      }
   }
 
   delete(data: any) {
@@ -175,5 +179,5 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       if (this.additionalParam === "tools") {
         this.route.navigate(['/view-tool'], { queryParams: { selectedView: data.name } });
       }
-    }
+  }
 }
