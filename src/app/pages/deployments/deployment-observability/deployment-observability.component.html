@@ -4,13 +4,13 @@
 class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100"
 >
 <div class="form-group mb-0">
-  <label class="form-label">Search by keyword</label>
-  <input type="text" class="form-control" placeholder="Search..." formControlName="searchText" />
+  <label class="custom-label">Search by keyword</label>
+  <input type="text" class="form-control custom-values" placeholder="Search..." formControlName="searchText" />
 </div>
 
 <div class="form-group mb-0">
-  <label for="duration" class="form-label">Time Duration:</label>
-  <select id="duration" formControlName="duration" class="form-select">
+  <label for="duration" class="custom-label">Time Duration:</label>
+  <select id="duration" formControlName="duration" class="form-control  custom-values">
     <option *ngFor="let duration of durations" [value]="duration.value">
       {{ duration.label }}
     </option>
@@ -20,19 +20,19 @@ class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-
 <ng-container *ngIf="filterForm.get('duration')?.value === 'custom'">
   <div class="d-flex align-items-end gap-3">
     <div class="form-group mb-0">
-      <label class="form-label">From:</label>
-      <input type="datetime-local" formControlName="fromTimestamp" class="form-control" />
+      <label class="custom-label">From:</label>
+      <input type="datetime-local" formControlName="fromTimestamp" class="form-control custom-values" />
     </div>
 
     <div class="form-group mb-0">
-      <label class="form-label">To:</label>
-      <input type="datetime-local" formControlName="toTimestamp" class="form-control" />
+      <label class="custom-label">To:</label>
+      <input type="datetime-local" formControlName="toTimestamp" class="form-control custom-values" />
     </div>
   </div>
 </ng-container>
 
 <div class="form-group mb-0">
-  <button type="submit" class="btn button-format-solid">Apply Filter</button>
+  <button type="submit" class="btn btn-primary custom-label">Apply Filter</button>
 </div>
 
 <div class="ms-auto mb-0">
