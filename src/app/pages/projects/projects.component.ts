@@ -1,13 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { ProjectsService } from './projects.service';
 import { CommonModule } from '@angular/common';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
 import { AuthService } from '../../core/services/auth.service';
 import { SidebarService } from '../../shared/services/sidebar.service';
 import { ToastrService } from 'ngx-toastr';
 import { AlertComponent } from '@coreui/angular';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-projects',
@@ -18,6 +19,8 @@ import { AlertComponent } from '@coreui/angular';
   styleUrl: './projects.component.scss'
 })
 export class ProjectsComponent implements OnInit {
+  private routerSub!: Subscription;
+  
   projectList: any = [];
   regionList: any;
   environmentList: any;
@@ -44,6 +47,11 @@ export class ProjectsComponent implements OnInit {
         }
       });
     }
+    this.routerSub = this.router.events.subscribe(event =>{
+      if (event instanceof NavigationEnd && event.url.includes('/projects')){
+        this.getAllProjects();
+      }
+    })
   }
 
   getResourceUsage(envId: string): void {
@@ -82,6 +90,12 @@ export class ProjectsComponent implements OnInit {
       this.extractRegions(this.projectList);
       this.loadResourceUsageFromCookie();
     });
+    const selectedEnv = this.safeParseJSON(this.sharedService.getCookie('environment'));
+    if (selectedEnv?.id) {
+      this.getResourceUsage(selectedEnv.id);
+    }
+
+    this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId);
   }
 
   loadResourceUsageFromCookie(): void {
@@ -134,7 +148,6 @@ export class ProjectsComponent implements OnInit {
     this.sharedService.setCookie('project', JSON.stringify(project), 10);
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
     this.onRegionChange(this.selectedRegion);
-
     // this.filterEnvironments();
   }
 
@@ -149,7 +162,6 @@ export class ProjectsComponent implements OnInit {
     this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
     // this.filterEnvironments();
-    this.getResourceUsage(env?.id);
   }
 
   filterEnvironments() {
@@ -159,11 +171,13 @@ export class ProjectsComponent implements OnInit {
     const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
 
     const matchedEnv = this.environmentList.find((e: any) => e.id === envCookie?.id);
-    this.selectedEnvId = matchedEnv?.id || this.environmentList[0]?.id;
-    if (!envCookie) {
-      this.onEnvironmentChange(this.environmentList[0]);
-    } else {
+    const defaultEnv = copiedList[0];
+
+    this.selectedEnvId = matchedEnv?.id || defaultEnv?.id;
+    if (matchedEnv) {
       this.onEnvironmentChange(matchedEnv);
+    } else if (defaultEnv) {
+      this.onEnvironmentChange(defaultEnv);
     }
   }
   getEnvironmentsByProjectId(projectId: string) {
@@ -180,7 +194,8 @@ export class ProjectsComponent implements OnInit {
     this.router.navigate(['/deployment'])
   }
 
-  navigateToProjectPreference() {
+  navigateToProjectPreference(project: any) {
+    this.selectedProjectId = project.id;
     this.router.navigate(['/projects/project-preferences'], {
       queryParams: { projectId: this.selectedProjectId }
     });
@@ -193,7 +208,9 @@ export class ProjectsComponent implements OnInit {
       this.toastr.warning('Please create a project before creating an environment.');
     }
   }
-  gotoViewEnvironment() {
+
+  gotoViewEnvironment(env: any) {
+    this.selectedEnvId = env.id;
     if (this.selectedEnvId) {
       const selectedEnv = this.environmentList.find((env: any) => env.id === this.selectedEnvId);
       if (selectedEnv) {
@@ -210,6 +227,12 @@ export class ProjectsComponent implements OnInit {
       }
     } else {
       this.toastr.error('Please select an environment to view');
+    }
+  }
+
+  ngOnDestroy() {
+    if(this.routerSub) {
+      this.routerSub.unsubscribe();
     }
   }
 }
