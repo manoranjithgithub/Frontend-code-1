@@ -11,7 +11,7 @@ import {
 import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
 import { CommonModule } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink , RouterModule} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { RegionOptions } from '../../../core/constants/create-environment.constant';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
@@ -63,11 +63,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   preferenceData = Preferencedata;
   newUser = { name: '', email: '' };
 
-  currentUsageData = [
-    { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
-    { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
-    { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
-  ];
+  currentUsageData: any = [];
 
   estimatedUsageData = [
     { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
@@ -75,8 +71,13 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
   ];
 
-  get currentUsageTotal() {
-    return this.currentUsageData.reduce((sum, item) => sum + item.cost, 0);
+  get currentUsageTotal(): string {
+    const total = this.currentUsageData.reduce((sum: number, item: any) => {
+      const cost = parseFloat(item.totalCost ?? 0);
+      return sum + (isNaN(cost) ? 0 : cost);
+    }, 0);
+
+    return total.toFixed(2);
   }
 
   get estimatedUsageTotal() {
@@ -142,6 +143,32 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       email: ['', [Validators.required, Validators.email]],
       role: ['', Validators.required]
     });
+
+
+    const now = new Date();
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(now.getDate() - 7);
+
+    const req = {
+      fromTimestamp: sevenDaysAgo.toISOString(),
+      toTimestamp: now.toISOString(),
+      userId: localStorage.getItem('userId')
+    };
+    if (req) {
+      this.project.getUsageCost(req).subscribe((res: any) => {
+        this.currentUsageData = (res.data || []).map((item: any) => {
+          const hours = parseFloat(item.usageHours) || 0;
+          const cost = parseFloat(item.totalCost) || 0;
+
+          return {
+            ...item,
+            hoursFormatted: `${hours.toFixed(2)} hours`,
+            costFormatted: `$${cost.toFixed(2)}`
+          };
+        });
+      })
+    }
+
     this.layoutActionService.actionClick$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
