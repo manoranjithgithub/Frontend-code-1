@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
@@ -21,7 +21,7 @@ import { DeploymentsService } from '../deployment.service';
   templateUrl: './deployment-observability.component.html',
   styleUrl: './deployment-observability.component.scss'
 })
-export class DeploymentObservabilityComponent implements OnInit {
+export class DeploymentObservabilityComponent implements OnInit, AfterViewChecked {
   isLightMode: boolean = false;
   parsedLogs: { timestamp: string; message: string }[] = [];
   filteredLogs: any[] = [];
@@ -74,6 +74,16 @@ export class DeploymentObservabilityComponent implements OnInit {
     );
   }
   
+  ngAfterViewChecked () {
+    this.scrollToBottom();
+  }
+
+   scrollToBottom() : void {
+    const container = document.getElementById('logContainer');
+      if(container)
+          container.scrollTop = container.scrollHeight;
+  }
+
   getApplicationLogs(deploymentId: string) {
     this.deploymentService.getApplicationLogs(deploymentId).subscribe(
       (response: any) => {
