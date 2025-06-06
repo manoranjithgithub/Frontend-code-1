@@ -30,7 +30,7 @@ export class AuthService {
     const subdomain = hostname.split('.')[0];
     let clientId, state;
     if (subdomain === 'app') {
-      clientId = 'b8e9bfbcf2002d7cf6b2';
+      clientId = 'nimbuz';
       state = 'nimbuz';
     } else {
       clientId = subdomain;
