@@ -192,7 +192,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)
       ]);
-      this.fileFormData.set('appName', value);
+      this.fileFormData.set('name', value);
       this.stepOneForm.markAllAsTouched();
     })
 
@@ -617,7 +617,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         const formData = new FormData();
         if (this.selectedFile) {
           formData.append('file', this.selectedFile, this.selectedFile.name);
-          formData.append('appName', this.stepOneForm.get('name')?.value);
+          formData.append('name', this.stepOneForm.get('name')?.value);
         }
         formData.append('type', 'ZIP');
         console.log(formData);
@@ -854,4 +854,18 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       .filter(([_, v]) => v !== null && v !== undefined && v !== '')
       .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
   }
+
+  
+  clearFile() {
+  this.selectedFile = null;
+  this.fileUploadForm.get('fileInput')?.reset();
+  this.fileUploadForm.get('fileName')?.reset();
+  this.fileName = null;
+  const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
+  if (fileInputElement) {
+    fileInputElement.value = '';
+  }
+}
+
+  
 }
