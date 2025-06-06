@@ -34,7 +34,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   env: string = '';
   toolDetails: any;
   isInstall: boolean = false;
-  isEdit: boolean = false;
   toolName: string = '';
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
@@ -67,23 +66,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.route.navigate(['/tools']);
     });
-    //edit
-    if (this.toolName) {
-      this.http.getToolsValuesToUpdate(this.env, this.toolName).subscribe((res: any) => {
-        this.toolDetails = res.data;
-        this.isShowForm = true;
-        this.isEdit = true;
-        const modifiedSchema = this.addNameField(this.toolDetails.schema)
-        this.populateForm(modifiedSchema);
-      })
-    }
-    else {
       this.http.getAvailableToolsList().subscribe((res: any) => {
-        this.imgList = res.data
-        this.selectedTool = this.imgList[0].name;
-        this.onImageClick(this.imgList[0]);
+         this.imgList = res.data
+       this.selectedTool = this.imgList[0].name;
+         this.onImageClick(this.imgList[0]);
       })
-    }
   }
 
   private lowercaseValidator(control: FormControl) {
@@ -158,7 +145,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           validators.push(this.gigabyteValidator);
         }
 
-        const control = new FormControl(field.default_value || '', validators);
+        const control = new FormControl('', validators);
 
         group[field.key] = control;
         this.formStructure.push(field);
@@ -182,52 +169,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     };
   }
 
-  populateForm(fields: { [key: string]: FormField }): void {
-    const group: { [key: string]: FormControl } = {};
-
-    this.formStructure = [];
-
-    for (const key in fields) {
-      if (fields.hasOwnProperty(key)) {
-
-        const field = fields[key];
-        console.log('field', field)
-
-        const validators = [Validators.required];
-
-        if (
-          field.key === 'name'
-        ) {
-          validators.push(this.lowercaseValidator);
-        }
-
-        if (
-          field.key === 'root_password' ||
-          field.key === 'auth.password' ||
-          field.key === 'auth.postgresPassword' ||
-          field.key === 'auth.rootPassword' ||
-          field.key === 'auth.replicaSetKey'
-        ) {
-          validators.push(this.passwordValidator);
-        }
-
-        if (field.key === 'mysql.primary.persistance.size' ||
-          field.key === 'postgresql.primary.persistence.size' ||
-          field.key === 'mongodb.persistence.size' ||
-          field.key === 'postgresql.readReplicas.persistence.size'
-        ) {
-          validators.push(this.gigabyteValidator);
-        }
-
-        const control = new FormControl(field.default_value || '', validators);
-
-        group[field.key] = control;
-        this.formStructure.push(field);
-      }
-    }
-    this.form = this.fb.group(group);
-  }
-
   onSubmit(): void {
     const { name, ...formValues } = this.form.getRawValue();
 
@@ -240,10 +181,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       ];
 
       sizeFields.forEach(key => {
-      if (formValues.hasOwnProperty(key)) {
-        formValues[key] = formValues[key] + 'Gi';
-      }
-    });
+        if (formValues.hasOwnProperty(key)) {
+          formValues[key] = formValues[key] + 'Gi';
+        }
+      });
 
       const req = {
         name: name,
@@ -252,16 +193,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         repository: this.toolDetails.repository,
         values: formValues
       }
-      if (this.toolName) {
-        req.name = this.toolDetails.name;
-        this.http.updateTools(this.env, this.toolName, req).subscribe((res: any) => {
-          if (res.success) {
-            this.toastr.success('Updated successfully');
-            this.route.navigate(['/tools'])
-          }
-        })
-      }
-      else {
+      if (this.env) {
         this.http.createTools(this.env, req).subscribe((res: any) => {
           if (res.status) {
             this.toastr.success('Created successfully');
@@ -269,7 +201,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           }
         })
       }
-    } else {
+    }
+    else {
       this.submitted = true;
       return
     }
@@ -293,14 +226,6 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   showToolsTable() {
     this.route.navigate(['/tools'])
-  }
-
-  showIconList() {
-    if (this.isEdit) {
-      window.history.back();
-    }
-    this.isShowForm = false;
-    this.formStructure = [];
   }
 
   getmarkData(description: any) {
