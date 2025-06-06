@@ -121,7 +121,6 @@ export class EnvironmentVariablesComponent implements OnInit {
 
   addVariable() {
     this.showNewVariableForm = false;
-
     if (this.newVariableForm.valid) {
       const rules = this.newVariableForm.value.rules;
 
@@ -143,8 +142,8 @@ export class EnvironmentVariablesComponent implements OnInit {
       }
 
       const uniqueMap = new Map<string, any>();
-      this.envList.forEach((item:any) => {
-        uniqueMap.set(item.EnvVariable, item); 
+      this.envList.forEach((item: any) => {
+        uniqueMap.set(item.EnvVariable, item);
       });
       this.envList = Array.from(uniqueMap.values());
 
@@ -190,7 +189,8 @@ export class EnvironmentVariablesComponent implements OnInit {
   nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
     const name = group.get('name')?.value;
     const value = group.get('value')?.value;
-
+    
+    if (!name && !value) return null;
     if (name && !value) {
       return { valueRequired: true };
     }
