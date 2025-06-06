@@ -269,8 +269,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Build Timeout': 'bi-clock-history',
     'Build Failed': 'bi-x-circle-fill',
     'Deploy Timeout': 'bi-clock-history',
-    'Unavailable': 'bi-clock-history',
+    'Unavailable': 'bi-x-circle-fill',
     'Running': 'bi-check-circle-fill',
+    'Pending': 'bi-clock'
   };
 
   const statusClassMap: Record<string, string> = {
@@ -287,6 +288,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Deploy Timeout': 'danger',
     'Unavailable': 'danger',
     'Running': 'success',
+    'Pending': 'warning'
   };
 
   const icon = iconMap[status] || 'bi-question-circle-fill';

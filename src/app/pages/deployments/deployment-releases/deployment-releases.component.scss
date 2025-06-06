@@ -118,6 +118,9 @@ pre {
 .step.pending .circle {
   border-color: #999;
 }
+.step.paused .circle {
+  border-color: #1976d2;
+}
 
 .step .content {
   margin-left: 15px;
@@ -574,4 +577,8 @@ pre {
     transform: scale(1);
     opacity: 0.8;
   }
+}
+li.disabled {
+  pointer-events: none;
+  opacity: 0.6;
 }

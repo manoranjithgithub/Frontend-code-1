@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormField, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,7 +23,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   styleUrl: './edit-tool.component.scss',
   providers: [ToolsService]
 })
-export class EditToolComponent {
+export class EditToolComponent implements OnInit, OnDestroy{
   form!: FormGroup;
   formStructure: FormField[] = [];
   submitted: boolean = false;
