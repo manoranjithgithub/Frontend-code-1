@@ -2,10 +2,10 @@ export const environment = {
   production: false,
 
   casdoorConfig: {
-    serverUrl: 'https://casdoor.dev.nimbuz.cloud',
-    clientId: 'b8e9bfbcf2002d7cf6b2',
-    appName: 'Nimbuz-dev',
-    organizationName: 'Nimbuz-dev',
+    serverUrl: 'https://auth.dev.nimbuz.cloud',
+    clientId: 'nimbuz',
+    appName: 'nimbuz',
+    organizationName: 'nimbuz',
     redirectPath: '/'
   },
   gitlab: {
@@ -24,7 +24,7 @@ export const environment = {
   usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
   usermanagementBaseUrl: 'https://api.dev.nimbuz.cloud/user-management/v1',
   deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
-  wss:'wss://api.dev.nimbuz.cloud/job-executor',
+  wss: 'wss://api.dev.nimbuz.cloud/job-executor',
   pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
 };

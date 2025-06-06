@@ -30,14 +30,14 @@ export class AuthService {
     const subdomain = hostname.split('.')[0];
     let clientId, state;
     if (subdomain === 'app') {
-      clientId = 'b8e9bfbcf2002d7cf6b2';
-      state = 'nimbuz-dev';
+      clientId = 'nimbuz';
+      state = 'nimbuz';
     } else {
       clientId = subdomain;
       state = subdomain;
     }
-    const redirectUri = `https://app.dev.nimbuz.cloud/`;
-    const casdoorUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize` +
+    const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
+    const casdoorUrl = `https://auth.dev.nimbuz.cloud/login/oauth/authorize` +
       `?client_id=${clientId}` +
       `&response_type=code` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +

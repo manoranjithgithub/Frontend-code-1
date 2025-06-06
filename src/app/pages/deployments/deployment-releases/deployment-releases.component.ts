@@ -1,4 +1,4 @@
-import { Component, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -40,7 +40,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
 })
-export class DeploymentReleasesComponent implements OnInit {
+export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
 
   deploymentdetails: any;
   active: any = [];
@@ -48,13 +48,14 @@ export class DeploymentReleasesComponent implements OnInit {
   selectedHistoryId: string = '';
   steps: {
     title: string;
-    status: 'success' | 'failed' | 'pending' | 'in-process';
+    status: 'success' | 'failed' | 'pending' | 'in-process'| 'paused';
     time: string;
     message?: string;
   }[] = [];
 
-
+  showScrollToBottom = false;
   @ViewChild('logsModal') private logsModal!: ModalComponent;
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   public logsModalConfig: any = {
     modalTitle: 'View log',
@@ -76,6 +77,10 @@ export class DeploymentReleasesComponent implements OnInit {
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute) { }
 
+  ngAfterViewInit(): void {
+    setTimeout(() => this.scrollToBottom(), 0);
+  }
+
   ngOnInit(): void {
     // this.sharedService.deploymentData$.subscribe(data => {
     //   if (data) {
@@ -89,32 +94,6 @@ export class DeploymentReleasesComponent implements OnInit {
         console.log(res)
         this.deploymentdetails = res.data;
         this.getReleasesByDeploymentId();
-        // this.steps = [
-        //   {
-        //     title: "Initialisation",
-        //     status: "success",
-        //     time: "00.23",
-        //     message: ""
-        //   },
-        //   {
-        //     title: "Build › Build image",
-        //     status: "failed",
-        //     time: "00.23",
-        //     message: "Failed to build an image. Please check the build logs for more details."
-        //   },
-        //   {
-        //     title: "Deploy",
-        //     status: "pending",
-        //     time: "00.18",
-        //     message: ""
-        //   },
-        //   {
-        //     title: "Post-deploy",
-        //     status: "pending",
-        //     time: "00.11",
-        //     message: ""
-        //   }
-        // ]
       });
     });
 
@@ -209,13 +188,16 @@ export class DeploymentReleasesComponent implements OnInit {
       const isBuildFailed = status === "Build Failed";
       const isDeploying = status === "Deploying";
       const isDeployFailed = status === "Deploy Failed";
+      const isPaused = status === "Paused";
 
       const buildStatus = isBuildFailed ? "failed" : "success";
-      const deployStatus = isDeployFailed
-        ? "failed"
-        : isBuildFailed || isBuilding
-          ? "pending"
-          : "success";
+      const deployStatus = isPaused
+        ? "paused"
+        : isDeployFailed
+          ? "failed"
+          : isBuildFailed || isBuilding
+            ? "pending"
+            : "success";
 
       this.steps = [
         {
@@ -241,16 +223,27 @@ export class DeploymentReleasesComponent implements OnInit {
             ? "Deploying..."
             : deployStatus === "success"
               ? "Deploy:Passed"
-              : "Deploy",
+              : deployStatus === "paused"
+                ? "Deploy:Paused"
+                : deployStatus === "failed"
+                  ? "Deploy:Failed"
+                  : "Deploy",
+
           status: isDeploying
             ? "in-process"
-            : isBuilding || isBuildFailed
-              ? "pending"
-              : deployStatus,
-          time: isBuilding || isBuildFailed ? "" : this.active.updated_at,
+            : isPaused
+              ? "paused"
+              : isBuilding || isBuildFailed
+                ? "pending"
+                : deployStatus,
+
+          time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
+
           message: isDeployFailed
             ? "Failed to Deploy. Please check the build logs for more details."
-            : ""
+            : isPaused
+              ? "Deployment is currently paused."
+              : ""
         }
       ];
 
@@ -273,9 +266,10 @@ export class DeploymentReleasesComponent implements OnInit {
       'Deploy Failed': 'failed',
       'Build Failed': 'failed',
       'Build Timeout': 'warning',
-      'Deploy Timeout': 'warning'
+      'Deploy Timeout': 'warning',
+      'Pending': 'warning'
     };
-    return map[status] || 'pending';
+    return map[status] || 'Pending';
   }
   getIcons(status: string) {
 
@@ -289,7 +283,8 @@ export class DeploymentReleasesComponent implements OnInit {
       'Deploy Failed': 'bi-x-circle-fill',
       'Build Failed': 'bi-x-circle-fill',
       'Build Timeout': 'bi-clock-history',
-      'Deploy Timeout': 'bi-clock-history'
+      'Deploy Timeout': 'bi-clock-history',
+      'Pending': 'bi-clock'
     };
     return map[status] || '';
   }
@@ -377,4 +372,10 @@ export class DeploymentReleasesComponent implements OnInit {
     const seconds = (duration % 60).toString().padStart(2, '0');
     return `${minutes}.${seconds}`;
   }
+
+  scrollToBottom(): void {
+    const container = this.scrollContainer.nativeElement;
+    container.scrollTop = container.scrollHeight;
+  }
+
 }
