@@ -31,7 +31,7 @@ export class AuthService {
     let clientId, state;
     if (subdomain === 'app') {
       clientId = 'b8e9bfbcf2002d7cf6b2';
-      state = 'nimbuz-dev';
+      state = 'nimbuz';
     } else {
       clientId = subdomain;
       state = subdomain;
