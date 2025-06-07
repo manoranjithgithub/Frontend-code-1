@@ -80,6 +80,8 @@ export class DeploymentSettingsComponent implements OnInit {
     startCommand: '',
     zip_file_name: ''
   };
+  isGeneralSettingsChanged = false;
+  isSourceSettingsChanged = false;
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -237,6 +239,7 @@ export class DeploymentSettingsComponent implements OnInit {
     });
 
     this.getResourceAllocationStatus(this.deploymentId);
+
   }
 
   getResourceAllocationStatus(deploymentId: string): void {
@@ -286,6 +289,12 @@ export class DeploymentSettingsComponent implements OnInit {
         this.originalCommands.buildCommand = res.data.build_command;
         this.originalCommands.startCommand = res.data.start_command;
         this.originalCommands.zip_file_name = res.data.zip_file_name;
+
+        const initialValues = this.generalSettingsForm.value;
+
+      this.generalSettingsForm.valueChanges.subscribe(currentValues => {
+        this.isGeneralSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(initialValues);
+      });
         //Source
         this.sourceSettingsForm.setValue({
           type: res.data.type.toLowerCase(),
@@ -303,6 +312,12 @@ export class DeploymentSettingsComponent implements OnInit {
           this.zipUpload = true;
           this.vcsDeploy = false;
         }
+
+        const loadingValues = this.sourceSettingsForm.value;
+
+        this.sourceSettingsForm.valueChanges.subscribe(currentValues => {
+          this.isSourceSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(loadingValues);
+        });
 ///////////////////////////
         this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
         this.customDnsHost?.setValue(res.data.custom_domain)
@@ -457,6 +472,8 @@ export class DeploymentSettingsComponent implements OnInit {
         this.originalCommands.zip_file_name = res.data.zip_file_name;
         // this.generalSettingsForm.markAsPristine();
         // this.generalSettingsForm.markAsUntouched();
+        this.isGeneralSettingsChanged = false;
+        this.isSourceSettingsChanged = false;
       }
     },
       err => {
