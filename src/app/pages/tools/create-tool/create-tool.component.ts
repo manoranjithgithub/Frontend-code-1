@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormField, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
   ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective
@@ -110,33 +110,50 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   createForm(fields: { [key: string]: FormField }): void {
     const group: { [key: string]: FormControl } = {};
+
     this.formStructure = [];
 
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
+
         const field = fields[key];
-        const validators = [Validators.required];  
+        console.log('field', field)
+
+        const validators = [Validators.required];
 
         if (field.validation?.regex) {
-          const regex = new RegExp(field.validation.regex);
-          const errorMessage = field.validation.error_message;
+          validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
+        }
 
-          validators.push((control: FormControl) => {
-            return regex.test(control.value)
-              ? null
-              : { pattern: errorMessage || 'Invalid format' };
-          });
+
+        // if (
+        //   field.key === 'root_password' ||
+        //   field.key === 'auth.password' ||
+        //   field.key === 'auth.postgresPassword' ||
+        //   field.key === 'auth.rootPassword' ||
+        //   field.key === 'auth.replicaSetKey'
+        // ) {
+        //   validators.push(this.passwordValidator);
+        // }
+
+        if (field.key === 'mysql.primary.persistance.size' ||
+          field.key === 'postgresql.primary.persistence.size' ||
+          field.key === 'mongodb.persistence.size' ||
+          field.key === 'postgresql.readReplicas.persistence.size'
+        ) {
+          validators.push(this.gigabyteValidator);
         }
 
         if (field.type === 'password') {
           field.showPassword = false;
         }
 
-        group[field.key] = new FormControl('', validators);
+        const control = new FormControl('', validators);
+
+        group[field.key] = control;
         this.formStructure.push(field);
       }
     }
-
     this.form = this.fb.group(group);
   }
 
@@ -253,6 +270,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   closeTools(): void {
     this.showToolsModel.close();
   }
-
+  regexValidator(pattern: RegExp, errorMessage: string): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) return null; // skip empty value
+      return pattern.test(control.value) ? null : { regex: errorMessage };
+    };
+  }
 }
 
