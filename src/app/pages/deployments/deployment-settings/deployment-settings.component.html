@@ -206,7 +206,7 @@
 
               <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary custom-label mt-2"
-                  [disabled]="generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
+                  [disabled]="!(isGeneralSettingsChanged || isSourceSettingsChanged) || generalSettingsForm.invalid"><i class="bi bi-save"></i> Save changes
                 </button>
               </div>
             </form>

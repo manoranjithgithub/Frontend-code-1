@@ -126,7 +126,7 @@ export class DeploymentsService {
   }
 
   uploadZipDeployment(envId: string, req: any) {
-    return this.http.post(`${this.deploymentManagement}/environments/${envId}/deployments`, req)
+    return this.http.post(`${this.deploymentManagement}/environments/${envId}/deployments/upload`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
