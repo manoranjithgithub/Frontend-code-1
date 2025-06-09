@@ -87,6 +87,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   fileError: string = '';
   fileExtension: string = '';
   selectedFile: File | null = null;
+  selectedConfigFile: File | null = null;
   branches: any;
   githubRepos: any;
   selectedLabRepo: any;
@@ -192,7 +193,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)
       ]);
-      this.fileFormData.set('name', value);
+      this.fileFormData.set('appName', value);
       this.stepOneForm.markAllAsTouched();
     })
 
@@ -225,28 +226,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     this.ephemeralQuota = ephemeralResource;
   }
   ngAfterViewInit(): void {
-    // setTimeout(() => {
-    //   this.deployTypeSelect.open();
-    //   this.repoSelect.open();
-    // });
+
     this.route.queryParams.subscribe(params => {
 
       const provider = params['provider'];
-      // const state = params['state'];
       const code = params['code'];
-      // const step = code ? 2 : 1;
-      // console.log(params['provider'])
       this.selectedVCS = provider;
-      // 
-      // if (step) {
-      //   if (this.stepper) {
-      //     this.stepper['_selectedIndex'] = Number(step) - 1;
-      //     setTimeout(() => {
-      //       this.deployTypeSelect.close();
-      //       this.repoSelect.open();
-      //     }, 100);
-      //   }
-      // }
       if (code) {
         if (provider === 'github') {
           this.stepOneForm.get('type')?.setValue('github');
@@ -323,32 +308,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     }
   }
 
-  // goNext(stepper: MatStepper) {
-  //   if (this.selectedVCS === 'zip') {
-  //     this.stepper['_selectedIndex'] = 3;
-  //   }
-  //   else {
-  //     stepper.next();
-  //   }
-  // }
-
-  // goBack(stepper: MatStepper) {
-  //   if (this.selectedVCS === 'zip') {
-  //     stepper.selectedIndex = 0;
-  //   }
-  // }
 
   connectWithVCS(stepper: MatStepper) {
     this.reposList = [];
     this.isTypeSelected = true;
     this.selectedVCS = this.stepOneForm.value.type;
     if (this.selectedVCS === 'gitHub') {
-      // const clientId = 'Ov23liKZe5DtEOt1R2Aa';
-      // const redirectUri = encodeURIComponent(window.location.origin + '/create-deployment');
-      // const scope = 'user repo';
-      // const githubAuthUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
 
-      // window.location.href = githubAuthUrl;
       if (this.githubAuthenticated) {
         this.getGitHubRepos();
         stepper.next();
@@ -429,13 +395,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
               webhook: true
             }));
         } else if (data.status?.toLowerCase() === 'success') {
-          this.reposList = (data.data || []).filter((repo: any) => {
+          this.reposList = (data.data || []).map((repo: any) => {
             const accessLevel = repo.permissions?.group_access?.access_level;
-            return accessLevel === 40 || accessLevel === 50;
-          }).map((repo: any) => ({
-            ...repo,
-            webhook: true
-          }));
+            const hasAccess = accessLevel === 40 || accessLevel === 50;
+
+            return {
+              ...repo,
+              webhook: hasAccess
+            };
+          });
           this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
         } else {
           this.reposList = [];
@@ -505,8 +473,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     const fileInputControl = this.fileUploadForm.get('fileInput')?.value;
     const fileName = fileInputControl.split("\\").pop();
     const formData = new FormData();
-    if (filePathControl && fileName && this.selectedFile) {
-      formData.append('file', this.selectedFile, this.selectedFile?.name);
+    if (filePathControl && fileName && this.selectedConfigFile) {
+      formData.append('file', this.selectedConfigFile, fileName);
       formData.append('configFilePath', filePathControl);
       formData.append('name', this.stepOneForm.value.name);
     }
@@ -617,31 +585,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         const formData = new FormData();
         if (this.selectedFile) {
           formData.append('file', this.selectedFile, this.selectedFile.name);
-          formData.append('name', this.stepOneForm.get('name')?.value);
+          formData.append('appName', this.stepOneForm.get('name')?.value);
         }
         formData.append('type', 'ZIP');
         console.log(formData);
         this.fileFormData = formData;
         this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
+        this.checkAvailablity();
         this.zipDeploymentModel.dismiss();
-        //     this.deploymentsService.uploadZipDeployment(envId, this.fileFormData).subscribe((res: any) => {
-        //       if (res.status === 'Success') {
-        //         this.fileError = '';
-        //         this.zipDeploymentModel.dismiss();
-        //         // this.configForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
-        //         this.stepOneForm.get('zipFilename')?.patchValue(this.selectedFile?.name);
-        //         this.toaster.success('File uploaded successfully');
-        //       }
-        //     },
-        //       err => {
-        //         if (err instanceof Error) {
-        //           console.error('Error message:', err.message);
-        //           console.error('Stack trace:', err.stack);
-        //         } else {
-        //           console.error('Error:', JSON.stringify(err, null, 2));
-        //         }
-        //         this.toaster.error('Error in uploading zip file');
-        //       })
+
       }
     }
   }
@@ -659,12 +611,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     const file = inputElement.files?.[0];
 
     if (!file) return;
-    this.selectedFile = file;
+    this.selectedConfigFile = file;
     if (file.size > 100_000_000) {
       this.toaster.error('File size too large.');
       this.fileError = 'File size large';
       return;
     }
+   this.fileUploadForm.get('fileInput')?.setValue(file.name)
     this.fileName = file.name;
     this.fileError = '';
   }
@@ -855,17 +808,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       .reduce((acc, [k, v]) => ({ ...acc, [k]: v }), {});
   }
 
-  
-  clearFile() {
-  this.selectedFile = null;
-  this.fileUploadForm.get('fileInput')?.reset();
-  this.fileUploadForm.get('fileName')?.reset();
-  this.fileName = null;
-  const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
-  if (fileInputElement) {
-    fileInputElement.value = '';
-  }
-}
 
-  
+  clearFile() {
+    this.selectedConfigFile = null;
+    this.fileUploadForm.get('fileInput')?.reset();
+    // this.fileUploadForm.get('fileName')?.reset();
+    // this.fileName = null;
+    const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
+    if (fileInputElement) {
+      fileInputElement.value = '';
+    }
+  }
+
+
 }

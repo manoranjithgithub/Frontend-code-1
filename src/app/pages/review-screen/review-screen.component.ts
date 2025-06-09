@@ -30,7 +30,7 @@ export class ReviewScreenComponent implements OnInit {
 
   ngOnInit() {
     console.log(this.generalDetails)
-    console.log(this.secretData)
+    console.log(this.configFileData)
   }
 
   goBack() {

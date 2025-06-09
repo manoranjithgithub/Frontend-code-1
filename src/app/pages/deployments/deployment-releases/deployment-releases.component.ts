@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -42,7 +42,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
 })
-export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
+export class DeploymentReleasesComponent implements OnInit, AfterViewInit, AfterViewChecked {
 
   deploymentdetails: any;
   active: any = [];
@@ -75,7 +75,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
   deploymentLogs: { timestamp: string; message: string }[] = [];
 
   paginatedLogs: { timestamp: string; message: string }[] = [];
-
+  firstLoadScrolled = false;
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -83,6 +83,12 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
     setTimeout(() => this.scrollToBottom(), 0);
+  }
+  ngAfterViewChecked(): void {
+    if (!this.firstLoadScrolled && this.deploymentLogs.length) {
+      this.scrollToBottom();
+      this.firstLoadScrolled = true;
+    }
   }
 
   ngOnInit(): void {
@@ -209,7 +215,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
       const isBuilding = status === "Building";
       const isBuildFailed = status === "Build Failed";
       const isDeploying = status === "Deploying";
-      const isDeployFailed = status === "Deploy Failed";
+      const isDeployFailed = ["Deploy Failed", "Deploy Timeout"].includes(status);
       const isPaused = status === "Paused";
 
       const buildStatus = isBuildFailed ? "failed" : "success";
@@ -398,9 +404,46 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
     return `${minutes}.${seconds}`;
   }
 
-  scrollToBottom(): void {
-    const container = this.scrollContainer.nativeElement;
-    container.scrollTop = container.scrollHeight;
+  scrollToTop(): void {
+    this.scrollContainer.nativeElement.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
   }
 
+  scrollToBottom(): void {
+    const container = this.scrollContainer.nativeElement;
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: 'smooth'
+    });
+  }
+  scrollToend(): void {
+    const container = this.scrollContainer.nativeElement;
+
+    const loadNext = () => {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage++;
+        this.updatePaginatedLogs();
+
+        setTimeout(() => {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: 'smooth'
+          });
+
+          loadNext();
+        }, 300);
+      } else {
+        setTimeout(() => {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: 'smooth'
+          });
+        }, 100);
+      }
+    };
+
+    loadNext();
+  }
 }

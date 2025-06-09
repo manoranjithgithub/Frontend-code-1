@@ -39,7 +39,7 @@
                 <!-- <i class="bi bi-info-circle"></i> -->
             </div>
             <hr class="mb-2" />
-            <div class="row">
+            <div class="row mt-4">
                 <div *ngFor="let field of formStructure" class="col-md-6">
                     <label class="form-label text-capitalize" [for]="field.key">
                         {{ field.label }}<span class="text-danger">*</span>
@@ -55,6 +55,12 @@
                                 <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
                                     [ngClass]="field.showPassword ? 'bi-eye-slash' : 'bi-eye'"
                                     (click)="field.showPassword = !field.showPassword"></i>
+                            </div>
+                            <div class="position-relative" *ngSwitchCase="'select'">
+                                <select class="form-select" [formControlName]="field.key" [id]="field.key">
+                                    <option>select an option</option>
+                                    <option *ngFor="let option of field.options">{{option}}</option>
+                                </select>
                             </div>
                         </ng-container>
                     </div>
