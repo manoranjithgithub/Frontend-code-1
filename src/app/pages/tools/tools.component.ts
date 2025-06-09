@@ -83,11 +83,45 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Host',
       field: 'host',
-      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis','cursor': 'pointer' },
       cellRenderer: (params: any) => {
         const url = `${params.value}`;
-        return `<a href="${url}" target="_blank" title=${params.value}>${url}</a>`;
+        const escapedUrl = url.replace(/"/g, '&quot;').replace(/'/g, "\\'");
+        const id = `copy-${Math.random().toString(36).substring(2, 9)}`;
+
+        return `
+    <span style="position: relative; display: flex; align-items: center; gap: 5px;">
+      <i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
+         onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
+         onclick="(function(){
+           navigator.clipboard.writeText('${escapedUrl}');
+           const tooltip = document.getElementById('${id}');
+           tooltip.innerText = 'Copied!';
+           tooltip.style.opacity = '1';
+           setTimeout(() => {
+             tooltip.innerText = 'Copy';
+             tooltip.style.opacity = '0';
+           }, 1000);
+         })()"
+         title="Copy URL"></i>
+      <span id="${id}" style="
+          position: absolute;
+          top: 0px;
+          background: black;
+          color: white;
+          padding: 0 10px;
+          border-radius: 5px;
+          font-size: 12px;
+          opacity: 0;
+          transition: opacity 0.2s;
+          pointer-events: none;
+        ">Copy</span>
+      <a href="${escapedUrl}" target="_blank" title="${escapedUrl}">${escapedUrl}</a>
+    </span>
+  `;
       },
+
+
       sortable: true,
       filter: true,
       flex: 1,
