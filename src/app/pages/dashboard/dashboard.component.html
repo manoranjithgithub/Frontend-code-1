@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <div class="endpoint-list">
+    <div class="endpoint-list my-4 py-4">
         <div class="row">
             <div class="col-md-12">
                 <h3 class="">Endpoint list</h3>
@@ -49,13 +49,40 @@
                     <tbody>
                         <tr class="" *ngFor="let endpoint of endpoints">
                             <td>
-                                <span class="text-success me-1"><i class="bi bi-check-circle-fill"></i></span> {{
-                                endpoint.status }}
+                                <ng-container *ngIf="endpoint.status === 'accessible';else failedContent">
+                                    <span class="text-success me-1">
+                                        <i class="bi bi-check-circle-fill"></i></span> {{
+                                    endpoint.status }}
+                                </ng-container>
+                                <ng-template #failedContent>
+                                    <span class="text-danger me-1">
+                                        <i class="bi bi-x-circle-fill"></i></span> {{
+                                    endpoint.status }}
+                                </ng-template>
                             </td>
                             <td>{{ endpoint.name }}</td>
-                            <td><a [href]="endpoint.url">{{ endpoint.urlText }}</a></td>
+                            <td><a [href]="endpoint.host" target="_blank">{{ endpoint.host }}</a></td>
                             <td class="text-center text-info">
-                                <a (click)="gotoNetworkSection()" class="cursor"><i class="bi bi-box-arrow-up-right"></i></a>
+                                <c-dropdown class="action-dropdown">
+                                    <button class="btn btn-icon" type="button" data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+                                        <!-- <li>
+                                            <a class="dropdown-item" (click)="viewEndpoint(endpoint)">View</a>
+                                        </li> -->
+                                        <li>
+                                            <a class="dropdown-item" (click)="deleteEndpoint(endpoint)">Delete</a>
+                                        </li>
+                                    </ul>
+                                </c-dropdown>
+                                <!-- <a (click)="gotoNetworkSection()" class="cursor"><i class="bi bi-box-arrow-up-right"></i></a> -->
+                            </td>
+                        </tr>
+                        <tr *ngIf="endpoints.length === 0">
+                            <td colspan="4">
+                                <p class="text-center">No data found.</p>
                             </td>
                         </tr>
                     </tbody>

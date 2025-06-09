@@ -77,20 +77,20 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   get currentUsageTotal(): string {
     const total = this.currentUsageData.reduce((sum: number, item: any) => {
-      const cost = parseFloat(item.totalCost ?? 0);
+      const cost = Number(item.totalCost ?? 0);
       return sum + (isNaN(cost) ? 0 : cost);
     }, 0);
 
-    return total.toFixed(2);
+   return total === 0 ? '0' : total.toFixed(4);
   }
 
   get estimatedUsageTotal() {
     const total = this.estimatedUsageData.reduce((sum: number, item: any) => {
-      const cost = parseFloat(item.totalCost ?? 0);
+      const cost = Number(item.totalCost ?? 0);
       return sum + (isNaN(cost) ? 0 : cost);
     }, 0);
 
-    return total.toFixed(2);
+   return total === 0 ? '0' : total.toFixed(4);
   }
 
   @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
@@ -178,7 +178,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
           return {
             ...item,
             hoursFormatted: `${hours.toFixed(2)} hours`,
-            costFormatted: `$${cost.toFixed(2)}`
+            costFormatted: `$${cost.toFixed(4)}`
           };
         });
         this.estimatedUsageData = (res.data?.estimatedUsage || []).map((item: any) => {
@@ -188,7 +188,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
           return {
             ...item,
             hoursFormatted: `${hours.toFixed(2)} hours`,
-            costFormatted: `$${cost.toFixed(2)}`
+            costFormatted: `$${cost.toFixed(4)}`
           };
         });
       })
