@@ -154,7 +154,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         this.gotoAction(event.data)
     },
     {
-      headerName: 'Release Status',
+      headerName: 'Last Release Status',
       //field: 'availableReplicas',
       field: 'releaseStatus',
       sortable: true,
@@ -270,8 +270,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Build Failed': 'bi-x-circle-fill',
     'Deploy Timeout': 'bi-clock-history',
     'Unavailable': 'bi-x-circle-fill',
-    'Running': 'bi-check-circle-fill',
-    'Pending': 'bi-clock'
+    'Running': 'bi-arrow-repeat',
+    'Pending': 'bi-clock',
+    'Create Job Failed': 'bi-x-circle-fill',
   };
 
   const statusClassMap: Record<string, string> = {
@@ -288,7 +289,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Deploy Timeout': 'danger',
     'Unavailable': 'danger',
     'Running': 'success',
-    'Pending': 'warning'
+    'Pending': 'warning',
+    'Create Job Failed': 'danger',
   };
 
   const icon = iconMap[status] || 'bi-question-circle-fill';

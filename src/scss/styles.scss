@@ -654,6 +654,7 @@ fieldset:disabled .btn {
 .nav-underline-border .show>.nav-link {
   color: #FF6600;
   border-color: #FF6600;
+  font-weight: 500;
 }
 
 .button-format-outline {
@@ -720,10 +721,11 @@ fieldset:disabled .btn {
 }
 
 .custom-dropdown-menu li {
-  padding: 5px 15px;
+  padding: 3px 15px;
   cursor: pointer;
   border-bottom: 1px solid #f0f0f0;
   margin: auto 5px;
+  text-align: left;
 }
 .custom-dropdown-menu li:last-child {
   border-bottom: none;
@@ -879,4 +881,7 @@ fieldset:disabled .btn {
 }
 .table th {
   font-weight: 600 !important;
+}
+.accordion-item{
+  overflow: inherit !important;
 }
