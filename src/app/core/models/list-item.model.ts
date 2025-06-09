@@ -35,6 +35,7 @@ export interface FormField {
   depends_on: string | null;
   default_value: any;
   value: string;
+  showPassword?: boolean;
 }
 
 export interface DeploymentOptions {
