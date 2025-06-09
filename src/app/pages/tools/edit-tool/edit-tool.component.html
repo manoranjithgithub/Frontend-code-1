@@ -8,17 +8,15 @@
             <div *ngFor="let field of formStructure" class="col-md-6">
                 <label class="form-label text-capitalize" [for]="field.key">
                     {{ field.label }}
-                    <span *ngIf="field.help" title="{{ field.help }}" class="cursor">
-                        <i class="bi bi-info-circle"></i>
-                    </span>
+                    <span class="text-danger">*</span>  
                 </label>
                 <div class="my-1">
                     <ng-container [ngSwitch]="field.type">
-                        <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key"
+                        <input class="form-control input-style" *ngSwitchCase="'text'" [formControlName]="field.key"
                             [id]="field.key" type="text" [value]="field.key">
-                        <input class="form-control" *ngSwitchCase="'password'" [formControlName]="field.key"
+                        <input class="form-control input-style" *ngSwitchCase="'password'" [formControlName]="field.key"
                             [id]="field.key" type="password" [value]="field.key">
-                        <input class="form-control" *ngSwitchCase="'disabled'" [formControlName]="field.key"
+                        <input class="form-control input-style" *ngSwitchCase="'disabled'" [formControlName]="field.key"
                             [id]="field.key" type="text" [value]="field.key" readonly>
                     </ng-container>
                 </div>
@@ -59,11 +57,11 @@
         <div class="d-flex justify-content-between  my-4">
         </div>
         <div class="d-flex justify-content-between  my-4">
-            <button class="custom-tool-btn" (click)="showToolsTable()">
+            <button class="btn button-format-outline" (click)="showToolsTable()">
                 <i class="bi bi-arrow-left"></i> Tools list
             </button>
             <div>
-                <button class="custom-dark-btn" (click)="onSubmit()">Update</button>
+            <button class="btn button-format-solid" (click)="onSubmit()">Update</button>
             </div>
         </div>
     </form>
