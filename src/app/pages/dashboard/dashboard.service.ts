@@ -55,6 +55,20 @@ export class DashboardsService {
         catchError(this.handleError.bind(this))
       );
   }
+  getEndpoints(envId: any) {
+    return this.http.get(`${this.deploymentManagement}/${envId}/endpoint`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  deleteEndpoint(env: string, name: string) {
+    return this.http.delete(`${this.deploymentManagement}/${env}/endpoint/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

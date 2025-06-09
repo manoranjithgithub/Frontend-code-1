@@ -5,8 +5,8 @@ import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deploym
 import { DeploymentReleasesComponent } from '../deployment-releases/deployment-releases.component';
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { DeploymentSettingsComponent } from '../deployment-settings/deployment-settings.component';
-import {DeploymentMetricsComponent} from '../deployment-metrics/deployment-metrics.component';
-import {DeploymentObservabilityComponent} from '../deployment-observability/deployment-observability.component';
+import { DeploymentMetricsComponent } from '../deployment-metrics/deployment-metrics.component';
+import { DeploymentObservabilityComponent } from '../deployment-observability/deployment-observability.component';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
@@ -54,7 +54,13 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       }
 
     });
+    this.activateRoute.fragment.subscribe((fragment: string | null) => {
+      if (fragment === 'network-section') {
+        this.onTabChange(4)
+      }
+    });
 
+    // this.onTabChange(4);
 
     this.layoutActionService.actionClick$
       .pipe(takeUntil(this.destroy$))
@@ -70,13 +76,13 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
     this.closeModalEvent.emit();
   }
   goToNextTab(): void {
-     if(this.selectedTabIndex === 1) {
+    if (this.selectedTabIndex === 1) {
       this.child.createEnvironmentVariable()
     }
     if (this.selectedTabIndex < 4) {
       this.selectedTabIndex++;
     }
-   
+
   }
   goBack() {
     this.router.navigate(['/deployment'])

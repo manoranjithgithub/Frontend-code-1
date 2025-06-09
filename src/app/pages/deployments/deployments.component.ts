@@ -273,6 +273,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Running': 'bi-arrow-repeat',
     'Pending': 'bi-clock',
     'Create Job Failed': 'bi-x-circle-fill',
+    'Stopped':'bi-slash-circle-fill'
   };
 
   const statusClassMap: Record<string, string> = {
@@ -291,6 +292,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     'Running': 'success',
     'Pending': 'warning',
     'Create Job Failed': 'danger',
+    'Stopped':'danger'
   };
 
   const icon = iconMap[status] || 'bi-question-circle-fill';
