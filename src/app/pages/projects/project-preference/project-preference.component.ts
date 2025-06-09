@@ -73,11 +73,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   currentUsageData: any = [];
 
-  estimatedUsageData = [
-    { resourceType: 'atto.m', quantity: 10, hours: '25.00 hrs', cost: 400 },
-    { resourceType: 'atto.r', quantity: 24, hours: '12.00 hrs', cost: 240 },
-    { resourceType: 'atto.m', quantity: 3, hours: '46 hrs', cost: 600 }
-  ];
+  estimatedUsageData: any = [];
 
   get currentUsageTotal(): string {
     const total = this.currentUsageData.reduce((sum: number, item: any) => {
@@ -89,7 +85,12 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
 
   get estimatedUsageTotal() {
-    return this.estimatedUsageData.reduce((sum, item) => sum + item.cost, 0);
+    const total = this.estimatedUsageData.reduce((sum: number, item: any) => {
+      const cost = parseFloat(item.totalCost ?? 0);
+      return sum + (isNaN(cost) ? 0 : cost);
+    }, 0);
+
+    return total.toFixed(2);
   }
 
   @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
@@ -170,7 +171,17 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     };
     if (req) {
       this.projectService.getUsageCost(req).subscribe((res: any) => {
-        this.currentUsageData = (res.data || []).map((item: any) => {
+        this.currentUsageData = (res.data?.usage || []).map((item: any) => {
+          const hours = parseFloat(item.usageHours) || 0;
+          const cost = parseFloat(item.totalCost) || 0;
+
+          return {
+            ...item,
+            hoursFormatted: `${hours.toFixed(2)} hours`,
+            costFormatted: `$${cost.toFixed(2)}`
+          };
+        });
+        this.estimatedUsageData = (res.data?.estimatedUsage || []).map((item: any) => {
           const hours = parseFloat(item.usageHours) || 0;
           const cost = parseFloat(item.totalCost) || 0;
 
@@ -306,7 +317,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       id: env.id,
       name: env.name,
       resourceLimit: 'CPU',
-      members: 1,
+      region: env.region,
     }));
   }
 
@@ -471,6 +482,18 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
 
   deleteAccess(user: any) {
-    this.userList = this.userList.filter(x => x.email === user.email)
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Access';
+    modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.userList = this.userList.filter(x => x.email !== user.email);
+          this.toastr.success('Access revoked successfully')
+        } else {
+          console.log('Cancelled !');
+        }
+      });
   }
 }

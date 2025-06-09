@@ -24,6 +24,8 @@ import { CommonModule } from '@angular/common';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ActivatedRoute } from '@angular/router';
 import { ModalComponent } from '../../../shared/components/model/model.component';
+import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -35,7 +37,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
     CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule, ModalComponent,
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
     NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent],
+    TabContentRefDirective, TabContentComponent, TabPaneComponent, DeployConfirmationComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
@@ -48,7 +50,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
   selectedHistoryId: string = '';
   steps: {
     title: string;
-    status: 'success' | 'failed' | 'pending' | 'in-process'| 'paused';
+    status: 'success' | 'failed' | 'pending' | 'in-process' | 'paused';
     time: string;
     message?: string;
   }[] = [];
@@ -64,6 +66,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
     hideDismissButton: () => true,
     hideCloseButton: () => false
   };
+
   isLightMode: boolean = false;
   openDropdown: 'active' | 'history' | null = null;
   realeseId: string = '';
@@ -75,7 +78,8 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
 
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
-    private toaster: ToastrService, private ac: ActivatedRoute) { }
+    private toaster: ToastrService, private ac: ActivatedRoute,
+    private modalService: NgbModal) { }
 
   ngAfterViewInit(): void {
     setTimeout(() => this.scrollToBottom(), 0);
@@ -151,14 +155,23 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
       //stageToExecute: "Redeploy",
       stageToExecute: "BuildDeploy",
     }
-    this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
-      if (res.status === "Success") {
-        this.toaster.success(res.message);
-      }
-    },
-      err => {
-        this.toaster.error('Error redeploying deployment');
-        console.error(err);
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to redeploy this deployment?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+            if (res.status === "Success") {
+              this.toaster.success(res.message);
+
+            }
+          },
+            err => {
+              this.toaster.error('Error redeploying deployment');
+              console.error(err);
+            });
+        }
       });
   }
 
@@ -167,15 +180,24 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
       replicas: 0,
       stageToExecute: "Deploy",
     }
-    this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
-      if (res.status === "Success") {
-        this.toaster.success(res.message);
-      }
-    },
-      err => {
-        this.toaster.error('Error in pause deployment');
-        console.error(err);
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to pause this deployment?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+            if (res.status === "Success") {
+              this.toaster.success(res.message);
+            }
+          },
+            err => {
+              this.toaster.error('Error in pause deployment');
+              console.error(err);
+            });
+        }
       });
+
   }
 
   getReleasesByDeploymentId(): void {
@@ -267,7 +289,8 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
       'Build Failed': 'failed',
       'Build Timeout': 'warning',
       'Deploy Timeout': 'warning',
-      'Pending': 'warning'
+      'Pending': 'warning',
+      'Create Job Failed': 'danger',
     };
     return map[status] || 'Pending';
   }
@@ -284,7 +307,9 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit {
       'Build Failed': 'bi-x-circle-fill',
       'Build Timeout': 'bi-clock-history',
       'Deploy Timeout': 'bi-clock-history',
-      'Pending': 'bi-clock'
+      'Running': 'bi-arrow-repeat',
+      'Pending': 'bi-clock',
+      'Create Job Failed': 'bi-x-circle-fill',
     };
     return map[status] || '';
   }

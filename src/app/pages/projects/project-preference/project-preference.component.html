@@ -74,7 +74,7 @@
 
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
-
+          <!-- Current Usage -->
           <div class="pt-2 mt-0">
             <h6 class="accordion-sub-title">Instance table - Current usage</h6>
             <div class="table-responsive mb-2">
@@ -82,61 +82,56 @@
                 <thead>
                   <tr>
                     <th>Resource type</th>
-                    <th>Quantity</th>
                     <th>Hours</th>
                     <th>Cost</th>
                   </tr>
                 </thead>
                 <tbody>
+                  <tr *ngIf="currentUsageData.length === 0">
+                    <td colspan="3" class="text-center">No data found</td>
+                  </tr>
                   <tr *ngFor="let usage of currentUsageData">
                     <td class="p-2">{{ usage.instanceType }}</td>
-                    <td class="p-2">{{ usage.quantity || 1}}</td>
                     <td class="p-2">{{ usage.hoursFormatted }}</td>
                     <td class="p-2">{{ usage.costFormatted }}</td>
                   </tr>
                 </tbody>
-                <tfoot>
+                <tfoot *ngIf="currentUsageData.length > 0">
                   <tr>
-                    <td colspan="3">Cost</td>
+                    <td colspan="2">Cost</td>
                     <td>${{ currentUsageTotal }}</td>
                   </tr>
                 </tfoot>
               </table>
-              <!-- <div class="border-top border-bottom border-1 border-warning py-3 my-3">
-                <div class="row g-0">
-                  <div class="col-9 total-title">Cost</div>
-                  <div class="col-3 d-flex justify-content-center">
-                    <div>${{ currentUsageTotal }}</div>
-                  </div>
-                </div>
-              </div> -->
             </div>
           </div>
 
           <!-- Estimated Usage -->
-          <div class="pt-2 ">
+          <div class="pt-2">
             <h6 class="accordion-sub-title">Instance table - Estimated usage</h6>
             <div class="table-responsive mb-2">
               <table class="table resource-table">
                 <thead>
                   <tr>
                     <th>Resource type</th>
-                    <th>Quantity</th>
                     <th>Hours</th>
                     <th>Cost</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr *ngFor="let usage of estimatedUsageData">
-                    <td class="p-2">{{ usage.resourceType }}</td>
-                    <td class="p-2">{{ usage.quantity }}</td>
-                    <td class="p-2">{{ usage.hours }}</td>
-                    <td class="p-2">${{ usage.cost }}</td>
+                  <tr *ngIf="estimatedUsageData.length === 0">
+                    <td colspan="3" class="text-center">No data found</td>
                   </tr>
+                  <tr *ngFor="let usage of estimatedUsageData">
+                    <td class="p-2">{{ usage?.instanceType }}</td>
+                    <td class="p-2">{{ usage?.hoursFormatted }}</td>
+                    <td class="p-2">{{ usage.costFormatted }}</td>
+                  </tr>
+
                 </tbody>
-                <tfoot>
+                <tfoot *ngIf="estimatedUsageData.length > 0">
                   <tr>
-                    <td colspan="3">Cost</td>
+                    <td colspan="2">Cost</td>
                     <td>${{ estimatedUsageTotal }}</td>
                   </tr>
                 </tfoot>
@@ -144,6 +139,7 @@
             </div>
           </div>
         </div>
+
       </ng-template>
 
     </c-accordion-item>
@@ -169,7 +165,7 @@
             </thead>
             <tbody>
               <tr *ngFor="let env of environments; let i = index">
-                <td >{{ env.name }}</td>
+                <td>{{ env.name }}</td>
                 <td>{{ env.resourceLimit }}</td>
                 <td>{{ env.region }}</td>
                 <td class="text-end position-relative">

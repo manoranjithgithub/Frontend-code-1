@@ -77,7 +77,9 @@ export class SharedService {
     return `${day}/${month}/${year}`;
   }
   setCookie(name: string, value: string, expireDays: number): void {
-    this.cookieService.set(name, value, expireDays);
+     this.cookieService.delete(name, '/deployment');
+     this.cookieService.delete(name, '/projects');
+    this.cookieService.set(name, value, expireDays, '/');
   }
 
   getCookie(name: string): string {

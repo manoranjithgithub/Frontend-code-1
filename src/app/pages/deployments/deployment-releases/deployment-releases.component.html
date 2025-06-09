@@ -22,8 +22,8 @@
                   active?.status
                   }}</div>
 
-                <p class="mb-0 status-des">Update sequence generator controller.cs...</p>
-                <p class="status-subtitle">Last updated via {{active?.type === 'VCS' ? active?.provider : active?.type}}
+                <p class="mb-0 status-des">{{deploymentdetails?.name}} {{active?.updated_at | date}}</p>
+                <p class="status-subtitle">Last updated via {{active?.type === 'VCS' ? active?.provider : 'zip/tar'}}
                 </p>
               </div>
 
@@ -51,7 +51,7 @@
                   <a class="custom-dropdown-item">View logs</a>
                 </li>
                 <li (click)="onOptionSelected('redeploy', active?.id, 'active')"
-                  [class.disabled]="active?.status === 'Building' ">
+                  [class.disabled]="active?.status === 'Building' || active?.status === 'Paused' ">
                   <a class="custom-dropdown-item">Redeploy</a>
                 </li>
                 <li (click)="onOptionSelected('pause', active?.id, 'active')"
@@ -93,7 +93,7 @@
                     <div class="history-text">
                       <div class="job-title">
                         <a class="job-link">
-                          {{ item?.deploy_job_name }}
+                          {{ deploymentdetails?.name }}
                         </a>
                       </div>
                       <div class="status-date">

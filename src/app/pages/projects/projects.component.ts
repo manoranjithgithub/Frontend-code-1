@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ProjectsService } from './projects.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SharedService } from '../../shared/services/shared.service';
@@ -18,9 +18,9 @@ import { Subscription } from 'rxjs';
   templateUrl: './projects.component.html',
   styleUrl: './projects.component.scss'
 })
-export class ProjectsComponent implements OnInit,OnDestroy {
+export class ProjectsComponent implements OnInit, OnDestroy {
   private routerSub!: Subscription;
-  
+
   projectList: any = [];
   regionList: any;
   environmentList: any;
@@ -33,7 +33,7 @@ export class ProjectsComponent implements OnInit,OnDestroy {
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
-    private toastr: ToastrService
+    private toastr: ToastrService, private location: Location
   ) { }
 
   ngOnInit(): void {
@@ -47,11 +47,11 @@ export class ProjectsComponent implements OnInit,OnDestroy {
         }
       });
     }
-    this.routerSub = this.router.events.subscribe(event =>{
-      if (event instanceof NavigationEnd && event.url.includes('/projects')){
-        this.getAllProjects();
-      }
-    })
+    // this.routerSub = this.router.events.subscribe(event =>{
+    //   if (event instanceof NavigationEnd && event.url.includes('/projects')){
+    //     this.getAllProjects();
+    //   }
+    // })
   }
 
   getResourceUsage(envId: string): void {
@@ -88,14 +88,18 @@ export class ProjectsComponent implements OnInit,OnDestroy {
       }
       this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
       this.extractRegions(this.projectList);
-      this.loadResourceUsageFromCookie();
+
+
     });
     const selectedEnv = this.safeParseJSON(this.sharedService.getCookie('environment'));
     if (selectedEnv?.id) {
       this.getResourceUsage(selectedEnv.id);
+      this.loadResourceUsageFromCookie();
     }
 
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId);
+    const url = window.location.pathname;
+    this.location.replaceState(url);
   }
 
   loadResourceUsageFromCookie(): void {
@@ -231,7 +235,7 @@ export class ProjectsComponent implements OnInit,OnDestroy {
   }
 
   ngOnDestroy() {
-    if(this.routerSub) {
+    if (this.routerSub) {
       this.routerSub.unsubscribe();
     }
   }
