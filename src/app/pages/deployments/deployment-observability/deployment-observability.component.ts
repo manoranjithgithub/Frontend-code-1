@@ -1,7 +1,7 @@
 import { AfterViewChecked, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
-import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -15,7 +15,7 @@ import { DeploymentsService } from '../deployment.service';
   imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, ReactiveFormsModule,
     MatSelectModule,
     MatFormFieldModule,
-    MatCheckboxModule,HighlightPipe,
+    MatCheckboxModule, HighlightPipe,
   ],
   providers: [DeploymentsService],
   templateUrl: './deployment-observability.component.html',
@@ -39,7 +39,7 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
   isAutoRefresh: boolean = false;
   deploymentId: any;
 
-  constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) {}
+  constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) { }
 
   ngOnInit() {
     this.activateRoute.queryParams.subscribe(params => {
@@ -48,8 +48,8 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
       }
     });
     this.filterForm = this.fb.group({
-      searchText: [''],      
-      duration: ['15m'] ,         
+      searchText: [''],
+      duration: ['15m'],
       fromTimestamp: [''],
       toTimestamp: [''],
     });
@@ -64,7 +64,7 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
     });
 
     this.getApplicationLogs(this.deploymentId);
-   
+
     this.filterForm.get('searchText')?.valueChanges.subscribe(search => {
       const keyword = (search || '').toLowerCase();
       this.filteredLogs = this.parsedLogs.filter(log =>
@@ -73,37 +73,37 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
     }
     );
   }
-  
-  ngAfterViewChecked () {
+
+  ngAfterViewChecked() {
     this.scrollToBottom();
   }
 
-   scrollToBottom() : void {
+  scrollToBottom(): void {
     const container = document.getElementById('logContainer');
-      if(container)
-          container.scrollTop = container.scrollHeight;
+    if (container)
+      container.scrollTop = container.scrollHeight;
   }
 
   getApplicationLogs(deploymentId: string) {
     this.deploymentService.getApplicationLogs(deploymentId).subscribe(
       (response: any) => {
-      if (response.status === 'Success') {
-        this.deploymentLogs = response;
-        if(!this.deploymentLogs.data || this.deploymentLogs.data.length === 0) {
-          console.warn('No logs available for this deployment.');
-          return;
+        if (response.status === 'Success') {
+          this.deploymentLogs = response;
+          if (!this.deploymentLogs.data || this.deploymentLogs.data.length === 0) {
+            console.warn('No logs available for this deployment.');
+            return;
+          }
+          this.parsedLogs = this.deploymentLogs.data.map((log: string) => {
+            const [timestamp, ...messageParts] = log.split(' ');
+            return { timestamp, message: messageParts.join(' ') };
+          });
+          this.filteredLogs = [...this.parsedLogs];
+        } else {
+          console.error('Failed to fetch logs:', response.message);
         }
-        this.parsedLogs = this.deploymentLogs.data.map((log: string) => {
-        const [timestamp, ...messageParts] = log.split(' ');
-        return { timestamp, message: messageParts.join(' ') };
-        });
-        this.filteredLogs = [...this.parsedLogs];
-      } else {
-        console.error('Failed to fetch logs:', response.message);
-      }
       },
       (error: any) => {
-      console.error('Error fetching logs:', error);
+        console.error('Error fetching logs:', error);
       }
     );
   }
@@ -130,7 +130,7 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
       toTimestamp = `${filterValues.toTimestamp}:00Z`;
     }
 
-    this.deploymentService.getApplicationLogs(this.deploymentId, duration,fromTimestamp,toTimestamp, keyword ).subscribe(
+    this.deploymentService.getApplicationLogs(this.deploymentId, duration, fromTimestamp, toTimestamp, keyword).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
@@ -162,4 +162,11 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
   toggleAutoRefresh(event: Event) {
     this.isAutoRefresh = !this.isAutoRefresh;
   }
+  scrollToTop(): void {
+    const container = document.getElementById('logContainer');
+    if (container)
+      container.scrollTop = 0;
+  }
+
+
 }

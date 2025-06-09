@@ -110,51 +110,33 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   createForm(fields: { [key: string]: FormField }): void {
     const group: { [key: string]: FormControl } = {};
-
     this.formStructure = [];
 
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
-
         const field = fields[key];
-        console.log('field', field)
+        const validators = [Validators.required];  
 
-        const validators = [Validators.required];
+        if (field.validation?.regex) {
+          const regex = new RegExp(field.validation.regex);
+          const errorMessage = field.validation.error_message;
 
-        if (
-          field.key === 'name'
-        ) {
-          validators.push(this.lowercaseValidator);
-        }
-
-        if (
-          field.key === 'root_password' ||
-          field.key === 'auth.password' ||
-          field.key === 'auth.postgresPassword' ||
-          field.key === 'auth.rootPassword' ||
-          field.key === 'auth.replicaSetKey'
-        ) {
-          validators.push(this.passwordValidator);
-        }
-
-        if (field.key === 'mysql.primary.persistance.size' ||
-          field.key === 'postgresql.primary.persistence.size' ||
-          field.key === 'mongodb.persistence.size' ||
-          field.key === 'postgresql.readReplicas.persistence.size'
-        ) {
-          validators.push(this.gigabyteValidator);
+          validators.push((control: FormControl) => {
+            return regex.test(control.value)
+              ? null
+              : { pattern: errorMessage || 'Invalid format' };
+          });
         }
 
         if (field.type === 'password') {
           field.showPassword = false;
         }
 
-        const control = new FormControl('', validators);
-
-        group[field.key] = control;
+        group[field.key] = new FormControl('', validators);
         this.formStructure.push(field);
       }
     }
+
     this.form = this.fb.group(group);
   }
 
@@ -167,7 +149,9 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         children: {},
         depends_on: null,
         default_value: '',
-        value: this.toolDetails.name
+        value: this.toolDetails.name,
+        options: [],
+        validation: {}
       },
       ...schema
     };

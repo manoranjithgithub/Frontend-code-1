@@ -36,6 +36,8 @@ export interface FormField {
   default_value: any;
   value: string;
   showPassword?: boolean;
+  options?:any
+  validation:any
 }
 
 export interface DeploymentOptions {

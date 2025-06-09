@@ -1,79 +1,85 @@
-<form
-[formGroup]="filterForm"
-(ngSubmit)="onFilter()"
-class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100"
->
-<div class="form-group mb-0">
-  <label class="custom-label">Search by keyword</label>
-  <input type="text" class="form-control custom-values" placeholder="Search..." formControlName="searchText" />
-</div>
-
-<div class="form-group mb-0">
-  <label for="duration" class="custom-label">Time Duration:</label>
-  <select id="duration" formControlName="duration" class="form-control  custom-values">
-    <option *ngFor="let duration of durations" [value]="duration.value">
-      {{ duration.label }}
-    </option>
-  </select>
-</div>
-
-<ng-container *ngIf="filterForm.get('duration')?.value === 'custom'">
-  <div class="d-flex align-items-end gap-3">
-    <div class="form-group mb-0">
-      <label class="custom-label">From:</label>
-      <input type="datetime-local" formControlName="fromTimestamp" class="form-control custom-values" />
-    </div>
-
-    <div class="form-group mb-0">
-      <label class="custom-label">To:</label>
-      <input type="datetime-local" formControlName="toTimestamp" class="form-control custom-values" />
-    </div>
+<form [formGroup]="filterForm" (ngSubmit)="onFilter()"
+  class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap w-100">
+  <div class="form-group mb-0">
+    <label class="custom-label">Search by keyword</label>
+    <input type="text" class="form-control custom-values" placeholder="Search..." formControlName="searchText" />
   </div>
-</ng-container>
 
-<div class="form-group mb-0">
-  <button type="submit" class="btn btn-primary custom-label">Apply Filter</button>
-</div>
+  <div class="form-group mb-0">
+    <label for="duration" class="custom-label">Time Duration:</label>
+    <select id="duration" formControlName="duration" class="form-control  custom-values">
+      <option *ngFor="let duration of durations" [value]="duration.value">
+        {{ duration.label }}
+      </option>
+    </select>
+  </div>
 
-<div class="ms-auto mb-0">
-  <button type="button" class="btn btn-outline-secondary" (click)="onRefresh()">
-    <i class="bi bi-arrow-clockwise"></i>
-  </button>
-</div>
+  <ng-container *ngIf="filterForm.get('duration')?.value === 'custom'">
+    <div class="d-flex align-items-end gap-3">
+      <div class="form-group mb-0">
+        <label class="custom-label">From:</label>
+        <input type="datetime-local" formControlName="fromTimestamp" class="form-control custom-values" />
+      </div>
+
+      <div class="form-group mb-0">
+        <label class="custom-label">To:</label>
+        <input type="datetime-local" formControlName="toTimestamp" class="form-control custom-values" />
+      </div>
+    </div>
+  </ng-container>
+
+  <div class="form-group mb-0">
+    <button type="submit" class="btn btn-primary custom-label">Apply Filter</button>
+  </div>
+
+  <div class="ms-auto mb-0">
+    <button type="button" class="btn btn-outline-secondary" (click)="onRefresh()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
 </form>
 
-  <hr>
+<hr>
 
 <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+  <table class="log-table">
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Message</th>
+      </tr>
+    </thead>
+  </table>
+  <div class="log-body" id="logContainer">
     <table class="log-table">
-      <thead>
-        <tr>
-          <th>Timestamp</th>
-          <th>Message</th>
+      <tbody>
+        <tr *ngIf="filteredLogs.length === 0">
+          <td colspan="2" style="text-align: center;">No logs available</td>
         </tr>
-      </thead>
+        <tr *ngFor="let log of filteredLogs">
+          <td style="width:30%">{{ log.timestamp }}</td>
+          <td style="width:70%" [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
+        </tr>
+      </tbody>
     </table>
-    <div class="log-body" id="logContainer">
-      <table class="log-table">
-        <tbody>
-          <tr *ngIf="filteredLogs.length === 0">
-            <td colspan="2" style="text-align: center;">No logs available</td>
-          </tr>
-          <tr *ngFor="let log of filteredLogs">
-            <td style="width:30%">{{ log.timestamp }}</td>
-            <td style="width:70%" [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
-          </tr> 
-        </tbody>
-      </table>
-    </div>
-    <div class="ms-auto theme-toggle d-flex justify-content-end p-2 mt-2">
-        <span class="switch-label">Switch mode</span>
-        <label class="switch">
-          <input type="checkbox" [checked]="isLightMode" (change)="toggleMode($event)">
-          <span class="slider">
-            <i class="bi bi-moon icon-moon"></i>
-            <i class="bi bi-sun icon-sun"></i>
-          </span>
-        </label>
-      </div>
+
   </div>
+  <div class="ms-auto theme-toggle d-flex justify-content-end p-2 mt-2">
+    <span class="switch-label">Switch mode</span>
+    <label class="switch">
+      <input type="checkbox" [checked]="isLightMode" (change)="toggleMode($event)">
+      <span class="slider">
+        <i class="bi bi-moon icon-moon"></i>
+        <i class="bi bi-sun icon-sun"></i>
+      </span>
+    </label>
+  </div>
+</div>
+<div class="d-flex justify-content-end gap-3 my-2">
+  <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+  <button (click)="scrollToBottom()" title="Scroll to bottom" class="btn button-format-solid">
+    <i class="bi bi-arrow-down"></i>
+  </button>
+</div>

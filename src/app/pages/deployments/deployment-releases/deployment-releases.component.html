@@ -193,6 +193,7 @@
               </tr>
             </tbody>
           </table>
+
         </div>
 
         <!-- <div class="pagination-controls">
@@ -200,6 +201,14 @@
           <span>Page {{ currentPage }} of {{ totalPages }}</span>
           <button (click)="nextPage()" [disabled]="currentPage === totalPages">Next</button>
         </div> -->
+      </div>
+      <div class="d-flex justify-content-end gap-3 my-2">
+        <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
+          <i class="bi bi-arrow-up"></i>
+        </button>
+        <button (click)="scrollToend()" title="Scroll to bottom" class="btn button-format-solid">
+          <i class="bi bi-arrow-down"></i>
+        </button>
       </div>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
@@ -226,7 +235,14 @@
           </table>
         </div>
       </div>
-
+      <div class="d-flex justify-content-end gap-3 my-2">
+        <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
+          <i class="bi bi-arrow-up"></i>
+        </button>
+        <button (click)="scrollToend()" title="Scroll to bottom" class="btn button-format-solid">
+          <i class="bi bi-arrow-down"></i>
+        </button>
+      </div>
     </c-tab-pane>
   </c-tab-content>
 </app-modal>

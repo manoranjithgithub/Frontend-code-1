@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertComponent, CalloutComponent, CardBodyComponent, CardComponent, CardGroupComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
-import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators , AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
@@ -146,6 +146,13 @@ export class DeploymentSecretsComponent implements OnInit {
 
         this.secretList = [...this.secretList, ...newSecrets];
       }
+
+      const uniqueMap = new Map<string, any>();
+      this.secretList.forEach((item: any) => {
+        uniqueMap.set(item.EnvVariable, item);
+      });
+      this.secretList = Array.from(uniqueMap.values());
+      
       this.addEnvVariables(this.secretList);
       this.rulesFormArray.clear();
     }
@@ -164,7 +171,7 @@ export class DeploymentSecretsComponent implements OnInit {
   addEnvVariables(data: any) {
     const req = {
       name: this.deploymentdetails?.name,
-      stageToExecute: this.isEditSecret? 'Deploy' : null,
+      stageToExecute: this.isEditSecret ? 'Deploy' : null,
       data: data.reduce((acc: any, item: any) => {
         acc[item.EnvVariable] = item.Value;
         return acc;
@@ -208,16 +215,16 @@ export class DeploymentSecretsComponent implements OnInit {
     }));
   }
 
-    nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
-      const name = group.get('name')?.value;
-      const value = group.get('value')?.value;
-  
-      if (name && !value) {
-        return { valueRequired: true };
-      }
-  
-      return null;
+  nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
+    const name = group.get('name')?.value;
+    const value = group.get('value')?.value;
+
+    if (name && !value) {
+      return { valueRequired: true };
     }
+
+    return null;
+  }
 
   editSecret(index: number): void {
     const secret = this.secretList[index];
