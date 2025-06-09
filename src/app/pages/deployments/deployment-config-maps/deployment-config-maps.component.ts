@@ -88,7 +88,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
     if (filePathControl && fileName && this.selectedFile) {
       formData.append('file', this.selectedFile, this.selectedFile?.name);
       formData.append('filePath', filePathControl);
-      formData.append('appName', this.deploymentdetails?.name);
+      formData.append('name', this.deploymentdetails?.name);
       formData.append('stageToExecute', 'deploy');
     }
     console.log(this.deploymentdetails)
