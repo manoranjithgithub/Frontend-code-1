@@ -206,11 +206,13 @@
         <form [formGroup]="fileUploadForm">
           <div class="form-group">
             <label for="fileInput" class="form-label">Select a file to upload (in .yml or .json format) :</label>
-            <div class="d-flex">
+            <div class="d-flex align-items-center gap-2">
               <div class="w-100">
                 <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
                   accept=".json,.yml,.yaml" (change)="onFileSelect($event, 'config')" />
               </div>
+               <i class="bi bi-x-circle-fill fs-4 text-danger cursor-pointer" (click)="clearFile()"
+                        title="Clear Selected File"></i>
               <!-- <div class="mx-2" *ngIf="fileName">{{ fileName }}</div> -->
             </div>
             <div
