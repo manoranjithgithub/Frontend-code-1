@@ -66,11 +66,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.route.navigate(['/tools']);
     });
-      this.http.getAvailableToolsList().subscribe((res: any) => {
-         this.imgList = res.data
-       this.selectedTool = this.imgList[0].name;
-         this.onImageClick(this.imgList[0]);
-      })
+    this.http.getAvailableToolsList().subscribe((res: any) => {
+      this.imgList = res.data
+      this.selectedTool = this.imgList[0].name;
+      this.onImageClick(this.imgList[0]);
+    })
   }
 
   private lowercaseValidator(control: FormControl) {
@@ -143,6 +143,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.key === 'postgresql.readReplicas.persistence.size'
         ) {
           validators.push(this.gigabyteValidator);
+        }
+
+        if (field.type === 'password') {
+          field.showPassword = false;
         }
 
         const control = new FormControl('', validators);
