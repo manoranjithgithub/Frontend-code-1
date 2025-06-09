@@ -64,7 +64,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   columnDefs: ColDef[] = [
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
-      cellStyle: { textTransform: 'capitalize', cursor: 'pointer', color: '#181d1f' },
+      cellStyle: { cursor: 'pointer', color: '#181d1f' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
