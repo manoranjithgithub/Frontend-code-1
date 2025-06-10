@@ -130,6 +130,8 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
       case 'pause':
         this.pauseDeployment();
         break;
+      case 'resume':
+        this.resumeDeployment();
     }
   }
 
@@ -204,6 +206,29 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
         }
       });
 
+  }
+
+  resumeDeployment():void{
+    const req = {
+      stageToExecute: "Resume",
+    }
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to resume this deployment?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+            if (res.status === "Success") {
+              this.toaster.success(res.message);
+            }
+          },
+            err => {
+              this.toaster.error('Error in resume deployment');
+              console.error(err);
+            });
+        }
+      });
   }
 
   getReleasesByDeploymentId(): void {

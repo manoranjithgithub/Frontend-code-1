@@ -83,7 +83,7 @@
                   This field is required.
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','pattern')">
-                  Name must contain only lowercase letters, numbers, and separators (., -, _). Consecutive separators
+                  Name must contain only lowercase letters, numbers, and separators (., -). Consecutive separators
                   and uppercase letters are not allowed.
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>

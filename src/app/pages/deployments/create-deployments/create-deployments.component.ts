@@ -125,7 +125,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       type: ['', Validators.required],
       selectedRepo: [null],
       branchName: [null],
-      name: ['', [Validators.required, Validators.pattern(/^(?!.*[._-]{2,})(?!.*[A-Z])[a-z0-9]+([._-]?[a-z0-9]+)*$/)]],
+      name: ['', [Validators.required, Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])[a-z0-9]+([.-]?[a-z0-9]+)*$/)]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
       buildCommand: [null],
