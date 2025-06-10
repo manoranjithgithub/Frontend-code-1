@@ -43,8 +43,8 @@ export class DashboardsService {
         catchError(this.handleError.bind(this))
       );
   }
-  getDeploymentUtilization(projectId: string) {
-    return this.http.get(`${this.deploymentManagement}/deployment/${projectId}/getResourceAllocationDetails`)
+  getDeploymentUtilization(envId: string) {
+    return this.http.get(`${this.deploymentManagement}/environments/${envId}/usage`)
       .pipe(
         catchError(this.handleError.bind(this))
       );

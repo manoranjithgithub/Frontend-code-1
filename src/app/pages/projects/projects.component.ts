@@ -91,12 +91,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
 
     });
-    const selectedEnv = this.safeParseJSON(this.sharedService.getCookie('environment'));
-    if (selectedEnv?.id) {
-      this.getResourceUsage(selectedEnv.id);
-      this.loadResourceUsageFromCookie();
-    }
-
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId);
     const url = window.location.pathname;
     this.location.replaceState(url);
@@ -165,6 +159,10 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   onEnvironmentChange(env: any) {
     this.selectedEnvId = env?.id;
     this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+    if (env?.id) {
+      this.getResourceUsage(env?.id);
+      this.loadResourceUsageFromCookie();
+    }
     // this.filterEnvironments();
   }
 
