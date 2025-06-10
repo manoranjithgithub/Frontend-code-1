@@ -54,7 +54,7 @@
                   [class.disabled]="active?.status === 'Building' || active?.status === 'Paused' ">
                   <a class="custom-dropdown-item">Redeploy</a>
                 </li>
-                <li (click)="onOptionSelected('pause', active?.id, 'active')"
+                <li (click)="onOptionSelected(active?.status === 'Paused' ? 'resume' : 'pause', active?.id, 'active')"
                   [class.disabled]="active?.status === 'Building'">
                   <a class="custom-dropdown-item">{{ active?.status === 'Paused' ? 'Resume' : 'Pause'}}</a>
                 </li>

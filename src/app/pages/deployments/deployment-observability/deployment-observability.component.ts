@@ -21,7 +21,7 @@ import { DeploymentsService } from '../deployment.service';
   templateUrl: './deployment-observability.component.html',
   styleUrl: './deployment-observability.component.scss'
 })
-export class DeploymentObservabilityComponent implements OnInit, AfterViewChecked {
+export class DeploymentObservabilityComponent implements OnInit {
   isLightMode: boolean = false;
   parsedLogs: { timestamp: string; message: string }[] = [];
   filteredLogs: any[] = [];
@@ -74,9 +74,9 @@ export class DeploymentObservabilityComponent implements OnInit, AfterViewChecke
     );
   }
 
-  ngAfterViewChecked() {
-    this.scrollToBottom();
-  }
+  // ngAfterViewChecked() {
+  //   this.scrollToBottom();
+  // }
 
   scrollToBottom(): void {
     const container = document.getElementById('logContainer');
