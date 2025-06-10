@@ -584,7 +584,7 @@ export class DeploymentSettingsComponent implements OnInit {
 
   deleteDeployment(): void {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
-    modalRef.componentInstance.selectedItem = 'Depolyment';
+    modalRef.componentInstance.selectedItem = 'Deployment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
 
     modalRef.result.then(

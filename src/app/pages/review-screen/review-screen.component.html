@@ -93,11 +93,9 @@
                 <div *ngFor="let entry of objectKeys(envData.data)" class="col-md-6">
                     <!-- <label class="mb-1">{{entry}} :</label>
                     <span class="">{{envData.data[entry]}}</span> -->
-                    <div class="env-container">
-                        <div class="env-row">
-                            <label class="env-label">{{entry}} :</label>
-                            <span class="env-value" title="{{envData.data[entry]}}">{{envData.data[entry]}}</span>
-                        </div>
+                    <div class="env-row">
+                        <label class="env-label">{{entry}} :</label>
+                        <span class="env-value" title="{{envData.data[entry]}}">{{envData.data[entry]}}</span>
                     </div>
                 </div>
 
@@ -121,8 +119,10 @@
             </div> -->
             <div class="row mb-4">
                 <div *ngFor="let entry of objectKeys(secretData.data)" class="col-md-6">
-                    <label class="mb-1">{{entry}} : </label>
-                    <span class="masked-value">{{secretData.data[entry]}}</span>
+                    <div class="env-row">
+                        <label class="env-label">{{entry}} :</label>
+                        <span class="env-value" title="{{secretData.data[entry]}}">{{secretData.data[entry]}}</span>
+                    </div>
                 </div>
             </div>
         </div>

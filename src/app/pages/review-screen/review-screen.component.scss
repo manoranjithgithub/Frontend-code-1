@@ -40,10 +40,11 @@
 }
 
 .env-label {
-  width: 220px;
+  // width: 220px;
   // font-weight: bold;
   color: #999;
   flex-shrink: 0;
+  padding-right: 10px;
 }
 
 .env-value {

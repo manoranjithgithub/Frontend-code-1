@@ -35,7 +35,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   cards = [
     { value: 0, label: 'Spent cost', change: -3.4, description: 'from last 7 days' },
-    { value: '$5,600', label: 'Estimated cost', change: 3.4, description: 'from last 7 days' },
+    { value: 0, label: 'Estimated cost', change: 3.4, description: 'from last 7 days' },
     { value: 0, label: 'Active deployments', change: -6.2, description: 'from last 7 days' },
     { value: 0, label: 'Failed deployments', change: -9.5, description: 'from last 7 days' },
   ];
@@ -62,9 +62,9 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     }
   ];
   endpoints: any = [];
-  currentEnvId: string ='';
+  currentEnvId: string = '';
   constructor(private fb: FormBuilder, private http: DashboardsService, private sharedService: SharedService,
-    private router: Router, private modalService: NgbModal, private toastr:ToastrService
+    private router: Router, private modalService: NgbModal, private toastr: ToastrService
   ) {
 
   }
@@ -119,25 +119,25 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       this.getEndpointsList(envID)
 
     }
-    // this.http.getDeploymentUtilization('c0bc6616-b8a2-42b6-86fb-e3f834545eb9').subscribe((res: any) => {
-    //   console.log(res);
-    //   this.utilizationData.forEach(item => {
-    //     switch (item.title) {
-    //       case 'CPU':
-    //         item.value = res.data.cpu_percentage;
-    //         item.rawValue = res.data.cpu_avg.toString();
-    //         break;
-    //       case 'Memory':
-    //         item.value = res.data.memory_percentage;
-    //         item.rawValue = res.data.ram_avg.toString();
-    //         break;
-    //       case 'Storage':
-    //         item.value = res.data.storage_percentage;
-    //         item.rawValue = res.data.storage_avg.toString();
-    //         break;
-    //     }
-    //   });
-    // });
+    this.http.getDeploymentUtilization(this.currentEnvId).subscribe((res: any) => {
+      console.log(res);
+      this.utilizationData.forEach(item => {
+        switch (item.title) {
+          case 'CPU':
+            item.value = res.data.cpuUsagePercent;
+            item.rawValue = res.data.totalCPUUsed;
+            break;
+          case 'Memory':
+            item.value = res.data.memoryUsagePercent;
+            item.rawValue = res.data.totalMemUsed;
+            break;
+          case 'Storage':
+            item.value =0;
+            item.rawValue = '0';
+            break;
+        }
+      });
+    });
   }
 
   ngAfterViewInit(): void {

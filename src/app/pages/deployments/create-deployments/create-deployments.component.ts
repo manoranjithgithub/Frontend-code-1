@@ -387,7 +387,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
         if (Array.isArray(data)) {
           this.reposList = data
             .filter((repo: any) => {
-              const accessLevel = repo.permissions?.group_access?.access_level;
+              const accessLevel = repo.permissions?.group_access?.access_level || repo.permissions?.project_access?.access_level;
               return accessLevel === 40 || accessLevel === 50;
             })
             .map((repo: any) => ({
@@ -396,7 +396,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
             }));
         } else if (data.status?.toLowerCase() === 'success') {
           this.reposList = (data.data || []).map((repo: any) => {
-            const accessLevel = repo.permissions?.group_access?.access_level;
+            const accessLevel = repo.permissions?.group_access?.access_level || repo.permissions?.project_access?.access_level;
             const hasAccess = accessLevel === 40 || accessLevel === 50;
 
             return {
