@@ -240,17 +240,10 @@ export class DefaultLayoutComponent implements OnInit {
         this.showSwitchProject = true
       }
     })
-    this.deployemntService.getAccountInfo().subscribe((res: any) => {
-      this.userInfo = res.data;
-      localStorage.setItem('userId', res.data?.id);
-      // const savedProject = this.sharedService.getCookie('project');
-      // const savedRegion = this.sharedService.getCookie('region');
-      // const savedEnvironment = this.sharedService.getCookie('environment');
-
-      // this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' && savedProject !== '' &&
-      //   savedRegion && savedRegion !== 'undefined' && savedRegion !== '' &&
-      //   savedEnvironment && savedEnvironment !== 'undefined' && savedEnvironment !== '');
-    });
+    // this.deployemntService.getAccountInfo().subscribe((res: any) => {
+    //   this.userInfo = res.data;
+    //   localStorage.setItem('userId', res.data?.id);
+    // });
 
   }
   onPageActionClick() {

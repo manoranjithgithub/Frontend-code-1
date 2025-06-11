@@ -151,13 +151,13 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   ngOnInit(): void {
     this.currentProjectId = JSON.parse(this.shared.getCookie('project')).id
 
-    this.wsSubscription = this.websocketService.getMessages().subscribe({
-      next: (message) => {
-        this.messages.push(message);
-      },
-      error: (err: any) => console.error('WebSocket error:', err),
-      complete: () => console.log('WebSocket connection closed')
-    });
+    // this.wsSubscription = this.websocketService.getMessages().subscribe({
+    //   next: (message) => {
+    //     this.messages.push(message);
+    //   },
+    //   error: (err: any) => console.error('WebSocket error:', err),
+    //   complete: () => console.log('WebSocket connection closed')
+    // });
 
     this.deploymentsService.getDefualtConfigInfo().subscribe((res: any) => {
       // this.configForm.patchValue(res.data)
@@ -686,8 +686,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   //   this.selectedRepoDetails.branchName = event.value;
   // }
   ngOnDestroy() {
-    this.wsSubscription.unsubscribe();
-    this.websocketService.closeConnection();
+    // this.wsSubscription.unsubscribe();
+    // this.websocketService.closeConnection();
+    console.log('closed')
   }
 
   goToStep(index: number) {
