@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import * as jwt_decode from 'jwt-decode';
+import { jwtDecode } from 'jwt-decode';
 import { CasdoorService } from './casdoor.service';
+import { SharedService } from '../../shared/services/shared.service';
 
 
 interface JwtPayload {
@@ -17,7 +18,9 @@ export class AuthService {
   private tokenReadySubject = new BehaviorSubject<boolean>(false);
   tokenReady$ = this.tokenReadySubject.asObservable();
 
-  constructor(private router: Router, private casdoorService: CasdoorService) { }
+  constructor(private router: Router, private casdoorService: CasdoorService,
+    private sharedService: SharedService
+  ) { }
 
   isAuthenticated(): boolean {
     const token = localStorage.getItem('casdoor_token');
@@ -36,6 +39,7 @@ export class AuthService {
       clientId = subdomain;
       state = subdomain;
     }
+    // const redirectUri = `http://localhost:4200`;
     const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
     const casdoorUrl = `https://auth.dev.nimbuz.cloud/login/oauth/authorize` +
       `?client_id=${clientId}` +
@@ -61,6 +65,20 @@ export class AuthService {
   }
   setAccessToken(token: string) {
     localStorage.setItem('casdoor_token', token);
+    if (token) {
+      const decodeData = this.getDecodedAccessToken(token);
+      localStorage.setItem('userId', decodeData?.id);
+      const ueserInfo = {
+        avatar: decodeData.avatar,
+        email: decodeData.email,
+        name: decodeData.displayName,
+        userName: decodeData.name,
+        id: decodeData.id
+      }
+
+      this.sharedService.setUser(ueserInfo);
+      console.log(decodeData)
+    }
     this.tokenReadySubject.next(true);
   }
   getAccessToken(): string | null {
@@ -110,5 +128,12 @@ export class AuthService {
     }
 
     return expirationDate < new Date();
+  }
+  getDecodedAccessToken(token: string): any {
+    try {
+      return jwtDecode(token);
+    } catch (Error) {
+      return null;
+    }
   }
 }

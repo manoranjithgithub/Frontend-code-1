@@ -83,7 +83,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Host',
       field: 'host',
-      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis','cursor': 'pointer' },
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis', 'cursor': 'pointer' },
       cellRenderer: (params: any) => {
         const url = `${params.value}`;
         const escapedUrl = url.replace(/"/g, '&quot;').replace(/'/g, "\\'");
@@ -239,10 +239,23 @@ export class ToolsComponent implements OnInit, OnDestroy {
         this.gotoEndpointAction(event.data)
     },
     {
-      headerName: 'Endpoint', field: 'host', sortable: true, flex: 1,
-      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
-      onCellClicked: (event: CellClickedEvent) =>
-        this.openHost(event.data)
+      headerName: 'Endpoint',
+      field: 'host',
+      sortable: true,
+      flex: 1,
+      cellRenderer: (params: any) => {
+        const host = params.value;
+        if (host && host.includes('https')) {
+          return `<a href="${host}" target="_blank" style="cursor: pointer; text-decoration: underline; color: #39f;">${host}</a>`;
+        } else {
+          return `<span style="text-decoration: underline; color: #39f; cursor: default;">${host}</span>`;
+        }
+      },
+      onCellClicked: (event: CellClickedEvent) => {
+        if (!event.value.includes('https')) {
+          this.openHost(event.data);
+        }
+      }
     },
     {
       headerName: 'Authentication',
