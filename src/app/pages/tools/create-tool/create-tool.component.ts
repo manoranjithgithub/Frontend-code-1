@@ -156,6 +156,12 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     }
     this.form = this.fb.group(group);
   }
+  onFieldBlur(fieldKey: string) {
+  if (fieldKey === 'name') {
+    const nameValue = this.form.get('name')?.value;
+    this.getToolNameValidation(nameValue);
+  }
+}
 
   addNameField(schema: FormField): any {
     return {
@@ -276,5 +282,13 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       return pattern.test(control.value) ? null : { regex: errorMessage };
     };
   }
+
+ getToolNameValidation(name: string){
+  if (this.env && name) {
+    this.http.getToolNameValidation(this.env, name).subscribe((res: any) => {
+      console.log('res', res);
+    });
+  }
+}
 }
 

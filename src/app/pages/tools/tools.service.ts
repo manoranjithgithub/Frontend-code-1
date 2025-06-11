@@ -73,6 +73,12 @@ export class ToolsService {
             );
     }
 
+    getToolNameValidation(env: string, name: string) {
+        return this.http.get(`${this.deploymentUrl}/tools/${env}/${name}`)
+          .pipe(
+                catchError(this.handleError)
+            );
+    }
 
     private handleError(error: HttpErrorResponse) {
         let errorMessage = 'Something went wrong. Please try again later.';
