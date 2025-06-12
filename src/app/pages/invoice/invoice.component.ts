@@ -23,7 +23,7 @@ export class InvoiceComponent implements OnInit {
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'amount', headerName: 'Amount', width: 120,
+      field: 'amount', headerName: 'Amount Payable', width: 120,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -32,7 +32,7 @@ export class InvoiceComponent implements OnInit {
         }).format(params.value),
     },
     {
-      field: 'invoiceAmount', headerName: 'Invoice Amount', width: 150,
+      field: 'invoiceAmount', headerName: 'Outstanding Amount', width: 150,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -98,7 +98,7 @@ export class InvoiceComponent implements OnInit {
   ];
   cashfree: any;
 
-  constructor(private http: PricingsService, private toastr:ToastrService) { }
+  constructor(private http: PricingsService, private toastr: ToastrService) { }
 
   ngOnInit(): void {
     this.getInvoiceList()
@@ -132,9 +132,14 @@ export class InvoiceComponent implements OnInit {
           paymentSessionId: sessionId,
           redirectTarget: '_modal',
         };
-        this.cashfree.checkout(checkoutOptions).subscribe((res: any) => {
-          console.log(res)
-        })
+        this.cashfree.checkout(checkoutOptions).then((res: any) => {
+          const message = res?.paymentDetails?.paymentMessage;
+          if (message === 'Payment finished. Check status.') {
+            this.getInvoiceList()
+          }
+        }, (error:any) =>{
+          this.toastr.error('Payment Dismissed');
+        });
 
       }
 
@@ -152,7 +157,6 @@ export class InvoiceComponent implements OnInit {
         },
         error: (error) => {
           console.error('Error fetching invoice data:', error);
-          // Handle the error as needed
         }
       });
     }

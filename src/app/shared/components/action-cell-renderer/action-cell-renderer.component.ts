@@ -14,7 +14,7 @@ import { DropdownComponent, DropdownItemDirective, DropdownMenuDirective, Dropdo
 @Component({
   selector: 'app-action-cell-renderer',
   imports: [CommonModule, ModalComponent, FormsModule,
-    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective
+    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
   ],
   standalone: true,
   templateUrl: './action-cell-renderer.component.html',

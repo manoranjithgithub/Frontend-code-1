@@ -196,6 +196,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.fileFormData.set('appName', value);
       this.stepOneForm.markAllAsTouched();
     })
+    this.stepOneForm.get('branchName')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {
+      this.selectedRepoDetails.branchName = value;
+    })
 
     this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
       // this.configForm.patchValue(res.data)
@@ -617,7 +620,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.fileError = 'File size large';
       return;
     }
-   this.fileUploadForm.get('fileInput')?.setValue(file.name)
+    this.fileUploadForm.get('fileInput')?.setValue(file.name)
     this.fileName = file.name;
     this.fileError = '';
   }
