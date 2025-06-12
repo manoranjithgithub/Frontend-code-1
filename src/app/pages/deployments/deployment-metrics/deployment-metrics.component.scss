@@ -139,3 +139,24 @@ p {
   }
 }
   
+@media (max-width: 390px) {
+  .filter-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .filter-bar .form-group,
+  .filter-bar .custom-multiselect {
+    width: 100% !important;
+    min-width: unset !important;
+  }
+
+  .custom-multiselect .dropdown-box {
+    width: 100% !important;
+    min-width: unset !important;
+  }
+
+  select.custom-values {
+    width: 100% !important;
+  }
+}
