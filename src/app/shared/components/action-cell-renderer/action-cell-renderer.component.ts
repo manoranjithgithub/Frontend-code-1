@@ -149,7 +149,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
           if (this.additionalParam === "deployment") {
             this.http.deleteDeployments(this.envId, this.params.data.name).subscribe((res: any) => {
               if (res.success) {
-                this.toaster.success('Delete Successfully');
+                this.toaster.success('Deleted Successfully');
                 window.location.reload();
               }
             });
@@ -158,7 +158,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
           if (this.additionalParam === "tools") {
             this.http.deleteTools(this.envId, this.toolName).subscribe((res: any) => {
               if (res.status) {
-                this.toaster.success('Delete Successfully');
+                this.toaster.success('Deleted Successfully');
                 window.location.reload();
               }
             });

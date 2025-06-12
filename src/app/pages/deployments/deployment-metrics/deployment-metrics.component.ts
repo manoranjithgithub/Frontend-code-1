@@ -171,6 +171,7 @@ renderCpuChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.cpuUsageData.map(item => item.cpuAverage);
+  const maxCpuLimit = 2;
 
   this.cpuChart = new Chart(this.chartRef.nativeElement, {
     type: 'line',
@@ -184,6 +185,14 @@ renderCpuChart(): void {
         fill: true,
         tension: 0.4,
         pointBackgroundColor: '#1e88e5'
+      },
+      {
+        label: 'Max CPU Limit',
+        data: labels.map(() => maxCpuLimit),
+        borderColor: 'red',
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
       }]
     },
     options: {
@@ -225,6 +234,7 @@ renderRamChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.ramUsageData.map(item => item.ramAverage);
+  const maxRamLimit = 2; 
 
   this.ramChart = new Chart(this.ramChartRef.nativeElement, {
     type: 'line',
@@ -237,6 +247,14 @@ renderRamChart(): void {
         backgroundColor: 'rgba(75, 192, 192, 0.2)',
         fill: true,
         tension: 0.4
+      },
+      {
+        label: 'Max RAM Limit',
+        data: labels.map(() => maxRamLimit),
+        borderColor: 'red',
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
       }]
     },
     options: {
@@ -269,6 +287,7 @@ renderStorageChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.storageUsageData.map(item => item.storageAverage);
+  const maxStorageLimit = 100;
 
   this.storageChart = new Chart(this.storageChartRef.nativeElement, {
     type: 'line',
@@ -281,6 +300,14 @@ renderStorageChart(): void {
         backgroundColor: 'rgba(250, 127, 66, 0.2)',
         fill: true,
         tension: 0.4
+      },
+      {
+        label: 'Max Storage Limit',
+        data: labels.map(() => maxStorageLimit),
+        borderColor: 'red',
+        borderWidth: 1,
+        pointRadius: 0,
+        fill: false,
       }]
     },
     options: {

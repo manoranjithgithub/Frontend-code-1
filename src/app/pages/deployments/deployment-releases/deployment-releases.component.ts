@@ -238,9 +238,9 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
       const status = this.active.status;
 
       const isBuilding = status === "Building";
-      const isBuildFailed = status === "Build Failed";
+     const isBuildFailed = ["Build Failed", "Build Timeout" ].includes(status);
       const isDeploying = status === "Deploying";
-      const isDeployFailed = ["Deploy Failed", "Deploy Timeout"].includes(status);
+      const isDeployFailed = ["Deploy Failed", "Deploy Timeout", "Create Job Failed"].includes(status);
       const isPaused = status === "Paused";
 
       const buildStatus = isBuildFailed ? "failed" : "success";
