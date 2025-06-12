@@ -28,6 +28,7 @@ import { SidebarService } from '../../shared/services/sidebar.service';
 
 import { interval, switchMap } from 'rxjs';
 import { UrlCellRendererComponent } from '../../shared/components/url-cell-renderer/url-cell-renderer.component';
+import { WebsocketService } from '../../core/services/websocket.service';
 
 @Component({
   selector: 'app-deployments',
@@ -176,6 +177,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     //   },
     // }
   ];
+  messages: any[] = [];
+  private wsSubscription!: Subscription;
 
   constructor(
     private fb: FormBuilder,
@@ -185,6 +188,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private active: ActivatedRoute,
     private toaster: ToastrService,
     private sidebarService: SidebarService,
+    private websocketService:WebsocketService
   ) {
     const storedEnvironment = this.sharedService.getCookie('environment');
     const storedProject = this.sharedService.getCookie('project');
@@ -231,6 +235,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.environmentForm = this.fb.group({
       environmentName: ['', Validators.required]
     });
+
+    this.wsSubscription = this.websocketService.getMessages().subscribe({
+      next: (message) => {
+        this.messages.push(message);
+      },
+      error: (err: any) => console.error('WebSocket error:', err),
+      complete: () => console.log('WebSocket connection closed')
+    });
   }
 
   getDeployment(env: any): void {
@@ -255,50 +267,50 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
 
   statusCellRenderer(params: any): string {
-  const status = params.value;
+    const status = params.value;
 
-  const iconMap: Record<string, string> = {
-    'Initiated': 'bi-hourglass-split',
-    'Building': 'bi-check-circle-fill',
-    'Deploying': 'bi-cloud-upload',
-    'Active': 'bi-check-circle-fill',
-    'Paused': 'bi-pause-circle-fill',
-    'Superseded': 'bi-arrow-clockwise',
-    'Deploy Failed': 'bi-x-circle-fill',
-    'Failed': 'bi-x-circle-fill',
-    'Build Timeout': 'bi-clock-history',
-    'Build Failed': 'bi-x-circle-fill',
-    'Deploy Timeout': 'bi-clock-history',
-    'Unavailable': 'bi-x-circle-fill',
-    'Running': 'bi-arrow-repeat',
-    'Pending': 'bi-clock',
-    'Create Job Failed': 'bi-x-circle-fill',
-    'Stopped':'bi-slash-circle-fill'
-  };
+    const iconMap: Record<string, string> = {
+      'Initiated': 'bi-hourglass-split',
+      'Building': 'bi-check-circle-fill',
+      'Deploying': 'bi-cloud-upload',
+      'Active': 'bi-check-circle-fill',
+      'Paused': 'bi-pause-circle-fill',
+      'Superseded': 'bi-arrow-clockwise',
+      'Deploy Failed': 'bi-x-circle-fill',
+      'Failed': 'bi-x-circle-fill',
+      'Build Timeout': 'bi-clock-history',
+      'Build Failed': 'bi-x-circle-fill',
+      'Deploy Timeout': 'bi-clock-history',
+      'Unavailable': 'bi-x-circle-fill',
+      'Running': 'bi-arrow-repeat',
+      'Pending': 'bi-clock',
+      'Create Job Failed': 'bi-x-circle-fill',
+      'Stopped': 'bi-slash-circle-fill'
+    };
 
-  const statusClassMap: Record<string, string> = {
-    'Active': 'success',
-    'Initiated': 'success',
-    'Building': 'success',
-    'Deploying': 'success',
-    'Paused': 'warning',
-    'Superseded': 'warning',
-    'Deploy Failed': 'danger',
-    'Failed': 'danger',
-    'Build Timeout': 'danger',
-    'Build Failed': 'danger',
-    'Deploy Timeout': 'danger',
-    'Unavailable': 'danger',
-    'Running': 'success',
-    'Pending': 'warning',
-    'Create Job Failed': 'danger',
-    'Stopped':'danger'
-  };
+    const statusClassMap: Record<string, string> = {
+      'Active': 'success',
+      'Initiated': 'success',
+      'Building': 'success',
+      'Deploying': 'success',
+      'Paused': 'warning',
+      'Superseded': 'warning',
+      'Deploy Failed': 'danger',
+      'Failed': 'danger',
+      'Build Timeout': 'danger',
+      'Build Failed': 'danger',
+      'Deploy Timeout': 'danger',
+      'Unavailable': 'danger',
+      'Running': 'success',
+      'Pending': 'warning',
+      'Create Job Failed': 'danger',
+      'Stopped': 'danger'
+    };
 
-  const icon = iconMap[status] || 'bi-question-circle-fill';
-  const statusClass = statusClassMap[status] || 'secondary';
-   return `<span class="${statusClass}"><i class="bi ${icon}"></i> ${status}</span>`;
-}
+    const icon = iconMap[status] || 'bi-question-circle-fill';
+    const statusClass = statusClassMap[status] || 'secondary';
+    return `<span class="${statusClass}"><i class="bi ${icon}"></i> ${status}</span>`;
+  }
 
   gotoAction(params: any) {
     console.log(params)

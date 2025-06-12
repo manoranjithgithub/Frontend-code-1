@@ -123,19 +123,21 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       console.log(res);
       this.utilizationData.forEach(item => {
         switch (item.title) {
-          case 'CPU':
-            item.value = res.data.cpuUsagePercent;
-            item.rawValue = res.data.totalCPUUsed;
-            break;
-          case 'Memory':
-            item.value = res.data.memoryUsagePercent;
-            item.rawValue = res.data.totalMemUsed;
-            break;
-          case 'Storage':
-            item.value =0;
-            item.rawValue = '0';
-            break;
-        }
+  case 'CPU':
+    item.value = parseFloat(res.data.cpuUsagePercent); 
+    item.rawValue = res.data.totalCPUUsed;
+    break;
+
+  case 'Memory':
+    item.value = parseFloat(res.data.memoryUsagePercent); 
+    item.rawValue = res.data.totalMemUsed;
+    break;
+
+  case 'Storage':
+    item.value = 0;
+    item.rawValue = '0';
+    break;
+}
       });
     });
   }
