@@ -83,48 +83,56 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Host',
       field: 'host',
-      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis', 'cursor': 'pointer' },
+      cellStyle: {
+        'white-space': 'nowrap',
+        'overflow': 'hidden !important',
+        'text-overflow': 'ellipsis',
+        'cursor': 'pointer'
+      },
       cellRenderer: (params: any) => {
         const url = `${params.value}`;
         const escapedUrl = url.replace(/"/g, '&quot;').replace(/'/g, "\\'");
         const id = `copy-${Math.random().toString(36).substring(2, 9)}`;
+        const isSecureLink = url.startsWith('https');
+
+        const linkPart = isSecureLink
+          ? `<a href="${escapedUrl}" target="_blank" title="${escapedUrl}">${escapedUrl}</a>`
+          : `<span title="${escapedUrl}" >${escapedUrl}</span>`;
 
         return `
-    <span style="position: relative; display: flex; align-items: center; gap: 5px;">
-      <i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
-         onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
-         onclick="(function(){
-           navigator.clipboard.writeText('${escapedUrl}');
-           const tooltip = document.getElementById('${id}');
-           tooltip.innerText = 'Copied!';
-           tooltip.style.opacity = '1';
-           setTimeout(() => {
-             tooltip.innerText = 'Copy';
-             tooltip.style.opacity = '0';
-           }, 1000);
-         })()"
-         title="Copy URL"></i>
-      <span id="${id}" style="
-          position: absolute;
-          top: 0px;
-          background: black;
-          color: white;
-          padding: 0 10px;
-          border-radius: 5px;
-          font-size: 12px;
-          opacity: 0;
-          transition: opacity 0.2s;
-          pointer-events: none;
-        ">Copy</span>
-      <a href="${escapedUrl}" target="_blank" title="${escapedUrl}">${escapedUrl}</a>
-    </span>
-  `;
+      <span style="position: relative; display: flex; align-items: center; gap: 5px;">
+        <i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
+          onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
+          onclick="(function(){
+            navigator.clipboard.writeText('${escapedUrl}');
+            const tooltip = document.getElementById('${id}');
+            tooltip.innerText = 'Copied!';
+            tooltip.style.opacity = '1';
+            setTimeout(() => {
+              tooltip.innerText = 'Copy';
+              tooltip.style.opacity = '0';
+            }, 1000);
+          })()"
+          title="Copy URL"></i>
+        <span id="${id}" style="
+            position: absolute;
+            top: 0px;
+            background: black;
+            color: white;
+            padding: 0 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+          ">Copy</span>
+        ${linkPart}
+      </span>
+    `;
       },
-
-
       sortable: true,
       filter: true,
-      flex: 1,
+      flex: 1
     },
     {
       headerName: 'Port',
@@ -239,23 +247,10 @@ export class ToolsComponent implements OnInit, OnDestroy {
         this.gotoEndpointAction(event.data)
     },
     {
-      headerName: 'Endpoint',
-      field: 'host',
-      sortable: true,
-      flex: 1,
-      cellRenderer: (params: any) => {
-        const host = params.value;
-        if (host && host.includes('https')) {
-          return `<a href="${host}" target="_blank" style="cursor: pointer; text-decoration: underline; color: #39f;">${host}</a>`;
-        } else {
-          return `<span style="text-decoration: underline; color: #39f; cursor: default;">${host}</span>`;
-        }
-      },
-      onCellClicked: (event: CellClickedEvent) => {
-        if (!event.value.includes('https')) {
-          this.openHost(event.data);
-        }
-      }
+      headerName: 'Endpoint', field: 'host', sortable: true, flex: 1,
+      cellStyle: { cursor: 'pointer', textDecoration: 'underline', color: '#39f' },
+      onCellClicked: (event: CellClickedEvent) =>
+        this.openHost(event.data)
     },
     {
       headerName: 'Authentication',

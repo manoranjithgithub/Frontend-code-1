@@ -194,6 +194,8 @@ export class DefaultLayoutComponent implements OnInit {
           this.initApp();
         }
       });
+
+
     }
 
 
@@ -210,7 +212,13 @@ export class DefaultLayoutComponent implements OnInit {
         }
       }
     });
-
+    this.sharedService.user$.subscribe((user: any) => {
+      const baseItems = [...navItems];
+      if (user?.owner !== 'nimbuz') {
+        baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
+      }
+      this.navItems = baseItems;
+    });
   }
 
   updateTitle(): void {
@@ -234,17 +242,14 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   initApp(): void {
+
+
     this.projectService.getAllProjects().subscribe((res: any) => {
       console.log(res)
       if (res.status.toLowerCase() === 'success' && res.data && res.data.length > 0) {
         this.showSwitchProject = true
       }
     })
-    // this.deployemntService.getAccountInfo().subscribe((res: any) => {
-    //   this.userInfo = res.data;
-    //   localStorage.setItem('userId', res.data?.id);
-    // });
-
   }
   onPageActionClick() {
     this.layoutActionService.triggerAction();

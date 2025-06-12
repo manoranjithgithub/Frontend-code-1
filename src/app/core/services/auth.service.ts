@@ -66,27 +66,43 @@ export class AuthService {
   setAccessToken(token: string) {
     localStorage.setItem('casdoor_token', token);
     if (token) {
-      const decodeData = this.getDecodedAccessToken(token);
-      localStorage.setItem('userId', decodeData?.id);
-      const ueserInfo = {
+      this.processDecodedToken(token);
+    }
+    this.tokenReadySubject.next(true);
+  }
+
+  getAccessToken(): string | null {
+    return localStorage.getItem('casdoor_token');
+  }
+
+  isTokenReady(): boolean {
+    const token = this.getAccessToken();
+    if (token) {
+      this.processDecodedToken(token);
+    }
+    return !!token;
+  }
+
+  private processDecodedToken(token: string): void {
+    const decodeData = this.getDecodedAccessToken(token);
+    if (decodeData) {
+      localStorage.setItem('userId', decodeData?.properties?.nimbuz_user_id || '');
+
+      const userInfo = {
         avatar: decodeData.avatar,
         email: decodeData.email,
         name: decodeData.displayName,
         userName: decodeData.name,
-        id: decodeData.id
-      }
+        id: decodeData.id,
+        owner: decodeData.owner,
+        orgName: ''
+      };
 
-      this.sharedService.setUser(ueserInfo);
-      console.log(decodeData)
+      this.sharedService.setUser(userInfo);
+      console.log(decodeData);
     }
-    this.tokenReadySubject.next(true);
   }
-  getAccessToken(): string | null {
-    return localStorage.getItem('casdoor_token');
-  }
-  isTokenReady(): boolean {
-    return !!localStorage.getItem('casdoor_token');
-  }
+
 
   private base64UrlDecode(base64Url: string): string {
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');

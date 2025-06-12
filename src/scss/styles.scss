@@ -396,6 +396,7 @@ $dark-theme: mat.define-dark-theme(mat.define-palette(mat.$indigo-palette),
 .form-control {
   font-family: 'plusFont', sans-serif !important;
   padding: 8px;
+  font-size: 14px;
 
   &:focus {
     border-color: rgba(234, 113, 49, 0.1) !important;
@@ -693,7 +694,7 @@ fieldset:disabled .btn {
   top: 10px;
 }
 
-.text-danger {
+.text-danger, .text-success {
   font-size: 13px;
   font-family: 'plusFont', sans-serif !important;
 }
@@ -862,6 +863,7 @@ fieldset:disabled .btn {
 
 .form-select {
   padding: 8px;
+  font-size: 14px;
 }
 
 .btn:first-child:active,

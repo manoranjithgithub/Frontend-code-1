@@ -57,12 +57,12 @@
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
                             <select class="form-select" [formControlName]="field.key" [id]="field.key">
-                                <option>select an option</option>
+                                <option></option>
                                 <option *ngFor="let option of field.options">{{option}}</option>
                             </select>
                         </div>
                     </ng-container>
-                    <div *ngIf="form.get([field.key])?.errors?.['regex']" class="text-dangermt-1">
+                    <div *ngIf="form.get([field.key])?.errors?.['regex']" class="text-danger mt-1">
                         {{ form.get([field.key])?.errors?.['regex']}}
                     </div>
                     <small

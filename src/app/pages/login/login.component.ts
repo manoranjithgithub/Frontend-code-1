@@ -14,14 +14,14 @@ import { environment } from '../../../environments/environment';
   standalone: true,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  imports: [RouterLink, RouterOutlet, CommonModule, FormsModule],
+  imports: [RouterLink, RouterOutlet, CommonModule, FormsModule, ReactiveFormsModule],
   providers: [HttpService]
 })
 export class LoginComponent implements OnInit {
 
   loginForm !: FormGroup;
   casdoorUrl: SafeResourceUrl;
-
+  registrationForm: FormGroup;
 
   showOrgInput = false;
   orgName = '';
@@ -37,14 +37,17 @@ export class LoginComponent implements OnInit {
   ) {
     const rawUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize?client_id=86de869cdf28f17b0e71&response_type=code&redirect_uri=http://localhost:4200/dashboard&scope=read&state=casdoor`;
     this.casdoorUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
+    this.registrationForm = this.fb.group({
+      orgName: ['', Validators.required],
+      username: ['', Validators.required],
+      email: ['', [Validators.required, Validators.email]],
+      phone: ['', Validators.required],
+      address: ['']
+    });
   }
 
   ngOnInit(): void {
-    // this.loginForm = this.fb.group({
-    //   userName: ['', [Validators.required]],
-    //   passWord: ['', [Validators.required, Validators.minLength(4)]]
-    // }
-    // );
+
     if (window.location.href.indexOf('code') !== -1) {
       if (!sessionStorage.getItem('token')) {
 
@@ -57,9 +60,6 @@ export class LoginComponent implements OnInit {
       }
     }
 
-    // if (sessionStorage.getItem('token')) {
-    //   this.getInfo().then((res) => this.setInfo(res));
-    // }
   }
 
   login() {
@@ -116,6 +116,15 @@ export class LoginComponent implements OnInit {
   private resetOrgInput() {
     this.showOrgInput = false;
     this.orgName = '';
+  }
+
+  onSubmit(): void {
+    if (this.registrationForm.valid) {
+      const formData = this.registrationForm.value;
+      console.log('Submitted data:', JSON.stringify(formData, null, 2));
+    } else {
+      this.registrationForm.markAllAsTouched();
+    }
   }
 }
 

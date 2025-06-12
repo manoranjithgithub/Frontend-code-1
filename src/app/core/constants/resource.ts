@@ -29,4 +29,5 @@ export const pageHeaders = [
   { title: 'Environment Preferences', url: '/environment-preferences', subText:'' },
   { title: 'Create Tool', url: '/create-tool', subText:'' },
   { title: 'Invoice List', url: '/invoice-list', subText:'' },
+  { title: 'Users', url: '/users-list', subText:'' },
 ];

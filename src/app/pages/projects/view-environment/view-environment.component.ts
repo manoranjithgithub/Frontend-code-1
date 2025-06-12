@@ -85,6 +85,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return total.toFixed(2);
   }
   private destroy$ = new Subject<void>();
+  isBusiness: boolean = false;
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -101,6 +102,10 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+
+    this.shared.user$.subscribe((user: any) => {
+      this.isBusiness = user?.owner !== 'nimbuz';
+    });
 
     this.route.queryParams.subscribe(params => {
       const envName = params['envName'] || 'default';
