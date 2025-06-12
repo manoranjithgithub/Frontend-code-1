@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, Renderer2, ViewChild } from '@angular/core';
+import { Renderer2, Component, ElementRef, ViewChild } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -9,16 +9,44 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../services/shared.service';
 import { ModalComponent } from '../model/model.component';
 import { FormsModule, NgModel } from '@angular/forms';
-import { DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective } from '@coreui/angular';
+import {
+  CalloutComponent,
+  DropdownComponent,
+  DropdownItemDirective,
+  DropdownMenuDirective,
+  DropdownToggleDirective,
+  NavComponent,
+  NavItemComponent,
+  NavLinkDirective,
+  TabContentRefDirective,
+  TabContentComponent,
+  TabPaneComponent,
+  TabsModule
+} from '@coreui/angular';
 
 @Component({
   selector: 'app-action-cell-renderer',
-  imports: [CommonModule, ModalComponent, FormsModule,
-    DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
+  imports: [
+    CommonModule,
+    ModalComponent,
+    FormsModule,
+    DropdownComponent,
+    DropdownItemDirective,
+    DropdownMenuDirective,
+    DropdownToggleDirective,
+    NavComponent,
+    NavItemComponent,
+    NavLinkDirective,
+    TabContentRefDirective,
+    TabContentComponent,
+    TabPaneComponent,
+    CalloutComponent,
+    TabsModule
   ],
+  providers: [DeploymentsService],
   standalone: true,
   templateUrl: './action-cell-renderer.component.html',
-  styleUrl: './action-cell-renderer.component.scss'
+  styleUrl: './action-cell-renderer.component.scss',
 })
 export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
@@ -28,7 +56,20 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   replicaCount: number = 0;
   toolName: any;
   toolsDetails: any;
+  realeseId: string = '';
+  currentPage = 1;
+  pageSize = 30;
+  deploymentId: any;
+  openDropdown: 'active' | 'history' | null = null;
+  active: any = [];
+  history: any = [];
+  public isLightMode: boolean = true;
+  deploymentLogs: { timestamp: string; message: string }[] = [];
+  paginatedLogs: { timestamp: string; message: string }[] = [];
+  
   @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
+  @ViewChild('logsModal') private logsModal!: ModalComponent;
+  @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   public scaleDeploymentsModelConfig: any = {
     modalTitle: 'Scale Deployment',
@@ -38,8 +79,16 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     hideCloseButton: () => true
   };
 
+  public logsModalConfig: any = {
+    modalTitle: 'View log',
+    width: '1150px',
+    height: 'auto',
+    hideDismissButton: () => true,
+    hideCloseButton: () => false
+  };
+
   constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal,
-    private http: DeploymentsService, private route: Router, private toaster: ToastrService, private sharedService: SharedService
+    private http: DeploymentsService, private route: Router, private toaster: ToastrService, private sharedService: SharedService,
   ) {
     const storedValue = this.sharedService.getCookie('environment');
     if (storedValue) {
@@ -50,7 +99,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   agInit(params: any): void {
     this.params = params;
     this.additionalParam = params.additionalParam;
-  }
+  } 
 
   refresh(params: any): boolean {
     this.params = params;
@@ -81,6 +130,9 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       case 'restart':
         this.restart(this.params.data)
         break;
+      case 'ViewLogs':
+        this.showDeploymentView(this.params.data)
+        break;
     }
   }
 
@@ -90,9 +142,9 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       this.route.navigate(['/edit-deployment'], { queryParams: { id: data.name } });
     }
 
-      if (this.additionalParam === "tools") {
-        this.route.navigate(['/edit-tool'], { queryParams: { selectedEdit: data.name } });
-      }
+    if (this.additionalParam === "tools") {
+      this.route.navigate(['/edit-tool'], { queryParams: { selectedEdit: data.name } });
+    }
   }
 
   delete(data: any) {
@@ -174,10 +226,118 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
   view(data: any) {
-      console.log("additionalParamView", this.additionalParam);
-      console.log("View data", data.name);
-      if (this.additionalParam === "tools") {
-        this.route.navigate(['/view-tool'], { queryParams: { selectedView: data.name } });
+    console.log("additionalParamView", this.additionalParam);
+    console.log("View data", data.name);
+    if (this.additionalParam === "tools") {
+      this.route.navigate(['/view-tool'], { queryParams: { selectedView: data.name } });
+    }
+  }
+    showDeploymentView(deploymentDetails: any) {
+    console.log('ShowDeploymentID', deploymentDetails.id);
+    this.deploymentId = deploymentDetails.id;
+    this.getReleasesByDeploymentId();
+  }
+
+  getReleasesByDeploymentId(): void {
+    this.http.getReleasesViewByDeploymentId(this.deploymentId).subscribe((res: any) => {
+      console.log('AllReleaseData', res);
+      [this.active, ...this.history] = res.data;
+      this.viewLogsa(this.active)
+    })
+  }
+
+  openModal() {
+    this.logsModal.open('right');
+  }
+
+  viewLogsa(release: any) {
+    this.realeseId = release.id
+    this.getLogData('build');
+    console.log('ReleaseIDview', this.realeseId)
+    this.openModal();
+  }
+
+  getLogData(type: string) {
+    console.log('getLogData', this.realeseId)
+    if (type && this.realeseId) {
+      this.http.getDeploymentViewLogs(this.realeseId, type).subscribe((res: any) => {
+        if (res.status.toLowerCase() === 'success') {
+          this.deploymentLogs = res.data.map((line: any) => {
+            console.log('DeploymentLogLineData', line)
+            const splitIndex = line.indexOf(' ');
+            return {
+              timestamp: line.slice(0, splitIndex),
+              message: line.slice(splitIndex + 1)
+            };
+          });
+          this.updatePaginatedLogs();
+        } else {
+          this.toaster.error(res.message);
+        }
+      })
+
+    } else {
+      this.toaster.error('Invalid release ID or type');
+    }
+  }
+
+  updatePaginatedLogs(): void {
+    const end = this.currentPage * this.pageSize;
+    this.paginatedLogs = this.deploymentLogs.slice(0, end);
+  }
+
+  get totalPages(): number {
+    return Math.ceil(this.deploymentLogs.length / this.pageSize);
+  }
+
+  toggleMode(event: Event) {
+    this.isLightMode = !this.isLightMode;
+  }
+
+  onScroll(event: Event): void {
+    const target = event.target as HTMLElement;
+    const threshold = 150;
+    const position = target.scrollTop + target.clientHeight;
+    const height = target.scrollHeight;
+
+    if (height - position < threshold && this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.updatePaginatedLogs();
+    }
+  }
+
+  scrollToTop(): void {
+    this.scrollContainer.nativeElement.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  scrollToend(): void {
+    const container = this.scrollContainer.nativeElement;
+    const loadNext = () => {
+      if (this.currentPage < this.totalPages) {
+        this.currentPage++;
+        this.updatePaginatedLogs();
+
+        setTimeout(() => {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: 'smooth'
+          });
+
+          loadNext();
+        }, 300);
+      } else {
+        setTimeout(() => {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: 'smooth'
+          });
+        }, 100);
       }
+    };
+
+    loadNext();
   }
 }
