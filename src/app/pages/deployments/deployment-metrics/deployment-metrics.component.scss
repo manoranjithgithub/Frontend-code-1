@@ -24,10 +24,12 @@
 .custom-label {
   font-size: 13px !important;
   font-weight: bold !important;
+  font-family: sans-serif;
 }
 
 .custom-values {
   font-size: 15px;
+  height:40px;
 }
 
 h4 {
@@ -76,6 +78,10 @@ p {
       justify-content: space-between;
       align-items: center;
       min-height: 36px;
+      min-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;       
+      text-overflow: ellipsis; 
     }
   
     .arrow {
@@ -112,4 +118,24 @@ p {
     }
 
   }
+
+  .form-group {
+    padding-top: 8px;
+  }
+  
+  @media (max-width: 1040px) {
+  .filter-bar {
+    flex-wrap: wrap !important;
+  }
+
+  .filter-bar .form-group,
+  .filter-bar .custom-multiselect {
+    flex: 1 1 30%;
+    min-width: 250px;
+  }
+
+  .custom-multiselect {
+    width: 100% !important;
+  }
+}
   
