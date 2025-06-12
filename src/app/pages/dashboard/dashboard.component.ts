@@ -34,10 +34,10 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   private picker!: Litepicker;
 
   cards = [
-    { value: 0, label: 'Spent cost', change: -3.4, description: 'from last 7 days' },
-    { value: 0, label: 'Estimated cost', change: 3.4, description: 'from last 7 days' },
-    { value: 0, label: 'Active deployments', change: -6.2, description: 'from last 7 days' },
-    { value: 0, label: 'Failed deployments', change: -9.5, description: 'from last 7 days' },
+    { value: 0, label: 'Spent cost', change: -3.4, description: 'From last 30 days' },
+    { value: 0, label: 'Estimated cost', change: 3.4, description: 'From last 30 days' },
+    { value: 0, label: 'Active deployments', change: -6.2, description: 'From last 30 days' },
+    { value: 0, label: 'Failed deployments', change: -9.5, description: 'From last 30 days' },
   ];
   form!: FormGroup;
 

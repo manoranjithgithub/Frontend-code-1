@@ -1,62 +1,3 @@
-<!-- <div class="bg-light dark:bg-transparent min-vh-100 d-flex flex-row align-items-center">
-  <c-container breakpoint="md">
-    <c-row class="justify-content-center">
-      <c-col lg="10" xl="5">
-        <c-card-group>
-          <c-card class="p-4">
-            <c-card-body>
-              <form cForm [formGroup]="loginForm">
-                <h1>Login</h1>
-                <p class="text-body-secondary">Sign In to your account</p>
-                <c-input-group class="mb-3">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilUser"></svg>
-                  </span>
-                  <input autoComplete="username" cFormControl placeholder="Email" type="text" formControlName="userName"
-                  [ngClass]="{ 'is-invalid': loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched }"
-                  />
-                  <div *ngIf="loginForm.get('userName')?.invalid && loginForm.get('userName')?.touched" class="invalid-feedback">
-                    <div *ngIf="loginForm.get('userName')?.errors?.['required']">Username is required.</div>
-                    <div *ngIf="loginForm.get('userName')?.errors?.['email']">Invalid email format.</div>
-                  </div>
-                </c-input-group>
-                <c-input-group class="mb-4">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilLockLocked"></svg>
-                  </span>
-                  <input
-                    autoComplete="current-password"
-                    cFormControl
-                    placeholder="Password"
-                    formControlName="passWord"
-                    type="password"
-                    [ngClass]="{ 'is-invalid': loginForm.get('passWord')?.invalid && loginForm.get('passWord')?.touched }"
-                  />
-                  <div *ngIf="loginForm.get('passWord')?.invalid && loginForm.get('passWord')?.touched" class="invalid-feedback">
-                    <div *ngIf="loginForm.get('passWord')?.errors?.['required']">Password is required.</div>
-                    <div *ngIf="loginForm.get('passWord')?.errors?.['minlength']">Password must be at least 6 characters long.</div>
-                  </div>
-                </c-input-group>
-                <c-row>
-                  <c-col xs="6">
-                    <button [active]="true" cButton  color="primary" type="submit" (click)="login()">
-                      Login
-                    </button>
-                  </c-col>
-                  <c-col class="text-right" xs="6">
-                    <button cButton class="px-0" color="link">
-                      Forgot password?
-                    </button>
-                  </c-col>
-                </c-row>
-              </form>
-            </c-card-body>
-          </c-card>
-        </c-card-group>
-      </c-col>
-    </c-row>
-  </c-container>
-</div> -->
 <!-- <iframe 
   [src]="casdoorUrl" 
   width="100%" 
@@ -65,10 +6,10 @@
 </iframe> -->
 <!-- <div class="d-flex justify-content-center align-items-center">
   <button (click)="Caslogin()" class="btn btn-primary ">Login with Casdoor</button>
-</div> -->
+</div>
 
 
-<div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-light px-3">
+ <div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-light px-3">
   <ng-container *ngIf="!showOrgInput">
     <h4 class="mb-4">Choose Your Sign Up Option</h4>
     <div class="d-flex gap-3">
@@ -95,4 +36,75 @@
       </div>
     </form>
   </div>
+</div> -->
+<div class="d-flex  align-items-center vh-100 section">
+  <div class="text-center align-items-center w-100">
+    <div class="my-4">
+      <img src="assets/images/logo-dark.png" class="sidebar-brand-narrow" />
+    </div>
+    <h1>Deploy Smarter. Start Now</h1>
+    <p>Create your account and streamline your application delivery pipeline.</p>
+  </div>
+  <div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-white p-3 w-100">
+    <!-- <div class="mt-4">
+      <img src="assets/images/logo-dark.png" class="sidebar-brand-narrow" />
+    </div> -->
+    <h2 class="my-4"><b>Let's get started</b></h2>
+    <div class="d-flex justify-content-center align-items-center">
+      <div class="rounded" style="width: 500px;">
+        <div class="card-body">
+          <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-building"></i>
+                </span>
+                <input type="text" class="form-control" placeholder="Organization Name" formControlName="orgName" />
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-person"></i>
+                </span>
+                <input type="text" class="form-control" placeholder="Username" formControlName="username" />
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-envelope"></i>
+                </span>
+                <input type="email" class="form-control" placeholder="Email" formControlName="email" />
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-telephone"></i>
+                </span>
+                <input type="tel" class="form-control" placeholder="Phone" formControlName="phone" />
+              </div>
+            </div>
+            <div class="form-group mb-3">
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-geo-alt"></i>
+                </span>
+                <textarea rows="3" class="form-control" placeholder="Address" formControlName="address"></textarea>
+              </div>
+            </div>
+            <div class="d-grid my-3">
+              <button type="submit" class="btn btn-submit p-2">Register</button>
+            </div>
+            <p class="text-center">
+              Already have an account?
+              <a href="#" class="text-decoration-none text-orange">Sign in</a>
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>

@@ -19,7 +19,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-         canActivate: [AuthGuard],
+        canActivate: [AuthGuard],
         loadChildren: () => import('./pages/dashboard/routes').then((m) => m.routes)
       },
       {
@@ -133,6 +133,7 @@ export const routes: Routes = [
       {
         path: 'account-settings',
         loadChildren: () => import('./pages/account-settings/routes').then((m) => m.routes),
+        canActivate: [AuthGuard],
         // data: {
         //   title: $localize`:account-settings:Account Settings`
         // }
@@ -160,7 +161,12 @@ export const routes: Routes = [
         path: 'edit-tool',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/tools/edit-tool/routes').then((m) => m.routes)
-      }
+      },
+      {
+        path: 'users-list',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/users-list/routes').then((m) => m.routes),
+      },
     ]
   },
   {

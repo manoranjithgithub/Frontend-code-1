@@ -118,16 +118,18 @@ pre {
 .step.pending .circle {
   border-color: #999;
 }
+
 .step.paused .circle {
   border-color: #1976d2;
 }
 
 .step .content {
   margin-left: 15px;
+  font-size: 14px;
 }
 
 .step .title {
-  font-size: 16px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 500;
   line-height: normal;
@@ -145,13 +147,14 @@ pre {
 .step.pending .title {
   color: #999;
 }
+
 .step.step.in-process .title {
   color: #ff9800;
   font-style: italic;
 }
 
 .time {
-  font-size: 14px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 400;
   line-height: normal;
@@ -168,7 +171,7 @@ pre {
     border: 1px solid #DB2719;
     background: #fff;
     color: #DB2719;
-    font-size: 16px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 500;
     line-height: 14px;
@@ -202,6 +205,7 @@ pre {
       color: #999;
       border-color: #F0F0F0;
     }
+
     &.in-process {
       color: #ff9800;
       border-color: #ff9800;
@@ -216,16 +220,17 @@ pre {
 .status-des {
   color: #001225;
   font-family: 'plusFont', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 700;
   line-height: normal;
+  margin-top: 5px;
 }
 
 .status-subtitle {
   color: #8C8C8C;
   font-family: 'plusFont', sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-style: normal;
   font-weight: 500;
   line-height: 20px;
@@ -345,6 +350,11 @@ pre {
     // text-overflow: ellipsis;
     color: #fff;
   }
+
+  .log-table th:first-child,
+  .log-table td:first-child {
+    width: 35%;
+  }
 }
 
 .log-container-light {
@@ -365,6 +375,11 @@ pre {
     // overflow: hidden;
     // text-overflow: ellipsis;
     color: #333;
+  }
+
+  .log-table th:first-child,
+  .log-table td:first-child {
+    width: 35%;
   }
 }
 
@@ -556,12 +571,13 @@ pre {
 .step.in-process .circle {
   border-color: #ffc107;
   animation: pulse 1.2s infinite;
-  
+
 }
 
 .step.in-process .desc {
   font-style: italic;
   color: #ff9800;
+  font-size: 14px;
 }
 
 @keyframes pulse {
@@ -569,15 +585,18 @@ pre {
     transform: scale(1);
     opacity: 0.8;
   }
+
   50% {
     transform: scale(1.1);
     opacity: 1;
   }
+
   100% {
     transform: scale(1);
     opacity: 0.8;
   }
 }
+
 li.disabled {
   pointer-events: none;
   opacity: 0.6;

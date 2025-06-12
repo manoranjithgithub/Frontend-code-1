@@ -81,7 +81,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       return sum + (isNaN(cost) ? 0 : cost);
     }, 0);
 
-   return total === 0 ? '0' : total.toFixed(4);
+    return total === 0 ? '0' : total.toFixed(4);
   }
 
   get estimatedUsageTotal() {
@@ -90,7 +90,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       return sum + (isNaN(cost) ? 0 : cost);
     }, 0);
 
-   return total === 0 ? '0' : total.toFixed(4);
+    return total === 0 ? '0' : total.toFixed(4);
   }
 
   @ViewChild('editEnvironmentsModel') private editEnvironmentsModel!: ModalComponent;
@@ -105,6 +105,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   isDropdownOpen: { [key: number]: boolean } = {};
+  isBusiness:boolean = false;
 
 
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
@@ -116,7 +117,9 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.route.queryParams.subscribe(params => {
       this.currentProjectId = params['projectId'];
     });
-
+    this.shared.user$.subscribe((user: any) => {
+     this.isBusiness = user?.owner == 'nimbuz';
+    });
     this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
         this.projectDetails = res.data;

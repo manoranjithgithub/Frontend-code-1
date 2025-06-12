@@ -136,95 +136,98 @@
     </c-accordion-item>
   </c-accordion>
 
-  <c-accordion class="accordion-gap mb-4">
-    <c-accordion-item #item4="cAccordionItem" [visible]="true">
-      <ng-template cTemplateId="accordionHeaderTemplate">
-        <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
-          Access Management
-        </button>
-      </ng-template>
+  <ng-container *ngIf="isBusiness">
+    <c-accordion class="accordion-gap mb-4">
+      <c-accordion-item #item4="cAccordionItem" [visible]="true">
+        <ng-template cTemplateId="accordionHeaderTemplate">
+          <button (click)="item4.toggleItem()" [collapsed]="!item4.visible" cAccordionButton>
+            Access Management
+          </button>
+        </ng-template>
 
-      <ng-template cTemplateId="accordionBodyTemplate">
-        <div class="accordion-body">
-          <div class="d-flex justify-content-end mb-3">
-            <button class="btn btn-sm border border-2 border-black text-black" (click)="toggleAddUserForm()">
-              + Add user
-            </button>
-          </div>
-
-          <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <input class="form-control" formControlName="name" placeholder="Name"
-                  [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }" />
-                <div *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched"
-                  class="text-danger small mt-1">
-                  Name is required
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <input class="form-control" formControlName="email" placeholder="Email"
-                  [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }" />
-                <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched"
-                  class="text-danger small mt-1">
-                  Valid email required
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="position-relative">
-                  <select formControlName="role" class="form-select">
-                    <option value="" disabled selected hidden>Select Role</option>
-                    <option value="Guest">Guest</option>
-                    <option value="Planner">Planner</option>
-                    <option value="Reporter">Reporter</option>
-                    <option value="Maintainer">Devloper</option>
-                    <option value="Owner">Owner</option>
-                  </select>
-                </div>
-                <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched"
-                  class="text-danger small mt-1">
-                  Role is required
-                </div>
-              </div>
+        <ng-template cTemplateId="accordionBodyTemplate">
+          <div class="accordion-body">
+            <div class="d-flex justify-content-end mb-3">
+              <button class="btn btn-sm border border-2 border-black text-black" (click)="toggleAddUserForm()">
+                + Add user
+              </button>
             </div>
 
-            <div class="row mt-3">
-              <div class="col text-end">
-                <button class="btn btn-secondary me-2" type="button" (click)="cancelAddUser()">Cancel</button>
-                <button class="btn btn-outline-dark" type="submit" [disabled]="userForm.invalid">Add</button>
+            <form *ngIf="showAddUserForm" [formGroup]="userForm" (ngSubmit)="addUser()" class="mb-3">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <input class="form-control" formControlName="name" placeholder="Name"
+                    [ngClass]="{ 'is-invalid': userForm.get('name')?.invalid && userForm.get('name')?.touched }" />
+                  <div *ngIf="userForm.get('name')?.invalid && userForm.get('name')?.touched"
+                    class="text-danger small mt-1">
+                    Name is required
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <input class="form-control" formControlName="email" placeholder="Email"
+                    [ngClass]="{ 'is-invalid': userForm.get('email')?.invalid && userForm.get('email')?.touched }" />
+                  <div *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched"
+                    class="text-danger small mt-1">
+                    Valid email required
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="position-relative">
+                    <select formControlName="role" class="form-select">
+                      <option value="" disabled selected hidden>Select Role</option>
+                      <option value="Guest">Guest</option>
+                      <option value="Planner">Planner</option>
+                      <option value="Reporter">Reporter</option>
+                      <option value="Maintainer">Devloper</option>
+                      <option value="Owner">Owner</option>
+                    </select>
+                  </div>
+                  <div *ngIf="userForm.get('role')?.invalid && userForm.get('role')?.touched"
+                    class="text-danger small mt-1">
+                    Role is required
+                  </div>
+                </div>
               </div>
+
+              <div class="row mt-3">
+                <div class="col text-end">
+                  <button class="btn btn-secondary me-2" type="button" (click)="cancelAddUser()">Cancel</button>
+                  <button class="btn btn-outline-dark" type="submit" [disabled]="userForm.invalid">Add</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table align-middle">
+                <thead class="text-muted small">
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr *ngFor="let user of userList" class="align-middle py-3">
+                    <td class="py-3">
+                      <i class="bi bi-check-circle-fill text-success me-2"></i>{{ user.name }}
+                    </td>
+                    <td class="py-3">{{ user.email }}</td>
+                    <td class="py-3">{{ user.role }}</td>
+                    <td class="py-3 text-end">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </form>
-
-          <div class="table-responsive">
-            <table class="table align-middle">
-              <thead class="text-muted small">
-                <tr>
-                  <th>Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr *ngFor="let user of userList" class="align-middle py-3">
-                  <td class="py-3">
-                    <i class="bi bi-check-circle-fill text-success me-2"></i>{{ user.name }}
-                  </td>
-                  <td class="py-3">{{ user.email }}</td>
-                  <td class="py-3">{{ user.role }}</td>
-                  <td class="py-3 text-end">
-                  </td>
-                </tr>
-              </tbody>
-            </table>
           </div>
-        </div>
-      </ng-template>
-    </c-accordion-item>
-  </c-accordion>
+        </ng-template>
+      </c-accordion-item>
+    </c-accordion>
+  </ng-container>
+
 
   <!-- <c-accordion class="accordion-gap  mb-4">
     <c-accordion-item #item5="cAccordionItem" [visible]="true">
