@@ -165,16 +165,16 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       //   this.gotoAction(event.data)
       cellRenderer: (params: any) => this.statusCellRenderer(params),
     },
-    // {
-    //   headerName: "",
-    //   field: "actions",
-    //   cellStyle: { cursor: 'pointer' },
-    //   width: 50,
-    //   cellRenderer: ActionCellRendererComponent,
-    //   cellRendererParams: {
-    //     additionalParam: 'deployment',
-    //   },
-    // }
+    {
+      headerName: "",
+      field: "actions",
+      cellStyle: { cursor: 'pointer' },
+      width: 50,
+      cellRenderer: ActionCellRendererComponent,
+      cellRendererParams: {
+        additionalParam: 'deployment',
+      },
+    }
   ];
 
   constructor(
