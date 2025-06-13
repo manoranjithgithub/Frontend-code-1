@@ -123,21 +123,21 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       console.log(res);
       this.utilizationData.forEach(item => {
         switch (item.title) {
-  case 'CPU':
-    item.value = parseFloat(res.data.cpuUsagePercent); 
-    item.rawValue = res.data.totalCPUUsed;
-    break;
+          case 'CPU':
+            item.value = parseFloat(res.data.cpuUsagePercent);
+            item.rawValue = res.data.totalCPUUsed;
+            break;
 
-  case 'Memory':
-    item.value = parseFloat(res.data.memoryUsagePercent); 
-    item.rawValue = res.data.totalMemUsed;
-    break;
+          case 'Memory':
+            item.value = parseFloat(res.data.memoryUsagePercent);
+            item.rawValue = res.data.totalMemUsed;
+            break;
 
-  case 'Storage':
-    item.value = 0;
-    item.rawValue = '0';
-    break;
-}
+          case 'Storage':
+            item.value = 0;
+            item.rawValue = '0';
+            break;
+        }
       });
     });
   }
@@ -162,16 +162,22 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   openPicker() {
     this.picker?.show();
   }
-  gotoNetworkSection() {
-    this.router.navigate(
-      ['/deployment/deployment-details'],
-      {
-        queryParams: {
-          id: '18a35ad7-db97-4dce-91f9-a0adac02c545'
-        },
-        fragment: 'network-section'
-      }
-    );
+  gotoNetworkSection(data: any) {
+    if (data.deploymentId) {
+      this.router.navigate(
+        ['/deployment/deployment-details'],
+        {
+          queryParams: {
+            id: data.deploymentId
+          },
+          fragment: 'network-section'
+        }
+      );
+    } else {
+      this.router.navigate(
+        ['/tools'])
+    }
+
   }
 
   getEndpointsList(envId: string) {
@@ -182,7 +188,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
   viewEndpoint(data: any) {
     console.log(data);
-    this.gotoNetworkSection();
+    this.gotoNetworkSection(data);
   }
   deleteEndpoint(data: any) {
     const modalRef = this.modalService.open(ConfirmationModalComponent);

@@ -105,7 +105,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   isDropdownOpen: { [key: number]: boolean } = {};
-  isBusiness:boolean = false;
+  isBusiness: boolean = false;
 
 
   constructor(private fb: FormBuilder, private projectService: ProjectsService, private route: ActivatedRoute,
@@ -118,7 +118,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       this.currentProjectId = params['projectId'];
     });
     this.shared.user$.subscribe((user: any) => {
-     this.isBusiness = user?.owner == 'nimbuz';
+      this.isBusiness = user?.owner == 'nimbuz';
     });
     this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
@@ -217,12 +217,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
   updateEnvironments() {
     const envCount = this.projectEnvNames.length;
-    this.environments = this.projectEnvNames.map((env: any) => ({
-      id: env.id,
-      name: env.name,
-      resourceLimit: 'CPU',
-      region: env.region,
-    }));
+    this.mapEnvironments(this.projectEnvNames)
+    this.environments = this.mapEnvironments(this.projectEnvNames)
   }
 
   onOptionSelected(event: Event, env: any): void {
@@ -316,10 +312,20 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
 
   private mapEnvironments(envData: any[]): any[] {
+    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const cpuResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'CPU'
+    );
+    const ramResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'RAM'
+    );
+    const ephemeralResource = resourceUsage.find(
+      (res: any) => res.resource_type === 'ephemeral_storage'
+    );
     return envData.map((env: any) => ({
       id: env.id,
       name: env.name,
-      resourceLimit: 'CPU',
+      resourceLimit: `CPU : ${cpuResource.max_limit}</br>  Memory : ${ramResource.max_limit} </br> Storage : ${ephemeralResource.max_limit}`,
       region: env.region,
     }));
   }
