@@ -264,7 +264,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
           title: isBuilding
             ? "Building..."
             : buildStatus === "success"
-              ? "Build:Passed"
+              ? "Build : Passed"
               : "Build › Build image",
           status: isBuilding ? "in-process" : buildStatus,
           time: isBuilding ? "" : this.active.updated_at,
@@ -276,7 +276,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
           title: isDeploying
             ? "Deploying..."
             : deployStatus === "success"
-              ? "Deploy:Passed"
+              ? "Deploy : Passed"
               : deployStatus === "paused"
                 ? "Deploy:Paused"
                 : deployStatus === "failed"

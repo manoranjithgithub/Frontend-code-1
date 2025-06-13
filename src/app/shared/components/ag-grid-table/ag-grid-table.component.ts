@@ -23,8 +23,10 @@ export class AgGridTableComponent implements OnInit {
   paginationPageSize = 20;
   @Input() showProjectButton: boolean = false;
   @Input() showDeployButton: boolean = false;
-   @Output() goToNewDeployModel = new EventEmitter<boolean>();
+  @Input({ required: false }) showAddUser: boolean = false;
+  @Output() goToNewDeployModel = new EventEmitter<boolean>();
   @Output() rowClicked = new EventEmitter<boolean>();
+  @Output() addUuserEvent = new EventEmitter<boolean>();
 
   private gridApi!: GridApi;
 
@@ -34,13 +36,13 @@ export class AgGridTableComponent implements OnInit {
   }
 
   defaultColDef =
-   {
+    {
       resizable: true,
       wrapText: true,
       autoHeight: true,
       minWidth: 150,
-      suppressSizeToFit: true, 
-   };
+      suppressSizeToFit: true,
+    };
 
   gridOptions: GridOptions = {
     rowHeight: 50,
@@ -50,7 +52,7 @@ export class AgGridTableComponent implements OnInit {
   };
 
 
-  constructor(private sharedService: SharedService, private router:Router) {
+  constructor(private sharedService: SharedService, private router: Router) {
     this.tableTheme = this.sharedService.getCookie('theme');
   }
 
@@ -70,14 +72,17 @@ export class AgGridTableComponent implements OnInit {
       (document.getElementById("filter-text-box") as HTMLInputElement).value,
     );
   }
- 
+
   newDeploy() {
     this.goToNewDeployModel.emit(true);
   }
-  getSeletedRow(data:any){
+  getSeletedRow(data: any) {
     this.rowClicked.emit(data.data)
   }
-  newProject(){
+  newProject() {
     this.router.navigate(['/create-project'])
+  }
+  addNewUser() {
+    this.addUuserEvent.emit(true);
   }
 }

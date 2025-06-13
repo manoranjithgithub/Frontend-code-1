@@ -25,6 +25,14 @@
     .url-line+.url-line {
         line-height: 1.3;
     }
-    a{
+
+    a {
         color: #f60;
+    }
+
+    .disabled-link {
+        pointer-events: none;
+        color: grey;
+        text-decoration: none;
+        cursor: not-allowed;
     }

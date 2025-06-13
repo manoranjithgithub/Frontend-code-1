@@ -56,10 +56,18 @@
 }
 
 .filter-buttons {
- i{
-  margin-left: 10px;
- }
+  i {
+    margin-left: 10px;
+  }
 }
-.w-35{
+
+.w-35 {
   width: 35%;
+}
+
+.disabled-link {
+  pointer-events: none;
+  color: grey;
+  text-decoration: none;
+  cursor: not-allowed;
 }
