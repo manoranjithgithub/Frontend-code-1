@@ -3,6 +3,7 @@ import { UsersListService } from './users-list.service';
 import { CommonModule } from '@angular/common';
 import { ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
+import { SharedService } from '../../shared/services/shared.service';
 
 @Component({
   selector: 'app-users-list',
@@ -35,7 +36,7 @@ export class UsersListComponent implements OnInit {
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'email', headerName: 'Email',minWidth: 250, tooltipField: 'email',
+      field: 'email', headerName: 'Email', minWidth: 250, tooltipField: 'email',
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' }
     },
     {
@@ -50,7 +51,7 @@ export class UsersListComponent implements OnInit {
         }
       }
     },
-    { field: 'ranking', headerName: 'Ranking', maxWidth:100 },
+    { field: 'ranking', headerName: 'Ranking', maxWidth: 100 },
     {
       field: 'createdTime', headerName: 'Created At',
       valueFormatter: params => {
@@ -74,7 +75,13 @@ export class UsersListComponent implements OnInit {
     }
   ];
 
-  constructor(private http: UsersListService) { }
+  constructor(private http: UsersListService, private sharedService: SharedService) {
+
+    this.sharedService.user$.subscribe((user: any) => {
+
+    })
+
+  }
 
   ngOnInit(): void {
     this.http.getAllUSers().subscribe((res: any) => {
@@ -85,5 +92,6 @@ export class UsersListComponent implements OnInit {
 
     })
   }
-
+  addnewUser(value: boolean) {
+  }
 }
