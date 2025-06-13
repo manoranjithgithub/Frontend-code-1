@@ -131,10 +131,11 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       case 'restart':
         this.restart(this.params.data)
         break;
-      case 'ViewLogs':
-        this.showDeploymentView(this.params.data)
-        break;
     }
+  }
+
+   viewLogs(){
+     this.showDeploymentView(this.params.data)
   }
 
 
