@@ -66,6 +66,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   public isLightMode: boolean = true;
   deploymentLogs: { timestamp: string; message: string }[] = [];
   paginatedLogs: { timestamp: string; message: string }[] = [];
+  activeTabIndex: number = 0;
   
   @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
   @ViewChild('logsModal') private logsModal!: ModalComponent;
@@ -247,17 +248,19 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
   openModal() {
+    this.activeTabIndex = 0; 
     this.logsModal.open('right');
   }
 
   viewLogsa(release: any) {
     this.realeseId = release.id
-    this.getLogData('build');
+    this.getLogData(0,'build');
     console.log('ReleaseIDview', this.realeseId)
     this.openModal();
   }
 
-  getLogData(type: string) {
+  getLogData(index: number,type: string) {
+    this.activeTabIndex = index;
     console.log('getLogData', this.realeseId)
     if (type && this.realeseId) {
       this.http.getDeploymentViewLogs(this.realeseId, type).subscribe((res: any) => {
