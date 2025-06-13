@@ -63,7 +63,10 @@
                                 </td>
                                 <td>{{ endpoint.name }}</td>
                                 <td>
-                                    <a [href]="endpoint.host" target="_blank">{{ endpoint.host }}</a>
+                                    <a [href]="endpoint.host" target="_blank"
+                                        [ngClass]="{'disabled-link': endpoint.status !== 'accessible'}"
+                                        [attr.title]="endpoint.status !== 'accessible' ? 'Endpoint not ready yet' : endpoint.host">{{
+                                        endpoint.host }}</a>
                                 </td>
                                 <td class="text-center text-info">
                                     <c-dropdown class="action-dropdown">

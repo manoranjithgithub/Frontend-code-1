@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
@@ -11,7 +11,7 @@ import {
   TooltipDirective
 } from '@coreui/angular';
 import { ResourceQuotaComponent } from '../../settings/resource-quota/resource-quota.component';
-import { CommonModule } from '@angular/common';
+import { CommonModule, ViewportScroller } from '@angular/common';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
@@ -32,7 +32,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService]
 })
-export class DeploymentSettingsComponent implements OnInit {
+export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   domainValue = '3.15.124.155';
 
 
@@ -96,8 +96,17 @@ export class DeploymentSettingsComponent implements OnInit {
   ingressDomain: string = '';
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
-    private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute
-  ) {
+    private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute,
+    private viewportScroller: ViewportScroller
+  ) { }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const fragment = this.ac.snapshot.fragment;
+      if (fragment) {
+        this.viewportScroller.scrollToAnchor(fragment);
+      }
+    }, 100);
   }
 
   ngOnInit(): void {
@@ -106,11 +115,12 @@ export class DeploymentSettingsComponent implements OnInit {
     const envId = environment ? JSON.parse(environment).id : null;
 
     this.ac.queryParams.subscribe(params => {
-    this.deploymentId = params['id'];
-    if (!this.deploymentId) {
-      this.toaster.error('Deployment ID is missing in the URL');
-      return;
-    }});
+      this.deploymentId = params['id'];
+      if (!this.deploymentId) {
+        this.toaster.error('Deployment ID is missing in the URL');
+        return;
+      }
+    });
 
     this.generalSettingsForm = this.fb.group({
       name: [{ value: '', disabled: true }],
@@ -222,10 +232,10 @@ export class DeploymentSettingsComponent implements OnInit {
       const customDomain = res.data.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
 
-      if (customDomain){this.isHostDisabled = true;}
+      if (customDomain) { this.isHostDisabled = true; }
       this.customDnsHost.setValue(customDomain);
-      
-      if (authentication ) {
+
+      if (authentication) {
         this.networkSettingsForm.get('showAuthentication')?.setValue(true);
       }
 
@@ -246,25 +256,25 @@ export class DeploymentSettingsComponent implements OnInit {
     this.deploymentService.getResourceAllocationStatus(deploymentId).subscribe((res: any) => {
       if (res.status === "Success") {
         this.resourceAllocationDetails = res.data;
-        if(this.resourceAllocationDetails){
-        if(this.resourceAllocationDetails.deployment_state === 'overprovisioned') {
-          this.overprovisioned = true;
-          this.underprovisioned = false;
+        if (this.resourceAllocationDetails) {
+          if (this.resourceAllocationDetails.deployment_state === 'overprovisioned') {
+            this.overprovisioned = true;
+            this.underprovisioned = false;
+          }
+          else if (this.resourceAllocationDetails.deployment_state === 'underprovisioned') {
+            this.overprovisioned = false;
+            this.underprovisioned = true;
+          }
+          else {
+            this.overprovisioned = false;
+            this.underprovisioned = false;
+          }
         }
-        else if(this.resourceAllocationDetails.deployment_state === 'underprovisioned') {
-          this.overprovisioned = false;
-          this.underprovisioned = true;
-        }
-        else{
-          this.overprovisioned = false;
-          this.underprovisioned = false;
-        }
-      }
       } else {
         this.toaster.error(res.message);
       }
-  });
-}
+    });
+  }
 
   getDeploymentById(): void {
     const regionCookie = this.sharedService.getCookie('region');
@@ -292,9 +302,9 @@ export class DeploymentSettingsComponent implements OnInit {
 
         const initialValues = this.generalSettingsForm.value;
 
-      this.generalSettingsForm.valueChanges.subscribe(currentValues => {
-        this.isGeneralSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(initialValues);
-      });
+        this.generalSettingsForm.valueChanges.subscribe(currentValues => {
+          this.isGeneralSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(initialValues);
+        });
         //Source
         this.sourceSettingsForm.setValue({
           type: res.data.type.toLowerCase(),
@@ -318,7 +328,7 @@ export class DeploymentSettingsComponent implements OnInit {
         this.sourceSettingsForm.valueChanges.subscribe(currentValues => {
           this.isSourceSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(loadingValues);
         });
-///////////////////////////
+        ///////////////////////////
         this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
         this.customDnsHost?.setValue(res.data.custom_domain)
         //Build
@@ -668,17 +678,17 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   fetchCustomDnsHost() {
-      const environment = this.sharedService.getCookie('environment');
-      const envId = environment ? JSON.parse(environment).id : null;
-      this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+    const environment = this.sharedService.getCookie('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
       const customDomain = res.data.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
 
-      if (customDomain){this.isHostDisabled = true;}
+      if (customDomain) { this.isHostDisabled = true; }
       this.customDnsHost.setValue(customDomain);
-      
-      if (authentication ) {
+
+      if (authentication) {
         this.networkSettingsForm.get('showAuthentication')?.setValue(true);
       }
 
@@ -725,8 +735,8 @@ export class DeploymentSettingsComponent implements OnInit {
   }
 
   shouldEnableButtons(): boolean {
-  const auth = this.networkSettingsForm.get('showAuthentication')?.value;
-  const dns = this.networkSettingsForm.get('customDns')?.value;
-  return !!auth || !!dns;
-}
+    const auth = this.networkSettingsForm.get('showAuthentication')?.value;
+    const dns = this.networkSettingsForm.get('customDns')?.value;
+    return !!auth || !!dns;
+  }
 }

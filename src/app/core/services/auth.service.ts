@@ -63,8 +63,8 @@ export class AuthService {
     });
     // window.location.href = this.casdoorService.getLoginUrl();
   }
-  setAccessToken(token: string) {
-    localStorage.setItem('casdoor_token', token);
+  setAccessToken(token: any) {
+    localStorage.setItem('casdoor_token', token.access_token);
     if (token) {
       this.processDecodedToken(token);
     }
@@ -94,8 +94,7 @@ export class AuthService {
         name: decodeData.displayName,
         userName: decodeData.name,
         id: decodeData.id,
-        owner: decodeData.owner,
-        orgName: ''
+        owner: decodeData.owner
       };
 
       this.sharedService.setUser(userInfo);
