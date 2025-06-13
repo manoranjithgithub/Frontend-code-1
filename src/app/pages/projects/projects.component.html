@@ -11,7 +11,7 @@
       <div class="warn-text">
         <p class="title">Note</p>
         <ng-container *ngIf="projectExhausted && environmentExhausted">
-          Projects and A maximum of 2 projects and 5 environments is allowed on your current plan. Please upgrade to
+          Maximum of 2 projects and 5 environments is allowed on your current plan. Please upgrade to
           Nimbuz Business for increased capacity and advanced features.
         </ng-container>
         <ng-container *ngIf="projectExhausted && !environmentExhausted">
@@ -30,7 +30,7 @@
 <section>
   <label class="header-format">Projects</label>
   <p class="subtitle">
-    A Project groups related applications, services, and resources under a single unit. It acts as the top-level
+    Groups related applications, services, and resources under a single unit. It acts as the top-level
     container for managing environments, access controls, and deployment configurations.
   </p>
   <div class="scrollable-row-wrapper mt-2">
@@ -120,7 +120,7 @@
 <hr>
 <div class="my-4">
   <label class="header-format">Regions</label>
-  <p class="subtitle">A Region represents a geographic location where you can create and manage your environments. Choose a region
+  <p class="subtitle">Represents a geographic location where you can create and manage your environments. Choose a region
     closest to your users to ensure low latency and high performance for your applications.</p>
   <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList" class="d-flex align-items-center me-3 cursor-pointer"
@@ -148,7 +148,7 @@
 
 <hr>
 <label class="header-format">Environments</label>
-<p class="subtitle">An Environment represents a deployable instance of your application within a project, such as development,
+<p class="subtitle">Represents a deployable instance of your application within a project, such as development,
   staging, or production.</p>
 <div class="scrollable-row-wrapper mt-4">
   <div class="env-grid">
