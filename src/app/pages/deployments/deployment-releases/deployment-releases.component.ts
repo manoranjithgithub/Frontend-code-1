@@ -76,6 +76,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
 
   paginatedLogs: { timestamp: string; message: string }[] = [];
   firstLoadScrolled = false;
+  activeTab: number = 0;
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -208,7 +209,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
 
   }
 
-  resumeDeployment():void{
+  resumeDeployment(): void {
     const req = {
       stageToExecute: "Resume",
     }
@@ -238,7 +239,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
       const status = this.active.status;
 
       const isBuilding = status === "Building";
-     const isBuildFailed = ["Build Failed", "Build Timeout" ].includes(status);
+      const isBuildFailed = ["Build Failed", "Build Timeout"].includes(status);
       const isDeploying = status === "Deploying";
       const isDeployFailed = ["Deploy Failed", "Deploy Timeout", "Create Job Failed"].includes(status);
       const isPaused = status === "Paused";

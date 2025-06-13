@@ -166,7 +166,7 @@
             <tbody>
               <tr *ngFor="let env of environments; let i = index">
                 <td>{{ env.name }}</td>
-                <td>{{ env.resourceLimit }}</td>
+                <td [innerHTML]="env.resourceLimit"></td>
                 <td>{{ env.region }}</td>
                 <td class="text-end position-relative">
                   <div class="custom-dropdown d-inline-block" (click)="toggleDropdown(env, $event)">

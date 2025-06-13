@@ -282,7 +282,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       'Build Failed': 'bi-x-circle-fill',
       'Deploy Timeout': 'bi-clock-history',
       'Unavailable': 'bi-x-circle-fill',
-      'Running': 'bi-circle-fill',
+      'Running': 'bi-check-circle-fill',
       'Pending': 'bi-clock',
       'Create Job Failed': 'bi-x-circle-fill',
       'Stopped': 'bi-slash-circle-fill'

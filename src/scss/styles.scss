@@ -625,14 +625,15 @@ input:checked+.slider .icon-sun {
   color: #232323;
   font-weight: 300;
   font-size: 25px;
-  font-family: '' plusFont', sans-serif-medium';
+  font-family: 'plusFont', 'sans-serif-medium';
 }
 
 .subtitle {
   color: #8C8C8C;
   font-weight: 300;
-  font-size: 12px;
-  font-family: 'plusFont';
+  font-size: 14px;
+  font-family: "plusFont";
+  max-width: 75%;
 }
 
 .header {
@@ -694,7 +695,8 @@ fieldset:disabled .btn {
   top: 10px;
 }
 
-.text-danger, .text-success {
+.text-danger,
+.text-success {
   font-size: 13px;
   font-family: 'plusFont', sans-serif !important;
 }
@@ -877,6 +879,7 @@ fieldset:disabled .btn {
   color: #28a745;
   padding: 0 5px;
 }
+
 .primary i {
   color: #0d6efd;
   padding: 0 5px;
@@ -907,6 +910,9 @@ fieldset:disabled .btn {
 }
 
 .dropdown-item {
-  padding: 10px;
+  padding:5px 20px;
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  &:last-child{
+    border-bottom: 0;
+  }
 }
