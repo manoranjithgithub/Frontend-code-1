@@ -120,9 +120,22 @@ export class LoginComponent implements OnInit {
 
   onSubmit(): void {
     if (this.registrationForm.valid) {
-      const formData = this.registrationForm.value;
-      console.log('Submitted data:', JSON.stringify(formData, null, 2));
+      console.log(this.registrationForm.value);
+      this.http.post('https://core.paas-dev.paas.dilligentech.com/signup', this.registrationForm.value).subscribe({
+        next: (response) => {
+          console.log('Registration successful', response);
+          this.router.navigate(['/login']).then(() => {
+          }).catch((navigationError) => {
+            console.error('Navigation error:', navigationError);
+          });
+        },
+        error: (error) => {
+          console.error('Registration failed', error);
+          alert('Registration failed: ' + (error.message || 'Unknown error'));
+        }
+      });
     } else {
+      console.log('Form is invalid. Marking all as touched...');
       this.registrationForm.markAllAsTouched();
     }
   }
