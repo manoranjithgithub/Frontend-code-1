@@ -1,8 +1,13 @@
-<select id="moreOptions" (change)="onOptionSelected($event)">
+<select *ngIf="additionalParam === 'tools'" id="moreOptions" (change)="onOptionSelected($event)">
   <option value="three-dots" style="display: none;">⋮</option>
   <option value="view">View</option>
   <option value="edit">Edit</option>
   <option value="delete">Delete</option>
+</select>
+
+<select *ngIf="additionalParam === 'deployment'" id="moreOptions" (change)="onOptionSelected($event)">
+  <option value="three-dots" style="display: none;">⋮</option>
+  <option value="ViewLogs">View Logs</option>
 </select>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
@@ -16,4 +21,103 @@
       <button class="btn btn-secondary mx-2 px-3 py-1" (click)="closeModal()" aria-label="Cancel">Cancel</button>
     </div>
   </div>
+</app-modal>
+
+<app-modal #logsModal [modalConfig]="logsModalConfig">
+  <c-nav variant="underline-border" class="d-flex align-items-center w-100">
+    <div class="d-flex flex-grow-1">
+      <c-nav-item (click)="getLogData('build')">
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
+          Build log
+        </a>
+      </c-nav-item>
+      <c-nav-item (click)="getLogData('deploy')">
+        <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
+          Deploy log
+        </a>
+      </c-nav-item>
+    </div>
+
+    <div class="ms-auto theme-toggle">
+      <span class="switch-label">Switch mode</span>
+      <label class="switch">
+        <input type="checkbox" [checked]="isLightMode" (change)="toggleMode($event)">
+        <span class="slider">
+          <i class="bi bi-moon icon-moon"></i>
+          <i class="bi bi-sun icon-sun"></i>
+        </span>
+      </label>
+    </div>
+  </c-nav>
+
+  <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="log-body" (scroll)="onScroll($event)" #scrollContainer>
+          <table class="log-table">
+            <tbody>
+              <tr *ngIf="deploymentLogs.length === 0">
+                <td colspan="2" style="text-align: center;">No logs available</td>
+              </tr>
+              <tr *ngFor="let log of paginatedLogs">
+                <td>{{ log.timestamp }}</td>
+                <td>{{ log.message }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+        </div>
+
+      </div>
+      <div class="d-flex justify-content-end gap-3 my-2">
+        <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
+          <i class="bi bi-arrow-up"></i>
+        </button>
+        <button (click)="scrollToend()" title="Scroll to bottom" class="btn button-format-solid">
+          <i class="bi bi-arrow-down"></i>
+        </button>
+      </div>
+    </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+        </table>
+        <div class="log-body" (scroll)="onScroll($event)">
+          <table class="log-table">
+            <tbody>
+              <tr *ngIf="deploymentLogs.length === 0">
+                <td colspan="2" style="text-align: center;">No logs available</td>
+              </tr>
+              <tr *ngFor="let log of deploymentLogs">
+                <td>{{ log.timestamp }}</td>
+                <td>{{ log.message }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-3 my-2">
+        <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
+          <i class="bi bi-arrow-up"></i>
+        </button>
+        <button (click)="scrollToend()" title="Scroll to bottom" class="btn button-format-solid">
+          <i class="bi bi-arrow-down"></i>
+        </button>
+      </div>
+    </c-tab-pane>
+  </c-tab-content>
 </app-modal>

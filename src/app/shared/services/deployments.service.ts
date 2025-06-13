@@ -13,6 +13,7 @@ export class DeploymentsService {
   private legacyUrl = environment.legacyUrl;
   private deploymentManagement = environment.deploymentManagement;
   private userApiUrl = environment.usermanagementApiUrl;
+  private jobExecutorUrl = environment.jobExecutorBaseUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -114,6 +115,19 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
+
+   getDeploymentViewLogs(releaseId: string, logType: string) {
+      return this.http.get(`${this.jobExecutorUrl}/releases/${releaseId}/logs?logType=${logType}`)
+        .pipe(
+          catchError(this.handleError.bind(this))
+        );
+    }
+
+    getReleasesViewByDeploymentId(deploymentId: string) {
+        const params = new HttpParams()
+          .set('deploymentId', deploymentId);
+        return this.http.get(`${this.jobExecutorUrl}/releases`, { params })
+    }
 
   private handleError(error: HttpErrorResponse) {
     if (error.error instanceof ErrorEvent) {

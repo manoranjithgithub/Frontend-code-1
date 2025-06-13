@@ -182,7 +182,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       this.selectedRepoDetails.gitRepoId = selectedValue?.toString();
       this.selectedRepoName = repoDetails?.name;
       this.selectedRepoDetails.webhook = repoDetails.webhook;
-      this.stepOneForm.get('name')?.setValue(repoDetails.name);
+      this.stepOneForm.get('name')?.setValue(repoDetails.name.toLowerCase());
       this.checkAvailablity();
       this.selectedRepoBranch(selectedValue);
     });
