@@ -74,6 +74,17 @@ export class UtilizationChartComponent implements AfterViewInit, OnDestroy, OnCh
         plugins: {
           legend: { display: false },
           tooltip: { enabled: false }
+            // tooltip: {
+            //       enabled: true,
+            //       callbacks: {
+            //         label: function () {
+            //           return 'usage for the past 5 minutes';
+            //         },
+            //         title: function () {
+            //           return '';
+            //         }
+            //       }
+            // },
         }
       }
     });
