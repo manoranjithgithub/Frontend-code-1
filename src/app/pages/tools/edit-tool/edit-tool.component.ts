@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormField, } from '../../../core/models/list-item.model';
+import { FormField } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -23,7 +23,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   styleUrl: './edit-tool.component.scss',
   providers: [ToolsService]
 })
-export class EditToolComponent implements OnInit, OnDestroy{
+export class EditToolComponent implements OnInit, OnDestroy {
   form!: FormGroup;
   formStructure: FormField[] = [];
   submitted: boolean = false;
@@ -122,6 +122,11 @@ export class EditToolComponent implements OnInit, OnDestroy{
         ) {
           validators.push(this.gigabyteValidator);
         }
+
+        if (field.type === 'password') {
+          field.showPassword = false;
+        }
+
         const initialValue = field.value || field.default_value || '';
         const control = new FormControl(initialValue, validators);
         group[field.key] = control;

@@ -5,10 +5,7 @@
   <option value="delete">Delete</option>
 </select>
 
-<select *ngIf="additionalParam === 'deployment'" id="moreOptions" (change)="onOptionSelected($event)">
-  <option value="three-dots" style="display: none;">⋮</option>
-  <option value="ViewLogs">View Logs</option>
-</select>
+ <a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-primary">Logs</a>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
   <div class="container">

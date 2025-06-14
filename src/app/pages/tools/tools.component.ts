@@ -65,8 +65,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
       cellStyle: { cursor: 'pointer', color: '#181d1f' },
-      onCellClicked: (event: CellClickedEvent) =>
-        this.gotoAction(event.data)
+       onCellClicked: (event: CellClickedEvent) =>
+         this.gotoAction(event.data)
     },
     { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
     // {
@@ -163,14 +163,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     console.log(params)
     this.toolName = params.name;
-    this.http.getToolDetailsById(this.envId, this.toolName).subscribe((res: any) => {
-      this.isShowToolDetails = true;
-      this.deploymentData = res.data?.deployments;
-      this.endpointsData = res.data?.endpoints;
-      this.configData = res.data?.configmaps;
-      this.secretData = res.data?.secrets;
-      console.log(res)
-    })
+    this.router.navigate(['/view-tool'],  { queryParams: { selectedView: this.toolName }})
   }
 
   getAvailableTools(value: any): void {
