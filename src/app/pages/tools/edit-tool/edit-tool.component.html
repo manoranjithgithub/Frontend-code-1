@@ -8,14 +8,20 @@
             <div *ngFor="let field of formStructure" class="col-md-6">
                 <label class="form-label text-capitalize" [for]="field.key">
                     {{ field.label }}
-                    <span class="text-danger">*</span>  
+                    <span class="text-danger">*</span>
                 </label>
                 <div class="my-1">
                     <ng-container [ngSwitch]="field.type">
                         <input class="form-control input-style" *ngSwitchCase="'text'" [formControlName]="field.key"
                             [id]="field.key" type="text" [value]="field.key">
-                        <input class="form-control input-style" *ngSwitchCase="'password'" [formControlName]="field.key"
-                            [id]="field.key" type="password" [value]="field.key">
+                        <div class="position-relative" *ngSwitchCase="'password'">
+                            <input class="form-control  pe-5" [formControlName]="field.key" [id]="field.key"
+                                [type]="field.showPassword ? 'text' : 'password'">
+
+                            <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
+                                [ngClass]="field.showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                                (click)="field.showPassword = !field.showPassword"></i>
+                        </div>
                         <input class="form-control input-style" *ngSwitchCase="'disabled'" [formControlName]="field.key"
                             [id]="field.key" type="text" [value]="field.key" readonly>
                     </ng-container>
@@ -61,7 +67,7 @@
                 <i class="bi bi-arrow-left"></i> Tools list
             </button>
             <div>
-            <button class="btn button-format-solid" (click)="onSubmit()">Update</button>
+                <button class="btn button-format-solid" (click)="onSubmit()">Update</button>
             </div>
         </div>
     </form>
