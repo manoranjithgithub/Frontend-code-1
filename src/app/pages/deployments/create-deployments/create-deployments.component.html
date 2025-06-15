@@ -52,7 +52,8 @@
                     <small
                       [ngClass]="selectedRepoDetails.webhook ? 'text-success' : 'text-danger'">{{selectedRepoDetails.webhook
                       ?
-                      'Auto-sync is active. Your changes will update automatically.': 'Auto-sync unavailable, please update manually'}}</small>
+                      'Auto-sync is active. Your changes will update automatically.': 'Auto-sync unavailable, please
+                      update manually'}}</small>
                   </div>
                 </div>
                 <div class="w-100">
@@ -211,8 +212,8 @@
                 <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
                   accept=".json,.yml,.yaml" (change)="onFileSelect($event, 'config')" />
               </div>
-               <i class="bi bi-x-circle-fill fs-4 text-dark cursor-pointer" (click)="clearFile()"
-                        title="Clear Selected File"></i>
+              <i class="bi bi-x-circle-fill fs-4 text-dark cursor-pointer" (click)="clearFile()"
+                title="Clear Selected File"></i>
               <!-- <div class="mx-2" *ngIf="fileName">{{ fileName }}</div> -->
             </div>
             <div
@@ -225,11 +226,14 @@
               class="text-danger my-2">
               File size exceeds the limit of 500MB.
             </div>
-
+            <div *ngIf="fileUploadForm.get('fileInput')?.hasError('required')" class="text-danger my-2">
+              File is required.
+            </div>
           </div>
           <div class="my-2">
             <label class="form-label">File Path</label>
-            <input type="text" formControlName="filePath" name="filePath" class="form-control" />
+            <input type="text" formControlName="filePath" name="filePath" class="form-control"
+              (blur)="checkFileAvailble()" />
             <div *ngIf="fileUploadForm.get('filePath')?.hasError('required')" class="text-danger my-2">
               File path is required when a file is uploaded.
             </div>

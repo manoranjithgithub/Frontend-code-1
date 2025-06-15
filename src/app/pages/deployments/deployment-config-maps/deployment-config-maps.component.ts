@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import {
   CardBodyComponent, CardComponent, CardGroupComponent, AccordionButtonDirective,
   AccordionComponent, AccordionItemComponent, TemplateIdDirective,
@@ -25,14 +25,17 @@ export class DeploymentConfigMapsComponent implements OnInit {
   fileUploadForm!: FormGroup;
   deploymentdetails: any;
   selectedFile: any;
+  @Input() currentStatus: string = '';
 
   fileName: string | null = null;
+  freezeAddNewData: boolean = false;
 
   constructor(private fb: FormBuilder, private sharedService: SharedService,
     private deploymentsService: DeploymentsService, private ac: ActivatedRoute, private toaster: ToastrService
   ) { }
 
   ngOnInit(): void {
+    this.freezeAddNewData = this.currentStatus && this.currentStatus === 'Building' ? true : false;
     this.fileUploadForm = this.fb.group({
       fileInput: [''],
       filePath: [''],
@@ -77,7 +80,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
     }
     this.fileName = file.name;
     this.fileUploadForm.get('fileName')?.setValue(file.name);
-      // this.fileError = '';
+    // this.fileError = '';
   }
 
   updateConfigFile() {
@@ -119,14 +122,14 @@ export class DeploymentConfigMapsComponent implements OnInit {
   }
 
   clearFile() {
-  this.selectedFile = null;
-  this.fileUploadForm.get('fileInput')?.reset();
-  this.fileUploadForm.get('fileName')?.reset();
-  this.fileName = null;
-  const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
-  if (fileInputElement) {
-    fileInputElement.value = '';
+    this.selectedFile = null;
+    this.fileUploadForm.get('fileInput')?.reset();
+    this.fileUploadForm.get('fileName')?.reset();
+    this.fileName = null;
+    const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
+    if (fileInputElement) {
+      fileInputElement.value = '';
+    }
   }
-}
 
 }

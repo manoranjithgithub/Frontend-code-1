@@ -25,6 +25,7 @@ export class LoginComponent implements OnInit {
 
   showOrgInput = false;
   orgName = '';
+  submitted: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -38,11 +39,11 @@ export class LoginComponent implements OnInit {
     const rawUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize?client_id=86de869cdf28f17b0e71&response_type=code&redirect_uri=http://localhost:4200/dashboard&scope=read&state=casdoor`;
     this.casdoorUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
     this.registrationForm = this.fb.group({
-      orgName: ['', Validators.required],
+      orgName: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
       username: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       phone: ['', Validators.required],
-      address: ['']
+      address: ['', Validators.required]
     });
   }
 
@@ -119,25 +120,26 @@ export class LoginComponent implements OnInit {
   }
 
   onSubmit(): void {
-    if (this.registrationForm.valid) {
-      console.log(this.registrationForm.value);
-      this.http.post('https://core.paas-dev.paas.dilligentech.com/signup', this.registrationForm.value).subscribe({
-        next: (response) => {
-          console.log('Registration successful', response);
-          this.router.navigate(['/login']).then(() => {
-          }).catch((navigationError) => {
-            console.error('Navigation error:', navigationError);
-          });
-        },
-        error: (error) => {
-          console.error('Registration failed', error);
-          alert('Registration failed: ' + (error.message || 'Unknown error'));
-        }
-      });
-    } else {
-      console.log('Form is invalid. Marking all as touched...');
+    this.submitted = true;
+
+    if (!this.registrationForm.valid) {
       this.registrationForm.markAllAsTouched();
+      return
     }
+    console.log(this.registrationForm.value);
+    this.http.post(environment.userManagement, this.registrationForm.value).subscribe({
+      next: (response) => {
+        console.log('Registration successful', response);
+        this.router.navigate(['/']).then(() => {
+        }).catch((navigationError) => {
+          console.error('Navigation error:', navigationError);
+        });
+      },
+      error: (error) => {
+        console.error('Registration failed', error);
+        alert('Registration failed: ' + (error.message || 'Unknown error'));
+      }
+    });
   }
 }
 

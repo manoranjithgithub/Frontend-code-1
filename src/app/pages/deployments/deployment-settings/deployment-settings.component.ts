@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
@@ -94,6 +94,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   };
   customDnsHost = new FormControl;
   ingressDomain: string = '';
+  @Input() currentStatus: string = '';
+  freezeAddNewData: boolean = false;
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
     private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute,
@@ -110,7 +112,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-
+    this.freezeAddNewData = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
     const environment = this.sharedService.getCookie('environment');
     const envId = environment ? JSON.parse(environment).id : null;
 

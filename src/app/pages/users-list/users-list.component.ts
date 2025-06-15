@@ -4,11 +4,13 @@ import { CommonModule } from '@angular/common';
 import { ColDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [CommonModule, AgGridTableComponent],
+  imports: [CommonModule, AgGridTableComponent, ReactiveFormsModule],
   templateUrl: './users-list.component.html',
   styleUrl: './users-list.component.scss',
   providers: [UsersListService]
@@ -17,6 +19,9 @@ export class UsersListComponent implements OnInit {
 
 
   tableData: any[] = [];
+  showAddUserSection = false;
+  addUserForm!: FormGroup;
+
   columnDefs: ColDef[] = [
     // {
     //   field: 'avatar',
@@ -74,16 +79,59 @@ export class UsersListComponent implements OnInit {
       }
     }
   ];
-
-  constructor(private http: UsersListService, private sharedService: SharedService) {
+  orgName: string = '';
+  constructor(
+    private http: UsersListService,
+    private sharedService: SharedService,
+    private fb: FormBuilder,
+    private toastr: ToastrService
+  ) {
+    this.addUserForm = this.fb.group({
+      orgName: ['', [Validators.required]],
+      username: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]]
+    });
 
     this.sharedService.user$.subscribe((user: any) => {
-
-    })
-
+      this.orgName = user.owner;
+      this.addUserForm.get('orgName')?.setValue(user.owner);
+    });
   }
 
   ngOnInit(): void {
+    this.getAllUsers();
+  }
+
+
+
+  addnewUser(value: boolean) {
+    this.addUserForm.get('orgName')?.setValue(this.orgName);
+    this.showAddUserSection = value;
+    // if (value) {
+    //   this.addUserForm.reset();
+    // }
+  }
+
+  onSubmitAddUser() {
+    if (this.addUserForm.valid) {
+      const formValue = this.addUserForm.value;
+      this.http.inviteNewUser(formValue).subscribe((res: any) => {
+        if (res.status.toLowerCase() === 'success') {
+          this.getAllUsers();
+          this.showAddUserSection = false;
+          this.toastr.success(res.message);
+        }
+
+      })
+
+    }
+  }
+  resetForm() {
+    this.addUserForm.reset();
+    this.showAddUserSection = false;
+  }
+
+  getAllUsers() {
     this.http.getAllUSers().subscribe((res: any) => {
       console.log(res)
       if (res.status?.toLowerCase() === 'success') {
@@ -91,7 +139,5 @@ export class UsersListComponent implements OnInit {
       }
 
     })
-  }
-  addnewUser(value: boolean) {
   }
 }

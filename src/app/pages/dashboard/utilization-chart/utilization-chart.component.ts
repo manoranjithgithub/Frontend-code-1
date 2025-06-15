@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, AfterViewInit, ElementRef, ViewChild, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
+import { TooltipDirective } from '@coreui/angular';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -9,7 +10,7 @@ Chart.register(...registerables);
   standalone: true,
   templateUrl: './utilization-chart.component.html',
   styleUrl: './utilization-chart.component.scss',
-  imports: [CommonModule]
+  imports: [CommonModule, TooltipDirective]
 })
 export class UtilizationChartComponent implements AfterViewInit, OnDestroy, OnChanges {
   @Input() title = '';

@@ -157,7 +157,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   onScrollbarUpdate($event: any) {
-    console.log($event.verticalUsed)
+    // console.log($event.verticalUsed)
 
   }
 

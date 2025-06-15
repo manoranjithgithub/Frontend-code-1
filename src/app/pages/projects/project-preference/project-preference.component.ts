@@ -325,7 +325,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     return envData.map((env: any) => ({
       id: env.id,
       name: env.name,
-      resourceLimit: `CPU : ${cpuResource.max_limit}  Memory : ${ramResource.max_limit}  Storage : ${ephemeralResource.max_limit}`,
+      resourceLimit: `<span class="limits">CPU :</span>  ${cpuResource.max_limit}  <span class="limits">Memory :</span> ${ramResource.max_limit}  <span class="limits">Storage :</span> ${ephemeralResource.max_limit}`,
       region: env.region,
     }));
   }

@@ -113,7 +113,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private pollingSubscription!: Subscription;
   columnDefs: ColDef[] = [
     {
-      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, width: 100,
+      headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1, minWidth: 250, tooltipField: 'name',
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },
@@ -147,7 +148,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       sortable: true,
       filter: false,
       flex: 1,
-      width: 100,
+      minWidth: 150,
       // cellClass: 'text-center',
       //sort: 'desc',
       cellRenderer: (params: any) => this.statusCellRenderer(params),
@@ -160,7 +161,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       field: 'releaseStatus',
       sortable: true,
       filter: false,
-      flex: 1, width: 50,
+      flex: 1,
+      minWidth: 200,
       // cellClass: 'text-center',
       // onCellClicked: (event: CellClickedEvent) =>
       //   this.gotoAction(event.data)
@@ -188,7 +190,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private active: ActivatedRoute,
     private toaster: ToastrService,
     private sidebarService: SidebarService,
-    private websocketService:WebsocketService
+    private websocketService: WebsocketService
   ) {
     const storedEnvironment = this.sharedService.getCookie('environment');
     const storedProject = this.sharedService.getCookie('project');
@@ -218,6 +220,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    
+    this.wsSubscription = this.websocketService.getMessages().subscribe({
+      next: (message) => {
+        console.log('Component A received:', message);
+      }
+    });
+
     this.initializeForms();
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getDeployment(value);

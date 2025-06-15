@@ -10,11 +10,18 @@ import { environment } from '../../../environments/environment';
 })
 export class UsersListService {
   private userApiUrl = environment.usermanagementApiUrl;
+  private userBaseUrl = environment.usermanagementBaseUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
   getAllUSers() {
     return this.http.get(`${this.userApiUrl}/v1/users`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  inviteNewUser(req: any) {
+    return this.http.post(`${this.userBaseUrl}/v1/business/user`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );

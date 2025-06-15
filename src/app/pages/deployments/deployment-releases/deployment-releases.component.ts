@@ -280,7 +280,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
               : deployStatus === "paused"
                 ? "Deploy:Paused"
                 : deployStatus === "failed"
-                  ? "Deploy:Failed"
+                  ? "Deploy : Failed"
                   : "Deploy",
 
           status: isDeploying

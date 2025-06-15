@@ -48,6 +48,8 @@ export class EnvironmentVariablesComponent implements OnInit {
   editIndex: number | null = null;
   updatedReq: any
   isEditEnv: boolean = false;
+  @Input() currentStatus: string = '';
+  freezeAddNewData: boolean = false;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
@@ -58,7 +60,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   ngOnInit() {
-
+    this.freezeAddNewData = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
     const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
     const deploymentResource = resourceUsage.find(
       (res: any) => res.resource_type === 'config_map'
@@ -189,7 +191,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   nameValueDependencyValidator(group: AbstractControl): ValidationErrors | null {
     const name = group.get('name')?.value;
     const value = group.get('value')?.value;
-    
+
     if (!name && !value) return null;
     if (name && !value) {
       return { valueRequired: true };
