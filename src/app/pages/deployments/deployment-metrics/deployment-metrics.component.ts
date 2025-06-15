@@ -61,13 +61,13 @@ export class DeploymentMetricsComponent implements OnInit, AfterViewInit {
   ];
 
 storageUsageData = [
-  { _id: "2025-05-22T05:00:00.000Z", storageAverage: 20 },
-  { _id: "2025-05-22T05:03:00.000Z", storageAverage: 22 },
-  { _id: "2025-05-22T05:06:00.000Z", storageAverage: 24 },
-  { _id: "2025-05-22T05:09:00.000Z", storageAverage: 28 },
-  { _id: "2025-05-22T05:12:00.000Z", storageAverage: 30 },
-  { _id: "2025-05-22T05:15:00.000Z", storageAverage: 32 },
-  { _id: "2025-05-22T05:18:00.000Z", storageAverage: 35 }
+  { _id: "2025-06-13T05:00:00.000Z", storageAverage: 20 },
+  { _id: "2025-06-13T05:03:00.000Z", storageAverage: 22 },
+  { _id: "2025-06-13T05:06:00.000Z", storageAverage: 24 },
+  { _id: "2025-06-13T05:09:00.000Z", storageAverage: 28 },
+  { _id: "2025-06-13T05:12:00.000Z", storageAverage: 30 },
+  { _id: "2025-06-13T05:15:00.000Z", storageAverage: 32 },
+  { _id: "2025-06-13T05:18:00.000Z", storageAverage: 35 }
 ];
   showNoDataMessage: boolean = false;
   deploymentdetails: any;
@@ -102,6 +102,14 @@ ngAfterViewInit(): void {
 getPodsByDeploymentId(deploymentId: string): void {
   this.deploymentService.getPodsByDeploymentId(deploymentId).subscribe((response: any) => {
     if (response.status === 'Success') {
+      if(response.data.length === 0) {
+        this.showNoDataMessage = true;
+        this.cpuUsageData = [];
+        this.ramUsageData = [];
+        this.storageUsageData = [];
+        return;
+      }
+      this.showNoDataMessage = false;
       this.podList = response.data;
       this.selectedPods = this.podList;
       this.filterForm.get('pods')?.setValue(this.podList);
@@ -119,25 +127,50 @@ getPodsByDeploymentId(deploymentId: string): void {
     this.getDeploymentMetrics(req);
     });
     }
+    else{
+      this.showNoDataMessage = true;
+    }
   });
 }
 
 getDeploymentMetrics(reqBody:any) : void{
 this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
   if (response.data.length === 0) {
-    this.showNoDataMessage = true;
-    this.cpuUsageData = [];
-    this.ramUsageData = [];
+    //Placeholder data for no metrics
+    const now = new Date();
+    const placeholderData = Array.from({ length: 15 }, (_, i) => {
+      const time = new Date(now.getTime() - (14 - i) * 60000); // 14 to 0 minutes ago
+      return {
+        _id: time.toISOString(),
+        cpuAverage: 0,
+        memoryAverage: 0,
+        storageAverage: 0
+      };
+    });
+
+    this.cpuUsageData = placeholderData.map(item => ({
+      _id: item._id,
+      cpuAverage: item.cpuAverage
+    }));
+    this.ramUsageData = placeholderData.map(item => ({
+      _id: item._id,
+      ramAverage: item.memoryAverage
+    }));
+    this.storageUsageData = placeholderData.map(item => ({
+      _id: item._id,
+      storageAverage: item.storageAverage
+    }));
   } else {
     this.showNoDataMessage = false;
   this.cpuUsageData = response.data.map((item : any) => ({
     _id: item._id,
-    cpuAverage: item.cpuAverage/ 1000
+    cpuAverage: item.cpuAverage/ 1000 // Convert mCPU to CPU cores
   }));
   this.ramUsageData = response.data.map((item : any) => ({
     _id: item._id,
     ramAverage: item.memoryAverage/ 1024 // Convert MiB to GB
   }));
+}
   if (this.viewInitialized) {
     this.renderCpuChart();
     this.renderRamChart();
@@ -149,10 +182,6 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
       this.renderStorageChart();
     }, 100);
   }
-  // this.renderCpuChart();
-  // this.renderRamChart();
-  // this.renderStorageChart();
-}
 });
 }
 

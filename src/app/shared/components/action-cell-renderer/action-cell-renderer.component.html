@@ -5,10 +5,7 @@
   <option value="delete">Delete</option>
 </select>
 
-<select *ngIf="additionalParam === 'deployment'" id="moreOptions" (change)="onOptionSelected($event)">
-  <option value="three-dots" style="display: none;">⋮</option>
-  <option value="ViewLogs">View Logs</option>
-</select>
+ <a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-primary">Logs</a>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
   <div class="container">
@@ -26,12 +23,12 @@
 <app-modal #logsModal [modalConfig]="logsModalConfig">
   <c-nav variant="underline-border" class="d-flex align-items-center w-100">
     <div class="d-flex flex-grow-1">
-      <c-nav-item (click)="getLogData('build')">
+      <c-nav-item (click)="getLogData(0,'build')">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
           Build log
         </a>
       </c-nav-item>
-      <c-nav-item (click)="getLogData('deploy')">
+      <c-nav-item (click)="getLogData(1,'deploy')">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
           Deploy log
         </a>
@@ -50,7 +47,7 @@
     </div>
   </c-nav>
 
-  <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="0" cRounded="bottom">
+  <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="activeTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'">
         <table class="log-table">

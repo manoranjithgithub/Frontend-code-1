@@ -188,12 +188,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
     });
 
     this.stepOneForm.get('name')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {
+      const lowerCased = value?.toLowerCase() || '';
+        if (value !== lowerCased) {
+          this.stepOneForm.get('name')?.setValue(lowerCased, { emitEvent: false });
+          return;
+      }
       this.stepOneForm.get('name')?.setValidators([
         Validators.required,
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
       ]);
-      this.fileFormData.set('appName', value);
+      this.fileFormData.set('appName', lowerCased);
       this.stepOneForm.markAllAsTouched();
     })
     this.stepOneForm.get('branchName')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {

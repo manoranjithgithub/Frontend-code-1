@@ -65,10 +65,35 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
       cellStyle: { cursor: 'pointer', color: '#181d1f' },
-      onCellClicked: (event: CellClickedEvent) =>
-        this.gotoAction(event.data)
+       onCellClicked: (event: CellClickedEvent) =>
+         this.gotoAction(event.data)
     },
-    { headerName: 'Status', field: 'status', sortable: true, filter: true, flex: 1 },
+    { 
+      headerName: 'Status', 
+      field: 'status', 
+      sortable: true, 
+      filter: true, 
+      flex: 1,
+      cellRenderer: (params: any) => {
+          const status = params.value;
+          const iconMap: Record<string, string> = {
+            'Running': 'bi-check-circle-fill text-success',
+            'Failed': 'bi-x-circle-fill text-danger',
+            'Pending': 'bi-clock text-warning',
+            'Stopped': 'bi-slash-circle-fill text-secondary',
+            'Degraded': 'bi-exclamation-circle-fill text-warning',
+            'Unknown': 'bi-question-circle-fill text-muted'
+          };
+          const iconClass = iconMap[status] || 'bi-info-circle text-muted';
+
+          return `
+            <span style="display: flex; align-items: center; gap: 5px;">
+              <i class="bi ${iconClass}"></i>
+              <span>${status}</span>
+            </span>
+          `;
+        }
+    },
     // {
     //   headerName: 'Endpoint',
     //   field: 'name',
@@ -163,14 +188,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     console.log(params)
     this.toolName = params.name;
-    this.http.getToolDetailsById(this.envId, this.toolName).subscribe((res: any) => {
-      this.isShowToolDetails = true;
-      this.deploymentData = res.data?.deployments;
-      this.endpointsData = res.data?.endpoints;
-      this.configData = res.data?.configmaps;
-      this.secretData = res.data?.secrets;
-      console.log(res)
-    })
+    this.router.navigate(['/view-tool'],  { queryParams: { selectedView: this.toolName }})
   }
 
   getAvailableTools(value: any): void {
@@ -225,13 +243,32 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   statusCellRenderer(params: any): string {
     const { availableReplicas, replicas } = params.data;
+    const iconMap: Record<string, string> = {
+      'Initiated': 'bi-hourglass-split',
+      'Building': 'bi-check-circle-fill',
+      'Deploying': 'bi-cloud-upload',
+      'Active': 'bi-check-circle-fill',
+      'Paused': 'bi-pause-circle-fill',
+      'Superseded': 'bi-arrow-clockwise',
+      'Deploy Failed': 'bi-x-circle-fill',
+      'Failed': 'bi-x-circle-fill',
+      'Build Timeout': 'bi-clock-history',
+      'Build Failed': 'bi-x-circle-fill',
+      'Deploy Timeout': 'bi-clock-history',
+      'Unavailable': 'bi-x-circle-fill',
+      'Running': 'bi-check-circle-fill',
+      'Pending': 'bi-clock',
+      'Create Job Failed': 'bi-x-circle-fill',
+      'Stopped': 'bi-slash-circle-fill'
+    };
+    
     const status = availableReplicas === replicas
       ? { text: 'Running', class: 'badge-success' }
       : availableReplicas > 0
         ? { text: 'Degraded', class: 'badge-warning' }
         : { text: 'Down', class: 'badge-danger' };
-
-    return `<span class="badge ${status.class}">${status.text}</span>`;
+    const icon = iconMap["status"] || 'bi-question-circle-fill';
+    return `<span class="badge ${status.class}"><i class="bi ${icon}">${status.text} </span>`;
   }
 
   gotoDeploymentAction(params: any) {

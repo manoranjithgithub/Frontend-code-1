@@ -76,7 +76,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
 
   paginatedLogs: { timestamp: string; message: string }[] = [];
   firstLoadScrolled = false;
-  activeTab: number = 0;
+  activeTabIndex: number = 0;
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -139,7 +139,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   viewDeploymentLogs(releaseId: string, sectionName: string): void {
     this.openModal();
     this.realeseId = releaseId;
-    this.getLogData('build');
+    this.getLogData(0,'build');
     // this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
     //   if (res.status === "success") {
     //     this.deploymentLogs = res.data.map((line: any) => {
@@ -351,9 +351,11 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   }
 
   openModal() {
+    this.activeTabIndex = 0; 
     this.logsModal.open('right');
   }
-  getLogData(type: string) {
+  getLogData(index: number,type: string) {
+    this.activeTabIndex = index;
     if (type && this.realeseId) {
       this.deploymentService.getDeploymentLogs(this.realeseId, type).subscribe((res: any) => {
         if (res.status.toLowerCase() === 'success') {
