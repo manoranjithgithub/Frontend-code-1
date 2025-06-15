@@ -52,6 +52,8 @@ export class DeploymentSecretsComponent implements OnInit {
   showPasswordSet = new Set<number>();
   editIndex: number | null = null;
   isEditSecret: boolean = false;
+  @Input() currentStatus: string = '';
+  freezeAddNewData:boolean =false;
 
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
@@ -62,7 +64,7 @@ export class DeploymentSecretsComponent implements OnInit {
   }
 
   ngOnInit() {
-
+    this.freezeAddNewData = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
     const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
     const deploymentResource = resourceUsage.find(
       (res: any) => res.resource_type === 'secrets'
@@ -152,7 +154,7 @@ export class DeploymentSecretsComponent implements OnInit {
         uniqueMap.set(item.EnvVariable, item);
       });
       this.secretList = Array.from(uniqueMap.values());
-      
+
       this.addEnvVariables(this.secretList);
       this.rulesFormArray.clear();
     }

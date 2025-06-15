@@ -181,7 +181,6 @@ export class SwitchProjectComponent implements OnInit {
     if (!envId) return;
     this.projectService.getResourceUsage(envId).subscribe((res: any) => {
       if (res?.status && res?.data) {
-        console.log('Resource quota:', res.data);
         this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
       }
     });

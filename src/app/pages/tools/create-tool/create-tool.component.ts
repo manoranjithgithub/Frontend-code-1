@@ -33,7 +33,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   imgList: any = [];
   env: string = '';
   toolDetails: any;
-  isInstall: boolean = false;
+  isInstall: boolean = true;
   toolName: string = '';
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
@@ -68,8 +68,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     });
     this.http.getAvailableToolsList().subscribe((res: any) => {
       this.imgList = res.data
-      this.selectedTool = this.imgList[0].name;
-      this.onImageClick(this.imgList[0]);
+      // this.selectedTool = this.imgList[0].name;
+      // this.onImageClick(this.imgList[0]);
     })
   }
 
@@ -120,6 +120,15 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         console.log('field', field)
 
         const validators = [Validators.required];
+        if (field.key === 'name') {
+          validators.push(
+            this.regexValidator(
+              new RegExp("^(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
+              "Name must contain only lowercase letters, numbers, and separators (., -). Consecutive separators and uppercase letters are not allowed."
+            )
+          );
+        }
+
 
         if (field.validation?.regex) {
           validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
@@ -157,11 +166,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.form = this.fb.group(group);
   }
   onFieldBlur(fieldKey: string) {
-  if (fieldKey === 'name') {
-    const nameValue = this.form.get('name')?.value;
-    this.getToolNameValidation(nameValue);
+    if (fieldKey === 'name') {
+      const nameValue = this.form.get('name')?.value;
+      this.getToolNameValidation(nameValue);
+    }
   }
-}
 
   addNameField(schema: FormField): any {
     return {
@@ -224,6 +233,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.isShowForm = false;
     this.http.getFormDetailsByTool(value.id).subscribe((res: any) => {
       this.toolDetails = res.data;
+      this.install()
     });
   }
 
@@ -269,7 +279,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     this.isShowForm = false;
   }
 
-  showTools(): void {
+  showTools(toolDetails: any): void {
+    this.toolDetails = toolDetails;
     this.showToolsModel.open();
   }
 
@@ -283,12 +294,12 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     };
   }
 
- getToolNameValidation(name: string){
-  if (this.env && name) {
-    this.http.getToolNameValidation(this.env, name).subscribe((res: any) => {
-      console.log('res', res);
-    });
+  getToolNameValidation(name: string) {
+    if (this.env && name) {
+      this.http.getToolNameValidation(this.env, name).subscribe((res: any) => {
+        console.log('res', res);
+      });
+    }
   }
-}
 }
 

@@ -19,7 +19,13 @@
   font-size: 18px !important;
   font-style: normal;
   font-weight: 600;
-  line-height: 10px
+  line-height: 10px;
+
+  i {
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
 }
 
 .chart-header p {
