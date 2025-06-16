@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { UsersListService } from './users-list.service';
 import { CommonModule } from '@angular/common';
-import { ColDef } from 'ag-grid-community';
+import { ColDef, ColGroupDef } from 'ag-grid-community';
 import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-grid-table.component';
 import { SharedService } from '../../shared/services/shared.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,29 +22,35 @@ export class UsersListComponent implements OnInit {
   showAddUserSection = false;
   addUserForm!: FormGroup;
 
-  columnDefs: ColDef[] = [
+  columnDefs = [
     { field: 'ranking', headerName: 'S.No', maxWidth: 80 },
     {
-      field: 'avatar',
-      headerName: '',
-      width: 100,
-      cellRenderer: (params: any) => {
-        const avatarUrl = params.value;
-        const defaultAvatar = 'assets/images/avatars/avatar.jpg';
+      headerName: 'Profile',
+      children: [
+        {
+          field: 'avatar',
+          headerName: '',
+          width: 100,
+          cellRenderer: (params: any) => {
+            const avatarUrl = params.value;
+            const defaultAvatar = 'assets/images/avatars/avatar.jpg';
 
-        const finalUrl = avatarUrl || defaultAvatar;
+            const finalUrl = avatarUrl || defaultAvatar;
 
-        return `<img src="${finalUrl}" alt="avatar" style="width:40px; height:40px;border:1px solid #f1f1f1;padding:5px; border-radius:50%;" onerror="this.src='${defaultAvatar}'" />`;
-      },
-      sortable: false,
-      filter: false
-    },
+            return `<img src="${finalUrl}" alt="avatar" style="width:40px; height:40px;border:1px solid #f1f1f1;padding:5px; border-radius:50%;" onerror="this.src='${defaultAvatar}'" />`;
+          },
+          sortable: false,
+          filter: false
+        },
+        {
+          field: 'displayName', headerName: '', minWidth: 250, tooltipField: 'name', sortable: true,
+          cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
+        },
+      ]
+    } as any,
+
     {
       field: 'name', headerName: 'Name', minWidth: 250, tooltipField: 'name', sortable: true,
-      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
-    },
-    {
-      field: 'displayName', headerName: 'Display Name', minWidth: 250, tooltipField: 'name', sortable: true,
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
