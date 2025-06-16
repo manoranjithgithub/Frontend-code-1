@@ -10,17 +10,8 @@
 
       <div class="warn-text">
         <p class="title">Note</p>
-        <ng-container *ngIf="projectExhausted && environmentExhausted">
-          Maximum of 2 projects and 5 environments is allowed on your current plan. Please upgrade to
-          Nimbuz Business for increased capacity and advanced features.
-        </ng-container>
-        <ng-container *ngIf="projectExhausted && !environmentExhausted">
-          Maximum of 2 projects is allowed on your current plan. Please upgrade to Nimbuz Business for increased
-          capacity and advanced features.
-        </ng-container>
-        <ng-container *ngIf="!projectExhausted && environmentExhausted">
-          Maximum of 2 projects and 5 environments is allowed on your current plan. Please upgrade to Nimbuz Business
-          for increased capacity and advanced features.
+        <ng-container *ngIf="projectExhausted || environmentExhausted">
+          Limit Reached: 2 projects and 5 environments. Upgrade to Nimbuz Business for more capacity and features.
         </ng-container>
       </div>
     </div>
@@ -30,8 +21,8 @@
 <section>
   <label class="header-format">Projects</label>
   <p class="subtitle">
-    Groups related applications, services, and resources under a single unit. It acts as the top-level
-    container for managing environments, access controls, and deployment configurations.
+    Groups related apps, services, and resources into a single unit for managing environments, access controls, and
+    deployments.
   </p>
   <div class="scrollable-row-wrapper mt-2">
     <div class="project-grid">
@@ -54,21 +45,15 @@
         </div> 
       </div> -->
       <div class="my-2">
-        <div
-          class="card custom-card-height dotted-outline"
-          [class.disabled]="projectExhausted || environmentExhausted"
+        <div class="card custom-card-height dotted-outline" [class.disabled]="projectExhausted || environmentExhausted"
           [class.pointer-events-none]="projectExhausted || environmentExhausted"
-          [ngStyle]="{ opacity: (projectExhausted || environmentExhausted) ? 0.5 : 1 }"
-        >
+          [ngStyle]="{ opacity: (projectExhausted || environmentExhausted) ? 0.5 : 1 }">
           <div class="card-body d-flex flex-column p-0">
             <div class="d-flex justify-content-between align-items-start w-100 h-100">
               <div class="d-flex justify-content-center align-items-center w-100 h-100">
-                <span
-                  [routerLink]="(projectExhausted || environmentExhausted) ? null : ['/create-project']"
+                <span [routerLink]="(projectExhausted || environmentExhausted) ? null : ['/create-project']"
                   class="cursor text-dark text-decoration-none"
-                  [class.disabled]="projectExhausted || environmentExhausted"
-                  >+ Create project</span
-                >
+                  [class.disabled]="projectExhausted || environmentExhausted">+ Create project</span>
               </div>
             </div>
           </div>
@@ -120,8 +105,7 @@
 <hr>
 <div class="my-4">
   <label class="header-format">Regions</label>
-  <p class="subtitle">Represents a geographic location where you can create and manage your environments. Choose a region
-    closest to your users to ensure low latency and high performance for your applications.</p>
+  <p class="subtitle">Geographic location for hosting environments. Choose one near your users for better performance. </p>
   <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList" class="d-flex align-items-center me-3 cursor-pointer"
       (click)="selectedRegion = region; onRegionChange(region); filterEnvironments()">
@@ -148,25 +132,16 @@
 
 <hr>
 <label class="header-format">Environments</label>
-<p class="subtitle">Represents a deployable instance of your application within a project, such as development,
-  staging, or production.</p>
+<p class="subtitle">Deployable instance of an application within a project, such as dev, staging, or production.</p>
 <div class="scrollable-row-wrapper mt-4">
   <div class="env-grid">
     <div class="my-2">
-      <div
-        class="card custom-card-height dotted-outline"
-        [class.pointer-events-none]="environmentExhausted"
-        [class.disabled]="environmentExhausted"
-        
-      >
+      <div class="card custom-card-height dotted-outline" [class.pointer-events-none]="environmentExhausted"
+        [class.disabled]="environmentExhausted">
         <div class="card-body d-flex flex-column p-0">
           <div class="d-flex justify-content-between align-items-start w-100 h-100">
             <div class="d-flex justify-content-center align-items-center w-100 h-100">
-              <button
-                class="b-0 cursor env-btn"
-                (click)="gotoEnvironment()"
-                [disabled]="environmentExhausted"
-              >
+              <button class="b-0 cursor env-btn" (click)="gotoEnvironment()" [disabled]="environmentExhausted">
                 + Create environment
               </button>
             </div>

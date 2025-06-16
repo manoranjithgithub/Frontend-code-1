@@ -37,6 +37,7 @@
     </form>
   </div>
 </div> -->
+
 <div class="d-flex  align-items-center vh-100 section">
   <div class="text-center align-items-center w-100">
     <div class="my-4">
@@ -45,95 +46,109 @@
     <h1>Deploy Smarter. Start Now</h1>
     <p>Create your account and streamline your application delivery pipeline.</p>
   </div>
+
   <div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-white p-3 w-100">
     <!-- <div class="mt-4">
       <img src="assets/images/logo-dark.png" class="sidebar-brand-narrow" />
     </div> -->
-    <h2 class="my-4"><b>Create business account</b></h2>
-    <div class="d-flex justify-content-center align-items-center">
-      <div class="rounded" style="width: 500px;">
-        <div class="card-body">
-          <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
-            <div class="form-group mb-3">
-              <div class="input-group">
-                <span class="input-group-text">
-                  <i class="bi bi-building"></i>
-                </span>
-                <input type="text" class="form-control" placeholder="Organization Name *" formControlName="orgName" />
+    <ng-container *ngIf="!isRegistrationSuccess; else successContent">
+      <h2 class="my-4"><b>Create business account</b></h2>
+      <div class="d-flex justify-content-center align-items-center">
+        <div class="rounded" style="width: 500px;">
+          <div class="card-body">
+            <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+              <div class="form-group mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-building"></i>
+                  </span>
+                  <input type="text" class="form-control" placeholder="Organization Name *" formControlName="orgName" />
+                </div>
+                <div
+                  *ngIf="registrationForm.get('orgName')?.hasError('required') && (submitted || registrationForm.get('orgName')?.touched || registrationForm.get('orgName')?.dirty)"
+                  class="text-danger mt-1">
+                  Organization name is required.
+                </div>
+                <div class="text-danger mt-1"
+                  *ngIf="registrationForm.get('orgName')?.hasError('pattern') && (submitted || registrationForm.get('orgName')?.touched || registrationForm.get('orgName')?.dirty)">
+                  Only lowercase letters, numbers, and hyphens are allowed.
+                </div>
               </div>
-              <div
-                *ngIf="registrationForm.get('orgName')?.hasError('required') && (submitted || registrationForm.get('orgName')?.touched || registrationForm.get('orgName')?.dirty)"
-                class="text-danger mt-1">
-                Organization name is required.
+              <div class="form-group mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-person"></i>
+                  </span>
+                  <input type="text" class="form-control" placeholder="Username *" formControlName="username" />
+                </div>
+                <div
+                  *ngIf="registrationForm.get('username')?.invalid && (submitted || registrationForm.get('username')?.touched || registrationForm.get('username')?.dirty)"
+                  class="text-danger mt-1">
+                  Username is required.
+                </div>
               </div>
-              <div class="text-danger mt-1"
-                *ngIf="registrationForm.get('orgName')?.hasError('pattern') && (submitted || registrationForm.get('orgName')?.touched || registrationForm.get('orgName')?.dirty)">
-                Only lowercase letters, numbers, and hyphens are allowed.
+              <div class="form-group mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-envelope"></i>
+                  </span>
+                  <input type="email" class="form-control" placeholder="Email *" formControlName="email" />
+                </div>
+                <div
+                  *ngIf="registrationForm.get('email')?.invalid && (submitted || registrationForm.get('email')?.touched || registrationForm.get('email')?.dirty)"
+                  class="text-danger mt-1">
+                  Email is required.
+                </div>
               </div>
-            </div>
-            <div class="form-group mb-3">
-              <div class="input-group">
-                <span class="input-group-text">
-                  <i class="bi bi-person"></i>
-                </span>
-                <input type="text" class="form-control" placeholder="Username *" formControlName="username" />
+              <div class="form-group mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-telephone"></i>
+                  </span>
+                  <input type="tel" class="form-control" placeholder="Phone *" formControlName="phone" />
+                </div>
+                <div
+                  *ngIf="registrationForm.get('phone')?.invalid && (submitted || registrationForm.get('phone')?.touched || registrationForm.get('phone')?.dirty)"
+                  class="text-danger mt-1">
+                  Phone is required.
+                </div>
               </div>
-              <div
-                *ngIf="registrationForm.get('username')?.invalid && (submitted || registrationForm.get('username')?.touched || registrationForm.get('username')?.dirty)"
-                class="text-danger mt-1">
-                Username is required.
+              <div class="form-group mb-3">
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-geo-alt"></i>
+                  </span>
+                  <textarea rows="3" class="form-control" placeholder="Address *" formControlName="address"></textarea>
+                </div>
+                <div
+                  *ngIf="registrationForm.get('address')?.invalid && (submitted || registrationForm.get('address')?.touched || registrationForm.get('address')?.dirty)"
+                  class="text-danger mt-1">
+                  Address is required.
+                </div>
               </div>
-            </div>
-            <div class="form-group mb-3">
-              <div class="input-group">
-                <span class="input-group-text">
-                  <i class="bi bi-envelope"></i>
-                </span>
-                <input type="email" class="form-control" placeholder="Email *" formControlName="email" />
+              <div class="d-grid my-3">
+                <button type="submit" class="btn btn-submit p-2">Register</button>
               </div>
-              <div
-                *ngIf="registrationForm.get('email')?.invalid && (submitted || registrationForm.get('email')?.touched || registrationForm.get('email')?.dirty)"
-                class="text-danger mt-1">
-                Email is required.
-              </div>
-            </div>
-            <div class="form-group mb-3">
-              <div class="input-group">
-                <span class="input-group-text">
-                  <i class="bi bi-telephone"></i>
-                </span>
-                <input type="tel" class="form-control" placeholder="Phone *" formControlName="phone" />
-              </div>
-              <div
-                *ngIf="registrationForm.get('phone')?.invalid && (submitted || registrationForm.get('phone')?.touched || registrationForm.get('phone')?.dirty)"
-                class="text-danger mt-1">
-                Phone is required.
-              </div>
-            </div>
-            <div class="form-group mb-3">
-              <div class="input-group">
-                <span class="input-group-text">
-                  <i class="bi bi-geo-alt"></i>
-                </span>
-                <textarea rows="3" class="form-control" placeholder="Address *" formControlName="address"></textarea>
-              </div>
-              <div
-                *ngIf="registrationForm.get('address')?.invalid && (submitted || registrationForm.get('address')?.touched || registrationForm.get('address')?.dirty)"
-                class="text-danger mt-1">
-                Address is required.
-              </div>
-            </div>
-            <div class="d-grid my-3">
-              <button type="submit" class="btn btn-submit p-2">Register</button>
-            </div>
-            <p class="text-center">
-              Already have an account?
-              <a href="#" class="text-decoration-none text-orange">Sign in</a>
-            </p>
-          </form>
+              <p class="text-center">
+                Already have an account?
+                <a href="#" class="text-decoration-none text-orange">Sign in</a>
+              </p>
+            </form>
+          </div>
         </div>
       </div>
-    </div>
+    </ng-container>
+    <ng-template #successContent>
+      <div class="d-flex justify-content-center align-items-center vh-100">
+        <div class="mx-5">
+          <h4 class="text-success">Registration Successful!</h4>
+          <p> Thank you for registering with us.</p>
+
+          <p>We've sent your login credentials to your registered email address.
+            Please follow the instructions in the email to log in and get started.</p>
+        </div>
+      </div>
+    </ng-template>
   </div>
 
 </div>
