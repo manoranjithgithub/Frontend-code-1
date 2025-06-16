@@ -80,6 +80,13 @@ export class ToolsService {
             );
     }
 
+    getToolsResourceAllocation(deploymentId: string) {
+        return this.http.get(`${this.deploymentUrl}/deployment/${deploymentId}/getResourceAllocationDetails`)
+            .pipe(
+                catchError(this.handleError)
+            );
+    }
+
     private handleError(error: HttpErrorResponse) {
         let errorMessage = 'Something went wrong. Please try again later.';
         if (error.error) {

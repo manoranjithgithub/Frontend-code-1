@@ -5,7 +5,7 @@
   <option value="delete">Delete</option>
 </select>
 
- <a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-primary">Logs</a>
+ <a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-primary">View Logs</a>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
   <div class="container">

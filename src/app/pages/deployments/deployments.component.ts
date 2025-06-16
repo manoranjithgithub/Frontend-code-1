@@ -172,7 +172,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       headerName: "",
       field: "actions",
       cellStyle: { cursor: 'pointer' },
-      width: 10,
+      width: 102,
       cellRenderer: ActionCellRendererComponent,
       cellRendererParams: {
         additionalParam: 'deployment',
