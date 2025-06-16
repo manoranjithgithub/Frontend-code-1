@@ -86,14 +86,36 @@ storageUsageData = [
       });
   });
 
+  const now = new Date();
+  const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60000); // 15 minutes in ms
+
+  const fromTimestamp = this.formatDateForDatetimeLocal(fifteenMinutesAgo);
+  const toTimestamp = this.formatDateForDatetimeLocal(now);
+
   this.filterForm = this.fb.group({
     pods: [this.podList],      
     duration: ['15'] ,      
-    fromTimestamp: [''],
-    toTimestamp: [''],
+    fromTimestamp: [fromTimestamp],
+    toTimestamp: [toTimestamp],
   });
+
+  this.filterForm.get('duration')?.valueChanges.subscribe(value => {
+    if (value !== 'custom') {
+      this.filterForm.patchValue({
+        fromTimestamp: fromTimestamp,
+        toTimestamp: toTimestamp
+      });
+    }
+  });
+  
   this.getPodsByDeploymentId(this.deploymentId);
 }
+
+private formatDateForDatetimeLocal(date: Date): string {
+  const pad = (n: number) => n < 10 ? '0' + n : n;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 
 ngAfterViewInit(): void {
   this.viewInitialized = true;
