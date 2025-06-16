@@ -599,3 +599,12 @@ li.disabled {
   pointer-events: none;
   opacity: 0.6;
 }
+.text-orange {
+  font-family: 'plusFont', sans-serif !important;
+  color: #f26a1b;
+  &.font-sm{
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
