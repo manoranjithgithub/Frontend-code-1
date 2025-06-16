@@ -2,16 +2,16 @@
     <form [formGroup]="form">
         <c-alert color="warning" *ngIf="overprovisioned">
             <div class="warn-text">
-              <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is overprovisioned. Please consider scaling down the
-              Instance Type.
+                <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is overprovisioned. Please consider
+                scaling down the Instance Type.
             </div>
-          </c-alert>
-          <c-alert color="warning" *ngIf="underprovisioned">
+        </c-alert>
+        <c-alert color="warning" *ngIf="underprovisioned">
             <div class="warn-text">
-              <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is underprovisioned. Please consider scaling up the
-              Instance Type.
+                <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is underprovisioned. Please consider
+                scaling up the Instance Type.
             </div>
-          </c-alert>
+        </c-alert>
         <div class="d-flex align-items-center">
             <div class="tool-text me-3">{{ toolViewName }}</div>
         </div>
@@ -29,9 +29,8 @@
                             [id]="field.key" type="text" [value]="field.key">
 
                         <div class="position-relative" *ngSwitchCase="'select'">
-                            <select class="form-select" [formControlName]="field.key" [id]="field.key">
-                                <option></option>
-                                <option *ngFor="let option of field.options" [value]="field.value">{{option}}</option>
+                            <select class="form-control input-style" [formControlName]="field.key" [id]="field.key">
+                                <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                             </select>
                         </div>
                     </ng-container>
