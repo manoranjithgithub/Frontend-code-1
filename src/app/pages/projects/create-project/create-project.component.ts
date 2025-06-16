@@ -49,6 +49,9 @@ export class CreateProjectComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.shared.user$.subscribe((user: any) => {
+      this.orgName = user.owner;
+    });
 
     const envCookie = this.shared.getCookie('environment');
     if (envCookie) {
@@ -81,10 +84,6 @@ export class CreateProjectComponent implements OnInit {
         max_storage: [''],
         unit: ['']
       })
-    });
-
-    this.shared.user$.subscribe((user: any) => {
-      this.orgName = user.owner;
     });
 
     this.getPlanLimits();
