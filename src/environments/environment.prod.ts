@@ -1,5 +1,8 @@
 export const environment = {
   production: true,
+  auth: {
+    baseAuthUrl: 'https://auth.nimbuz.cloud',
+  },
 
     casdoorConfig: {
     serverUrl: 'https://auth.nimbuz.cloud',

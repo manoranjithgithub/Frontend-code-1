@@ -36,6 +36,7 @@ export class CreateProjectComponent implements OnInit {
   regionOptions: any = REGION_OPTIONS;
   projectExhausted: boolean = false;
   environmentExhausted: boolean = false;
+  orgName:string = '';
 
   constructor(
     private fb: FormBuilder,
@@ -82,7 +83,9 @@ export class CreateProjectComponent implements OnInit {
       })
     });
 
-
+    this.shared.user$.subscribe((user: any) => {
+      this.orgName = user.owner;
+    });
 
     this.getPlanLimits();
 
@@ -165,7 +168,7 @@ export class CreateProjectComponent implements OnInit {
       });
   }
   getResourceUsage(envId: string): void {
-    if (!envId) return;
+    if (!envId || this.orgName !== 'nimbuz') return;
     this.project.getResourceUsage(envId).subscribe((res: any) => {
       if (res.status && res.data) {
         this.shared.setCookie('resourceUsage', JSON.stringify(res.data), 10);
