@@ -9,7 +9,9 @@
                             <div class="tool-img-container me-3">
                                 <img [src]="tool.imageSrc" class="tool-img" alt="{{ tool.name }}" />
                             </div>
-                            <div class="custom-text capitalize-text">{{ tool.name }}</div>
+                            <div class="custom-text capitalize-text">{{ tool.name }}
+                                <div><a (click)="showTools(tool)" class="text-orange ">View details</a></div>
+                            </div>
                         </div>
                         <label class="custom-radio mb-0">
                             <input type="radio" name="toolSelect" [value]="tool.name" (click)="onImageClick(tool)"
@@ -25,10 +27,10 @@
             <button class="btn button-format-outline" (click)="toolsBack()">
                 <i class="bi bi-arrow-left"></i> Tools list
             </button>
-            <div>
+            <!-- <div>
                 <button class="btn button-format-outline me-2" (click)="showTools()">View details</button>
                 <button class="btn button-format-solid" (click)="install()">Install</button>
-            </div>
+            </div> -->
         </div>
     </ng-container>
 
@@ -46,7 +48,7 @@
                     </label>
                     <ng-container [ngSwitch]="field.type">
                         <input class="form-control " *ngSwitchCase="'text'" [formControlName]="field.key"
-                            [id]="field.key" type="text"  (blur)="onFieldBlur(field.key)">
+                            [id]="field.key" type="text" (blur)="onFieldBlur(field.key)">
                         <div class="position-relative" *ngSwitchCase="'password'">
                             <input class="form-control  pe-5" [formControlName]="field.key" [id]="field.key"
                                 [type]="field.showPassword ? 'text' : 'password'">
@@ -114,7 +116,7 @@
 </div>
 
 <app-modal #showToolsModel [modalConfig]="showToolsConfig">
-    <div class="container">
+    <div class="container" *ngIf="toolDetails">
         <div class="d-flex justify-content-between gap-3">
             <markdown [data]="getmarkData(toolDetails?.description)"></markdown>
         </div>

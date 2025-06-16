@@ -828,6 +828,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       fileInputElement.value = '';
     }
   }
-
+  checkFileAvailble() {
+    const fileInput = this.fileUploadForm.get('fileInput');
+    const filePath = this.fileUploadForm.get('filePath');
+    if (filePath?.value && !fileInput?.value) {
+      fileInput?.setValidators([Validators.required]);
+      fileInput?.updateValueAndValidity();
+      this.fileUploadForm.markAllAsTouched();
+      return;
+    }
+    fileInput?.clearValidators();
+    fileInput?.updateValueAndValidity();
+  }
 
 }

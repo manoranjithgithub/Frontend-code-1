@@ -37,6 +37,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   deploymentId: string = '';
   @ViewChild(EnvironmentVariablesComponent) child!: EnvironmentVariablesComponent;
+  lastReleaseStatus:string = '';
 
   constructor(private router: Router, private modalService: NgbModal,
     private layoutActionService: LayoutActionService, private deploymentService: DeploymentsService,
@@ -48,6 +49,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         this.deploymentId = params['id'];
         this.deploymentService.getDeploymentById(this.deploymentId).subscribe((data: any) => {
           if (data.status === 'Success') {
+            this.lastReleaseStatus = data?.data?.status;
             this.layoutActionService.setExtraTitle(data.data.name);
           }
         })

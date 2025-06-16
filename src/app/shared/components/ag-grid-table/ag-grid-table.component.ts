@@ -40,7 +40,7 @@ export class AgGridTableComponent implements OnInit {
       resizable: true,
       wrapText: true,
       autoHeight: true,
-      minWidth: 150,
+      minWidth: 50,
       suppressSizeToFit: true,
     };
 

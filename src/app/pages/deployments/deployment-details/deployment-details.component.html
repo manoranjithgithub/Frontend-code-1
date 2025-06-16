@@ -43,24 +43,24 @@
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 1">
-        <app-environment-variables [canAddVariables]="true"></app-environment-variables>
+        <app-environment-variables [canAddVariables]="true" [currentStatus]="lastReleaseStatus"></app-environment-variables>
       </ng-container>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 2">
-        <app-deployment-secrets [canAddVariables]="true"></app-deployment-secrets>
+        <app-deployment-secrets [canAddVariables]="true" [currentStatus]="lastReleaseStatus"></app-deployment-secrets>
       </ng-container>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 3">
-        <app-deployment-config-maps></app-deployment-config-maps>
+        <app-deployment-config-maps [currentStatus]="lastReleaseStatus"></app-deployment-config-maps>
       </ng-container>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 4">
-        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"></app-deployment-settings>
+        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()" [currentStatus]="lastReleaseStatus"></app-deployment-settings>
       </ng-container>
 
     </c-tab-pane>
@@ -81,6 +81,6 @@
   <div class="d-flex justify-content-between ">
     <button class="btn button-format-outline  mt-3" (click)="goBack()"> <i class="bi bi-arrow-left"></i>
       Deployments</button>
-    <button class="btn button-format-solid mt-3" (click)="goToNextTab()" *ngIf="selectedTabIndex < 4">Submit</button>
+    <button class="btn button-format-solid mt-3" (click)="goToNextTab()" *ngIf="selectedTabIndex < 4" [disabled]="lastReleaseStatus === 'Building' ">Submit</button>
   </div>
 </div>

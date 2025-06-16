@@ -151,3 +151,10 @@ bi-three-dots-vertical {
     font-weight: 500;
   }
 }
+::ng-deep .limits{
+  font-weight: 600;
+  padding-left: 10px;
+}
+::ng-deep .limits:first-child{
+  padding: 0;
+}

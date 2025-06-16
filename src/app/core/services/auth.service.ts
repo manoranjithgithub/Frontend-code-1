@@ -4,6 +4,7 @@ import { BehaviorSubject, Observable, of } from 'rxjs';
 import { jwtDecode } from 'jwt-decode';
 import { CasdoorService } from './casdoor.service';
 import { SharedService } from '../../shared/services/shared.service';
+import { HttpService } from './http-service.service';
 
 
 interface JwtPayload {
@@ -19,7 +20,7 @@ export class AuthService {
   tokenReady$ = this.tokenReadySubject.asObservable();
 
   constructor(private router: Router, private casdoorService: CasdoorService,
-    private sharedService: SharedService
+    private sharedService: SharedService, private http: HttpService
   ) { }
 
   isAuthenticated(): boolean {
@@ -65,8 +66,9 @@ export class AuthService {
   }
   setAccessToken(token: any) {
     localStorage.setItem('casdoor_token', token.access_token);
+    this.sharedService.setCookie('refresh_token', token.refresh_token, 10);
     if (token) {
-      this.processDecodedToken(token);
+      this.processDecodedToken(token.access_token);
     }
     this.tokenReadySubject.next(true);
   }
@@ -150,5 +152,19 @@ export class AuthService {
     } catch (Error) {
       return null;
     }
+  }
+
+  getRefreshToken() {
+    return this.sharedService.getCookie('refresh_token');
+  }
+  refreshToken(): Observable<any> {
+    const hostname = window.location.hostname;
+    const subdomain = hostname.split('.')[0];
+    const state = (subdomain === 'app') ? 'nimbuz' : subdomain;
+    const req = {
+      state: state,
+      refreshToken: this.getRefreshToken()
+    };
+    return this.http.getRefreshToken(req);
   }
 }

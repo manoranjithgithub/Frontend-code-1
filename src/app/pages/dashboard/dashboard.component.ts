@@ -36,7 +36,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   cards = [
     { value: 0, label: 'Spent cost', change: -3.4, description: 'Month to date' },
     { value: 0, label: 'Estimated cost', change: 3.4, description: 'Past  30 days' },
-    { value: 0, label: 'Active deployments', change: -6.2, description: ' ' },
+    { value: '', label: 'Active/Paused deployments', change: -6.2, description: ' ' },
     { value: 0, label: 'Failed deployments', change: -9.5, description: ' ' },
   ];
   form!: FormGroup;
@@ -111,7 +111,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
       const envID = JSON.parse(environment).id;
       this.http.getDeploymentStatus(envID).subscribe((res: any) => {
         if (res.status.toLowerCase() === 'success') {
-          this.cards[2].value = res.data.toalActiveWorkloads;
+          this.cards[2].value = `${res.data.toalActiveWorkloads} / ${res.data.totalPausedWorkloads}`;
           this.cards[3].value = res.data.totalFailedWorkloads;
         }
       });
