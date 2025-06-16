@@ -5,6 +5,7 @@ import { jwtDecode } from 'jwt-decode';
 import { CasdoorService } from './casdoor.service';
 import { SharedService } from '../../shared/services/shared.service';
 import { HttpService } from './http-service.service';
+import { environment } from '../../../environments/environment';
 
 
 interface JwtPayload {
@@ -42,7 +43,9 @@ export class AuthService {
     }
     // const redirectUri = `http://localhost:4200`;
     const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
-    const casdoorUrl = `https://auth.dev.nimbuz.cloud/login/oauth/authorize` +
+
+
+    const casdoorUrl = `${environment.auth.baseAuthUrl}/login/oauth/authorize` +
       `?client_id=${clientId}` +
       `&response_type=code` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +

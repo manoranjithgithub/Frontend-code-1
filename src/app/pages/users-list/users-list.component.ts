@@ -23,42 +23,49 @@ export class UsersListComponent implements OnInit {
   addUserForm!: FormGroup;
 
   columnDefs: ColDef[] = [
-    // {
-    //   field: 'avatar',
-    //   headerName: '',
-    //   width: 40,
-    //   cellRenderer: (params: any) => {
-    //     const avatarUrl = params.value;
-    //     if (!avatarUrl) return '';
+    { field: 'ranking', headerName: 'S.No', maxWidth: 80 },
+    {
+      field: 'avatar',
+      headerName: '',
+      width: 100,
+      cellRenderer: (params: any) => {
+        const avatarUrl = params.value;
+        const defaultAvatar = 'assets/images/avatars/avatar.jpg';
 
-    //     return `<img src="${avatarUrl}" alt="avatar" style="width:32px; height:32px; border-radius:50%;" />`;
-    //   },
-    //   sortable: false,
-    //   filter: false
-    // },
+        const finalUrl = avatarUrl || defaultAvatar;
+
+        return `<img src="${finalUrl}" alt="avatar" style="width:40px; height:40px;border:1px solid #f1f1f1;padding:5px; border-radius:50%;" onerror="this.src='${defaultAvatar}'" />`;
+      },
+      sortable: false,
+      filter: false
+    },
     {
       field: 'name', headerName: 'Name', minWidth: 250, tooltipField: 'name', sortable: true,
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'email', headerName: 'Email', minWidth: 250, tooltipField: 'email',
+      field: 'displayName', headerName: 'Display Name', minWidth: 250, tooltipField: 'name', sortable: true,
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
+    },
+    {
+      field: 'email', headerName: 'Email', minWidth: 300, tooltipField: 'email',
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' }
     },
+    // {
+    //   field: 'emailVerified', headerName: 'Verified Email',
+    //   cellRenderer: (params: any) => {
+    //     if (params.value === true) {
+    //       return `<span style="color: #43A047">Verified</span>`;
+    //     } else if (params.value === false) {
+    //       return `<span style="color: #DB2719"> Unverified</span>`;
+    //     } else {
+    //       return '';
+    //     }
+    //   }
+    // },
+
     {
-      field: 'emailVerified', headerName: 'Verified Email',
-      cellRenderer: (params: any) => {
-        if (params.value === true) {
-          return `<span style="color: #43A047">Verified</span>`;
-        } else if (params.value === false) {
-          return `<span style="color: #DB2719"> Unverified</span>`;
-        } else {
-          return '';
-        }
-      }
-    },
-    { field: 'ranking', headerName: 'Ranking', maxWidth: 100 },
-    {
-      field: 'createdTime', headerName: 'Created At',
+      field: 'createdTime', headerName: 'Added on',
       valueFormatter: params => {
         const value = params.value;
         const date = value ? new Date(value) : null;
@@ -67,17 +74,17 @@ export class UsersListComponent implements OnInit {
           : '';
       }
     },
-    {
-      field: 'updatedTime',
-      headerName: 'Updated At',
-      valueFormatter: params => {
-        const value = params.value;
-        const date = value ? new Date(value) : null;
-        return date instanceof Date && !isNaN(date.getTime())
-          ? date.toLocaleDateString()
-          : '';
-      }
-    }
+    // {
+    //   field: 'updatedTime',
+    //   headerName: 'Updated At',
+    //   valueFormatter: params => {
+    //     const value = params.value;
+    //     const date = value ? new Date(value) : null;
+    //     return date instanceof Date && !isNaN(date.getTime())
+    //       ? date.toLocaleDateString()
+    //       : '';
+    //   }
+    // }
   ];
   orgName: string = '';
   constructor(
