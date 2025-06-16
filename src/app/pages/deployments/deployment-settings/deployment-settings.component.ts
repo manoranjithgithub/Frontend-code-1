@@ -125,7 +125,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     });
 
     this.generalSettingsForm = this.fb.group({
-      name: [{ value: '', disabled: true }],
+      name: [{ value: '', disabled: true }, Validators.maxLength(40)],
       instanceType: ['', Validators.required],
       region: [{ value: '', disabled: true }],
       replicas: ['', Validators.required],

@@ -184,7 +184,7 @@ export const routes: Routes = [
     // }
   },
   {
-    path: 'sign-up',
+    path: 'business-registration',
     loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),
     // data: {
     //   title: 'Login Page'

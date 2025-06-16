@@ -125,7 +125,9 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       type: ['', Validators.required],
       selectedRepo: [null],
       branchName: [null],
-      name: ['', [Validators.required, Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)]],
+      name: ['', [Validators.required, Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/),
+        Validators.maxLength(40)
+      ]],
       replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
       buildCommand: [null],
@@ -195,6 +197,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
       this.stepOneForm.get('name')?.setValidators([
         Validators.required,
+        Validators.maxLength(40),
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
       ]);

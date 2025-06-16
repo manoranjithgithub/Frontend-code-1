@@ -88,6 +88,9 @@
                   and uppercase letters are not allowed.
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
+                <div class="text-danger my-1" *ngIf="isError('name', 'maxlength')">
+                    Maximum 40 characters allowed.
+                  </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Replicas <span class="required text-danger">*</span></label>
