@@ -34,16 +34,15 @@ export class AuthService {
     const hostname = window.location.hostname;
     const subdomain = hostname.split('.')[0];
     let clientId, state;
-    if (subdomain === 'app') {
+    if (subdomain === 'app' || subdomain == 'localhost') {
       clientId = 'nimbuz';
       state = 'nimbuz';
     } else {
       clientId = subdomain;
       state = subdomain;
     }
-    // const redirectUri = `http://localhost:4200`;
-    const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
-
+    const redirectUri = `http://localhost:4200`;
+    // const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
 
     const casdoorUrl = `${environment.auth.baseAuthUrl}/login/oauth/authorize` +
       `?client_id=${clientId}` +
