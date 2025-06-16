@@ -67,7 +67,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       if (fields.hasOwnProperty(key)) {
         const field = fields[key];
         const initialValue = field.value || field.default_value || '';
-        const control = new FormControl(initialValue);
+        const control = new FormControl({ value: initialValue, disabled: true });
         group[field.key] = control;
         group[field.key] = control;
         this.formStructure.push(field);
