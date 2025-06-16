@@ -30,29 +30,14 @@ export class AuthService {
   }
 
   login() {
-    // console.log(this.casdoorService.getLoginUrl())
-    const hostname = window.location.hostname;
-    const subdomain = hostname.split('.')[0];
-    let clientId, state;
-    if (subdomain === 'app') {
-      clientId = 'nimbuz';
-      state = 'nimbuz';
-    } else {
-      clientId = subdomain;
-      state = subdomain;
-    }
-    // const redirectUri = `http://localhost:4200`;
-    const redirectUri = environment.production
-      ? `https://${subdomain}.nimbuz.cloud`
-      : `https://${subdomain}.dev.nimbuz.cloud`;
-
+    const { clientId, state, redirectUri } = this.getClientInfo();
     const casdoorUrl = `${environment.auth.baseAuthUrl}/login/oauth/authorize` +
       `?client_id=${clientId}` +
       `&response_type=code` +
       `&redirect_uri=${encodeURIComponent(redirectUri)}` +
       `&scope=profile` +
       `&state=${state}`;
-    // console.log(casdoorUrl)
+
     window.location.href = casdoorUrl;
   }
 
@@ -107,7 +92,22 @@ export class AuthService {
       console.log(decodeData);
     }
   }
+  private getClientInfo(): { clientId: string; state: string; redirectUri: string } {
+    const subdomain = this.getSubdomain();
+    const isDev = subdomain === 'app';
+    const clientId = isDev ? 'nimbuz' : subdomain;
+    const state = clientId;
+    // const redirectUri = `http://localhost:4200`;
+    const redirectUri = environment.production
+      ? `https://${subdomain}.nimbuz.cloud`
+      : `https://${subdomain}.dev.nimbuz.cloud`;
+    return { clientId, state, redirectUri };
+  }
 
+  private getSubdomain(): string {
+    const hostname = window.location.hostname;
+    return hostname.split('.')[0];
+  }
 
   private base64UrlDecode(base64Url: string): string {
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -122,19 +122,12 @@ export class AuthService {
   getTokenExpirationDate(token: string): Date | null {
     try {
       const parts = token.split('.');
-      if (parts.length !== 3) {
-        throw new Error('JWT does not have 3 parts');
-      }
-
-      const decoded = this.base64UrlDecode(parts[1]);
-      const payload = JSON.parse(decoded);
-
-      if (!payload.exp) {
-        return null;
-      }
+      if (parts.length !== 3) throw new Error('Invalid JWT');
+      const decoded = JSON.parse(this.base64UrlDecode(parts[1]));
+      if (!decoded.exp) return null;
 
       const date = new Date(0);
-      date.setUTCSeconds(payload.exp);
+      date.setUTCSeconds(decoded.exp);
       return date;
     } catch (error) {
       console.error('Error decoding token:', error);
