@@ -72,7 +72,7 @@ export class UsersListComponent implements OnInit {
 
     {
       field: 'createdTime', headerName: 'Added on',
-      valueFormatter: params => {
+      valueFormatter: (params:any) => {
         const value = params.value;
         const date = value ? new Date(value) : null;
         return date instanceof Date && !isNaN(date.getTime())
