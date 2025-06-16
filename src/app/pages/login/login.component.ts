@@ -26,6 +26,7 @@ export class LoginComponent implements OnInit {
   showOrgInput = false;
   orgName = '';
   submitted: boolean = false;
+  isRegistrationSuccess: boolean = false;
 
   constructor(
     private fb: FormBuilder,
@@ -130,12 +131,14 @@ export class LoginComponent implements OnInit {
     this.http.post(environment.userManagement, this.registrationForm.value).subscribe({
       next: (response) => {
         console.log('Registration successful', response);
-        this.router.navigate(['/']).then(() => {
-        }).catch((navigationError) => {
-          console.error('Navigation error:', navigationError);
-        });
+        this.isRegistrationSuccess = true;
+        // this.router.navigate(['/']).then(() => {
+        // }).catch((navigationError) => {
+        //   console.error('Navigation error:', navigationError);
+        // });
       },
       error: (error) => {
+        this.isRegistrationSuccess = false;
         console.error('Registration failed', error);
         alert('Registration failed: ' + (error.message || 'Unknown error'));
       }
