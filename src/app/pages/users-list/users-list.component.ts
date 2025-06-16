@@ -25,29 +25,24 @@ export class UsersListComponent implements OnInit {
   columnDefs = [
     { field: 'ranking', headerName: 'S.No', maxWidth: 80 },
     {
+      field: 'avatar',
       headerName: 'Profile',
-      children: [
-        {
-          field: 'avatar',
-          headerName: '',
-          width: 100,
-          cellRenderer: (params: any) => {
-            const avatarUrl = params.value;
-            const defaultAvatar = 'assets/images/avatars/avatar.jpg';
+      width: 100,
+      cellRenderer: (params: any) => {
+        const avatarUrl = params.value;
+        const defaultAvatar = 'assets/images/avatars/avatar.jpg';
 
-            const finalUrl = avatarUrl || defaultAvatar;
+        const finalUrl = avatarUrl || defaultAvatar;
 
-            return `<img src="${finalUrl}" alt="avatar" style="width:40px; height:40px;border:1px solid #f1f1f1;padding:5px; border-radius:50%;" onerror="this.src='${defaultAvatar}'" />`;
-          },
-          sortable: false,
-          filter: false
-        },
-        {
-          field: 'displayName', headerName: '', minWidth: 250, tooltipField: 'name', sortable: true,
-          cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
-        },
-      ]
-    } as any,
+        return `<img src="${finalUrl}" alt="avatar" style="width:40px; height:40px;border:1px solid #f1f1f1;padding:5px; border-radius:50%;" onerror="this.src='${defaultAvatar}'" />`;
+      },
+      sortable: false,
+      filter: false
+    },
+    {
+      field: 'displayName', headerName: 'Display Name', minWidth: 250, tooltipField: 'name', sortable: true,
+      cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
+    },
 
     {
       field: 'name', headerName: 'Name', minWidth: 250, tooltipField: 'name', sortable: true,
@@ -72,7 +67,7 @@ export class UsersListComponent implements OnInit {
 
     {
       field: 'createdTime', headerName: 'Added on',
-      valueFormatter: (params:any) => {
+      valueFormatter: (params: any) => {
         const value = params.value;
         const date = value ? new Date(value) : null;
         return date instanceof Date && !isNaN(date.getTime())
