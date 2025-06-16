@@ -42,8 +42,9 @@ export class AuthService {
       state = subdomain;
     }
     // const redirectUri = `http://localhost:4200`;
-    const redirectUri = `https://${subdomain}.dev.nimbuz.cloud/`;
-
+    const redirectUri = environment.production
+      ? `https://${subdomain}.nimbuz.cloud`
+      : `https://${subdomain}.dev.nimbuz.cloud`;
 
     const casdoorUrl = `${environment.auth.baseAuthUrl}/login/oauth/authorize` +
       `?client_id=${clientId}` +
