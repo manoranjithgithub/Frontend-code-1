@@ -256,7 +256,6 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   viewLogsa(release: any) {
     this.realeseId = release.id
     this.getLogData(0,'build');
-    console.log('ReleaseIDview', this.realeseId)
     this.openModal();
   }
 
@@ -267,7 +266,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       this.http.getDeploymentViewLogs(this.realeseId, type).subscribe((res: any) => {
         if (res.status.toLowerCase() === 'success') {
           this.deploymentLogs = res.data.map((line: any) => {
-            console.log('DeploymentLogLineData', line)
+            // console.log('DeploymentLogLineData', line)
             const splitIndex = line.indexOf(' ');
             return {
               timestamp: line.slice(0, splitIndex),
