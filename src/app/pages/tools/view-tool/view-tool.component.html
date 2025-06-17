@@ -23,15 +23,21 @@
                 </label>
                 <div class="my-1">
                     <ng-container [ngSwitch]="field.type">
-                        <input class="form-control input-style" *ngSwitchCase="'text'" [formControlName]="field.key"
-                            [id]="field.key" type="text" [value]="field.key">
-                        <input class="form-control input-style" *ngSwitchCase="'password'" [formControlName]="field.key"
+                        <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key"
                             [id]="field.key" type="text" [value]="field.key">
 
                         <div class="position-relative" *ngSwitchCase="'select'">
-                            <select class="form-control input-style" [formControlName]="field.key" [id]="field.key">
+                            <select class="form-control" [formControlName]="field.key" [id]="field.key">
                                 <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                             </select>
+                        </div>
+
+                        <div class="d-flex align-items-center" *ngSwitchCase="'password'">
+                            <input class="form-control me-2" [formControlName]="field.key" [id]="field.key"
+                                [type]="field.showPassword ? 'text' : 'password'">
+
+                            <i class="bi cursor-pointer" [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
+                                (click)="field.showPassword = !field.showPassword"></i>
                         </div>
                     </ng-container>
                 </div>
