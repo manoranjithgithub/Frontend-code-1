@@ -11,7 +11,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class CasdoorService {
   private casdoor: Casdoor;
   private config = environment.casdoorConfig;
-  private loginUrl = 'https://api.dev.nimbuz.cloud';
+  private loginUrl = environment.loginUrl;
 
   constructor(private http: HttpService) {
     this.casdoor = new Casdoor(this.config);
