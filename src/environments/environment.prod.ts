@@ -4,7 +4,7 @@ export const environment = {
     baseAuthUrl: 'https://auth.nimbuz.cloud',
   },
 
-    casdoorConfig: {
+  casdoorConfig: {
     serverUrl: 'https://auth.nimbuz.cloud',
     clientId: 'nimbuz',
     appName: 'nimbuz',
@@ -20,7 +20,7 @@ export const environment = {
   },
   apiUrl: 'https://api.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.nimbuz.cloud/core/v1',
-  loginUrl: 'https://api.nimbuz.cloud/',
+  loginUrl: 'https://api.nimbuz.cloud',
   projectsApiUrl: 'https://api.nimbuz.cloud/project-management/v1/projects',
   projectsBaseUrl: 'https://api.nimbuz.cloud/project-management/v1',
   usermanagementApiUrl: 'https://api.nimbuz.cloud/user-management',
