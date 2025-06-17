@@ -10,19 +10,20 @@
                     {{ field.label }}<span class="text-danger">*</span>
                 </label>
                 <ng-container [ngSwitch]="field.type">
-                    <input class="form-control input-style" *ngSwitchCase="'disabled'" [formControlName]="field.key"
+                    <input class="form-control" *ngSwitchCase="'disabled'" [formControlName]="field.key"
                         [id]="field.key" type="text" [value]="field.key" readonly>
-                    <input class="form-control input-style" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
+                    <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
                         type="text">
                     <div class="position-relative" *ngSwitchCase="'password'">
-                        <input class="form-control input-style pe-5" [formControlName]="field.key" [id]="field.key"
+                        <input class="form-control pe-5" [formControlName]="field.key" [id]="field.key"
                             [type]="field.showPassword ? 'text' : 'password'">
                         <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
-                            [ngClass]="field.showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                            [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
                             (click)="field.showPassword = !field.showPassword"></i>
                     </div>
+
                     <div class="position-relative" *ngSwitchCase="'select'">
-                        <select class="form-control input-style" [formControlName]="field.key" [id]="field.key">
+                        <select class="form-control" [formControlName]="field.key" [id]="field.key">
                             <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                         </select>
                     </div>
