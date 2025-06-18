@@ -55,6 +55,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       this.toolName = params['id'];
       this.selectedView = params['selectedView'];
       console.log('selectedView', this.selectedView);
+      this.toolName = this.selectedView;
     })
   }
   ngOnInit(): void {
@@ -67,8 +68,8 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   }
 
   getToolsResourceAllocation() {
-    const deploymentId = `${this.toolName}_${this.env}`;
-    this.http.getToolsResourceAllocation(deploymentId).subscribe((res: any) => {
+    // const deploymentId = `${this.toolName}_${this.env}`;
+    this.http.getToolsResourceAllocation(this.toolName, this.env).subscribe((res: any) => {
       if (res.status === "Success") {
         this.resourceAllocationDetails = res.data;
         if (this.resourceAllocationDetails) {

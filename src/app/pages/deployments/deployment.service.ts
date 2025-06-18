@@ -183,11 +183,13 @@ export class DeploymentsService {
       );
   }
 
-  getResourceAllocationStatus(deploymentId: string) {
-    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/getResourceAllocationDetails`)
-      .pipe(
-        catchError(this.handleError.bind(this))
-      );
+  getDeploymentResourceAllocation(deploymentId?: string) {
+    let params = new HttpParams();
+    if (deploymentId) {
+      params = params.set('deploymentId', deploymentId);
+    }
+    return this.http.get(`${this.deploymentManagement}/deployment/getResourceAllocationDetails`, { params })
+      .pipe(catchError(this.handleError));
   }
 
   getConfigList(env: string, name: string) {

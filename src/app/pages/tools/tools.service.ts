@@ -80,8 +80,15 @@ export class ToolsService {
             );
     }
 
-    getToolsResourceAllocation(deploymentId: string) {
-        return this.http.get(`${this.deploymentUrl}/deployment/${deploymentId}/getResourceAllocationDetails`)
+    getToolsResourceAllocation(toolName?: string, envId?: string) {
+        let params = new HttpParams()
+        if (toolName) {
+            params = params.set('toolName', toolName);
+          }
+          if (envId) {
+            params = params.set('environmentId', envId);
+          }
+        return this.http.get(`${this.deploymentUrl}/deployment/getResourceAllocationDetails`,{ params })
             .pipe(
                 catchError(this.handleError)
             );
