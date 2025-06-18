@@ -17,9 +17,9 @@
               <!-- *ngIf="hasFailedStatus()" -->
               <div class="realse-status-header">
                 <!-- <span class="status-dot failed"></span> -->
-                <div class="status-title" [ngClass]="getStatusClass(active?.status)"> <i class="bi"
-                    [ngClass]="getIcons(active?.status)"></i> {{
-                  active?.status
+                <div class="status-title" [ngClass]="getStatusClass(currentStatus)"> <i class="bi"
+                    [ngClass]="getIcons(currentStatus)"></i> {{
+                 currentStatus
                   }}</div>
 
                 <p class="mb-0 status-des">{{deploymentdetails?.name}} {{active?.updated_at | date}}</p>
