@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -77,6 +77,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   paginatedLogs: { timestamp: string; message: string }[] = [];
   firstLoadScrolled = false;
   activeTabIndex: number = 0;
+  @Input() currentStatus: string = '';
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -107,7 +108,9 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
         this.getReleasesByDeploymentId();
       });
     });
-
+    this.sharedService.releaseStatus$.subscribe(status => {
+      this.getReleasesByDeploymentId();
+    });
   }
 
   onOptionSelected(selectedValue: string, releaseId: string, sectionName: string): void {
@@ -139,7 +142,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   viewDeploymentLogs(releaseId: string, sectionName: string): void {
     this.openModal();
     this.realeseId = releaseId;
-    this.getLogData(0,'build');
+    this.getLogData(0, 'build');
     // this.deploymentService.viewDeploymentLogs(releaseId).subscribe((res: any) => {
     //   if (res.status === "success") {
     //     this.deploymentLogs = res.data.map((line: any) => {
@@ -234,10 +237,8 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
 
   getReleasesByDeploymentId(): void {
     this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
-      console.log(res);
       [this.active, ...this.history] = res.data;
-      const status = this.active.status;
-
+      const status = this.currentStatus;
       const isBuilding = status === "Building";
       const isBuildFailed = ["Build Failed", "Build Timeout"].includes(status);
       const isDeploying = status === "Deploying";
@@ -351,10 +352,10 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   }
 
   openModal() {
-    this.activeTabIndex = 0; 
+    this.activeTabIndex = 0;
     this.logsModal.open('right');
   }
-  getLogData(index: number,type: string) {
+  getLogData(index: number, type: string) {
     this.activeTabIndex = index;
     if (type && this.realeseId) {
       this.deploymentService.getDeploymentLogs(this.realeseId, type).subscribe((res: any) => {
