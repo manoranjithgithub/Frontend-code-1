@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
-  ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective
+  ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective, AlertComponent
 } from '@coreui/angular';
 import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
@@ -18,7 +18,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   selector: 'app-edit-tool',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule, ContainerComponent, ShadowOnScrollDirective,
-    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent, ModalComponent],
+    CardGroupComponent, CardComponent, CardBodyComponent, MarkdownModule, LoaderComponent, ModalComponent, AlertComponent],
   templateUrl: './edit-tool.component.html',
   styleUrl: './edit-tool.component.scss',
   providers: [ToolsService]
@@ -34,6 +34,9 @@ export class EditToolComponent implements OnInit, OnDestroy {
   viewdata: any;
   toolViewName: any;
   paramsEdit: any;
+  resourceAllocationDetails: any;
+  overprovisioned: boolean = false;
+  underprovisioned: boolean = false;
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -56,7 +59,33 @@ export class EditToolComponent implements OnInit, OnDestroy {
       this.route.navigate(['/tools']);
     });
     this.viewToolDetails();
+    this.getToolsResourceAllocation()
   }
+
+  getToolsResourceAllocation() {
+    // const deploymentId = `${this.toolName}_${this.env}`;
+    this.http.getToolsResourceAllocation(this.paramsEdit, this.env).subscribe((res: any) => {
+      if (res.status === "Success") {
+        this.resourceAllocationDetails = res.data;
+        if (this.resourceAllocationDetails) {
+          if (this.resourceAllocationDetails.deployment_state === 'overprovisioned') {
+            this.overprovisioned = true;
+            this.underprovisioned = false;
+          }
+          else if (this.resourceAllocationDetails.deployment_state === 'underprovisioned') {
+            this.overprovisioned = false;
+            this.underprovisioned = true;
+          }
+          else {
+            this.overprovisioned = false;
+            this.underprovisioned = false;
+          }
+        }
+      } 
+    });
+  }
+
+
 
   private lowercaseValidator(control: FormControl) {
     const value = control.value;

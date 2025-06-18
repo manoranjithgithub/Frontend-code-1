@@ -255,7 +255,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   getResourceAllocationStatus(deploymentId: string): void {
-    this.deploymentService.getResourceAllocationStatus(deploymentId).subscribe((res: any) => {
+    this.deploymentService.getDeploymentResourceAllocation(deploymentId).subscribe((res: any) => {
       if (res.status === "Success") {
         this.resourceAllocationDetails = res.data;
         if (this.resourceAllocationDetails) {
