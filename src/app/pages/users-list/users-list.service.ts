@@ -21,7 +21,7 @@ export class UsersListService {
       );
   }
   inviteNewUser(req: any) {
-    return this.http.post(`${this.userBaseUrl}/v1/business/user`, req)
+    return this.http.post(`${this.userBaseUrl}/business/user`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );

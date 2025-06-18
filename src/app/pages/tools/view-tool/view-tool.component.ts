@@ -24,7 +24,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
   providers: [ToolsService]
 })
 export class ViewToolComponent implements OnInit, OnDestroy {
-@ViewChild('showToolsModel') private showToolsModel!: ModalComponent;
+  @ViewChild('showToolsModel') private showToolsModel!: ModalComponent;
   form!: FormGroup;
   formStructure: FormField[] = [];
   submitted: boolean = false;
@@ -86,7 +86,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
             this.underprovisioned = false;
           }
         }
-      } 
+      }
     });
   }
 
@@ -96,8 +96,13 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
         const field = fields[key];
+
+        if (field.type === 'password') {
+          field.showPassword = false;
+        }
+
         const initialValue = field.value || field.default_value || '';
-        const control = new FormControl(initialValue);
+        const control = new FormControl({ value: initialValue, disabled: true });
         group[field.key] = control;
         group[field.key] = control;
         this.formStructure.push(field);
@@ -120,7 +125,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       ...schema
     };
   }
-  
+
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
@@ -143,7 +148,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       this.createForm(modifiedSchema);
     });
   }
-  
+
   addNameViewField(schema: FormField): any {
     return {
       name: {

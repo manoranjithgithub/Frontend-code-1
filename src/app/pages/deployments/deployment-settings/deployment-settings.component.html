@@ -87,6 +87,9 @@
                   <label for="name" class="custom-label">Name
                   </label>
                   <input id="name" type="text" for="name" formControlName="name" class="form-control custom-values">
+                   <div class="text-danger my-1" *ngIf="isError('name', 'maxlength')">
+                    Maximum 40 characters allowed.
+                  </div>
                 </div>
                 <div class="flex-grow-1 mb-3" style="min-width: 0;">
                   <label class="form-label w-100">

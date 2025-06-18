@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormField } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
   ContainerComponent, ShadowOnScrollDirective, CardGroupComponent, CardComponent, CardBodyComponent, FormCheckInputDirective, FormCheckLabelDirective, AlertComponent
@@ -154,6 +154,10 @@ export class EditToolComponent implements OnInit, OnDestroy {
 
         if (field.type === 'password') {
           field.showPassword = false;
+        } 
+
+        if (field.validation?.regex) {
+          validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
         }
 
         const initialValue = field.value || field.default_value || '';
@@ -272,4 +276,11 @@ export class EditToolComponent implements OnInit, OnDestroy {
       ...schema
     };
   }
+
+   regexValidator(pattern: RegExp, errorMessage: string): ValidatorFn {
+      return (control: AbstractControl): { [key: string]: any } | null => {
+        if (!control.value) return null;
+        return pattern.test(control.value) ? null : { regex: errorMessage };
+      };
+    }
 }

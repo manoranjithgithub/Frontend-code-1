@@ -5,7 +5,7 @@
             <form [formGroup]="addUserForm" (ngSubmit)="onSubmitAddUser()" class="mb-0">
                 <div class="d-flex gap-2 my-2 justify-content-between">
                     <div class="form-group w-100">
-                        <!-- <label for="username">Username</label> -->
+                        <label for="username" class="form-label"> organization Name</label>
                         <input type="text" id="orgName" formControlName="orgName" class="form-control"
                             placeholder="Organization Name *" readonly required />
                         <div *ngIf="addUserForm.get('orgName')?.touched && addUserForm.get('orgName')?.invalid"
@@ -15,7 +15,7 @@
                         </div>
                     </div>
                     <div class="form-group w-100">
-                        <!-- <label for="username">Username</label> -->
+                        <label for="username" class="form-label">Username</label>
                         <input type="text" id="username" formControlName="username" class="form-control"
                             placeholder="Username *" required />
                         <div *ngIf="addUserForm.get('username')?.touched && addUserForm.get('username')?.invalid"
@@ -25,7 +25,7 @@
                         </div>
                     </div>
                     <div class="form-group w-100">
-                        <!-- <label for="email">Email</label> -->
+                        <label for="email" class="form-label">Email</label>
                         <input type="email" id="email" formControlName="email" class="form-control"
                             placeholder="Email *" required />
                         <div *ngIf="addUserForm.get('email')?.touched && addUserForm.get('email')?.invalid"

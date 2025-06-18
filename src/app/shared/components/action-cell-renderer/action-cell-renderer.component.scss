@@ -1,17 +1,17 @@
 select {
   width: 80px;
-  margin-left:0px;
-  border: none; 
-  background: transparent; 
-  cursor: pointer; 
-  appearance: none; 
+  margin-left: 0px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
   outline: none;
   padding-left: 10px;
 }
 
 select option {
-  background-color: white; 
-  color: #333; 
+  background-color: white;
+  color: #333;
 }
 
 //View Logs
@@ -135,6 +135,7 @@ pre {
 .step.pending .circle {
   border-color: #999;
 }
+
 .step.paused .circle {
   border-color: #1976d2;
 }
@@ -162,6 +163,7 @@ pre {
 .step.pending .title {
   color: #999;
 }
+
 .step.step.in-process .title {
   color: #ff9800;
   font-style: italic;
@@ -219,6 +221,7 @@ pre {
       color: #999;
       border-color: #F0F0F0;
     }
+
     &.in-process {
       color: #ff9800;
       border-color: #ff9800;
@@ -573,7 +576,7 @@ pre {
 .step.in-process .circle {
   border-color: #ffc107;
   animation: pulse 1.2s infinite;
-  
+
 }
 
 .step.in-process .desc {
@@ -586,16 +589,35 @@ pre {
     transform: scale(1);
     opacity: 0.8;
   }
+
   50% {
     transform: scale(1.1);
     opacity: 1;
   }
+
   100% {
     transform: scale(1);
     opacity: 0.8;
   }
 }
+
 li.disabled {
   pointer-events: none;
   opacity: 0.6;
+}
+
+.text-orange {
+  font-family: 'plusFont', sans-serif !important;
+  color: #f26a1b;
+
+  &.font-sm {
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.log-table th:first-child,
+.log-table td:first-child {
+  width: 35%;
 }

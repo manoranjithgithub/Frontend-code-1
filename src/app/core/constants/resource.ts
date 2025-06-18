@@ -11,10 +11,10 @@ export const RESOURCES = [
 ];
 
 export const pageHeaders = [
-  { title: 'Dashboard', url: '/dashboard' , subText:'Get a comprehensive overview of your environment with real-time insights into cost (spent & estimated), deployment statuses (active, failed, paused), resource usage (CPU, memory, storage), and endpoint access via Kubernetes ingresses—all in one place.'},
-  { title: 'Deployments', url: '/deployment', subText:'Manage and Track Your Deployments Efficiently' },
+  { title: 'Dashboard', url: '/dashboard' , subText:'Get real-time insights on cost, deployments, resource usage, and endpoint access—all in one place.'},
+  { title: 'Deployments', url: '/deployment', subText:'Upload a ZIP or connect to VCS to automate deployment, configuration, and scaling.' },
   { title: 'New Deployment', url: '/create-deployment', subText:'Deploy your app to production effortlessly' },
-  { title: 'Tools', url: '/tools', subText:'Create a Tool to support your applications with persistent, long-running services like databases, build agents, or development environments.' },
+  { title: 'Tools', url: '/tools', subText:'Create tools for persistent services like databases, build agents, or dev environments.' },
   { title: 'Endpoints', url: '/endpoints', subText:'' },
   { title: 'Configs', url: '/configs', subText:'' },
   { title: 'Secrets', url: '/secrets', subText:'' },
@@ -28,6 +28,6 @@ export const pageHeaders = [
   { title: 'Create Environment', url: '/create-environment', subText:'Create your Environment' },
   { title: 'Environment Preferences', url: '/environment-preferences', subText:'' },
   { title: 'Create Tool', url: '/create-tool', subText:'' },
-  { title: 'Invoice List', url: '/invoice-list', subText:'Access your complete invoice history for every billing period. or View and manage all invoices generated for each billing cycle.' },
+  { title: 'Invoice List', url: '/invoice-list', subText:'View and manage invoices for each billing cycle.' },
   { title: 'Users', url: '/users-list', subText:'' },
 ];

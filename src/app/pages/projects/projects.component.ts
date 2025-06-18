@@ -30,6 +30,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   selectedRegion: string = 'ap-south-1';
   projectExhausted: boolean = false;
   environmentExhausted: boolean = false;
+  orgName:string = '';
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
@@ -52,10 +53,13 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     //     this.getAllProjects();
     //   }
     // })
+     this.sharedService.user$.subscribe((user: any) => {
+      this.orgName = user.owner;
+    });
   }
 
   getResourceUsage(envId: string): void {
-    if (!envId) return;
+    if (!envId || this.orgName !== 'nimbuz') return;
     this.projectService.getResourceUsage(envId).subscribe((res: any) => {
       if (res.status && res.data) {
         console.log("get resource usage");
