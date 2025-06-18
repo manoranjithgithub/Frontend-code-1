@@ -109,7 +109,10 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
       });
     });
     this.sharedService.releaseStatus$.subscribe(status => {
-      this.getReleasesByDeploymentId();
+      if (status) {
+        this.getReleasesByDeploymentId();
+      }
+
     });
   }
 
@@ -236,74 +239,77 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   }
 
   getReleasesByDeploymentId(): void {
-    this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
-      [this.active, ...this.history] = res.data;
-      const status = this.currentStatus;
-      const isBuilding = status === "Building";
-      const isBuildFailed = ["Build Failed", "Build Timeout"].includes(status);
-      const isDeploying = status === "Deploying";
-      const isDeployFailed = ["Deploy Failed", "Deploy Timeout", "Create Job Failed"].includes(status);
-      const isPaused = status === "Paused";
+    if (this.deploymentdetails?.id) {
+      this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
+        [this.active, ...this.history] = res.data;
+        const status = this.currentStatus;
+        const isBuilding = status === "Building";
+        const isBuildFailed = ["Build Failed", "Build Timeout"].includes(status);
+        const isDeploying = status === "Deploying";
+        const isDeployFailed = ["Deploy Failed", "Deploy Timeout", "Create Job Failed"].includes(status);
+        const isPaused = status === "Paused";
 
-      const buildStatus = isBuildFailed ? "failed" : "success";
-      const deployStatus = isPaused
-        ? "paused"
-        : isDeployFailed
-          ? "failed"
-          : isBuildFailed || isBuilding
-            ? "pending"
-            : "success";
+        const buildStatus = isBuildFailed ? "failed" : "success";
+        const deployStatus = isPaused
+          ? "paused"
+          : isDeployFailed
+            ? "failed"
+            : isBuildFailed || isBuilding
+              ? "pending"
+              : "success";
 
-      this.steps = [
-        {
-          title: "Initiated",
-          status: "success",
-          time: this.active.created_at,
-          message: ""
-        },
-        {
-          title: isBuilding
-            ? "Building..."
-            : buildStatus === "success"
-              ? "Build : Passed"
-              : "Build › Build image",
-          status: isBuilding ? "in-process" : buildStatus,
-          time: isBuilding ? "" : this.active.updated_at,
-          message: isBuildFailed
-            ? "Failed to build an image. Please check the build logs for more details."
-            : ""
-        },
-        {
-          title: isDeploying
-            ? "Deploying..."
-            : deployStatus === "success"
-              ? "Deploy : Passed"
-              : deployStatus === "paused"
-                ? "Deploy:Paused"
-                : deployStatus === "failed"
-                  ? "Deploy : Failed"
-                  : "Deploy",
-
-          status: isDeploying
-            ? "in-process"
-            : isPaused
-              ? "paused"
-              : isBuilding || isBuildFailed
-                ? "pending"
-                : deployStatus,
-
-          time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
-
-          message: isDeployFailed
-            ? "Failed to Deploy. Please check the build logs for more details."
-            : isPaused
-              ? "Deployment is currently paused."
+        this.steps = [
+          {
+            title: "Initiated",
+            status: "success",
+            time: this.active.created_at,
+            message: ""
+          },
+          {
+            title: isBuilding
+              ? "Building..."
+              : buildStatus === "success"
+                ? "Build : Passed"
+                : "Build › Build image",
+            status: isBuilding ? "in-process" : buildStatus,
+            time: isBuilding ? "" : this.active.updated_at,
+            message: isBuildFailed
+              ? "Failed to build an image. Please check the build logs for more details."
               : ""
-        }
-      ];
+          },
+          {
+            title: isDeploying
+              ? "Deploying..."
+              : deployStatus === "success"
+                ? "Deploy : Passed"
+                : deployStatus === "paused"
+                  ? "Deploy:Paused"
+                  : deployStatus === "failed"
+                    ? "Deploy : Failed"
+                    : "Deploy",
+
+            status: isDeploying
+              ? "in-process"
+              : isPaused
+                ? "paused"
+                : isBuilding || isBuildFailed
+                  ? "pending"
+                  : deployStatus,
+
+            time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
+
+            message: isDeployFailed
+              ? "Failed to Deploy. Please check the build logs for more details."
+              : isPaused
+                ? "Deployment is currently paused."
+                : ""
+          }
+        ];
 
 
-    });
+      });
+    }
+
     //  time: this.getDuration(this.active.created_at, this.active.updated_at),
   }
   hasFailedStatus(): boolean {
