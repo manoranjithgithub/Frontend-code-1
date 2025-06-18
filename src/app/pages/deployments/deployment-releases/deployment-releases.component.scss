@@ -601,3 +601,15 @@ li.disabled {
   pointer-events: none;
   opacity: 0.6;
 }
+.title{
+.btn{
+  // text-decoration: underline;
+  &:focus{
+    outline: 0;
+    box-shadow: none;
+  }
+}
+.font-sm{
+  font-size: 13px;
+}
+}

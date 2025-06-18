@@ -67,11 +67,14 @@
                     <div *ngIf="form.get([field.key])?.errors?.['regex']" class="text-danger mt-1">
                         {{ form.get([field.key])?.errors?.['regex']}}
                     </div>
-                    <small
-                        *ngIf="form.get([field.key])?.errors?.['required'] && (form.get([field.key])?.touched || submitted)"
+                    <div *ngIf="form.get([field.key])?.errors?.['required'] && (form.get([field.key])?.touched || submitted)"
                         class="text-danger mt-1">
                         This field is required.
-                    </small>
+                    </div>
+                    <div class="text-danger mt-1"
+                        *ngIf="form.get([field.key])?.errors?.['forbiddenName'] && (form.get([field.key])?.touched || submitted)">
+                        {{ form.get([field.key])?.errors?.['forbiddenName'] }}
+                    </div>
                     <!-- <small *ngIf="form.get(field.key)?.errors?.['lowercase'] && form.get(field.key)?.value?.length"
                         class="text-danger">
                         Only lowercase letters are allowed.
