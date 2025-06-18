@@ -33,7 +33,8 @@
                     <div class="circle"></div>
                     <div class="content">
                       <div class="title">
-                        <span>{{ step.title }}</span>
+                        <span>{{ step.title }}<button class="btn px-2 font-sm"  *ngIf="(step.title !== 'Initiated' && step.status !== 'pending')"
+                          (click)="getLogsInfo(active?.id, i)"> ( view logs )</button></span>
                       </div>
                       <div class="time">{{ step.time | date}}</div>
                       <div *ngIf="step.status" class="desc">{{ step.message }}</div>

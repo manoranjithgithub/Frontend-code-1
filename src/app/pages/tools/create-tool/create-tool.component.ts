@@ -38,7 +38,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
   allFieldKeyValues: any = [];
   markdownText: string = '';
-  selectedTool: boolean = true;
+  selectedTool: string = '';
   showToolsConfig = {
     modalTitle: 'View details',
     width: '700px',
@@ -127,6 +127,14 @@ export class CreateToolComponent implements OnInit, OnDestroy {
               "Name must contain only lowercase letters, numbers, and separators (., -). Consecutive separators and uppercase letters are not allowed."
             )
           );
+          if (this.selectedTool === 'mysql') {
+            validators.push((control: AbstractControl) => {
+              const value = control.value || '';
+              return value.includes('mysql')
+                ? { forbiddenName: 'Name cannot include "mysql".' }
+                : null;
+            });
+          }
         }
 
 

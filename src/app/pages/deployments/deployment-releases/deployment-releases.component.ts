@@ -142,7 +142,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
     }
   }
 
-  viewDeploymentLogs(releaseId: string, sectionName: string): void {
+  viewDeploymentLogs(releaseId: string, sectionName?: string): void {
     this.openModal();
     this.realeseId = releaseId;
     this.getLogData(0, 'build');
@@ -480,5 +480,17 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
     };
 
     loadNext();
+  }
+
+
+  getLogsInfo(realeseId: string, index: number) {
+    this.realeseId = realeseId;
+    this.openModal();
+    if (index === 1) {
+      this.getLogData(0, 'build')
+
+    } else {
+      this.getLogData(1, 'deploy')
+    }
   }
 }

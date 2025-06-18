@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { CardBodyComponent, CardComponent, CardGroupComponent, NavComponent, NavItemComponent, NavLinkDirective, TabContentComponent, TabContentRefDirective, TabPaneComponent } from '@coreui/angular';
 import { DeploymentConfigMapsComponent } from '../deployment-config-maps/deployment-config-maps.component';
@@ -45,13 +45,15 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   messages: any[] = [];
 
   constructor(private router: Router, private modalService: NgbModal, private sharedService: SharedService,
-    private layoutActionService: LayoutActionService, private deploymentService: DeploymentsService,
+    private layoutActionService: LayoutActionService, private deploymentService: DeploymentsService, private location: Location,
     private activateRoute: ActivatedRoute, private toastr: ToastrService, private websocketService: WebsocketService) { }
 
   ngOnInit(): void {
+
     this.activateRoute.queryParams.subscribe(params => {
       if (params['id'] != undefined) {
         this.deploymentId = params['id'];
+        this.selectedTabIndex = Number(params['tabIndex']) || 0;
         this.deploymentService.getDeploymentById(this.deploymentId).subscribe((data: any) => {
           if (data.status === 'Success') {
             this.deploymentService.getReleasesByDeploymentId(this.deploymentId).subscribe((res: any) => {
@@ -93,6 +95,14 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
   onTabChange(event: number) {
     this.selectedTabIndex = event;
+    const queryParams = { ...this.activateRoute.snapshot.queryParams };
+    delete queryParams['tabIndex'];
+    const currentPath = this.router.url.split('?')[0];
+    const queryString = new URLSearchParams(queryParams).toString();
+
+    this.location.replaceState(
+      queryString ? `${currentPath}?${queryString}` : currentPath
+    );
   }
 
   onCloseClicked() {
