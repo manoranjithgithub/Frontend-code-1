@@ -134,7 +134,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       }
 
       this.generalSettingForm = this.fb.group({
-        projectName: [this.projectDetails.name],
+        projectName: [this.projectDetails.name,Validators.maxLength(30)],
         projectId: [this.projectDetails.id],
         description: [this.projectDetails.description],
       });

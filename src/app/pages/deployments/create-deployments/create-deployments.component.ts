@@ -126,15 +126,15 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       selectedRepo: [null],
       branchName: [null],
       name: ['', [Validators.required, Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/),
-        Validators.maxLength(40)
+        Validators.maxLength(30)
       ]],
       replicas: ['', [Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
-      buildCommand: [null],
-      startCommand: [null],
+      buildCommand: [null, Validators.maxLength(30)],
+      startCommand: [null, Validators.maxLength(30)],
       ephemeralStorage: [null, Validators.pattern("^[0-9]*\\.?[0-9]+$")],
       storage: [null, Validators.pattern("^[0-9]+$")],
-      healthEndpoint: [null],
+      healthEndpoint: [null, Validators.maxLength(30)],
       zipFilename: [{ value: null, disabled: true }],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });

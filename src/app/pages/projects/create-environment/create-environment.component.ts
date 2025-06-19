@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
   CardGroupComponent, CardComponent, CardBodyComponent, AccordionButtonDirective,
@@ -52,7 +52,7 @@ export class CreateEnvironmentComponent implements OnInit {
   ngOnInit(): void {
     this.environmentForm = this.fb.group({
       project: [this.projectName],
-      name: ['default', this.shared.isValidName()],
+      name: ['default', [this.shared.isValidName(),Validators.maxLength(30)]],
       region: [this.regionOptions[0].name]
     })
     this.project.getAllProjects().subscribe((res: any) => {
