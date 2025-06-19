@@ -158,6 +158,10 @@
                   </div>
                 </div>
               <div class="col-md-4">
+                <label class="form-label">Install Command</label>
+                <input type="text" class="form-control" formControlName="installCommand" placeholder="npm install">
+              </div>
+              <div class="col-md-4">
                 <label class="form-label">Health Endpoint</label>
                 <input type="text" class="form-control" formControlName="healthEndpoint" placeholder="/health">
                   <div *ngIf="isError('healthEndpoint','maxlength')" class="text-danger my-1">
