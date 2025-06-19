@@ -134,7 +134,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       healthEndpoint: [''],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
       buildCommand: [''],
-      startCommand: ['']
+      startCommand: [''],
+      installCommand: [''],
     })
 
     this.sourceSettingsForm = this.fb.group({
@@ -295,7 +296,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
           healthEndpoint: res.data.health_endpoint,
           port: res.data.port,
           buildCommand: res.data.build_command,
-          startCommand: res.data.start_command
+          startCommand: res.data.start_command,
+          installCommand: res.data.install_command
         });
 
         this.originalCommands.buildCommand = res.data.build_command;
