@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Renderer2, Component, ElementRef, ViewChild } from '@angular/core';
+import { Renderer2, Component, ElementRef, ViewChild, HostListener } from '@angular/core';
 import { ICellRendererAngularComp } from 'ag-grid-angular';
 import { ConfirmationModalComponent } from '../modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -67,6 +67,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   deploymentLogs: { timestamp: string; message: string }[] = [];
   paginatedLogs: { timestamp: string; message: string }[] = [];
   activeTabIndex: number = 0;
+  isDropdownOpen = false;
   
   @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
   @ViewChild('logsModal') private logsModal!: ModalComponent;
@@ -100,36 +101,31 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   agInit(params: any): void {
     this.params = params;
     this.additionalParam = params.additionalParam;
-  } 
+  }
 
   refresh(params: any): boolean {
     this.params = params;
     return true;
   }
 
-  onOptionSelected(event: Event): void {
-    const moreOptions = event.target as HTMLSelectElement;
-    const selectedValue = moreOptions.value;
-    this.onActionSelected(selectedValue);
-    if (selectedValue !== "three-dots") {
-      moreOptions.options[0].text = '⋮';
-      moreOptions.value = "three-dots";
-    }
+  onOptionSelected(action: string): void {
+    this.isDropdownOpen = false;
+    this.onActionSelected(action);
   }
 
-  onActionSelected(action: any): void {
+  onActionSelected(action: string): void {
     switch (action) {
       case 'edit':
-        this.edit(this.params.data)
+        this.edit(this.params.data);
         break;
       case 'delete':
-        this.delete(this.params.data)
+        this.delete(this.params.data);
         break;
       case 'view':
-        this.view(this.params.data)
+        this.view(this.params.data);
         break;
       case 'restart':
-        this.restart(this.params.data)
+        this.restart(this.params.data);
         break;
     }
   }
@@ -236,7 +232,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       this.route.navigate(['/view-tool'], { queryParams: { selectedView: data.name } });
     }
   }
-    showDeploymentView(deploymentDetails: any) {
+  showDeploymentView(deploymentDetails: any) {
     console.log('ShowDeploymentID', deploymentDetails.id);
     this.deploymentId = deploymentDetails.id;
     this.getReleasesByDeploymentId();
@@ -251,7 +247,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
   openModal() {
-    this.activeTabIndex = 0; 
+    this.activeTabIndex = 0;
     this.logsModal.open('right');
   }
 
@@ -345,5 +341,17 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
     loadNext();
   }
-  
+
+  toggleDropdown(event: MouseEvent): void {
+    event.stopPropagation();
+    this.isDropdownOpen = !this.isDropdownOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onOutsideClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.custom-dropdown')) {
+      this.isDropdownOpen = false;
+    }
+  }
 }

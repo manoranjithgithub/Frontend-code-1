@@ -1,11 +1,22 @@
-<select *ngIf="additionalParam === 'tools'" id="moreOptions" (change)="onOptionSelected($event)">
-  <option value="three-dots" style="display: none;">⋮</option>
-  <option value="view">View</option>
-  <option value="edit">Edit</option>
-  <option value="delete">Delete</option>
-</select>
+<div class="custom-dropdown d-inline-block"  *ngIf="additionalParam === 'tools'" (click)="toggleDropdown($event)">
+  <button class="btn btn-icon" type="button">
+    <i class="bi bi-three-dots-vertical"></i>
+  </button>
+  <ul *ngIf="isDropdownOpen" class="custom-dropdown-menu">
+    <li>
+      <a class="custom-dropdown-item" (click)="onOptionSelected('view')">View</a>
+    </li>
+    <li>
+      <a class="custom-dropdown-item" (click)="onOptionSelected('edit')">Edit</a>
+    </li>
+    <li>
+      <a class="custom-dropdown-item" (click)="onOptionSelected('delete')">Delete</a>
+    </li>
+  </ul>
+</div>
 
- <a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-orange font-sm">View Logs</a>
+
+<a *ngIf="additionalParam === 'deployment'" (click)="viewLogs()" class="text-orange font-sm">View Logs</a>
 
 <app-modal #scaleDeploymentsModel [modalConfig]="scaleDeploymentsModelConfig">
   <div class="container">
