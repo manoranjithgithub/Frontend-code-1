@@ -42,7 +42,7 @@ import { WebsocketService } from '../../core/services/websocket.service';
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
-  providers: [DeploymentsService]
+  providers: [DeploymentsService,WebsocketService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
 
@@ -221,12 +221,6 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     
-    this.wsSubscription = this.websocketService.getMessages().subscribe({
-      next: (message) => {
-        console.log('Component A received:', message);
-      }
-    });
-
     this.initializeForms();
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getDeployment(value);
@@ -245,13 +239,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       environmentName: ['', Validators.required]
     });
 
-    this.wsSubscription = this.websocketService.getMessages().subscribe({
-      next: (message) => {
-        this.messages.push(message);
-      },
-      error: (err: any) => console.error('WebSocket error:', err),
-      complete: () => console.log('WebSocket connection closed')
-    });
+    
   }
 
   getDeployment(env: any): void {

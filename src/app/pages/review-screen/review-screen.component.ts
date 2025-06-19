@@ -82,7 +82,7 @@ export class ReviewScreenComponent implements OnInit {
       next: (res: any) => {
         if (res.status?.toLowerCase() === 'success') {
           this.toaster.success(res?.message);
-          this.websocketService.sendMessage({ messages: 'new message' });
+          // this.websocketService.sendMessage({ messages: 'new message' });
           this.router.navigate(['/deployment']);
         }
       },

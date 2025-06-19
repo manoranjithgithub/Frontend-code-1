@@ -1,10 +1,10 @@
 <div class="container">
   <c-nav variant="underline-border">
     <c-nav-item>
-      <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
+      <a [cTabContent]="tabContent1"  (click)="onTabChange(0)"[tabPaneIdx]="0" cNavLink class="px-4 py-2">
         Releases
       </a>
-    </c-nav-item>
+    </c-nav-item> 
     <c-nav-item (click)="onTabChange(1)">
       <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
         Environment Variables
@@ -38,7 +38,7 @@
   </c-nav>
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="selectedTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <app-deployment-releases></app-deployment-releases>
+      <app-deployment-releases  [currentStatus]="lastReleaseStatus"></app-deployment-releases>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">

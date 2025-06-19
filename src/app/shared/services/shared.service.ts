@@ -37,6 +37,9 @@ export class SharedService {
   private userSubject = new BehaviorSubject<User | null>(null);
   user$ = this.userSubject.asObservable();
 
+  private lastReleaseStatus = new BehaviorSubject<string | null>(null);
+  releaseStatus$ = this.lastReleaseStatus.asObservable();
+
   emitEnvDDChange(value: any[]) {
     this.envDDChangeSource.next(value);
   }
@@ -77,8 +80,8 @@ export class SharedService {
     return `${day}/${month}/${year}`;
   }
   setCookie(name: string, value: string, expireDays: number): void {
-     this.cookieService.delete(name, '/deployment');
-     this.cookieService.delete(name, '/projects');
+    this.cookieService.delete(name, '/deployment');
+    this.cookieService.delete(name, '/projects');
     this.cookieService.set(name, value, expireDays, '/');
   }
 
@@ -110,5 +113,13 @@ export class SharedService {
 
   getUser(): User | null {
     return this.userSubject.getValue();
+  }
+
+  setlastReleaseStatus(status: string) {
+    this.lastReleaseStatus.next(status);
+  }
+
+  getlastReleaseStatus(): string | null {
+    return this.lastReleaseStatus.getValue();
   }
 }

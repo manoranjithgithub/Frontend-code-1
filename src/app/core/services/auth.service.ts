@@ -94,8 +94,8 @@ export class AuthService {
   }
   private getClientInfo(): { clientId: string; state: string; redirectUri: string } {
     const subdomain = this.getSubdomain();
-    const isDev = subdomain === 'app';
-    const clientId = isDev ? 'nimbuz' : subdomain;
+    const isIndividual = subdomain === 'app';
+    const clientId = isIndividual ? 'nimbuz' : subdomain;
     const state = clientId;
     // const redirectUri = `http://localhost:4200`;
     const redirectUri = environment.production

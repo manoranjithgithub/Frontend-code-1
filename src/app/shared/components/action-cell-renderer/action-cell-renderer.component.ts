@@ -135,7 +135,9 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
    viewLogs(){
-     this.showDeploymentView(this.params.data)
+    //  this.showDeploymentView(this.params.data)
+    const data = this.params.data;
+    this.route.navigate(['/deployment/deployment-details'], { queryParams: { id: data.id , tabIndex:5} });
   }
 
 
@@ -343,4 +345,5 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
     loadNext();
   }
+  
 }

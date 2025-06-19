@@ -126,16 +126,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       selectedRepo: [null],
       branchName: [null],
       name: ['', [Validators.required, Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/),
-        Validators.maxLength(40)
+        Validators.maxLength(30)
       ]],
-      replicas: ['', [Validators.required, Validators.pattern("^[0-9]+$")]],
+      replicas: ['', [Validators.pattern("^[0-9]+$")]],
       instanceType: ['', Validators.required],
-      buildCommand: [null],
-      startCommand: [null],
+      buildCommand: [null, Validators.maxLength(30)],
+      startCommand: [null, Validators.maxLength(30)],
       installCommand: [null],
       ephemeralStorage: [null, Validators.pattern("^[0-9]*\\.?[0-9]+$")],
       storage: [null, Validators.pattern("^[0-9]+$")],
-      healthEndpoint: [null],
+      healthEndpoint: [null, Validators.maxLength(30)],
       zipFilename: [{ value: null, disabled: true }],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]]
     });
@@ -499,7 +499,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       provider: this.selectedVCS,
       ...this.selectedRepoDetails,
       zipFileName: this.stepOneForm.getRawValue().zipFilename,
-      replicas: this.stepOneForm.value.replicas,
+      replicas: this.stepOneForm.value.replicas || 0,
       instanceType: this.stepOneForm.value.instanceType,
       buildCommand: this.stepOneForm.value.buildCommand,
       startCommand: this.stepOneForm.value.startCommand,
@@ -825,13 +825,20 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
 
   clearFile() {
     this.selectedConfigFile = null;
-    this.fileUploadForm.get('fileInput')?.reset();
-    // this.fileUploadForm.get('fileName')?.reset();
-    // this.fileName = null;
-    const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
-    if (fileInputElement) {
-      fileInputElement.value = '';
+    ['fileInput', 'filePath'].forEach(controlName => {
+    const control = this.fileUploadForm.get(controlName);
+    if (control) {
+      control.reset();
+      control.clearValidators();
+      control.updateValueAndValidity();
     }
+  });
+
+  const fileInputElement = document.getElementById('fileInput') as HTMLInputElement | null;
+  if (fileInputElement) {
+    fileInputElement.value = '';
+  }
+
   }
   checkFileAvailble() {
     const fileInput = this.fileUploadForm.get('fileInput');
