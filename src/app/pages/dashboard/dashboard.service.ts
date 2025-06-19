@@ -44,7 +44,7 @@ export class DashboardsService {
       );
   }
   getDeploymentUtilization(envId: string) {
-    return this.http.post(`${this.deploymentManagement}/environments/${envId}/usage`, '')
+    return this.http.get(`${this.deploymentManagement}/environments/${envId}/usage`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
