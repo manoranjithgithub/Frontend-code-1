@@ -122,6 +122,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         const validators = [Validators.required];
         if (field.key === 'name') {
           validators.push(
+            Validators.maxLength(30),
             this.regexValidator(
               new RegExp("^(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
               "Name must contain only lowercase letters, numbers, and separators (., -). Consecutive separators and uppercase letters are not allowed."
