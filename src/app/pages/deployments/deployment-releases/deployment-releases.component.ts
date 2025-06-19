@@ -264,8 +264,12 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
             status: "success",
             time: this.active.created_at,
             message: ""
-          },
-          {
+          }
+        ];
+
+        // Conditionally add build step if not paused
+        if (!isPaused) {
+          this.steps.push({
             title: isBuilding
               ? "Building..."
               : buildStatus === "success"
@@ -276,40 +280,39 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
             message: isBuildFailed
               ? "Failed to build an image. Please check the build logs for more details."
               : ""
-          },
-          {
-            title: isDeploying
-              ? "Deploying..."
-              : deployStatus === "success"
-                ? "Deploy : Passed"
-                : deployStatus === "paused"
-                  ? "Deploy:Paused"
-                  : deployStatus === "failed"
-                    ? "Deploy : Failed"
-                    : "Deploy",
+          });
+        }
 
-            status: isDeploying
-              ? "in-process"
-              : isPaused
-                ? "paused"
-                : isBuilding || isBuildFailed
-                  ? "pending"
-                  : deployStatus,
+        // Always add deploy step
+        this.steps.push({
+          title: isDeploying
+            ? "Deploying..."
+            : deployStatus === "success"
+              ? "Deploy : Passed"
+              : deployStatus === "paused"
+                ? "Deploy:Paused"
+                : deployStatus === "failed"
+                  ? "Deploy : Failed"
+                  : "Deploy",
 
-            time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
+          status: isDeploying
+            ? "in-process"
+            : isPaused
+              ? "paused"
+              : isBuilding || isBuildFailed
+                ? "pending"
+                : deployStatus,
 
-            message: isDeployFailed
-              ? "Failed to Deploy. Please check the build logs for more details."
-              : isPaused
-                ? "Deployment is currently paused."
-                : ""
-          }
-        ];
+          time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
 
-
+          message: isDeployFailed
+            ? "Failed to Deploy. Please check the build logs for more details."
+            : isPaused
+              ? "Deployment is currently paused."
+              : ""
+        });
       });
     }
-
     //  time: this.getDuration(this.active.created_at, this.active.updated_at),
   }
   hasFailedStatus(): boolean {
