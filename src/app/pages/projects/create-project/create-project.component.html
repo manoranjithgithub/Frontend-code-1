@@ -32,6 +32,9 @@
                     </label>
                     <input type="text" id="projectName" name="projectName" placeholder="Enter project name"
                         formControlName="projectName" class=" form-control text-format textbox-width-sm">
+                    <div *ngIf="projectForm.get('projectName')?.hasError('maxlength')" class="text-danger my-1">
+                       Maximun 30 characters only.
+                    </div>
                     <div *ngIf="projectForm.get('projectName')?.hasError('invalidName') && projectForm.get('projectName')?.touched"
                         class="text-danger text-format">
                         Project name is invalid
@@ -57,7 +60,9 @@
                     </label>
                     <input type="text" id="environmentName" name="environmentName" placeholder="Enter environment name"
                         formControlName="environmentName" class="form-control  text-format">
-
+                    <div *ngIf="projectForm.get('environmentName')?.hasError('maxlength')" class="text-danger my-1">
+                       Maximun 30 characters only.
+                    </div>
                     <div *ngIf="projectForm.get('environmentName')?.hasError('invalidName') && projectForm.get('environmentName')?.touched"
                         class="text-danger text-format">
                         Environment name is invalid

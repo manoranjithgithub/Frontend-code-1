@@ -89,7 +89,7 @@
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
                 <div class="text-danger my-1" *ngIf="isError('name', 'maxlength')">
-                    Maximum 40 characters allowed.
+                    Maximum 30 characters allowed.
                   </div>
               </div>
               <div class="col-md-4">
@@ -146,14 +146,23 @@
               <div class="col-md-4">
                 <label class="form-label">Build Command</label>
                 <input type="text" class="form-control" formControlName="buildCommand" placeholder="npm run build">
+                <div *ngIf="isError('buildCommand','maxlength')" class="text-danger my-1">
+                  Maximun 30 characters only.
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Start Command</label>
                 <input type="text" class="form-control" formControlName="startCommand" placeholder="npm run start">
-              </div>
+                  <div *ngIf="isError('startCommand','maxlength')" class="text-danger my-1">
+                    Maximun 30 characters only.
+                  </div>
+                </div>
               <div class="col-md-4">
                 <label class="form-label">Health Endpoint</label>
                 <input type="text" class="form-control" formControlName="healthEndpoint" placeholder="/health">
+                  <div *ngIf="isError('healthEndpoint','maxlength')" class="text-danger my-1">
+                    Maximun 30 characters only.
+                  </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label w-100">

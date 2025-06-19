@@ -28,7 +28,11 @@
                     <div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched"
                         class="text-danger text-format">
                         <small *ngIf="environmentForm.get('name')?.hasError('invalidName')">Environment name is
-                            invalid</small>
+                            invalid
+                        </small>
+                        <small *ngIf="environmentForm.get('name')?.hasError('maxlength')">
+                            Maximun 30 characters only.
+                        </small>
                     </div>
                 </div>
                 <div class="flex-fill spacing-left">

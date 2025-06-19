@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
@@ -59,9 +59,9 @@ export class CreateProjectComponent implements OnInit {
       this.getResourceUsage(envId);
     }
     this.projectForm = this.fb.group({
-      projectName: ['', this.shared.isValidName()],
+      projectName: ['', [this.shared.isValidName(), Validators.maxLength(30)]],
       projectDesc: [''],
-      environmentName: ['default', this.shared.isValidName()],
+      environmentName: ['default', [this.shared.isValidName(), Validators.maxLength(30)]],
       region: [this.regionOptions[0].name],
     })
 
