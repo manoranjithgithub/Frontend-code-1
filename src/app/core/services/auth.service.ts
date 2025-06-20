@@ -55,7 +55,8 @@ export class AuthService {
   }
   setAccessToken(token: any) {
     localStorage.setItem('casdoor_token', token.access_token);
-    this.sharedService.setCookie('refresh_token', token.refresh_token, 10);
+    localStorage.setItem('refresh_token', token.refresh_token);
+   // this.sharedService.setCookie('refresh_token', token.refresh_token, 10);
     if (token) {
       this.processDecodedToken(token.access_token);
     }
@@ -152,7 +153,7 @@ export class AuthService {
   }
 
   getRefreshToken() {
-    return this.sharedService.getCookie('refresh_token');
+    return localStorage.getItem('refresh_token');
   }
   refreshToken(): Observable<any> {
     const hostname = window.location.hostname;

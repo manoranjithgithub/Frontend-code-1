@@ -186,11 +186,13 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
     this.showNoDataMessage = false;
   this.cpuUsageData = response.data.map((item : any) => ({
     _id: item._id,
-    cpuAverage: item.cpuAverage/ 1000 // Convert mCPU to CPU cores
+    cpuAverage: item.cpuAverage
+    // cpuAverage: item.cpuAverage/ 1000 // Convert mCPU to CPU cores
   }));
   this.ramUsageData = response.data.map((item : any) => ({
     _id: item._id,
-    ramAverage: item.memoryAverage/ 1024 // Convert MiB to GB
+    ramAverage: item.memoryAverage
+   //  ramAverage: item.memoryAverage/ 1024 // Convert MiB to GB
   }));
 }
   if (this.viewInitialized) {
@@ -222,14 +224,14 @@ renderCpuChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.cpuUsageData.map(item => item.cpuAverage);
-  const maxCpuLimit = 2;
+  const maxCpuLimit = 2000;
 
   this.cpuChart = new Chart(this.chartRef.nativeElement, {
     type: 'line',
     data: {
       labels: labels,
       datasets: [{
-        label: 'CPU Usage',
+        label: 'CPU Usage (mCPU)',
         data: data,
         borderColor: 'rgba(54, 162, 235, 1)',
         backgroundColor: 'rgba(54, 162, 235, 0.2)',
@@ -261,7 +263,7 @@ renderCpuChart(): void {
           title: { display: true, text: 'Time' }
         },
         y: {
-          title: { display: true, text: 'CPU (Cores)' },
+          title: { display: true, text: 'CPU (mCPU)' },
           beginAtZero: true,
           //type: 'logarithmic',
         }
@@ -285,14 +287,14 @@ renderRamChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.ramUsageData.map(item => item.ramAverage);
-  const maxRamLimit = 2; 
+  const maxRamLimit = 2000; 
 
   this.ramChart = new Chart(this.ramChartRef.nativeElement, {
     type: 'line',
     data: {
       labels: labels,
       datasets: [{
-        label: 'RAM Usage (GB)',
+        label: 'RAM Usage (MiB)',
         data: data,
         borderColor: 'rgba(75, 192, 192, 1)',
         backgroundColor: 'rgba(75, 192, 192, 0.2)',
@@ -316,7 +318,7 @@ renderRamChart(): void {
       scales: {
         x: { title: { display: true, text: 'Time' }},
         y: {
-                    title: { display: true, text: 'RAM (GB)' },
+                    title: { display: true, text: 'RAM (MiB)' },
                     beginAtZero: true
                   }
               }
