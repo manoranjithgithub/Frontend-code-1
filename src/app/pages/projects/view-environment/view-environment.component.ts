@@ -50,6 +50,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   usageForm!: FormGroup;
   preferencesForm!: FormGroup;
   userForm!: FormGroup;
+  resourceQuotaForm !: FormGroup;
 
   isGeneralEditMode = false;
   showAddUserForm = false;
@@ -150,6 +151,26 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       role: ['', Validators.required]
     });
 
+    this.resourceQuotaForm = this.fb.group({
+      cpu: this.fb.group({
+        current_cpu: [{ value: '', disabled: true }],
+        min_cpu: [''],
+        max_cpu: [''],
+        unit: ['']
+      }),
+      ram: this.fb.group({
+        current_ram: [{ value: '', disabled: true }],
+        min_ram: [''],
+        max_ram: [''],
+        unit: ['']
+      }),
+      storage: this.fb.group({
+        current_storage: [{ value: '', disabled: true }],
+        min_storage: [''],
+        max_storage: [''],
+        unit: ['']
+      })
+    });
 
     const now = new Date();
     const sevenDaysAgo = new Date();
@@ -190,6 +211,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.onLayoutButtonClick();
       });
+    
+    this.getPlanLimits();
   }
 
   cancel() {
@@ -285,6 +308,43 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         }
       });
   }
+
+  getPlanLimits() {
+    const plan = 'lite';
+    this.project.getPlanLimits(plan).subscribe(
+      (res: any) => {
+        const data = res.data;
+
+        const cpu = data.find((d: any) => d.resource_type === 'CPU');
+        const ram = data.find((d: any) => d.resource_type === 'RAM');
+        const ephemeralStorage = data.find((d: any) => d.resource_type === 'ephemeral_storage');
+
+        if (cpu) {
+          this.resourceQuotaForm.get('cpu.current_cpu')?.setValue(cpu.default_limit);
+          this.resourceQuotaForm.get('cpu.min_cpu')?.setValue(0);
+          this.resourceQuotaForm.get('cpu.max_cpu')?.setValue(cpu.max_limit);
+          this.resourceQuotaForm.get('cpu.unit')?.setValue(cpu.unit);
+        }
+
+        if (ram) {
+          this.resourceQuotaForm.get('ram.current_ram')?.setValue(ram.default_limit);
+          this.resourceQuotaForm.get('ram.min_ram')?.setValue(0);
+          this.resourceQuotaForm.get('ram.max_ram')?.setValue(ram.max_limit);
+          this.resourceQuotaForm.get('ram.unit')?.setValue(ram.unit);
+        }
+
+        if (ephemeralStorage) {
+          this.resourceQuotaForm.get('storage.current_storage')?.patchValue(ephemeralStorage.default_limit);
+          this.resourceQuotaForm.get('storage.min_storage')?.patchValue(0);
+          this.resourceQuotaForm.get('storage.max_storage')?.patchValue(ephemeralStorage.max_limit);
+          this.resourceQuotaForm.get('storage.unit')?.setValue(ephemeralStorage.unit);
+        }
+      },
+      error => {
+        console.error('Error:', error);
+      });
+    }
+
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
