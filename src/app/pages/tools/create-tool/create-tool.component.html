@@ -75,6 +75,12 @@
                         *ngIf="form.get([field.key])?.errors?.['forbiddenName'] && (form.get([field.key])?.touched || submitted)">
                         {{ form.get([field.key])?.errors?.['forbiddenName'] }}
                     </div>
+
+                    <div *ngIf="form.get([field.key])?.errors?.['maxlength'] && (form.get([field.key])?.touched || submitted)"
+                        class="text-danger mt-1">
+                        Maximum 30 characters allowed.
+                    </div>
+
                     <!-- <small *ngIf="form.get(field.key)?.errors?.['lowercase'] && form.get(field.key)?.value?.length"
                         class="text-danger">
                         Only lowercase letters are allowed.
