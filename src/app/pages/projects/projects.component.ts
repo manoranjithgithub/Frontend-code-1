@@ -54,7 +54,9 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     //   }
     // })
      this.sharedService.user$.subscribe((user: any) => {
-      this.orgName = user.owner;
+      if(user){
+        this.orgName = user.owner;
+      }
     });
   }
 

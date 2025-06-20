@@ -76,8 +76,7 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "namedChunks": true,
-              "sourceMap": true
+              "namedChunks": true
             },
             "local": {
               "fileReplacements": [
