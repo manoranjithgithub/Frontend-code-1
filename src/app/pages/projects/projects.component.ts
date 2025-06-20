@@ -83,6 +83,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       this.sideNavService.setProject(this.projectList);
       if (!this.projectList.length) {
         this.environmentList = [];
+        this.sharedService.setCookie('environment', '', 10);
+        this.sharedService.setCookie('project', '', 10);
         this.sharedService.setCookie('resourceUsage', '', 10);
         return;
       }
