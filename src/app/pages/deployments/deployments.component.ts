@@ -42,7 +42,7 @@ import { WebsocketService } from '../../core/services/websocket.service';
   ],
   templateUrl: './deployments.component.html',
   styleUrls: ['./deployments.component.scss'],
-  providers: [DeploymentsService,WebsocketService]
+  providers: [DeploymentsService, WebsocketService]
 })
 export class DeploymentsComponent implements OnInit, OnDestroy {
 
@@ -220,7 +220,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    
+
     this.initializeForms();
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
       this.getDeployment(value);
@@ -239,7 +239,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       environmentName: ['', Validators.required]
     });
 
-    
+
   }
 
   getDeployment(env: any): void {
@@ -383,7 +383,11 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       const matchedStatus = this.statusData.find((status: any) => status.name === deployment.name);
       return {
         ...deployment,
-        status: matchedStatus ? matchedStatus.status : 'Unavailable'
+        status: matchedStatus
+          ? matchedStatus.status
+          : (deployment.status === 'Initiated'
+            ? deployment.status
+            : 'Unavailable'),
       };
     });
   }
