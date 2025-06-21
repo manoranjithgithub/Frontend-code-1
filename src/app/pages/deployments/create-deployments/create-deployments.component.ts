@@ -483,7 +483,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
   submitChanges() {
     const filePathControl = this.fileUploadForm.get('filePath')?.value;
     const fileInputControl = this.fileUploadForm.get('fileInput')?.value;
-    const fileName = fileInputControl.split("\\").pop();
+    const fileName = fileInputControl ? fileInputControl.split("\\").pop() : null;
     const formData = new FormData();
     if (filePathControl && fileName && this.selectedConfigFile) {
       formData.append('file', this.selectedConfigFile, fileName);
