@@ -95,3 +95,8 @@
 .fieldset-section{
   min-height: 280px;
 }
+.btn{
+  &:focus{
+    box-shadow: none;
+  }
+}

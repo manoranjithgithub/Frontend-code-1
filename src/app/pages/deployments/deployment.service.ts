@@ -265,6 +265,14 @@ export class DeploymentsService {
       );  
   }
 
+ deleteEndpoint(env: string, name: string) {
+    return this.http.delete(`${this.deploymentManagement}/${env}/endpoint/${name}`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 

@@ -96,6 +96,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   ingressDomain: string = '';
   @Input() currentStatus: string = '';
   freezeAddNewData: boolean = false;
+  endpointStatus:string= '';
 
   constructor(private fb: FormBuilder, private sharedService: SharedService, private deploymentService: DeploymentsService,
     private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute,
@@ -232,6 +233,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
 
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
+      this.endpointStatus = res.data?.status;
       const customDomain = res.data.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
 
@@ -686,6 +688,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     const envId = environment ? JSON.parse(environment).id : null;
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
+      this.endpointStatus = res.data?.status;
       const customDomain = res.data.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
 
@@ -742,5 +745,28 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     const auth = this.networkSettingsForm.get('showAuthentication')?.value;
     const dns = this.networkSettingsForm.get('customDns')?.value;
     return !!auth || !!dns;
+  }
+
+  deleteEndpoint(){
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Endpoint';
+    modalRef.componentInstance.message = 'Are you sure you want to delete this endpoint?';
+
+    modalRef.result.then(
+      (result) => {
+        if (result) {
+          const environment = this.sharedService.getCookie('environment');
+          const envId = environment ? JSON.parse(environment).id : null;
+          this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe((res: any) => {
+            if (res.status === "Success") {
+              this.toaster.success(res.message);
+              this.ingressDomain ='';
+              // this.fetchCustomDnsHost();
+            }
+          });
+        } else {
+          console.log('Cancelled delete endpoint!');
+        }
+      });
   }
 }

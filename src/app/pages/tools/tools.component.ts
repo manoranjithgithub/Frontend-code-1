@@ -65,34 +65,34 @@ export class ToolsComponent implements OnInit, OnDestroy {
     {
       headerName: 'Name', field: 'name', sortable: true, filter: true, flex: 1,
       cellStyle: { cursor: 'pointer', color: '#181d1f' },
-       onCellClicked: (event: CellClickedEvent) =>
-         this.gotoAction(event.data)
+      onCellClicked: (event: CellClickedEvent) =>
+        this.gotoAction(event.data)
     },
-    { 
-      headerName: 'Status', 
-      field: 'status', 
-      sortable: true, 
-      filter: true, 
+    {
+      headerName: 'Status',
+      field: 'status',
+      sortable: true,
+      filter: true,
       flex: 1,
       cellRenderer: (params: any) => {
-          const status = params.value;
-          const iconMap: Record<string, string> = {
-            'Running': 'bi-check-circle-fill text-success',
-            'Failed': 'bi-x-circle-fill text-danger',
-            'Pending': 'bi-clock text-warning',
-            'Stopped': 'bi-slash-circle-fill text-secondary',
-            'Degraded': 'bi-exclamation-circle-fill text-warning',
-            'Unknown': 'bi-question-circle-fill text-muted'
-          };
-          const iconClass = iconMap[status] || 'bi-info-circle text-muted';
+        const status = params.value;
+        const iconMap: Record<string, string> = {
+          'Running': 'bi-check-circle-fill text-success',
+          'Failed': 'bi-x-circle-fill text-danger',
+          'Pending': 'bi-clock text-warning',
+          'Stopped': 'bi-slash-circle-fill text-secondary',
+          'Degraded': 'bi-exclamation-circle-fill text-warning',
+          'Unknown': 'bi-question-circle-fill text-muted'
+        };
+        const iconClass = iconMap[status] || 'bi-info-circle text-muted';
 
-          return `
+        return `
             <span style="display: flex; align-items: center; gap: 5px;">
               <i class="bi ${iconClass}"></i>
               <span>${status}</span>
             </span>
           `;
-        }
+      }
     },
     // {
     //   headerName: 'Endpoint',
@@ -117,43 +117,48 @@ export class ToolsComponent implements OnInit, OnDestroy {
       cellRenderer: (params: any) => {
         const url = `${params.value}`;
         const escapedUrl = url.replace(/"/g, '&quot;').replace(/'/g, "\\'");
-        const id = `copy-${Math.random().toString(36).substring(2, 9)}`;
+        const id = `copy-${params.rowIndex}-${Math.random().toString(36).substring(2, 5)}`;
         const isSecureLink = url.startsWith('https');
+        const isAccessible = params.data?.endpointStatus === 'accessible';
 
-        const linkPart = isSecureLink
-          ? `<a href="${escapedUrl}" target="_blank" title="${escapedUrl}">${escapedUrl}</a>`
-          : `<span title="${escapedUrl}" >${escapedUrl}</span>`;
+        const linkPart = isSecureLink && isAccessible
+          ? `<a href="${escapedUrl}" target="_blank" title="${escapedUrl}" style="text-decoration: underline; color: blue;">${escapedUrl}</a>`
+          : `<span title="Endpoint not ready yet" style="color: gray; cursor: not-allowed;">${escapedUrl}</span>`;
+
+        const clipboardIcon = isAccessible
+          ? `<i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
+        onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
+        onclick="(function(){
+          navigator.clipboard.writeText('${escapedUrl}');
+          const tooltip = document.getElementById('${id}');
+          tooltip.innerText = 'Copied!';
+          tooltip.style.opacity = '1';
+          setTimeout(() => {
+            tooltip.innerText = 'Copy';
+            tooltip.style.opacity = '0';
+          }, 1000);
+        })()" 
+        title="Copy URL"></i>`
+          : `<i class="bi bi-clipboard" style="cursor: not-allowed; opacity: 0.5;" title="Copy disabled"></i>`;
 
         return `
-      <span style="position: relative; display: flex; align-items: center; gap: 5px;">
-        <i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
-          onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
-          onclick="(function(){
-            navigator.clipboard.writeText('${escapedUrl}');
-            const tooltip = document.getElementById('${id}');
-            tooltip.innerText = 'Copied!';
-            tooltip.style.opacity = '1';
-            setTimeout(() => {
-              tooltip.innerText = 'Copy';
-              tooltip.style.opacity = '0';
-            }, 1000);
-          })()"
-          title="Copy URL"></i>
-        <span id="${id}" style="
-            position: absolute;
-            top: 0px;
-            background: black;
-            color: white;
-            padding: 0 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            pointer-events: none;
-          ">Copy</span>
-        ${linkPart}
-      </span>
-    `;
+    <span style="position: relative; display: flex; align-items: center; gap: 5px;">
+      ${clipboardIcon}
+      <span id="${id}" style="
+          position: absolute;
+          top: 0px;
+          background: black;
+          color: white;
+          padding: 0 10px;
+          border-radius: 5px;
+          font-size: 12px;
+          opacity: 0;
+          transition: opacity 0.2s;
+          pointer-events: none;
+        ">Copy</span>
+      ${linkPart}
+    </span>
+  `;
       },
       sortable: true,
       filter: true,
@@ -188,7 +193,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
   gotoAction(params: any) {
     console.log(params)
     this.toolName = params.name;
-    this.router.navigate(['/view-tool'],  { queryParams: { selectedView: this.toolName }})
+    this.router.navigate(['/view-tool'], { queryParams: { selectedView: this.toolName } })
   }
 
   getAvailableTools(value: any): void {
@@ -261,7 +266,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       'Create Job Failed': 'bi-x-circle-fill',
       'Stopped': 'bi-slash-circle-fill'
     };
-    
+
     const status = availableReplicas === replicas
       ? { text: 'Running', class: 'badge-success' }
       : availableReplicas > 0
