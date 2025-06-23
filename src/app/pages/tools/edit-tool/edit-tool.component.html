@@ -3,15 +3,15 @@
         <c-alert color="warning" *ngIf="overprovisioned">
             <div class="warn-text">
               <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is overprovisioned. Please consider scaling down the
-              Instance Type.
+                Instance Type.
             </div>
-          </c-alert>
-          <c-alert color="warning" *ngIf="underprovisioned">
+        </c-alert>
+        <c-alert color="warning" *ngIf="underprovisioned">
             <div class="warn-text">
               <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is underprovisioned. Please consider scaling up the
-              Instance Type.
+                Instance Type.
             </div>
-          </c-alert>
+        </c-alert>
         <div class="d-flex align-items-center">
             <div class="tool-text me-3">{{ toolViewName }}</div>
         </div>
@@ -26,11 +26,12 @@
                         [id]="field.key" type="text" [value]="field.key" readonly>
                     <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
                         type="text">
-                    <div class="position-relative" *ngSwitchCase="'password'">
-                        <input class="form-control pe-5" [formControlName]="field.key" [id]="field.key"
+
+                    <div class="d-flex align-items-center" *ngSwitchCase="'password'">
+                        <input class="form-control me-2" [formControlName]="field.key" [id]="field.key"
                             [type]="field.showPassword ? 'text' : 'password'">
-                        <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
-                            [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
+
+                        <i class="bi cursor-pointer" [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
                             (click)="field.showPassword = !field.showPassword"></i>
                     </div>
 
