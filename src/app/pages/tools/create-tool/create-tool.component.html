@@ -59,7 +59,6 @@
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
                             <select class="form-select" [formControlName]="field.key" [id]="field.key">
-                                <option></option>
                                 <option *ngFor="let option of field.options">{{option}}</option>
                             </select>
                         </div>
