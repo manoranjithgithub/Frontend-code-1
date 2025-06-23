@@ -1,3 +1,6 @@
+.container {
+  padding: 0;
+}
 .custom-tool-btn {
   display: inline-flex;
   height: 50px;
@@ -19,7 +22,6 @@
   }
 }
 .tool-text {
-  color: #f60;
   font-family: 'plusFont', sans-serif;
   font-size: 20px;
   font-style: normal;

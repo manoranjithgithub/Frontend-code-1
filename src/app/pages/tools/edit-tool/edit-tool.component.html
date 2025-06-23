@@ -16,7 +16,7 @@
             <div class="tool-text me-3">{{ toolViewName }}</div>
         </div>
         <hr class="mb-2" />
-        <div class="row mt-4">
+        <div class="row">
             <div *ngFor="let field of formStructure" class="col-md-6 mt-2">
                 <label class="form-label text-capitalize" [for]="field.key">
                     {{ field.label }}<span class="text-danger">*</span>
