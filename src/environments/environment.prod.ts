@@ -30,5 +30,5 @@ export const environment = {
   wss: 'wss://api.nimbuz.cloud/job-executor',
   pricingManagement: 'https://api.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.nimbuz.cloud/user-management/v1/business/organisation',
-
+domain: 'nimbuz.cloud'
 };
