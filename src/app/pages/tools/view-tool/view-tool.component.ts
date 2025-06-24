@@ -39,7 +39,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
   resourceAllocationDetails: any;
-
+  hide = true;
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
     private sharedService: SharedService
@@ -162,6 +162,10 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       },
       ...schema
     };
+  }
+
+  toggleVisibility(): void {
+    this.hide = !this.hide;
   }
 
 }
