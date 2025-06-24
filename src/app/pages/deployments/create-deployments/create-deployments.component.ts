@@ -533,8 +533,8 @@ export class CreateDeploymentsComponent
             (res: any) => {
               if (res) {
                 const githubAuthUrl = res?.authUrl;
-                // window.location.href = githubAuthUrl;
-                this.redirectToOAuth('github');
+                window.location.href = githubAuthUrl;
+                // this.redirectToOAuth('github');
               }
             },
             (error) => {
@@ -561,20 +561,20 @@ export class CreateDeploymentsComponent
             if (this.gitLabAuthenticated) {
               this.getGitLabRepos();
             } else {
-              this.redirectToOAuth('gitlab');
-              // this.deploymentsService.integrateWithGitLab().subscribe(
-              //   (res: any) => {
-              //     if (res) {
-              //       console.log(res);
-              //       const gitlabAuthUrl = res?.authUrl;
-              //       console.log(gitlabAuthUrl);
-              //       window.location.href = gitlabAuthUrl;
-              //     }
-              //   },
-              //   (error) => {
-              //     this.stepOneForm.setErrors({ invalid: true });
-              //   }
-              // );
+              // this.redirectToOAuth('gitlab');
+              this.deploymentsService.integrateWithGitLab().subscribe(
+                (res: any) => {
+                  if (res) {
+                    console.log(res);
+                    const gitlabAuthUrl = res?.authUrl;
+                    console.log(gitlabAuthUrl);
+                    window.location.href = gitlabAuthUrl;
+                  }
+                },
+                (error) => {
+                  this.stepOneForm.setErrors({ invalid: true });
+                }
+              );
             }
           }
         },
