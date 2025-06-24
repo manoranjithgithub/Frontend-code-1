@@ -198,7 +198,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit, OnDest
       }
       this.stepOneForm.get('name')?.setValidators([
         Validators.required,
-        Validators.maxLength(40),
+        Validators.maxLength(30),
         this.isNameAvailable(true),
         Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
       ]);
