@@ -25,7 +25,7 @@
     </div>
 
     <div class="row my-4">
-        <div class="col-12 col-sm-6 col-md-6 col-lg-4 mb-4" *ngFor="let chart of utilizationData">
+        <div class="col-12 col-sm-6 col-md-6 col-lg-4 mb-4 custom-col" *ngFor="let chart of utilizationData">
             <app-utilization-chart [title]="chart.title" [subtitle]="chart.subtitle" [value]="chart.value"
                 [rawValue]="chart.rawValue">
             </app-utilization-chart>
