@@ -30,4 +30,6 @@ export const pageHeaders = [
   { title: 'Create Tool', url: '/create-tool', subText:'' },
   { title: 'Invoice List', url: '/invoice-list', subText:'View and manage invoices for each billing cycle.' },
   { title: 'Users', url: '/users-list', subText:'' },
+  { title: 'View Tool', url: '/view-tool', subText:'' },
+  { title: 'Edit Tool', url: '/edit-tool', subText:'' },
 ];

@@ -74,3 +74,18 @@
 .table-responsive{
   overflow: visible !important;
 }
+
+@media (min-width: 800px) and (max-width: 1199.98px) {
+    .custom-col {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+  }
+
+  
+@media (max-width: 800px) {
+    .custom-col {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+  }

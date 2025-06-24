@@ -272,26 +272,19 @@ export class CreateDeploymentsComponent
             .get('name')
             ?.setValue(lowerCased, { emitEvent: false });
           return;
-        }
-        this.stepOneForm
-          .get('name')
-          ?.setValidators([
-            Validators.required,
-            Validators.maxLength(40),
-            this.isNameAvailable(true),
-            Validators.pattern(
-              /^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/
-            ),
-          ]);
-        this.fileFormData.set('appName', lowerCased);
-        this.stepOneForm.markAllAsTouched();
-      });
-    this.stepOneForm
-      .get('branchName')
-      ?.valueChanges.pipe(debounceTime(300))
-      .subscribe((value) => {
-        this.selectedRepoDetails.branchName = value;
-      });
+      }
+      this.stepOneForm.get('name')?.setValidators([
+        Validators.required,
+        Validators.maxLength(30),
+        this.isNameAvailable(true),
+        Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
+      ]);
+      this.fileFormData.set('appName', lowerCased);
+      this.stepOneForm.markAllAsTouched();
+    })
+    this.stepOneForm.get('branchName')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {
+      this.selectedRepoDetails.branchName = value;
+    })
 
     this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
       // this.configForm.patchValue(res.data)
