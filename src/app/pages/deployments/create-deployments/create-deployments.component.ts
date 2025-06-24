@@ -45,7 +45,8 @@ import { EnvironmentVariablesComponent } from '../environment-variables/environm
 import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-secrets.component';
 import { ReviewScreenComponent } from '../../review-screen/review-screen.component';
 import { TooltipDirective } from '@coreui/angular';
-import { environment } from 'src/environments/environment';
+import { environment } from '../../../../environments/environment';
+// import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
@@ -445,7 +446,7 @@ export class CreateDeploymentsComponent
   }
   getState(): string {
     const subdomain = this.getSubdomain();
-    const isIndividual = subdomain === 'localhost';
+    const isIndividual = subdomain === 'app';
     return isIndividual ? 'nimbuz' : subdomain;
   }
 
@@ -539,7 +540,8 @@ export class CreateDeploymentsComponent
             (res: any) => {
               if (res) {
                 const githubAuthUrl = res?.authUrl;
-                window.location.href = githubAuthUrl;
+                // window.location.href = githubAuthUrl;
+                this.redirectToOAuth('github');
               }
             },
             (error) => {
@@ -566,19 +568,20 @@ export class CreateDeploymentsComponent
             if (this.gitLabAuthenticated) {
               this.getGitLabRepos();
             } else {
-              this.deploymentsService.integrateWithGitLab().subscribe(
-                (res: any) => {
-                  if (res) {
-                    console.log(res);
-                    const gitlabAuthUrl = res?.authUrl;
-                    console.log(gitlabAuthUrl);
-                    window.location.href = gitlabAuthUrl;
-                  }
-                },
-                (error) => {
-                  this.stepOneForm.setErrors({ invalid: true });
-                }
-              );
+              this.redirectToOAuth('gitlab');
+              // this.deploymentsService.integrateWithGitLab().subscribe(
+              //   (res: any) => {
+              //     if (res) {
+              //       console.log(res);
+              //       const gitlabAuthUrl = res?.authUrl;
+              //       console.log(gitlabAuthUrl);
+              //       window.location.href = gitlabAuthUrl;
+              //     }
+              //   },
+              //   (error) => {
+              //     this.stepOneForm.setErrors({ invalid: true });
+              //   }
+              // );
             }
           }
         },
