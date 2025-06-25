@@ -32,7 +32,7 @@ export class VcsCallbackComponent implements OnInit {
 
       const baseDomain = environment.domain || 'localhost';
       const protocol = window.location.protocol;
-      const redirectUrl = `${protocol}//${state}.${baseDomain}/create-deployment?${queryString}`;
+      const redirectUrl = `${protocol}//${stateObj.state}.${baseDomain}/create-deployment?${queryString}`;
       console.log(redirectUrl)
       window.location.href = redirectUrl;
     });
