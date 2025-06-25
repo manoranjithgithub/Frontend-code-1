@@ -293,9 +293,8 @@ export class CreateDeploymentsComponent
         name: key.trim(),
         ...(value as object),
       }));
-      // const defaultResource = this.resources.find((r) => r.name === 'atto.r');
-      const defaultResource = this.resources[0];
-
+       const defaultResource = this.resources.find((r) => r.name === 'femto.m');
+    
       if (defaultResource) {
         this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
         this.selectedResource = defaultResource;
