@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-   auth: {
+  auth: {
     baseAuthUrl: 'https://auth.dev.nimbuz.cloud',
   },
   casdoorConfig: {
@@ -18,11 +18,12 @@ export const environment = {
   },
 
   github: {
-    clientId: '66d8ed03ba256e0c95fb4c2384f5be16737636ca54c78446d427b3bd985bf884',
-    redirectUri: 'http://localhost:4200/vcs/callback',
-    authUrl: 'https://github.com/login/oauth/authorize',
-    tokenUrl: 'https://github.com/login/oauth/access_token',
+    clientId: 'Ov23lizhCMt2Ih4SgeyJ',
+    redirectUri: 'https://app.dev.nimbuz.cloud/vcs/callback',
+    authUrl: 'https://gitlab.com/oauth/authorize',
+    tokenUrl: 'https://gitlab.com/oauth/token',
   },
+  
   apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.dev.nimbuz.cloud',
@@ -35,5 +36,5 @@ export const environment = {
   wss: 'wss://api.dev.nimbuz.cloud/job-executor',
   pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
-  domain: 'localhost',
+  domain: 'dev.nimbuz.cloud',
 };

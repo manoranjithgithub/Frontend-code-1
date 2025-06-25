@@ -530,19 +530,20 @@ export class CreateDeploymentsComponent
         if (this.githubAuthenticated) {
           this.getGitHubRepos();
         } else {
-          this.deploymentsService.integrateWithGitHub().subscribe(
-            (res: any) => {
-              if (res) {
-                const githubAuthUrl = res?.authUrl;
-                console.log(githubAuthUrl)
-                // window.location.href = githubAuthUrl;
-                // this.redirectToOAuth('github');
-              }
-            },
-            (error) => {
-              this.stepOneForm.setErrors({ invalid: true });
-            }
-          );
+          // this.deploymentsService.integrateWithGitHub().subscribe(
+          //   (res: any) => {
+          //     if (res) {
+          //       const githubAuthUrl = res?.authUrl;
+          //       console.log(githubAuthUrl)
+          //       // window.location.href = githubAuthUrl;
+          //       this.redirectToOAuth('github');
+          //     }
+          //   },
+          //   (error) => {
+          //     this.stepOneForm.setErrors({ invalid: true });
+          //   }
+          // );
+          this.redirectToOAuth('github');
         }
       },
       (err) => {
