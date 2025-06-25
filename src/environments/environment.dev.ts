@@ -1,6 +1,6 @@
 export const environment = {
   production: false,
-   auth: {
+  auth: {
     baseAuthUrl: 'https://auth.dev.nimbuz.cloud',
   },
   casdoorConfig: {
@@ -35,5 +35,5 @@ export const environment = {
   wss: 'wss://api.dev.nimbuz.cloud/job-executor',
   pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
-  domain: 'localhost',
+  domain: 'dev.nimbuz.cloud',
 };
