@@ -115,7 +115,7 @@ export class DeploymentsService {
   getReleasesByDeploymentId(deploymentId: string) {
     const params = new HttpParams()
       .set('deploymentId', deploymentId);
-    return this.http.get(`${this.jobExecutorUrl}/releases`, { params })
+    return this.http.get(`${this.deploymentManagement}/releases`, { params })
   }
 
   createDeployement(req: any) {
