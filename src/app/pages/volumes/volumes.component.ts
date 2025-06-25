@@ -25,7 +25,8 @@ export class VolumesComponent implements OnInit, OnDestroy {
   rowData = [];
   subscription: Subscription = new Subscription();
   constructor(private http: VolumesService, private sharedService: SharedService) {
-    const  storedValue = this.sharedService.getCookie('environment');
+   // const  storedValue = this.sharedService.getCookie('environment');
+   const  storedValue = localStorage.getItem('environment');
     if (storedValue && storedValue !== "undefined") {
       this.env = JSON.parse(storedValue).id;
       this.getVolumes();

@@ -39,9 +39,11 @@ export class EnvironmentComponent implements OnInit {
     private fb: FormBuilder, private project: EnvironmentService, private shared: SharedService,
     private toaster: ToastrService, private router: Router
   ) {
-    this.tableTheme = this.shared.getCookie('theme');
+   // this.tableTheme = this.shared.getCookie('theme');
+    this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
     this.isOpen = true;
-    const storedValue = this.shared.getCookie('project');
+    // const storedValue = this.shared.getCookie('project');
+    const storedValue = localStorage.getItem('project');
     if (storedValue) {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
@@ -72,7 +74,8 @@ export class EnvironmentComponent implements OnInit {
           this.project.getEnvironmentsByProject(this.projectId).subscribe((envRes: any) => {
             this.shared.emitEnvDDChange(envRes.data);
           });
-          this.shared.setCookie('environment', JSON.stringify(res?.data),10);
+        //  this.shared.setCookie('environment', JSON.stringify(res?.data),10);
+          localStorage.setItem('environment', JSON.stringify(res?.data));
           this.shared.emitEnvValueChange(res?.data);
           this.router.navigate(['/project']);
         }

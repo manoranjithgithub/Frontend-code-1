@@ -32,13 +32,15 @@ export class DeploymentLogsComponent implements OnInit , OnDestroy, AfterViewChe
       private sharedService:SharedService,
     private activateRoute : ActivatedRoute)
     {
-    this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
+    // this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
+    this.envId = JSON.parse(`${localStorage.getItem('environment')}`).id;
     
     this.activateRoute.queryParams.subscribe(params => {
       if(params['id'] != undefined)
         this.deploymentId = params['id'];
       });
-      this.tableTheme = this.sharedService.getCookie('theme');
+      // this.tableTheme = this.sharedService.getCookie('theme');
+      this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
     }
 
     ngOnInit(): void {

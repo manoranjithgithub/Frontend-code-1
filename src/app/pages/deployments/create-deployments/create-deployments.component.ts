@@ -211,7 +211,8 @@ export class CreateDeploymentsComponent
   }
 
   ngOnInit(): void {
-    this.currentProjectId = JSON.parse(this.shared.getCookie('project')).id;
+    // this.currentProjectId = JSON.parse(this.shared.getCookie('project')).id
+    this.currentProjectId = JSON.parse(localStorage.getItem('project') || '{}').id || '';
 
     // this.wsSubscription = this.websocketService.getMessages().subscribe({
     //   next: (message) => {
@@ -225,7 +226,7 @@ export class CreateDeploymentsComponent
       // this.configForm.patchValue(res.data)
       // this.stepOneForm.patchValue(res.data)
       this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
-      this.stepOneForm.get('instanceType')?.setValue('atto.r');
+      this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
     });
 
     this.stepOneForm
@@ -292,14 +293,15 @@ export class CreateDeploymentsComponent
         name: key.trim(),
         ...(value as object),
       }));
-      const defaultResource = this.resources.find((r) => r.name === 'atto.r');
-
+       const defaultResource = this.resources.find((r) => r.name === 'femto.m');
+    
       if (defaultResource) {
         this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
         this.selectedResource = defaultResource;
       }
     });
-    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+   // const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
       (res: any) => res.resource_type === 'CPU'
     );
@@ -601,7 +603,8 @@ export class CreateDeploymentsComponent
       : null;
 
     const req = {
-      envId: JSON.parse(this.shared.getCookie('environment')).id,
+      // envId: JSON.parse(this.shared.getCookie('environment')).id,
+      envId: JSON.parse(localStorage.getItem('environment') || '{}').id,
       name: this.stepOneForm.getRawValue().name,
       type: this.selectedVCS == 'zip' ? 'zip' : 'VCS',
       provider: this.selectedVCS,
@@ -625,7 +628,8 @@ export class CreateDeploymentsComponent
       configFileKey: fileName?.replace(/\.[^/.]+$/, ''),
     };
     const payload = this.cleanPayload(req);
-    const envId = JSON.parse(this.shared.getCookie('environment')).id;
+   // const envId = JSON.parse(this.shared.getCookie('environment')).id;
+    const envId = JSON.parse(localStorage.getItem('environment') || '{}').id || '';
 
     const zipUpload$ = this.fileFormData
       ? this.deploymentsService
@@ -711,8 +715,10 @@ export class CreateDeploymentsComponent
   onZipUpload(): void {
     if (this.zipUploadForm.invalid) {
       this.fileError = 'Please select a valid file to upload.';
-    } else {
-      const environment = this.shared.getCookie('environment');
+    }
+    else {
+     // const environment = this.shared.getCookie('environment');
+      const environment = localStorage.getItem('environment');
       const envId = environment ? JSON.parse(environment).id : null;
       if (this.selectedFile && this.fileExtension && envId) {
         const formData = new FormData();
@@ -921,7 +927,8 @@ export class CreateDeploymentsComponent
       this.stepOneForm.markAllAsTouched();
       return;
     }
-    const environment = this.shared.getCookie('environment');
+    // const environment = this.shared.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     this.deploymentsService
       .checkDeployNameAvailability(envId, this.stepOneForm.get('name')?.value)

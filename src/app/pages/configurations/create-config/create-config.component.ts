@@ -53,7 +53,8 @@ export class CreateConfigComponent implements OnInit, OnDestroy {
         this.form.disable();
       }
     });
-    const storedValue = this.sharedService.getCookie('environment');
+    // const storedValue = this.sharedService.getCookie('environment');
+    const storedValue = localStorage.getItem('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
     }

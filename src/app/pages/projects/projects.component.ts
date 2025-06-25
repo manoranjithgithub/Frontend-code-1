@@ -65,7 +65,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.projectService.getResourceUsage(envId).subscribe((res: any) => {
       if (res.status && res.data) {
         console.log("get resource usage");
-        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+        //this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+        localStorage.setItem('resourceUsage', JSON.stringify(res.data));
 
         const projectResource = res.data.find((r: any) => r.resource_type === 'projects');
         this.projectExhausted = projectResource?.remaining === 0;
@@ -83,12 +84,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       this.sideNavService.setProject(this.projectList);
       if (!this.projectList.length) {
         this.environmentList = [];
-        this.sharedService.setCookie('environment', '', 10);
-        this.sharedService.setCookie('project', '', 10);
-        this.sharedService.setCookie('resourceUsage', '', 10);
+       // this.sharedService.setCookie('environment', '', 10);
+        localStorage.removeItem('environment');
+       // this.sharedService.setCookie('project', '', 10);
+        localStorage.removeItem('project');
+       // this.sharedService.setCookie('resourceUsage', '', 10);
+        localStorage.removeItem('resourceUsage');
         return;
       }
-      const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
+      //const projectCookie = this.safeParseJSON(this.sharedService.getCookie('project'));
+      const projectCookie = this.safeParseJSON(localStorage.getItem('project'));
       const matchedProject = this.projectList.find((p: any) => p.id === projectCookie?.id);
       this.selectedProjectId = matchedProject?.id || this.projectList[0].id;
       if (!projectCookie && this.selectedProjectId) {
@@ -105,7 +110,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   loadResourceUsageFromCookie(): void {
-    const usageStr = this.sharedService.getCookie('resourceUsage');
+    //const usageStr = this.sharedService.getCookie('resourceUsage');
+    const usageStr = localStorage.getItem('resourceUsage');
     if (!usageStr) {
       console.log('No resourceUsage cookie found.');
       return;
@@ -141,7 +147,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.regionList = Array.from(regions);
 
-    const regionFromCookie = this.sharedService.getCookie('region');
+    //const regionFromCookie = this.sharedService.getCookie('region');
+    const regionFromCookie = localStorage.getItem('region');
     this.selectedRegion = this.regionList.includes(regionFromCookie) ? regionFromCookie : this.regionList[0];
 
     if (!regionFromCookie) {
@@ -151,7 +158,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   onProjectChange(project: any) {
     this.selectedProjectId = project.id;
-    this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    //this.sharedService.setCookie('project', JSON.stringify(project), 10);
+    localStorage.setItem('project', JSON.stringify(project));
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
     this.onRegionChange(this.selectedRegion);
     // this.filterEnvironments();
@@ -159,14 +167,16 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
   onRegionChange(region: string) {
     this.selectedRegion = region;
-    this.sharedService.setCookie('region', region, 10);
+   // this.sharedService.setCookie('region', region, 10);
+   localStorage.setItem('region', region);
 
     this.filterEnvironments();
   }
 
   onEnvironmentChange(env: any) {
     this.selectedEnvId = env?.id;
-    this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+   // this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+   localStorage.setItem('environment', JSON.stringify(env));
     if (env?.id) {
       this.getResourceUsage(env?.id);
       this.loadResourceUsageFromCookie();
@@ -178,7 +188,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     const copiedList = [...(this.environmentList ?? [])];
     console.log(this.environmentList)
     // this.environmentsList = copiedList.filter((env: any) => env.project_id === this.selectedProjectId && env.region === this.selectedRegion);
-    const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
+    const envCookie = this.safeParseJSON(localStorage.getItem('environment'));
+    //const envCookie = this.safeParseJSON(this.sharedService.getCookie('environment'));
 
     const matchedEnv = this.environmentList.find((e: any) => e.id === envCookie?.id);
     const defaultEnv = copiedList[0];

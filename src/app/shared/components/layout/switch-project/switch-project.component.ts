@@ -96,9 +96,12 @@ export class SwitchProjectComponent implements OnInit {
 
 
   private getBasicInfo(): void {
-    const savedProject = this.sharedService.getCookie('project');
-    const savedRegion = this.sharedService.getCookie('region');
-    const savedEnvironment = this.sharedService.getCookie('environment');
+    //const savedProject = this.sharedService.getCookie('project');
+    const savedProject = localStorage.getItem('project');
+    //const savedRegion = this.sharedService.getCookie('region');
+    const savedRegion = localStorage.getItem('region');
+    //const savedEnvironment = this.sharedService.getCookie('environment');
+    const savedEnvironment = localStorage.getItem('environment');
 
     this.showSwitchProject = !!(savedProject && savedProject !== 'undefined' &&
       savedRegion && savedRegion !== 'undefined' &&
@@ -117,7 +120,8 @@ export class SwitchProjectComponent implements OnInit {
   private getEnvironment(): void {
     if (!this.projectId) return;
 
-    const savedEnvironment = this.sharedService.getCookie('environment');
+    // const savedEnvironment = this.sharedService.getCookie('environment');
+    const savedEnvironment = localStorage.getItem('environment');
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       const envs = res?.data || [];
       this.listOfenvironments = envs;
@@ -133,7 +137,8 @@ export class SwitchProjectComponent implements OnInit {
   private getRegionsAndEnvironment(): void {
     if (!this.projectId) return;
 
-    const savedRegion = this.sharedService.getCookie('region');
+    //const savedRegion = this.sharedService.getCookie('region');
+    const savedRegion = localStorage.getItem('region');
     this.projectService.getProjectById(this.projectId, true).subscribe((res: any) => {
       const data = res?.data;
       this.listOfRegions = data?.regions || [];
@@ -163,7 +168,8 @@ export class SwitchProjectComponent implements OnInit {
     this.selectedRegion = region.name;
     this.form.get('region')?.setValue(region, { emitEvent: false });
     this.listOfenvironments = region.environments || [];
-    const savedEnv = this.sharedService.getCookie('environment');
+    // const savedEnv = this.sharedService.getCookie('environment');
+    const savedEnv = localStorage.getItem('environment');
     const parsedEnv = savedEnv ? JSON.parse(savedEnv) : null;
     const envFromCookie = region.environments.find((env: any) => env.name === parsedEnv?.name);
     this.getSelectedEnv(envFromCookie || region.environments?.[0]);
@@ -181,7 +187,8 @@ export class SwitchProjectComponent implements OnInit {
     if (!envId) return;
     this.projectService.getResourceUsage(envId).subscribe((res: any) => {
       if (res?.status && res?.data) {
-        this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+       // this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+       localStorage.setItem('resourceUsage', JSON.stringify(res.data));
       }
     });
   }
@@ -197,11 +204,13 @@ export class SwitchProjectComponent implements OnInit {
   updateEnvSelection(): void {
     // const project = ''
     this.selectedProject = this.form.value.project?.name;
-    this.sharedService.setCookie('project', JSON.stringify(this.form.value.project), 10);
+    //this.sharedService.setCookie('project', JSON.stringify(this.form.value.project), 10);
+    localStorage.setItem('project', JSON.stringify(this.form.value.project));
     this.sharedService.emitProjectValueChange(this.form.value.project);
     // const env = {}
     this.selectedEnvironment = this.selectedEnvironmentObj?.name;
-    this.sharedService.setCookie('environment', JSON.stringify(this.selectedEnvironmentObj), 10);
+    //this.sharedService.setCookie('environment', JSON.stringify(this.selectedEnvironmentObj), 10);
+    localStorage.setItem('environment', JSON.stringify(this.selectedEnvironmentObj));
     this.sharedService.emitEnvValueChange(this.selectedEnvironmentObj);
     this.closeModal();
   }

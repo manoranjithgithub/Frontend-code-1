@@ -44,8 +44,8 @@ export class CreateProjectComponent implements OnInit {
     private toastr: ToastrService,
     private shared: SharedService,
     private project: ProjectsService) {
-    this.tableTheme = this.shared.getCookie('theme');
-
+    // this.tableTheme = this.shared.getCookie('theme');
+      this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
   }
 
   ngOnInit(): void {
@@ -53,7 +53,8 @@ export class CreateProjectComponent implements OnInit {
       this.orgName = user.owner;
     });
 
-    const envCookie = this.shared.getCookie('environment');
+   // const envCookie = this.shared.getCookie('environment');
+   const envCookie = localStorage.getItem('environment');
     if (envCookie) {
       const envId = JSON.parse(envCookie).id
       this.getResourceUsage(envId);
@@ -111,9 +112,11 @@ export class CreateProjectComponent implements OnInit {
         this.toastr.success(res.message);
         this.project.getAllProjects().subscribe((projectRes: any) => {
           this.shared.emitProjectDDChange(projectRes.data);
-          this.shared.setCookie('project', JSON.stringify(projectRes.data[0]), 10);
+         // this.shared.setCookie('project', JSON.stringify(projectRes.data[0]), 10);
+          localStorage.setItem('project', JSON.stringify(projectRes.data[0]));
           this.shared.emitProjectValueChange(projectRes.data[0]);
-          this.shared.setCookie('environment', JSON.stringify(projectRes.data[0]?.environments[0]), 10);
+         // this.shared.setCookie('environment', JSON.stringify(projectRes.data[0]?.environments[0]), 10);
+          localStorage.setItem('environment', JSON.stringify(projectRes.data[0]?.environments[0]));
           this.shared.emitProjectValueChange(projectRes.data[0]?.environments[0]);
           this.route.navigate(['/projects']);
         });
@@ -170,7 +173,8 @@ export class CreateProjectComponent implements OnInit {
     if (!envId || this.orgName !== 'nimbuz') return;
     this.project.getResourceUsage(envId).subscribe((res: any) => {
       if (res.status && res.data) {
-        this.shared.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+       // this.shared.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+        localStorage.setItem('resourceUsage', JSON.stringify(res.data));
 
         const projectResource = res.data.find((r: any) => r.resource_type === 'projects');
         this.projectExhausted = projectResource?.remaining === 0;

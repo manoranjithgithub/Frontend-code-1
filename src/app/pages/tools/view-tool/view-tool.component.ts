@@ -45,7 +45,8 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     private sharedService: SharedService
   ) {
     this.form = this.fb.group({})
-    const storedValue = this.sharedService.getCookie('environment');
+    //const storedValue = this.sharedService.getCookie('environment');
+    const storedValue = localStorage.getItem('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
       console.log('envedit', this.env);

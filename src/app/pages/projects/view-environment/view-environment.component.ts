@@ -93,9 +93,11 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     private toaster: ToastrService, private router: Router, private route: ActivatedRoute,
     private layoutActionService: LayoutActionService, private modalService: NgbModal) {
 
-    this.tableTheme = this.shared.getCookie('theme');
+    //this.tableTheme = this.shared.getCookie('theme');
+    this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
     this.isOpen = true;
-    const storedValue = this.shared.getCookie('project');
+    //const storedValue = this.shared.getCookie('project');
+    const storedValue = localStorage.getItem('project');
     if (storedValue) {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;

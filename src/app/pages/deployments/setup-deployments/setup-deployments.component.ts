@@ -86,7 +86,8 @@ export class SetupDeploymentsComponent implements OnInit {
   
 
   constructor(private _formBuilder: FormBuilder, private location:Location, private shared:SharedService) { 
-    this.tableTheme = this.shared.getCookie('theme');
+    // this.tableTheme = this.shared.getCookie('theme');
+    this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
   }
 
   ngOnInit() {

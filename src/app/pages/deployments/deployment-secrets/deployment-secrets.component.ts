@@ -59,13 +59,14 @@ export class DeploymentSecretsComponent implements OnInit {
     private sharedService: SharedService, private toaster: ToastrService, private modalService: NgbModal,
     private ac: ActivatedRoute
   ) {
-    this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
-
+   // this.storedEnvironment = JSON.parse(this.sharedService.getCookie('environment'));
+   this.storedEnvironment = JSON.parse(localStorage.getItem('environment') || '{}');
   }
 
   ngOnInit() {
     this.freezeAddNewData = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
-    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    // const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const deploymentResource = resourceUsage.find(
       (res: any) => res.resource_type === 'secrets'
     );

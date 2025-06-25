@@ -114,14 +114,16 @@ export class DefaultLayoutComponent implements OnInit {
             '/projects/project-preferences'
           ];
 
-          const cookies = document.cookie.split(';').reduce((acc, cookie) => {
-            const [name, value] = cookie.split('=').map(c => c.trim());
-            acc[name] = decodeURIComponent(value);
-            return acc;
-          }, {} as Record<string, string>);
+          // const cookies = document.cookie.split(';').reduce((acc, cookie) => {
+          //   const [name, value] = cookie.split('=').map(c => c.trim());
+          //   acc[name] = decodeURIComponent(value);
+          //   return acc;
+          // }, {} as Record<string, string>);
 
-          const environment = cookies['environment'];
-          const project = cookies['project'];
+          // const environment = cookies['environment'];
+          // const project = cookies['project'];
+          const environment = localStorage.getItem('environment');
+          const project = localStorage.getItem('project');
 
           const isProjectMissing = !project || project === 'undefined';
           const isEnvironmentMissing = !environment || environment === 'undefined';
@@ -238,7 +240,8 @@ export class DefaultLayoutComponent implements OnInit {
   }
   setTheme(event: Event) {
     const color = (event.target as HTMLInputElement).checked ? 'light' : 'dark';
-    this.sharedService.setCookie('theme', color, 10)
+   // this.sharedService.setCookie('theme', color, 10)\
+    localStorage.setItem('theme', color);
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);

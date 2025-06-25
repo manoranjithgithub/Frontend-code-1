@@ -106,7 +106,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
           });
       }
     })
-    const environment = this.sharedService.getCookie('environment');
+    // const environment = this.sharedService.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     if (environment) {
       const envID = JSON.parse(environment).id;
       this.http.getDeploymentStatus(envID).subscribe((res: any) => {

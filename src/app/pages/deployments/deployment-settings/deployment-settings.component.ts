@@ -114,7 +114,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.freezeAddNewData = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
-    const environment = this.sharedService.getCookie('environment');
+    // const environment = this.sharedService.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
 
     this.ac.queryParams.subscribe(params => {
@@ -195,7 +196,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       this.networkSettingsForm.get('customDnsHost')?.setValue(value)
     })
     //.dev.ap-south-1a.lb.nimbuz.cloud
-    const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    // const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
       (res: any) => res.resource_type === 'CPU'
     );
@@ -282,7 +284,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   getDeploymentById(): void {
-    const regionCookie = this.sharedService.getCookie('region');
+   // const regionCookie = this.sharedService.getCookie('region');
+   const regionCookie = localStorage.getItem('region');
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
       if (res.status === "Success") {
         this.ingressDomain = res.data?.app_ingress_domain;
@@ -427,7 +430,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       this.fileError = 'Please select a valid file to upload.';
     }
     else {
-      const environment = this.sharedService.getCookie('environment');
+      // const environment = this.sharedService.getCookie('environment');
+      const environment = localStorage.getItem('environment');
       const envId = environment ? JSON.parse(environment).id : null;
       if (this.selectedFile && envId) {
         const formData = new FormData();
@@ -456,7 +460,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   onGeneralSubmit(): void {
-    const regionCookie = this.sharedService.getCookie('region');
+    // const regionCookie = this.sharedService.getCookie('region');
+    const regionCookie = localStorage.getItem('region');
     const formValue = this.generalSettingsForm.value;
     //const typeValue = this.sourceSettingsForm.getRawValue().type;
     // if (typeValue === "zip" && !this.fileUploadedSuccessfully) {
@@ -534,7 +539,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
 
   onNetworkingSubmit(): void {
     this.isGenerateDomain = false;
-    const environment = this.sharedService.getCookie('environment');
+    // const environment = this.sharedService.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     const formValue = this.networkSettingsForm.value
     if (!formValue.showAuthentication) delete formValue.authentication;
@@ -627,7 +633,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   getDeployments(): void {
-    const environment = this.sharedService.getCookie('environment');
+   // const environment = this.sharedService.getCookie('environment');
+   const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     if (envId) {
       this.deploymentService.getDeployments(envId).subscribe((res: any) => {
@@ -684,7 +691,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   fetchCustomDnsHost() {
-    const environment = this.sharedService.getCookie('environment');
+   // const environment = this.sharedService.getCookie('environment');
+   const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
@@ -755,7 +763,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     modalRef.result.then(
       (result) => {
         if (result) {
-          const environment = this.sharedService.getCookie('environment');
+          // const environment = this.sharedService.getCookie('environment');
+          const environment = localStorage.getItem('environment');
           const envId = environment ? JSON.parse(environment).id : null;
           this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe((res: any) => {
             if (res.status === "Success") {

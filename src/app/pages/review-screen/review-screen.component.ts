@@ -38,7 +38,8 @@ export class ReviewScreenComponent implements OnInit {
   }
 
   submitChanges() {
-    const environment = this.shared.getCookie('environment');
+    // const environment = this.shared.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     console.log('EnvID data', envId);
     console.log('Reviewtype', this.review.stepOne.type);
