@@ -17,6 +17,12 @@ export const environment = {
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
+  github: {
+    clientId: 'Ov23lizhCMt2Ih4SgeyJ',
+    redirectUri: 'https://app.dev.nimbuz.cloud/vcs/callback',
+    authUrl: 'https://gitlab.com/oauth/authorize',
+    tokenUrl: 'https://gitlab.com/oauth/token',
+  },
 
   apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
