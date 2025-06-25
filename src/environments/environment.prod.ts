@@ -13,8 +13,8 @@ export const environment = {
   },
 
   gitlab: {
-    clientId: '66d8ed03ba256e0c95fb4c2384f5be16737636ca54c78446d427b3bd985bf884',
-    redirectUri: 'http://localhost:4200/dashboard',
+    clientId: '36920baeac0044278f753546f3466bcc70cf5c9db3a302a794a90d36f9426962',
+    redirectUri: 'https://app.nimbuz.cloud/vcs/callback',
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
