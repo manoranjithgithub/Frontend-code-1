@@ -171,7 +171,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.router.url === 'projects' && window.location.href.includes('code')) {
+    if (this.router.url.includes('/projects') && window.location.href.includes('code')) {
       this.ac.queryParams.subscribe(params => {
         if (params['code']) {
           this.casdoorService.getCasdoorToken(params['code'], params['state']).subscribe((res: any) => {

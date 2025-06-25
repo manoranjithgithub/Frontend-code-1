@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
   standalone: true,
 })
 export class VcsCallbackComponent implements OnInit {
-  constructor(private route: ActivatedRoute, private router: Router) {}
+  constructor(private route: ActivatedRoute, private router: Router) { }
 
   ngOnInit(): void {
     this.route.queryParams.subscribe(params => {
@@ -17,8 +17,13 @@ export class VcsCallbackComponent implements OnInit {
         this.router.navigate(['/page404']);
         return;
       }
-
-      const queryString = new URLSearchParams(params).toString();
+      const stateObj = JSON.parse(atob(state));
+      console.log('State Object:', stateObj);
+      const queryString = new URLSearchParams({
+        provider: stateObj.provider,
+        code: params['code'],
+        state: stateObj.state,
+      }).toString();
 
       if (state.toLowerCase() === 'nimbuz') {
         window.location.href = `${window.location.origin}/create-deployment?${queryString}`;
