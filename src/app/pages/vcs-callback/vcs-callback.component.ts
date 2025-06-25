@@ -27,7 +27,7 @@ export class VcsCallbackComponent implements OnInit {
 
       const subdomain = stateObj.state.toLowerCase() === 'nimbuz' ? 'app' : state;
 
-      if (state?.stateObj.toLowerCase() === 'nimbuz') {
+      if (stateObj.state.toLowerCase() === 'nimbuz') {
         window.location.href = `${window.location.origin}/create-deployment?${queryString}`;
         return;
       }
