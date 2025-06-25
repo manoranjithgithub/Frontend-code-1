@@ -3,20 +3,20 @@
         <c-alert color="warning" *ngIf="overprovisioned">
             <div class="warn-text">
               <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is overprovisioned. Please consider scaling down the
-              Instance Type.
+                Instance Type.
             </div>
-          </c-alert>
-          <c-alert color="warning" *ngIf="underprovisioned">
+        </c-alert>
+        <c-alert color="warning" *ngIf="underprovisioned">
             <div class="warn-text">
               <i class="bi bi-exclamation-circle-fill"></i> Tool deployment is underprovisioned. Please consider scaling up the
-              Instance Type.
+                Instance Type.
             </div>
-          </c-alert>
+        </c-alert>
         <div class="d-flex align-items-center">
             <div class="tool-text me-3">{{ toolViewName }}</div>
         </div>
         <hr class="mb-2" />
-        <div class="row mt-4">
+        <div class="row">
             <div *ngFor="let field of formStructure" class="col-md-6 mt-2">
                 <label class="form-label text-capitalize" [for]="field.key">
                     {{ field.label }}<span class="text-danger">*</span>
@@ -26,16 +26,17 @@
                         [id]="field.key" type="text" [value]="field.key" readonly>
                     <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
                         type="text">
-                    <div class="position-relative" *ngSwitchCase="'password'">
-                        <input class="form-control pe-5" [formControlName]="field.key" [id]="field.key"
+
+                    <div class="d-flex align-items-center" *ngSwitchCase="'password'">
+                        <input class="form-control me-2" [formControlName]="field.key" [id]="field.key"
                             [type]="field.showPassword ? 'text' : 'password'">
-                        <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
-                            [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
+
+                        <i class="bi cursor-pointer" [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
                             (click)="field.showPassword = !field.showPassword"></i>
                     </div>
 
                     <div class="position-relative" *ngSwitchCase="'select'">
-                        <select class="form-control" [formControlName]="field.key" [id]="field.key">
+                        <select class="form-select" [formControlName]="field.key" [id]="field.key">
                             <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                         </select>
                     </div>

@@ -158,3 +158,13 @@ bi-three-dots-vertical {
 ::ng-deep .limits:first-child{
   padding: 0;
 }
+
+@media (max-width: 550px) {
+.custom-email-input {
+  width: 100%;
+  max-width: 400px;
+
+  min-width: 0;
+  flex: 1 1 auto;
+}
+}

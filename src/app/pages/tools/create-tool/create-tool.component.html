@@ -49,17 +49,16 @@
                     <ng-container [ngSwitch]="field.type">
                         <input class="form-control " *ngSwitchCase="'text'" [formControlName]="field.key"
                             [id]="field.key" type="text" (blur)="onFieldBlur(field.key)">
-                        <div class="position-relative" *ngSwitchCase="'password'">
-                            <input class="form-control  pe-5" [formControlName]="field.key" [id]="field.key"
+
+                        <div class="d-flex align-items-center" *ngSwitchCase="'password'">
+                            <input class="form-control me-2" [formControlName]="field.key" [id]="field.key"
                                 [type]="field.showPassword ? 'text' : 'password'">
 
-                            <i class="bi position-absolute top-50 end-0 translate-middle-y pe-3 cursor-pointer"
-                                [ngClass]="field.showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                            <i class="bi cursor-pointer" [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
                                 (click)="field.showPassword = !field.showPassword"></i>
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
                             <select class="form-select" [formControlName]="field.key" [id]="field.key">
-                                <option></option>
                                 <option *ngFor="let option of field.options">{{option}}</option>
                             </select>
                         </div>

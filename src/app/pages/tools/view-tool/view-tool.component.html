@@ -27,7 +27,7 @@
                             [id]="field.key" type="text" [value]="field.key">
 
                         <div class="position-relative" *ngSwitchCase="'select'">
-                            <select class="form-control" [formControlName]="field.key" [id]="field.key">
+                            <select class="form-select" [formControlName]="field.key" [id]="field.key">
                                 <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                             </select>
                         </div>

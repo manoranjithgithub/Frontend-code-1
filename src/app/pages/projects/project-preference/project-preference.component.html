@@ -223,7 +223,7 @@
                       <div class="flex-grow-1">
                         <label class="form-label">Email id</label>
                         <div class="d-flex align-items-center">
-                          <input type="email" placeholder="Enter email id" class="form-control custom-email-input" />
+                          <input type="email" placeholder="Enter email id" class="form-control custom-email-input" formControlName="emailId" />
                           <button type="button" class="btn btn-outline-secondary rounded-circle ms-2 p-1" *ngIf="isLast"
                             (click)="addEmail()">
                             <i class="bi  bi-plus"></i>
@@ -252,7 +252,7 @@
               </label>
               <label class="form-label">
                 <input type="checkbox" class="form-check-input" formControlName="billing" />
-                Billing Updates
+                Billing Updates <i class="bi bi-info-circle ms-1"></i>
               </label>
               <label class="form-label">
                 <input type="checkbox" class="form-check-input" formControlName="deployments" />
