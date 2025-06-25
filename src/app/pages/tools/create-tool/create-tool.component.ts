@@ -46,6 +46,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     hideDismissButton: () => false,
     hideCloseButton: () => false
   };
+  hide = true;
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -311,5 +312,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       });
     }
   }
+
+  toggleVisibility(): void {
+    this.hide = !this.hide;
+  }
+
 }
 
