@@ -92,7 +92,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   constructor(private el: ElementRef, private renderer: Renderer2, private modalService: NgbModal,
     private http: DeploymentsService, private route: Router, private toaster: ToastrService, private sharedService: SharedService,
   ) {
-    const storedValue = this.sharedService.getCookie('environment');
+    // const storedValue = this.sharedService.getCookie('environment');
+    const storedValue = localStorage.getItem('environment');
     if (storedValue) {
       this.envId = JSON.parse(storedValue).id;
     }

@@ -118,7 +118,8 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
   }
   getSelectedEnv(env: any) {
     if (env) {
-      this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+      //this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+      localStorage.setItem('environment', JSON.stringify(env));
       this.selectedEnvironment = env?.name;
       console.log(this.selectedEnvironment);
       this.sharedService.emitEnvValueChange(env);
@@ -127,7 +128,8 @@ export class DefaultHeaderComponent extends HeaderComponent implements OnInit, O
 
   getSelectedRegion(region: any) {
     if (region) {
-      this.sharedService.setCookie('region', JSON.stringify(region), 10);
+     // this.sharedService.setCookie('region', JSON.stringify(region), 10);
+      localStorage.setItem('region', JSON.stringify(region));
       this.selectedRegion = region?.name;
       this.selectedEnvironment = region.environments[0]?.name;
       this.listOfenvironments = region.environments;

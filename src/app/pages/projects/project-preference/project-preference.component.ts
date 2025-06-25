@@ -312,7 +312,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
 
   private mapEnvironments(envData: any[]): any[] {
-    const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    // const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    const resourceUsage = localStorage.getItem('resourceUsage') ? JSON.parse(localStorage.getItem('resourceUsage') || '{}') : [];
     const cpuResource = resourceUsage.find(
       (res: any) => res.resource_type === 'CPU'
     );
@@ -469,7 +470,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
         if (result) {
           this.projectService.deleteProject(this.currentProjectId).subscribe((res: any) => {
             if (res.status === 'Success') {
-              this.shared.setCookie('resourceUsage', '', 10);
+              //this.shared.setCookie('resourceUsage', '', 10);
+              localStorage.removeItem('resourceUsage');
               this.toastr.success(res.message);
               this.router.navigate(['/projects']);
             }

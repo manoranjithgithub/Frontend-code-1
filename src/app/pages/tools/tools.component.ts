@@ -44,7 +44,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     private toaster: ToastrService, private cdr: ChangeDetectorRef
   ) {
     //this.tableTheme = this.sharedService.getCookie('theme')
-    const storedValue = this.sharedService.getCookie('environment');
+   // const storedValue = this.sharedService.getCookie('environment');
+   const storedValue = localStorage.getItem('environment');
     if (storedValue && storedValue !== "undefined") {
       this.envId = JSON.parse(storedValue).id
       this.getAvailableTools(JSON.parse(storedValue).id);
@@ -53,7 +54,12 @@ export class ToolsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe((value: any) => {
-      const savedEnv = this.sharedService.getCookie('environment');
+      // const savedEnv = this.sharedService.getCookie('environment');
+      const savedEnv = localStorage.getItem('environment');
+      if (!savedEnv) {
+        this.router.navigate(['/environments']);
+        return;
+      }
       const envObj = JSON.parse(savedEnv);
       const envId = envObj.id;
       this.envId = envId
