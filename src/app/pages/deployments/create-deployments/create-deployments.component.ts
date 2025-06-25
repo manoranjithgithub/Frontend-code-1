@@ -226,7 +226,7 @@ export class CreateDeploymentsComponent
       // this.configForm.patchValue(res.data)
       // this.stepOneForm.patchValue(res.data)
       this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
-      this.stepOneForm.get('instanceType')?.setValue('atto.r');
+      this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
     });
 
     this.stepOneForm
@@ -293,7 +293,8 @@ export class CreateDeploymentsComponent
         name: key.trim(),
         ...(value as object),
       }));
-      const defaultResource = this.resources.find((r) => r.name === 'atto.r');
+      // const defaultResource = this.resources.find((r) => r.name === 'atto.r');
+      const defaultResource = this.resources[0];
 
       if (defaultResource) {
         this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
