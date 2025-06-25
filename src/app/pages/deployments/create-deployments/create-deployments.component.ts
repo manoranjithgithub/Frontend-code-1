@@ -432,11 +432,10 @@ export class CreateDeploymentsComponent
       provider === 'github'
         ? 'https://github.com/login/oauth/authorize'
         : 'https://gitlab.com/oauth/authorize';
-    const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${encodeURIComponent(
-      redirectUri
-    )}&response_type=code&state=${state}&scope=${encodeURIComponent(
+    const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&state=${state}&scope=${encodeURIComponent(
       scope
     )}&provider=${provider}`;
+    // console.log(authUrl);
     window.location.href = authUrl;
   }
   getState(): string {
@@ -531,18 +530,20 @@ export class CreateDeploymentsComponent
         if (this.githubAuthenticated) {
           this.getGitHubRepos();
         } else {
-          this.deploymentsService.integrateWithGitHub().subscribe(
-            (res: any) => {
-              if (res) {
-                const githubAuthUrl = res?.authUrl;
-                window.location.href = githubAuthUrl;
-                // this.redirectToOAuth('github');
-              }
-            },
-            (error) => {
-              this.stepOneForm.setErrors({ invalid: true });
-            }
-          );
+          // this.deploymentsService.integrateWithGitHub().subscribe(
+          //   (res: any) => {
+          //     if (res) {
+          //       const githubAuthUrl = res?.authUrl;
+          //       console.log(githubAuthUrl)
+          //       // window.location.href = githubAuthUrl;
+          //       this.redirectToOAuth('github');
+          //     }
+          //   },
+          //   (error) => {
+          //     this.stepOneForm.setErrors({ invalid: true });
+          //   }
+          // );
+          this.redirectToOAuth('github');
         }
       },
       (err) => {
@@ -563,20 +564,20 @@ export class CreateDeploymentsComponent
             if (this.gitLabAuthenticated) {
               this.getGitLabRepos();
             } else {
-              // this.redirectToOAuth('gitlab');
-              this.deploymentsService.integrateWithGitLab().subscribe(
-                (res: any) => {
-                  if (res) {
-                    console.log(res);
-                    const gitlabAuthUrl = res?.authUrl;
-                    console.log(gitlabAuthUrl);
-                    window.location.href = gitlabAuthUrl;
-                  }
-                },
-                (error) => {
-                  this.stepOneForm.setErrors({ invalid: true });
-                }
-              );
+              this.redirectToOAuth('gitlab');
+              // this.deploymentsService.integrateWithGitLab().subscribe(
+              //   (res: any) => {
+              //     if (res) {
+              //       console.log(res);
+              //       const gitlabAuthUrl = res?.authUrl;
+              //       console.log(gitlabAuthUrl);
+              //       window.location.href = gitlabAuthUrl;
+              //     }
+              //   },
+              //   (error) => {
+              //     this.stepOneForm.setErrors({ invalid: true });
+              //   }
+              // );
             }
           }
         },

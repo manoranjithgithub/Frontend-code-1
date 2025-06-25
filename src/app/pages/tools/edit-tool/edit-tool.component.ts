@@ -37,6 +37,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
   resourceAllocationDetails: any;
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
+  hide = true;
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -82,7 +83,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
             this.underprovisioned = false;
           }
         }
-      } 
+      }
     });
   }
 
@@ -155,7 +156,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
 
         if (field.type === 'password') {
           field.showPassword = false;
-        } 
+        }
 
         if (field.validation?.regex) {
           validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
@@ -278,10 +279,14 @@ export class EditToolComponent implements OnInit, OnDestroy {
     };
   }
 
-   regexValidator(pattern: RegExp, errorMessage: string): ValidatorFn {
-      return (control: AbstractControl): { [key: string]: any } | null => {
-        if (!control.value) return null;
-        return pattern.test(control.value) ? null : { regex: errorMessage };
-      };
-    }
+  regexValidator(pattern: RegExp, errorMessage: string): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) return null;
+      return pattern.test(control.value) ? null : { regex: errorMessage };
+    };
+  }
+
+  toggleVisibility(): void {
+    this.hide = !this.hide;
+  }
 }

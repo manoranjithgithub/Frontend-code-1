@@ -389,9 +389,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
         ...deployment,
         status: matchedStatus
           ? matchedStatus.status
-          : (deployment.status === 'Initiated'
-            ? deployment.status
-            : 'Unavailable'),
+          : deployment.status,
       };
     });
   }

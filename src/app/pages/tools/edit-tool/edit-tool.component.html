@@ -27,12 +27,13 @@
                     <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
                         type="text">
 
-                    <div class="d-flex align-items-center" *ngSwitchCase="'password'">
-                        <input class="form-control me-2" [formControlName]="field.key" [id]="field.key"
-                            [type]="field.showPassword ? 'text' : 'password'">
-
-                        <i class="bi cursor-pointer" [ngClass]="field.showPassword ? 'bi-eye' : 'bi-eye-slash'"
-                            (click)="field.showPassword = !field.showPassword"></i>
+                    <div class="input-group" *ngSwitchCase="'password'">
+                        <input id="password" [formControlName]="field.key" [type]="hide ? 'password' : 'text'"
+                            class="form-control" autocomplete="new-password" />
+                        <span class="input-group-addon">
+                            <i class="positioning glyphicon bi" [ngClass]="{'bi-eye': !hide, 'bi-eye-slash': hide}"
+                                (click)="toggleVisibility()"></i>
+                        </span>
                     </div>
 
                     <div class="position-relative" *ngSwitchCase="'select'">
