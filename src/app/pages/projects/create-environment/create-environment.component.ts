@@ -40,9 +40,11 @@ export class CreateEnvironmentComponent implements OnInit {
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
     private toaster: ToastrService, private router: Router
   ) {
-    this.tableTheme = this.shared.getCookie('theme');
+   // this.tableTheme = this.shared.getCookie('theme');
+   this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
     this.isOpen = true;
-    const storedValue = this.shared.getCookie('project');
+   // const storedValue = this.shared.getCookie('project');
+    const storedValue = localStorage.getItem('project');
     if (storedValue) {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
@@ -102,9 +104,11 @@ export class CreateEnvironmentComponent implements OnInit {
               const project = res.data.find((item:any) => item.id === this.environmentForm.get('project')?.value);
               this.shared.emitEnvDDChange(envRes.data);
               this.shared.emitProjectDDChange(project);
-              this.shared.setCookie('project', JSON.stringify(project), 10);
+             // this.shared.setCookie('project', JSON.stringify(project), 10);
+              localStorage.setItem('project', JSON.stringify(project));
               this.shared.emitProjectValueChange(project);
-              this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
+             // this.shared.setCookie('environment', JSON.stringify(res?.data), 10);
+              localStorage.setItem('environment', JSON.stringify(res?.data));
               this.shared.emitEnvValueChange(res?.data);
               this.router.navigate(['/projects']);
             })

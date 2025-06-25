@@ -53,7 +53,8 @@ export class AgGridTableComponent implements OnInit {
 
 
   constructor(private sharedService: SharedService, private router: Router) {
-    this.tableTheme = this.sharedService.getCookie('theme');
+   // this.tableTheme = this.sharedService.getCookie('theme');
+   this.tableTheme = localStorage.getItem('theme') || 'ag-theme-alpine';
   }
 
   ngOnInit(): void {

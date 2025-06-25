@@ -192,14 +192,18 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     private sidebarService: SidebarService,
     private websocketService: WebsocketService
   ) {
-    const storedEnvironment = this.sharedService.getCookie('environment');
-    const storedProject = this.sharedService.getCookie('project');
+    // const storedEnvironment = this.sharedService.getCookie('environment');
+    const storedEnvironment = localStorage.getItem('environment');
+    // const storedProject = this.sharedService.getCookie('project');
+    const storedProject = localStorage.getItem('project');
     if (storedEnvironment && storedEnvironment !== "undefined") {
       this.getDeployment(JSON.parse(storedEnvironment));
       this.startPolling(JSON.parse(storedEnvironment));
     }
-    if (this.sharedService.getCookie('resourceUsage')) {
-      const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+    //if (this.sharedService.getCookie('resourceUsage')) {
+      if (localStorage.getItem('resourceUsage')) {
+      //const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
+      const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
       const deploymentResource = resourceUsage.find(
         (res: any) => res.resource_type === 'deployments'
       );

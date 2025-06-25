@@ -57,7 +57,8 @@ export class CreateSecretComponent implements OnInit, OnDestroy {
       }
 
     });
-    this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
+    this.envId = JSON.parse(`${localStorage.getItem('environment')}`).id;
+    // this.envId = JSON.parse(`${this.sharedService.getCookie('environment')}`).id;
   }
   ngOnInit(): void {
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {

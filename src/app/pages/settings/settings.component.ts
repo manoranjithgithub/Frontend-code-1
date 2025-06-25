@@ -60,12 +60,14 @@ export class SettingsComponent implements OnInit, OnDestroy {
   constructor(private fb: FormBuilder, private shared: SharedService, private modalService: NgbModal, private projectService: ProjectsService,
     private toastr: ToastrService, private http: SettingsService, private router: Router, private deploymentService: DeploymentsService
   ) {
-    const storedValue = this.shared.getCookie('project');
+    //const storedValue = this.shared.getCookie('project');
+    const storedValue = localStorage.getItem('project');
     if (storedValue) {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
-    const env = this.shared.getCookie('environment');
+   // const env = this.shared.getCookie('environment');
+   const env = localStorage.getItem('environment');
     if (env) {
       this.envId = JSON.parse(env).id;
     }
