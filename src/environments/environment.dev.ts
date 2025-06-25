@@ -11,8 +11,8 @@ export const environment = {
     redirectPath: '/'
   },
   gitlab: {
-    clientId: '5c4838e6bb4604f1aec916f4cd682392264ed91899d4b57c7fe26932cde5ab8c',
-    redirectUri: 'https://app.dev.nimbuz.cloud',
+    clientId: '3a8091146b8916dd68b95b0d89dfda4992d8fa10dfc436a97e591e1b82bbd30a',
+    redirectUri: 'https://app.dev.nimbuz.cloud/vcs/callback',
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
