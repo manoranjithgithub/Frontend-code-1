@@ -427,7 +427,7 @@ export class CreateDeploymentsComponent
   private redirectToOAuth(provider: 'github' | 'gitlab') {
     const { clientId = '', redirectUri = '' } = environment[provider] || {};
     const state = this.getState();
-    const scope = 'api';
+    const scope = provider === 'gitlab'? 'api' : 'repo,user,email';
     const baseUrl =
       provider === 'github'
         ? 'https://github.com/login/oauth/authorize'
