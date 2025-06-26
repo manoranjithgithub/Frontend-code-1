@@ -28,6 +28,7 @@ import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 import { LayoutActionService } from '../../../shared/services/layout-action.service';
 import { Subject, takeUntil } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-project-preference',
@@ -134,7 +135,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       }
 
       this.generalSettingForm = this.fb.group({
-        projectName: [this.projectDetails.name,Validators.maxLength(30)],
+        projectName: [this.projectDetails.name, Validators.maxLength(30)],
         projectId: [this.projectDetails.id],
         description: [this.projectDetails.description],
       });
@@ -444,20 +445,34 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
     }
   }
-  connectProfile(provider: string) {
+  connectProfile(provider: 'github' | 'gitlab') {
     if (provider) {
-      this.deploymentsService.integrateWithVCS(provider.toLowerCase()).subscribe({
-        next: (res: any) => {
-          if (res) {
-            const githubAuthUrl = res?.authUrl;
-            window.location.href = githubAuthUrl;
-            this.updateIntegrationStatus(provider, true);
-          }
-        },
-        error: (err) => {
-          console.error(`Error connecting to ${provider}`, err);
-        }
-      });
+      const { clientId = '', redirectUri = '' } = environment[provider] || {};
+      const state = {
+        state: this.getState(),
+        provider: provider
+      }
+      const scope = provider === 'gitlab' ? 'api' : 'repo,user,email';
+      const baseUrl =
+        provider === 'github'
+          ? 'https://github.com/login/oauth/authorize'
+          : 'https://gitlab.com/oauth/authorize';
+      const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}` +
+        `&response_type=code&state=${btoa(JSON.stringify(state))}&scope=${encodeURIComponent(scope)}`;
+      window.location.href = authUrl;
+      this.updateIntegrationStatus(provider, true);
+      // this.deploymentsService.integrateWithVCS(provider.toLowerCase()).subscribe({
+      //   next: (res: any) => {
+      //     if (res) {
+      //       const githubAuthUrl = res?.authUrl;
+      //       window.location.href = githubAuthUrl;
+      //       this.updateIntegrationStatus(provider, true);
+      //     }
+      //   },
+      //   error: (err) => {
+      //     console.error(`Error connecting to ${provider}`, err);
+      //   }
+      // });
     }
   }
   onLayoutButtonClick() {
@@ -506,5 +521,16 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
           console.log('Cancelled !');
         }
       });
+  }
+
+  getState(): string {
+    const subdomain = this.getSubdomain();
+    const isIndividual = subdomain === 'app';
+    return isIndividual ? 'nimbuz' : subdomain;
+  }
+
+  private getSubdomain(): string {
+    const hostname = window.location.hostname;
+    return hostname.split('.')[0];
   }
 }

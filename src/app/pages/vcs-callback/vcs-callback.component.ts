@@ -18,7 +18,6 @@ export class VcsCallbackComponent implements OnInit {
         return;
       }
       const stateObj = JSON.parse(atob(state));
-      console.log('State Object:', stateObj);
       const queryString = new URLSearchParams({
         provider: stateObj.provider,
         code: params['code'],
