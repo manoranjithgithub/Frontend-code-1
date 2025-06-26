@@ -533,4 +533,12 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     const hostname = window.location.hostname;
     return hostname.split('.')[0];
   }
+
+  getProfile(provider: string) {
+    if (provider === 'github' || provider === 'gitlab') {
+      this.connectProfile(provider);
+    } else {
+      console.error('Invalid provider:', provider);
+    }
+  }
 }
