@@ -72,8 +72,7 @@ import { environment } from '../../../../environments/environment';
   providers: [DeploymentsService, WebsocketService],
 })
 export class CreateDeploymentsComponent
-  implements OnInit, AfterViewInit, OnDestroy
-{
+  implements OnInit, AfterViewInit, OnDestroy {
   steps = [
     { label: 'General' },
     { label: 'Environment variable' },
@@ -253,8 +252,8 @@ export class CreateDeploymentsComponent
           this.selectedVCS === 'gitlab'
             ? repoDetails.path_with_namespace
             : this.selectedVCS === 'github'
-            ? repoDetails.full_name
-            : null;
+              ? repoDetails.full_name
+              : null;
         this.selectedRepoDetails.gitRepoId = selectedValue?.toString();
         this.selectedRepoName = repoDetails?.name;
         this.selectedRepoDetails.webhook = repoDetails.webhook;
@@ -273,16 +272,16 @@ export class CreateDeploymentsComponent
             .get('name')
             ?.setValue(lowerCased, { emitEvent: false });
           return;
-      }
-      this.stepOneForm.get('name')?.setValidators([
-        Validators.required,
-        Validators.maxLength(30),
-        this.isNameAvailable(true),
-        Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
-      ]);
-      this.fileFormData.set('appName', lowerCased);
-      this.stepOneForm.markAllAsTouched();
-    })
+        }
+        this.stepOneForm.get('name')?.setValidators([
+          Validators.required,
+          Validators.maxLength(30),
+          this.isNameAvailable(true),
+          Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
+        ]);
+        this.fileFormData.set('appName', lowerCased);
+        this.stepOneForm.markAllAsTouched();
+      })
     this.stepOneForm.get('branchName')?.valueChanges.pipe(debounceTime(300)).subscribe(value => {
       this.selectedRepoDetails.branchName = value;
     })
@@ -293,14 +292,14 @@ export class CreateDeploymentsComponent
         name: key.trim(),
         ...(value as object),
       }));
-       const defaultResource = this.resources.find((r) => r.name === 'femto.m');
-    
+      const defaultResource = this.resources.find((r) => r.name === 'femto.m');
+
       if (defaultResource) {
         this.stepOneForm.get('instanceType')?.setValue(defaultResource.name);
         this.selectedResource = defaultResource;
       }
     });
-   // const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
+    // const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
       (res: any) => res.resource_type === 'CPU'
@@ -426,15 +425,17 @@ export class CreateDeploymentsComponent
 
   private redirectToOAuth(provider: 'github' | 'gitlab') {
     const { clientId = '', redirectUri = '' } = environment[provider] || {};
-    const state = this.getState();
-    const scope = 'api';
+    const state = {
+      state: this.getState(),
+      provider: provider
+    }
+    const scope = provider === 'gitlab' ? 'api' : 'repo,user,email';
     const baseUrl =
       provider === 'github'
         ? 'https://github.com/login/oauth/authorize'
         : 'https://gitlab.com/oauth/authorize';
-    const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}&response_type=code&state=${state}&scope=${encodeURIComponent(
-      scope
-    )}&provider=${provider}`;
+    const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}` +
+      `&response_type=code&state=${btoa(JSON.stringify(state))}&scope=${encodeURIComponent(scope)}`;
     // console.log(authUrl);
     window.location.href = authUrl;
   }
@@ -629,21 +630,21 @@ export class CreateDeploymentsComponent
       configFileKey: fileName?.replace(/\.[^/.]+$/, ''),
     };
     const payload = this.cleanPayload(req);
-   // const envId = JSON.parse(this.shared.getCookie('environment')).id;
+    // const envId = JSON.parse(this.shared.getCookie('environment')).id;
     const envId = JSON.parse(localStorage.getItem('environment') || '{}').id || '';
 
     const zipUpload$ = this.fileFormData
       ? this.deploymentsService
-          .uploadZipDeployment(envId, this.fileFormData)
-          .pipe(
-            tap((res: any) => {
-              if (res.status === 'Success') {
-                this.toaster.success('File uploaded successfully');
-              } else {
-                throw new Error('Zip upload failed');
-              }
-            })
-          )
+        .uploadZipDeployment(envId, this.fileFormData)
+        .pipe(
+          tap((res: any) => {
+            if (res.status === 'Success') {
+              this.toaster.success('File uploaded successfully');
+            } else {
+              throw new Error('Zip upload failed');
+            }
+          })
+        )
       : of(null);
 
     zipUpload$
@@ -658,9 +659,9 @@ export class CreateDeploymentsComponent
           const secretsData$ =
             this.secretData && Object.keys(this.secretData.data || {}).length
               ? this.deploymentsService.createSecretsdata(
-                  envId,
-                  this.secretData
-                )
+                envId,
+                this.secretData
+              )
               : of(null);
 
           const configFile$ =
@@ -718,7 +719,7 @@ export class CreateDeploymentsComponent
       this.fileError = 'Please select a valid file to upload.';
     }
     else {
-     // const environment = this.shared.getCookie('environment');
+      // const environment = this.shared.getCookie('environment');
       const environment = localStorage.getItem('environment');
       const envId = environment ? JSON.parse(environment).id : null;
       if (this.selectedFile && this.fileExtension && envId) {
@@ -959,9 +960,9 @@ export class CreateDeploymentsComponent
       return valid
         ? null
         : {
-            nameValidation:
-              'Name must contain only letters, numbers and hyphens',
-          };
+          nameValidation:
+            'Name must contain only letters, numbers and hyphens',
+        };
     };
   }
   editSelectedStep(step: number) {
