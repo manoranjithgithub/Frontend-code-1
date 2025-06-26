@@ -155,7 +155,7 @@ export class DeploymentsService {
       );
   }
   getDeploymentLogs(releaseId: string, logType: string) {
-    return this.http.get(`${this.jobExecutorUrl}/releases/${releaseId}/logs?logType=${logType}`)
+    return this.http.get(`${this.deploymentManagement}/releases/${releaseId}/logs?logType=${logType}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
