@@ -639,7 +639,7 @@ export class CreateDeploymentsComponent
         .pipe(
           tap((res: any) => {
             if (res.status === 'Success') {
-              this.toaster.success('File uploaded successfully');
+              this.toaster.success('Deployment created successfully');
             } else {
               throw new Error('Zip upload failed');
             }
