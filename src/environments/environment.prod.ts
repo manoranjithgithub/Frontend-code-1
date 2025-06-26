@@ -34,7 +34,7 @@ export const environment = {
   usermanagementBaseUrl: 'https://api.nimbuz.cloud/user-management/v1',
   deploymentManagement: 'https://api.nimbuz.cloud/deployment-management/v1',
   jobExecutorBaseUrl: 'https://api.nimbuz.cloud/job-executor/v1',
-  wss: 'wss://api.nimbuz.cloud/job-executor',
+  wss: 'wss://api.nimbuz.cloud/deployment-management',
   pricingManagement: 'https://api.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.nimbuz.cloud/user-management/v1/business/organisation',
   domain: 'nimbuz.cloud'
