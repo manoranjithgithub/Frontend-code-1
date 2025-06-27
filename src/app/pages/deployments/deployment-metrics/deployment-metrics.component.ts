@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, HostListener, OnInit, AfterViewInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -72,6 +72,7 @@ storageUsageData = [
   showNoDataMessage: boolean = false;
   deploymentdetails: any;
   viewInitialized: boolean = false;
+  showPodError: boolean = false;
 
   constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
 
@@ -93,19 +94,21 @@ storageUsageData = [
   const toTimestamp = this.formatDateForDatetimeLocal(now);
 
   this.filterForm = this.fb.group({
-    pods: [this.podList],      
+    pods: [this.podList || [], Validators.required],      
     duration: ['15'] ,      
     fromTimestamp: [fromTimestamp],
     toTimestamp: [toTimestamp],
   });
 
   this.filterForm.get('duration')?.valueChanges.subscribe(value => {
-    if (value !== 'custom') {
+    const now = new Date();
+    const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60000);
+    const fromTimestamp = this.formatDateForDatetimeLocal(fifteenMinutesAgo);
+    const toTimestamp = this.formatDateForDatetimeLocal(now);
       this.filterForm.patchValue({
         fromTimestamp: fromTimestamp,
         toTimestamp: toTimestamp
       });
-    }
   });
   
   this.getPodsByDeploymentId(this.deploymentId);
@@ -143,7 +146,7 @@ getPodsByDeploymentId(deploymentId: string): void {
       fromTimestamp: fifteenMinutesAgo,
       toTimestamp: now,
       resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-      timeInterval: this.filterForm.get('duration')?.value,
+      timeInterval: "5",
     };
   
     this.getDeploymentMetrics(req);
@@ -383,38 +386,47 @@ isSelected(option: string): boolean {
 onFilter(): void {
   console.log('Filter values:', this.filterForm.value);
   let duration = this.filterForm.get('duration')?.value;
+
+  let fromISO: string = '';
+  let toISO: string = '';
     //Calculate duration, fromts,tots,resourceId
   if (duration === 'custom') {
     const fromTimestamp = this.filterForm.get('fromTimestamp')?.value;
     const toTimestamp = this.filterForm.get('toTimestamp')?.value;
     if (fromTimestamp && toTimestamp) {
-      this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
-      this.filterForm.get('toTimestamp')?.setValue(toTimestamp);
+      const fromDate = new Date(fromTimestamp);
+      const toDate = new Date(toTimestamp);
+
+      fromISO = fromDate.toISOString().split('.')[0] + 'Z';
+      toISO = toDate.toISOString().split('.')[0] + 'Z';
+      const fromTs = fromDate.getTime();
+      const toTs = toDate.getTime();
+      duration = Math.floor((toTs - fromTs) / (1000 * 60));
     } else {
       console.error('Please provide both From and To timestamps.');
       return;
     }
-    const fromTs = new Date(this.filterForm.get('fromTimestamp')?.value).getTime();
-    const toTs = new Date(this.filterForm.get('toTimestamp')?.value).getTime();
-    duration = Math.floor((toTs - fromTs) / (1000 * 60));
   }
   else{
-    const now = new Date().toISOString().split('.')[0] + 'Z';
-    const fromTimestamp = new Date(Date.now() - duration * 60 * 1000).toISOString().split('.')[0] + 'Z';
-    this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
-    this.filterForm.get('toTimestamp')?.setValue(now);
+    const now = new Date();
+    const from = new Date(now.getTime() - duration * 60 * 1000);
+
+    fromISO = from.toISOString().split('.')[0] + 'Z';
+    toISO = now.toISOString().split('.')[0] + 'Z';
   }
   this.selectedPods = this.filterForm.get('pods')?.value || [];
   if (this.selectedPods.length === 0) {
-    console.error('Please select at least one pod.');
+    //console.error('Please select at least one pod.');
+    this.showPodError = true;
     return;
   }else{
+    this.showPodError = false;
     this.selectedPods.forEach((resourceId: string) => {
       const req = {
-        fromTimestamp: this.filterForm.get('fromTimestamp')?.value,
-        toTimestamp: this.filterForm.get('toTimestamp')?.value,
+        fromTimestamp: fromISO,
+        toTimestamp: toISO,
         resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-        timeInterval: "15",
+        timeInterval: duration === "15" ? "5" : "15",
       };
       this.getDeploymentMetrics(req);
     });
@@ -439,5 +451,17 @@ onOptionChange(event: any) {
   } else {
     this.selectedPods = this.selectedPods.filter((opt : string) => opt !== value);
   }
+  this.filterForm.get('pods')?.setValue(this.selectedPods);
+
+  if (this.selectedPods.length === 0) {
+    this.filterForm.get('pods')?.setValidators([Validators.required]);
+    this.showPodError = true;
+  } else {
+    this.filterForm.get('pods')?.clearValidators();
+    this.showPodError = false;
+  }
+
+  // Refresh validation status
+  this.filterForm.get('pods')?.updateValueAndValidity();
 }
 }
