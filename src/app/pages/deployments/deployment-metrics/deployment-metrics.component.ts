@@ -19,6 +19,7 @@ import {
 } from 'chart.js';
 import { DeploymentsService } from '../deployment.service';
 import { ActivatedRoute } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title);
 
@@ -141,16 +142,17 @@ getPodsByDeploymentId(deploymentId: string): void {
 
       const now = new Date().toISOString().split('.')[0] + 'Z';
       const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString().split('.')[0] + 'Z';
-      this.podList.forEach((resourceId : string) => {
-    const req = {
-      fromTimestamp: fifteenMinutesAgo,
-      toTimestamp: now,
-      resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-      timeInterval: "5",
-    };
+      this.fetchAndAggregateMetrics(this.selectedPods, fifteenMinutesAgo, now, '5');
+      //   this.podList.forEach((resourceId : string) => {
+    // const req = {
+    //   fromTimestamp: fifteenMinutesAgo,
+    //   toTimestamp: now,
+    //   resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+    //   timeInterval: "5",
+    // };
   
-    this.getDeploymentMetrics(req);
-    });
+    // this.getDeploymentMetrics(req);
+    // });
     }
     else{
       this.showNoDataMessage = true;
@@ -421,16 +423,19 @@ onFilter(): void {
     return;
   }else{
     this.showPodError = false;
-    this.selectedPods.forEach((resourceId: string) => {
-      const req = {
-        fromTimestamp: fromISO,
-        toTimestamp: toISO,
-        resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-        timeInterval: duration === "15" ? "5" : "15",
-      };
-      this.getDeploymentMetrics(req);
-    });
+    // this.selectedPods.forEach((resourceId: string) => {
+    //   const req = {
+    //     fromTimestamp: fromISO,
+    //     toTimestamp: toISO,
+    //     resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+    //     timeInterval: duration === "15" ? "5" : "15",
+    //   };
+    //   this.getDeploymentMetrics(req);
+    // });
   }
+  const timeInterval = duration === '15' ? '5' : '15';
+
+  this.fetchAndAggregateMetrics(this.selectedPods, fromISO, toISO, timeInterval);
 }
 
 @HostListener('document:click', ['$event'])
@@ -463,5 +468,54 @@ onOptionChange(event: any) {
 
   // Refresh validation status
   this.filterForm.get('pods')?.updateValueAndValidity();
+}
+
+fetchAndAggregateMetrics(pods: string[], fromISO: string, toISO: string, timeInterval: string): void {
+  const requests = pods.map(pod => {
+    const req = {
+      fromTimestamp: fromISO,
+      toTimestamp: toISO,
+      resourceId: `${pod}_${this.deploymentdetails.name}`,
+      timeInterval
+    };
+    return this.deploymentService.getDeploymentMetrics(req);
+  });
+
+  forkJoin(requests).subscribe((responses: any[]) => {
+    const aggregatedData: any = {};
+    const timestampSet = new Set<string>();
+
+    responses.forEach((response:any) => {
+      if (response.data && response.data.length > 0) {
+        response.data.forEach((item: any) => {
+          const ts = item._id;
+          timestampSet.add(ts);
+
+          if (!aggregatedData[ts]) {
+            aggregatedData[ts] = { cpu: 0, mem: 0, count: 0 };
+          }
+
+          aggregatedData[ts].cpu += item.cpuAverage;
+          aggregatedData[ts].mem += item.memoryAverage;
+          aggregatedData[ts].count += 1;
+        });
+      }
+    });
+
+    const timestamps = Array.from(timestampSet).sort();
+    this.cpuUsageData = timestamps.map(ts => ({
+      _id: ts,
+      cpuAverage: +(aggregatedData[ts]?.cpu / aggregatedData[ts]?.count || 0).toFixed(2)
+    }));
+
+    this.ramUsageData = timestamps.map(ts => ({
+      _id: ts,
+      ramAverage: +(aggregatedData[ts]?.mem / aggregatedData[ts]?.count || 0).toFixed(2)
+    }));
+
+    this.renderCpuChart();
+    this.renderRamChart();
+    this.renderStorageChart();
+  });
 }
 }
