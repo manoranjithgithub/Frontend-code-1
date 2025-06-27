@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, HostListener, OnInit, AfterViewInit  } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule  } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators  } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -19,6 +19,7 @@ import {
 } from 'chart.js';
 import { DeploymentsService } from '../deployment.service';
 import { ActivatedRoute } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
 Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title);
 
@@ -72,6 +73,7 @@ storageUsageData = [
   showNoDataMessage: boolean = false;
   deploymentdetails: any;
   viewInitialized: boolean = false;
+  showPodError: boolean = false;
 
   constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
 
@@ -93,19 +95,21 @@ storageUsageData = [
   const toTimestamp = this.formatDateForDatetimeLocal(now);
 
   this.filterForm = this.fb.group({
-    pods: [this.podList],      
+    pods: [this.podList || [], Validators.required],      
     duration: ['15'] ,      
     fromTimestamp: [fromTimestamp],
     toTimestamp: [toTimestamp],
   });
 
   this.filterForm.get('duration')?.valueChanges.subscribe(value => {
-    if (value !== 'custom') {
+    const now = new Date();
+    const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60000);
+    const fromTimestamp = this.formatDateForDatetimeLocal(fifteenMinutesAgo);
+    const toTimestamp = this.formatDateForDatetimeLocal(now);
       this.filterForm.patchValue({
         fromTimestamp: fromTimestamp,
         toTimestamp: toTimestamp
       });
-    }
   });
   
   this.getPodsByDeploymentId(this.deploymentId);
@@ -138,16 +142,17 @@ getPodsByDeploymentId(deploymentId: string): void {
 
       const now = new Date().toISOString().split('.')[0] + 'Z';
       const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString().split('.')[0] + 'Z';
-      this.podList.forEach((resourceId : string) => {
-    const req = {
-      fromTimestamp: fifteenMinutesAgo,
-      toTimestamp: now,
-      resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-      timeInterval: this.filterForm.get('duration')?.value,
-    };
+      this.fetchAndAggregateMetrics(this.selectedPods, fifteenMinutesAgo, now, '5');
+      //   this.podList.forEach((resourceId : string) => {
+    // const req = {
+    //   fromTimestamp: fifteenMinutesAgo,
+    //   toTimestamp: now,
+    //   resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+    //   timeInterval: "5",
+    // };
   
-    this.getDeploymentMetrics(req);
-    });
+    // this.getDeploymentMetrics(req);
+    // });
     }
     else{
       this.showNoDataMessage = true;
@@ -383,42 +388,54 @@ isSelected(option: string): boolean {
 onFilter(): void {
   console.log('Filter values:', this.filterForm.value);
   let duration = this.filterForm.get('duration')?.value;
+
+  let fromISO: string = '';
+  let toISO: string = '';
     //Calculate duration, fromts,tots,resourceId
   if (duration === 'custom') {
     const fromTimestamp = this.filterForm.get('fromTimestamp')?.value;
     const toTimestamp = this.filterForm.get('toTimestamp')?.value;
     if (fromTimestamp && toTimestamp) {
-      this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
-      this.filterForm.get('toTimestamp')?.setValue(toTimestamp);
+      const fromDate = new Date(fromTimestamp);
+      const toDate = new Date(toTimestamp);
+
+      fromISO = fromDate.toISOString().split('.')[0] + 'Z';
+      toISO = toDate.toISOString().split('.')[0] + 'Z';
+      const fromTs = fromDate.getTime();
+      const toTs = toDate.getTime();
+      duration = Math.floor((toTs - fromTs) / (1000 * 60));
     } else {
       console.error('Please provide both From and To timestamps.');
       return;
     }
-    const fromTs = new Date(this.filterForm.get('fromTimestamp')?.value).getTime();
-    const toTs = new Date(this.filterForm.get('toTimestamp')?.value).getTime();
-    duration = Math.floor((toTs - fromTs) / (1000 * 60));
   }
   else{
-    const now = new Date().toISOString().split('.')[0] + 'Z';
-    const fromTimestamp = new Date(Date.now() - duration * 60 * 1000).toISOString().split('.')[0] + 'Z';
-    this.filterForm.get('fromTimestamp')?.setValue(fromTimestamp);
-    this.filterForm.get('toTimestamp')?.setValue(now);
+    const now = new Date();
+    const from = new Date(now.getTime() - duration * 60 * 1000);
+
+    fromISO = from.toISOString().split('.')[0] + 'Z';
+    toISO = now.toISOString().split('.')[0] + 'Z';
   }
   this.selectedPods = this.filterForm.get('pods')?.value || [];
   if (this.selectedPods.length === 0) {
-    console.error('Please select at least one pod.');
+    //console.error('Please select at least one pod.');
+    this.showPodError = true;
     return;
   }else{
-    this.selectedPods.forEach((resourceId: string) => {
-      const req = {
-        fromTimestamp: this.filterForm.get('fromTimestamp')?.value,
-        toTimestamp: this.filterForm.get('toTimestamp')?.value,
-        resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-        timeInterval: "15",
-      };
-      this.getDeploymentMetrics(req);
-    });
+    this.showPodError = false;
+    // this.selectedPods.forEach((resourceId: string) => {
+    //   const req = {
+    //     fromTimestamp: fromISO,
+    //     toTimestamp: toISO,
+    //     resourceId: `${resourceId}_${this.deploymentdetails.name}`,
+    //     timeInterval: duration === "15" ? "5" : "15",
+    //   };
+    //   this.getDeploymentMetrics(req);
+    // });
   }
+  const timeInterval = duration === '15' ? '5' : '15';
+
+  this.fetchAndAggregateMetrics(this.selectedPods, fromISO, toISO, timeInterval);
 }
 
 @HostListener('document:click', ['$event'])
@@ -439,5 +456,66 @@ onOptionChange(event: any) {
   } else {
     this.selectedPods = this.selectedPods.filter((opt : string) => opt !== value);
   }
+  this.filterForm.get('pods')?.setValue(this.selectedPods);
+
+  if (this.selectedPods.length === 0) {
+    this.filterForm.get('pods')?.setValidators([Validators.required]);
+    this.showPodError = true;
+  } else {
+    this.filterForm.get('pods')?.clearValidators();
+    this.showPodError = false;
+  }
+
+  // Refresh validation status
+  this.filterForm.get('pods')?.updateValueAndValidity();
+}
+
+fetchAndAggregateMetrics(pods: string[], fromISO: string, toISO: string, timeInterval: string): void {
+  const requests = pods.map(pod => {
+    const req = {
+      fromTimestamp: fromISO,
+      toTimestamp: toISO,
+      resourceId: `${pod}_${this.deploymentdetails.name}`,
+      timeInterval
+    };
+    return this.deploymentService.getDeploymentMetrics(req);
+  });
+
+  forkJoin(requests).subscribe((responses: any[]) => {
+    const aggregatedData: any = {};
+    const timestampSet = new Set<string>();
+
+    responses.forEach((response:any) => {
+      if (response.data && response.data.length > 0) {
+        response.data.forEach((item: any) => {
+          const ts = item._id;
+          timestampSet.add(ts);
+
+          if (!aggregatedData[ts]) {
+            aggregatedData[ts] = { cpu: 0, mem: 0, count: 0 };
+          }
+
+          aggregatedData[ts].cpu += item.cpuAverage;
+          aggregatedData[ts].mem += item.memoryAverage;
+          aggregatedData[ts].count += 1;
+        });
+      }
+    });
+
+    const timestamps = Array.from(timestampSet).sort();
+    this.cpuUsageData = timestamps.map(ts => ({
+      _id: ts,
+      cpuAverage: +(aggregatedData[ts]?.cpu / aggregatedData[ts]?.count || 0).toFixed(2)
+    }));
+
+    this.ramUsageData = timestamps.map(ts => ({
+      _id: ts,
+      ramAverage: +(aggregatedData[ts]?.mem / aggregatedData[ts]?.count || 0).toFixed(2)
+    }));
+
+    this.renderCpuChart();
+    this.renderRamChart();
+    this.renderStorageChart();
+  });
 }
 }
