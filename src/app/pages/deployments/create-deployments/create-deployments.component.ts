@@ -191,7 +191,7 @@ export class CreateDeploymentsComponent
       buildCommand: [null, Validators.maxLength(30)],
       startCommand: [null, Validators.maxLength(30)],
       installCommand: [null],
-      ephemeralStorage: [null, Validators.pattern('^[0-9]*\\.?[0-9]+$')],
+      ephemeralStorage: ['2', Validators.pattern('^[0-9]*\\.?[0-9]+$')],
       storage: [null, Validators.pattern('^[0-9]+$')],
       healthEndpoint: [null, Validators.maxLength(30)],
       zipFilename: [{ value: null, disabled: true }],

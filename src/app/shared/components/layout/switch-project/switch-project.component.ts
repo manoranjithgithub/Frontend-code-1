@@ -52,6 +52,7 @@ export class SwitchProjectComponent implements OnInit {
   private envSubscription?: Subscription;
 
   selectedEnvironmentObj: any;
+  orgName: string = '';
 
   constructor(
     private authService: AuthService,
@@ -75,6 +76,11 @@ export class SwitchProjectComponent implements OnInit {
       this.authService.tokenReady$.subscribe((ready) => {
         if (ready) {
           this.getBasicInfo();
+        }
+      });
+      this.sharedService.user$.subscribe((user: any) => {
+        if (user) {
+          this.orgName = user.owner;
         }
       });
     }
@@ -184,11 +190,11 @@ export class SwitchProjectComponent implements OnInit {
   }
 
   getResourceUsage(envId: string): void {
-    if (!envId) return;
+    if (!envId || this.orgName !== 'nimbuz') return;
     this.projectService.getResourceUsage(envId).subscribe((res: any) => {
       if (res?.status && res?.data) {
-       // this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
-       localStorage.setItem('resourceUsage', JSON.stringify(res.data));
+        // this.sharedService.setCookie('resourceUsage', JSON.stringify(res.data), 10);
+        localStorage.setItem('resourceUsage', JSON.stringify(res.data));
       }
     });
   }
