@@ -62,18 +62,21 @@ export class DeploymentMetricsComponent implements OnInit, AfterViewInit {
   ];
 
 storageUsageData = [
-  { _id: "2025-06-13T05:00:00.000Z", storageAverage: 20 },
-  { _id: "2025-06-13T05:03:00.000Z", storageAverage: 22 },
-  { _id: "2025-06-13T05:06:00.000Z", storageAverage: 24 },
-  { _id: "2025-06-13T05:09:00.000Z", storageAverage: 28 },
-  { _id: "2025-06-13T05:12:00.000Z", storageAverage: 30 },
-  { _id: "2025-06-13T05:15:00.000Z", storageAverage: 32 },
-  { _id: "2025-06-13T05:18:00.000Z", storageAverage: 35 }
+  { _id: "2025-07-01T05:00:00.000Z", storageAverage: 20 },
+  { _id: "2025-07-01T05:03:00.000Z", storageAverage: 22 },
+  { _id: "2025-07-01T05:06:00.000Z", storageAverage: 24 },
+  { _id: "2025-07-01T05:09:00.000Z", storageAverage: 28 },
+  { _id: "2025-07-01T05:12:00.000Z", storageAverage: 30 },
+  { _id: "2025-07-01T05:15:00.000Z", storageAverage: 32 },
+  { _id: "2025-07-01T05:18:00.000Z", storageAverage: 35 }
 ];
   showNoDataMessage: boolean = false;
   deploymentdetails: any;
   viewInitialized: boolean = false;
   showPodError: boolean = false;
+  instanceTypes: any = {};
+  maxCpuLimit:number = 0;
+  maxRamLimit:number = 0;
 
   constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
 
@@ -85,8 +88,10 @@ storageUsageData = [
       this.deploymentService.getDeploymentById( this.deploymentId).subscribe((res: any) => {
         console.log(res)
         this.deploymentdetails = res.data;
+        this.computeMaxLimits();
       });
   });
+  
 
   const now = new Date();
   const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60000); // 15 minutes in ms
@@ -113,6 +118,39 @@ storageUsageData = [
   });
   
   this.getPodsByDeploymentId(this.deploymentId);
+}
+
+computeMaxLimits(): void {
+  this.deploymentService.getInstanceTypes().subscribe((response: any) => {
+    this.instanceTypes = response.data;
+    const deploymentInstanceType = this.deploymentdetails?.instance_type?.trim();
+
+    if (!deploymentInstanceType) {
+      console.warn('Instance type is null or undefined.');
+      return;
+    }
+  
+    const instanceTypeKey = Object.keys(this.instanceTypes).find((key:any) => 
+      key.trim() === deploymentInstanceType
+    );
+
+    if (instanceTypeKey) {
+      const instanceInfo = this.instanceTypes[instanceTypeKey];
+      console.log('CPU:', instanceInfo.cpu);
+      console.log('Memory:', instanceInfo.memory);
+      console.log('Storage:', instanceInfo.storage);
+      if (instanceInfo.cpu.endsWith('m')) {
+        this.maxCpuLimit = parseFloat(instanceInfo.cpu.replace('m', ''));
+      } else {
+        this.maxCpuLimit = parseFloat(instanceInfo.cpu) * 1000; //show value in mCpu
+      }
+      if (instanceInfo.memory.endsWith('Mi')) {
+        this.maxRamLimit = parseFloat(instanceInfo.memory.replace('Mi', ''));
+      } else {
+        this.maxRamLimit = parseFloat(instanceInfo.memory) * 1000; //show value in MiB
+      }
+    }
+  });
 }
 
 private formatDateForDatetimeLocal(date: Date): string {
@@ -143,16 +181,6 @@ getPodsByDeploymentId(deploymentId: string): void {
       const now = new Date().toISOString().split('.')[0] + 'Z';
       const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000).toISOString().split('.')[0] + 'Z';
       this.fetchAndAggregateMetrics(this.selectedPods, fifteenMinutesAgo, now, '5');
-      //   this.podList.forEach((resourceId : string) => {
-    // const req = {
-    //   fromTimestamp: fifteenMinutesAgo,
-    //   toTimestamp: now,
-    //   resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-    //   timeInterval: "5",
-    // };
-  
-    // this.getDeploymentMetrics(req);
-    // });
     }
     else{
       this.showNoDataMessage = true;
@@ -229,7 +257,6 @@ renderCpuChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.cpuUsageData.map(item => item.cpuAverage);
-  const maxCpuLimit = 2000;
 
   this.cpuChart = new Chart(this.chartRef.nativeElement, {
     type: 'line',
@@ -246,12 +273,13 @@ renderCpuChart(): void {
       },
       {
         label: 'Max CPU Limit',
-        data: labels.map(() => maxCpuLimit),
+        data: labels.map(() => this.maxCpuLimit),
         borderColor: 'red',
         borderWidth: 1,
         pointRadius: 0,
         fill: false,
-      }]
+      }
+    ]
     },
     options: {
       responsive: true,
@@ -270,7 +298,6 @@ renderCpuChart(): void {
         y: {
           title: { display: true, text: 'CPU (mCPU)' },
           beginAtZero: true,
-          //type: 'logarithmic',
         }
       }
     }
@@ -292,7 +319,6 @@ renderRamChart(): void {
     new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   );
   const data = this.ramUsageData.map(item => item.ramAverage);
-  const maxRamLimit = 2000; 
 
   this.ramChart = new Chart(this.ramChartRef.nativeElement, {
     type: 'line',
@@ -308,7 +334,7 @@ renderRamChart(): void {
       },
       {
         label: 'Max RAM Limit',
-        data: labels.map(() => maxRamLimit),
+        data: labels.map(() => this.maxRamLimit),
         borderColor: 'red',
         borderWidth: 1,
         pointRadius: 0,
@@ -423,17 +449,18 @@ onFilter(): void {
     return;
   }else{
     this.showPodError = false;
-    // this.selectedPods.forEach((resourceId: string) => {
-    //   const req = {
-    //     fromTimestamp: fromISO,
-    //     toTimestamp: toISO,
-    //     resourceId: `${resourceId}_${this.deploymentdetails.name}`,
-    //     timeInterval: duration === "15" ? "5" : "15",
-    //   };
-    //   this.getDeploymentMetrics(req);
-    // });
   }
-  const timeInterval = duration === '15' ? '5' : '15';
+ // const timeInterval = duration === '15' ? '5' : '15';
+  // Set timeInterval based on duration
+  const timeIntervalMap: { [key: string]: string } = {
+    '15': '5',
+    '30': '15',
+    '60': '15',
+    '1440': '60', // timeInterval will be 1hr for 1day
+    '10080': '1440', // timeInterval will be 1day for 7days
+    '43834': '1440', // timeInterval will be 1day for 1month
+  };
+  const timeInterval = timeIntervalMap[duration.toString()] || '15';
 
   this.fetchAndAggregateMetrics(this.selectedPods, fromISO, toISO, timeInterval);
 }
@@ -505,12 +532,12 @@ fetchAndAggregateMetrics(pods: string[], fromISO: string, toISO: string, timeInt
     const timestamps = Array.from(timestampSet).sort();
     this.cpuUsageData = timestamps.map(ts => ({
       _id: ts,
-      cpuAverage: +(aggregatedData[ts]?.cpu / aggregatedData[ts]?.count || 0).toFixed(2)
+      cpuAverage: +(aggregatedData[ts]?.cpu || 0).toFixed(2)
     }));
 
     this.ramUsageData = timestamps.map(ts => ({
       _id: ts,
-      ramAverage: +(aggregatedData[ts]?.mem / aggregatedData[ts]?.count || 0).toFixed(2)
+      ramAverage: +(aggregatedData[ts]?.mem || 0).toFixed(2)
     }));
 
     this.renderCpuChart();
