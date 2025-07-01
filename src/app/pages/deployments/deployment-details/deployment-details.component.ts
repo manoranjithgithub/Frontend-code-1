@@ -65,6 +65,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         })
         this.onNewMessage().subscribe((msg: any) => {
           const res = JSON.parse(msg);
+          console.log(res)
           if (res && res.deployment_id === this.deploymentId) {
             this.sharedService.setlastReleaseStatus(res.status);
             console.log(res.status)

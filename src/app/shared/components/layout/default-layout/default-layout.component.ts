@@ -90,6 +90,7 @@ export class DefaultLayoutComponent implements OnInit {
   showPageActionButton = false;
   openDropdown = '';
   selectedItemFromCom: string | null = null;
+  currentUser: string = '';
 
 
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
@@ -111,8 +112,12 @@ export class DefaultLayoutComponent implements OnInit {
             '/create-environment',
             '/account-settings',
             '/logout',
-            '/projects/project-preferences'
+            '/projects/project-preferences',
+            '/users-list'
           ];
+          if (this.currentUser !== 'nimbuz') {
+            allowedRoutes.push('/users-list');
+          }
 
           // const cookies = document.cookie.split(';').reduce((acc, cookie) => {
           //   const [name, value] = cookie.split('=').map(c => c.trim());
@@ -218,6 +223,7 @@ export class DefaultLayoutComponent implements OnInit {
       }
     });
     this.sharedService.user$.subscribe((user: any) => {
+      this.currentUser = user?.owner
       const baseItems = [...navItems];
       if (user?.owner !== 'nimbuz') {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
@@ -240,7 +246,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
   setTheme(event: Event) {
     const color = (event.target as HTMLInputElement).checked ? 'light' : 'dark';
-   // this.sharedService.setCookie('theme', color, 10)\
+    // this.sharedService.setCookie('theme', color, 10)\
     localStorage.setItem('theme', color);
     this.colorMode.set(color);
     this.sharedService.emitValueChange(color);
