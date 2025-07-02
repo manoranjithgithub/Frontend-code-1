@@ -44,8 +44,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     private toaster: ToastrService, private cdr: ChangeDetectorRef
   ) {
     //this.tableTheme = this.sharedService.getCookie('theme')
-   // const storedValue = this.sharedService.getCookie('environment');
-   const storedValue = localStorage.getItem('environment');
+    // const storedValue = this.sharedService.getCookie('environment');
+    const storedValue = localStorage.getItem('environment');
     if (storedValue && storedValue !== "undefined") {
       this.envId = JSON.parse(storedValue).id
       this.getAvailableTools(JSON.parse(storedValue).id);
@@ -127,11 +127,21 @@ export class ToolsComponent implements OnInit, OnDestroy {
         const isSecureLink = url.startsWith('https');
         const isAccessible = params.data?.endpointStatus === 'accessible';
 
-        const linkPart = isSecureLink && isAccessible
-          ? `<a href="${escapedUrl}" target="_blank" title="${escapedUrl}" style="text-decoration: underline; color: blue;">${escapedUrl}</a>`
-          : `<span title="Endpoint not ready yet" style="color: gray; cursor: not-allowed;">${escapedUrl}</span>`;
+        let linkPart = '';
 
-        const clipboardIcon = isAccessible
+        if (isSecureLink) {
+          if (isAccessible) {
+            linkPart = `<a href="${escapedUrl}" target="_blank" title="${escapedUrl}" style="text-decoration: underline; color: blue;">${escapedUrl}</a>`;
+          } else {
+            linkPart = `<span title="Endpoint not ready yet" style="color: gray; cursor: not-allowed;">${escapedUrl}</span>`;
+          }
+        } else {
+          linkPart = `<span style="color: black;">${escapedUrl}</span>`;
+        }
+
+        const copyTooltip = isSecureLink ? 'Copy URL' : 'Copy Host Name';
+        const clipboardIcon = (isAccessible || !isSecureLink)
+
           ? `<i class="bi bi-clipboard" style="cursor: pointer; position: relative;" 
         onmouseenter="document.getElementById('${id}').innerText = 'Copy'" 
         onclick="(function(){
@@ -144,7 +154,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
             tooltip.style.opacity = '0';
           }, 1000);
         })()" 
-        title="Copy URL"></i>`
+        title="${copyTooltip}"></i>`
           : `<i class="bi bi-clipboard" style="cursor: not-allowed; opacity: 0.5;" title="Copy disabled"></i>`;
 
         return `
