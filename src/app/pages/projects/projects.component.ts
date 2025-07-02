@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { ProjectsService } from './projects.service';
 import { CommonModule, Location } from '@angular/common';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -16,7 +16,8 @@ import { Subscription } from 'rxjs';
   imports: [CommonModule, RouterModule, FormsModule, AlertComponent],
   providers: [ProjectsService],
   templateUrl: './projects.component.html',
-  styleUrl: './projects.component.scss'
+  styleUrl: './projects.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 export class ProjectsComponent implements OnInit, OnDestroy {
   private routerSub!: Subscription;

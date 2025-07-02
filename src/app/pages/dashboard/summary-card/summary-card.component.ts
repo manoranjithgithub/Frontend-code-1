@@ -1,12 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ViewEncapsulation } from '@angular/core';
 
 @Component({
   selector: 'app-summary-card',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './summary-card.component.html',
-  styleUrl: './summary-card.component.scss'
+  styleUrl: './summary-card.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 export class SummaryCardComponent {
   @Input() value: string | number = '';

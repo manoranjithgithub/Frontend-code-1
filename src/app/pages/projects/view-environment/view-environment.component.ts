@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
 import { ProjectsService } from '../projects.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import {
@@ -32,7 +32,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   providers: [ProjectsService],
   templateUrl: './view-environment.component.html',
   styleUrl: './view-environment.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  encapsulation: ViewEncapsulation.None
 })
 export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   environmentForm!: FormGroup;
