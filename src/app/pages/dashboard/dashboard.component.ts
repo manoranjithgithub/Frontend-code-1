@@ -36,7 +36,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
 
   cards = [
     { value: 0, label: 'Spent cost', change: -3.4, description: 'Month to date' },
-    { value: 0, label: 'Estimated cost', change: 3.4, description: 'Past  30 days' },
+    { value: 0, label: 'Estimated cost', change: 3.4, description: ' ' },
     { value: '', label: 'Active/Paused deployments', change: -6.2, description: ' ' },
     { value: 0, label: 'Failed/Pending deployments', change: -9.5, description: ' ' },
   ];
@@ -71,14 +71,15 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
+    this.cards[1].description = this.getCurrentMonthRange();
 
     const now = new Date();
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(now.getDate() - 7);
 
     const req = {
-      fromTimestamp: sevenDaysAgo.toISOString(),
-      toTimestamp: now.toISOString(),
+      fromTimestamp: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0)).toISOString(),
+      toTimestamp: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59, 999)).toISOString(),
       userId: localStorage.getItem('userId')
     };
     this.http.getUsageCost(req).subscribe((res: any) => {
@@ -127,7 +128,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         switch (item.title) {
           case 'CPU':
             item.value = parseFloat(res.data.cpuPercentage);
-            item.rawValue = `${(res.data.totalCpuAvg * 1000).toFixed(2)}mCPU` ;
+            item.rawValue = `${(res.data.totalCpuAvg * 1000).toFixed(2)}mCPU`;
             break;
 
           case 'Memory':
@@ -202,7 +203,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         if (result) {
           this.http.deleteEndpoint(this.currentEnvId, data.name).subscribe((res: any) => {
             if (res.status === 'Success') {
-               this.getEndpointsList(this.currentEnvId);
+              this.getEndpointsList(this.currentEnvId);
               this.toastr.success(res.message);
             }
           });
@@ -211,5 +212,17 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         }
       });
     console.log(data)
+  }
+
+  getCurrentMonthRange(): string  {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    const options = { month: 'short' as const };
+    const startMonth = start.toLocaleString('default', options);
+    const endMonth = end.toLocaleString('default', options);
+
+    return `${startMonth} ${start.getDate()} - ${endMonth} ${end.getDate()}`;
   }
 }

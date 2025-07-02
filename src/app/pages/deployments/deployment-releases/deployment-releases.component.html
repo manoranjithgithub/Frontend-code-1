@@ -101,7 +101,7 @@
                         <span>
                           {{ item?.status }}
                         </span>
-                        <span class="date">On {{ item?.created_at | date: 'dd MMM yyyy' }}</span>
+                        <span class="date">{{ item?.created_at | relativeTime  }}</span>
                       </div>
                     </div>
                   </div>
