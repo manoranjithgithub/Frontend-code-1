@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild, ViewEncapsulation  } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Event as RouterEvent } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
@@ -71,7 +71,8 @@ import { LayoutActionService } from '../../../services/layout-action.service';
     LoaderComponent,
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective
   ],
-  providers: [DeploymentsService, ProjectsService]
+  providers: [DeploymentsService, ProjectsService],
+  encapsulation: ViewEncapsulation.None
 })
 export class DefaultLayoutComponent implements OnInit {
   public navItems = navItems;
@@ -269,5 +270,5 @@ export class DefaultLayoutComponent implements OnInit {
   }
   logout() {
     this.authService.logout();
-  }
+}
 }

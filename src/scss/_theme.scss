@@ -7,7 +7,7 @@ body {
   @include ltr-rtl("padding-left", var(--cui-sidebar-occupy-start, 0));
   @include ltr-rtl("padding-right", var(--cui-sidebar-occupy-end, 0));
   will-change: auto;
-  @include transition(padding .15s);
+  @include transition(padding 0.15s);
 }
 
 .header > .container-fluid,
@@ -54,11 +54,445 @@ body {
 @if $enable-dark-mode {
   @include color-mode(dark) {
     body {
-      background-color: var(--cui-dark-bg-subtle);
+      background-color: #0012257e;
     }
 
     .footer {
       --cui-footer-bg: var(--cui-body-bg);
+    }
+
+    .sidebar {
+      background-color: #001225;
+    }
+
+    .sidebar-nav .nav-link {
+      color: #f4f6f8;
+      display: flex;
+      font-size: 16px;
+      white-space: nowrap;
+      align-items: center;
+      line-height: 25px;
+      position: relative;
+      margin: 0 0 2px;
+      padding: 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    // SideBar
+    .sidebar-nav .nav-icon {
+      color: #eceef1;
+    }
+
+    //Hover sidebar
+    .sidebar-nav .nav-link.active {
+      background-color: rgb(24 31 104 / 52%);
+      color: #ffffff;
+    }
+
+    //Sidebar Dark Mode
+    .text-dark {
+      color: #f6f9f7 !important;
+    }
+
+    .sidebar-narrow-unfoldable {
+      .mode-type {
+        display: none;
+      }
+    }
+
+    .sidebar-narrow-unfoldable {
+      .theme-toggle {
+        display: none;
+      }
+    }
+
+    .sidebar-toggler {
+      position: relative;
+      &::before {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        content: "";
+        background-color: rgb(245, 242, 242);
+        mask: var(--cui-sidebar-toggler-icon) no-repeat center;
+      }
+
+      &:hover::before {
+        background-color: rgb(244, 241, 241);
+      }
+    }
+
+    .sidebar-toggler:focus::before {
+      background-color: rgb(244, 239, 239);
+    }
+
+    // Outline buttons
+    .button-format-solid {
+      outline: 2px solid white;
+      outline-offset: 0;
+
+      &:hover,
+      &:focus,
+      &:active {
+        outline: 2px solid white;
+        outline-offset: 0;
+      }
+    }
+
+    //back buttons
+    .button-format-outline {
+      font-family: "plusFont", sans-serif;
+      font-size: 16px;
+      background-color: #0012257e;
+      color: #f6f9f7;
+      border: 2px solid #f6f9f7;
+    }
+
+    .project-switch-nav[_ngcontent-ng-c1346569670]
+      ul[_ngcontent-ng-c1346569670]
+      li[_ngcontent-ng-c1346569670]
+      a[_ngcontent-ng-c1346569670] {
+      color: #ebebf3 !important;
+      font-family: "" plusFont ", sans-serif";
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500 !important;
+      line-height: 150%;
+    }
+
+    .project-switch-nav {
+      ul {
+        li {
+          a {
+            color: #f0f0f4 !important;
+            font-family: "" plusFont ", sans-serif";
+            font-size: 14px;
+            font-style: normal;
+            font-weight: 500 !important;
+            line-height: 150%;
+            span {
+              cursor: pointer;
+              color: #f60;
+              padding-top: 5px;
+              &:hover {
+                color: #f60;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    .project-switch-section {
+      border-width: 1px 0;
+      border-color: #f3f3f4;
+      border-style: solid;
+      padding: 5px 20px;
+      background: #001225;
+      position: fixed;
+      width: 100%;
+      top: 65;
+      z-index: 1;
+    }
+
+    //Projects Page
+    .card {
+      background-color: var(--cui-dark-bg);
+      color: #fff;
+      border-color: var(--cui-border-color-translucent);
+
+      .card-header {
+        background-color: var(--cui-dark-bg-subtle);
+        color: #fff;
+      }
+
+      .card-body {
+        background-color: var(--cui-dark-bg);
+        color: #fff;
+      }
+
+      .card-footer {
+        background-color: var(--cui-dark-bg-subtle);
+        color: #fff;
+      }
+    }
+
+    .header-format {
+      color: #f9f7f7;
+      font-weight: 600;
+      font-size: 18px;
+      font-family: "plusFont", sans-serif;
+    }
+
+    // View Project environment page
+    .resource-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 1rem;
+      background: rgba(0, 123, 255, 0.1);
+      border-radius: 8px;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+      min-width: 0;
+    }
+
+    //Dashboard Page
+    .card {
+      min-width: 180px;
+      // min-height: 155px;
+
+      .card-title {
+        color: var(--Greys-Blue-Grey-900, #f0f1f4) !important;
+        font-family: "plusFont", sans-serif;
+        font-size: 32px;
+        font-style: normal;
+        font-weight: 500;
+      }
+
+      .card-subtitle {
+        color: #f8f9fa !important;
+        font-family: "plusFont", sans-serif;
+        font-size: 15px !important;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 24px;
+      }
+      .text-success {
+        color: #659711 !important;
+      }
+      .text-danger {
+        color: #e31837 !important;
+      }
+    }
+
+    .chart-header h4 {
+      color: #f7f3f3;
+      font-size: 18px !important;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 10px;
+
+      i {
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    }
+
+    .summary-card {
+      background-color: var(--cui-dark-bg) !important;
+      border-color: var(--cui-border-color-translucent) !important;
+      color: #fff;
+
+      .card-title {
+        color: #fff !important;
+      }
+
+      .card-subtitle {
+        color: #ccc !important;
+      }
+
+      .card-text {
+        color: #aaa !important;
+      }
+    }
+
+    //Dashboard Table
+    .endpoint-list {
+      background: #1f1f1f;
+      border-color: #333;
+
+      h3 {
+        color: #ffffff;
+      }
+
+      p {
+        color: #cccccc;
+      }
+
+      .table {
+        th {
+          color: #bbbbbb;
+        }
+
+        td {
+          color: #e0e0e0;
+        }
+
+        > :not(caption) > * > * {
+          border-top: 1px solid #333;
+        }
+
+        .dropdown-menu {
+          background-color: #2a2a2a;
+          border-color: #444;
+
+          .dropdown-item {
+            color: #eee;
+
+            &:hover {
+              background-color: #3a3a3a;
+            }
+          }
+        }
+      }
+
+      .disabled-link {
+        color: #777;
+      }
+    }
+
+    //Deployment settings page
+    .custom-domain-section {
+      background: #0012257e;
+      margin: 10px auto;
+    }
+
+    .filter-bar-dark {
+      background-color: #001225;
+      border: 1px solid #e8eaed;
+
+      .custom-label {
+        color: #fff;
+      }
+
+      .custom-values,
+      .form-control,
+      .form-select {
+        background-color: #001225;
+        color: #fff;
+        border: 1px solid #f0f3f6;
+      }
+
+      button {
+        background-color: #001225;
+        color: #fff;
+        border: 1px solid #ecf1f6;
+
+        &:hover {
+          background-color: #cbdced;
+        }
+      }
+    }
+
+    //Metrics page in deployments Details
+    .custom-multiselect {
+      width: 30%;
+
+      .custom-label {
+        font-family: "plusFont", sans-serif;
+        font-size: 14px;
+        color: var(--text-color, #f9f7f7);
+      }
+
+      .dropdown-box {
+        padding: 8px 12px;
+        border: 1px solid var(--border-color, #ccc);
+        border-radius: 6px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: var(--bg-color, #001225);
+        color: var(--text-color, #232323);
+        transition: all 0.3s ease;
+
+        .arrow {
+          font-size: 12px;
+        }
+      }
+
+      .dropdown-list {
+        margin-top: 5px;
+        border: 1px solid var(--border-color, #ccc);
+        border-radius: 6px;
+        background-color: var(--bg-color, #001225);
+        padding: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+        .dropdown-item {
+          display: flex;
+          align-items: center;
+          margin-bottom: 6px;
+          font-size: 14px;
+          color: var(--text-color, #232323);
+
+          input[type="checkbox"] {
+            margin-right: 8px;
+          }
+        }
+      }
+    }
+
+    // Tools Page
+    .tool-card {
+      background-color: var(--cui-dark-bg);
+      border-color: var(--cui-border-color-translucent);
+      color: #fff;
+    }
+
+    .tool-card.selected-tool-card {
+      border-color: var(--cui-primary);
+      background-color: rgba(0, 123, 255, 0.1);
+    }
+
+    .tool-card .custom-text {
+      color: #fff;
+    }
+
+    .breadcrumb {
+      background: transparent;
+
+      .breadcrumb-item {
+        a {
+          color: #fff !important;
+        }
+      }
+
+      .breadcrumb-item + .breadcrumb-item::before {
+        color: #ccc !important;
+      }
+    }
+
+    .ag-header-row {
+      background: #0f0b0b;
+    }
+    .ag-root-wrapper {
+      border-color: #2a2a2a;
+      background-color: #121212;
+      font-family: "plusFont", sans-serif !important;
+      color: #e0e0e0;
+    }
+    .ag-header-cell-label {
+      color: #fff;
+    }
+    .ag-header-cell:not(.ag-header-cell-auto-height) .ag-header-cell-comp-wrapper {
+      border-right: 1px solid #0f0b0b;
+    }
+    .ag-cell {
+      color: #ffffff;
+      background-color: #121212;
+      border-color: #333;
+    }
+    .ag-paging-panel {
+      background-color: #1f1f1f;
+      border-color: #333;
+      color: #fff;
+    }
+
+    .selected-card {
+      border: 2px solid rgba(0, 18, 37, 0.4);
+      background-color: rgba(0, 123, 255, 0.1);
+    }
+
+    //Tools Table
+    .ag-cell-value {
+      line-height: 1.3;
+      color: white;
     }
   }
 }
