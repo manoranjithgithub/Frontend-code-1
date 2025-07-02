@@ -26,6 +26,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -37,7 +38,8 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
     CalloutComponent, AgGridModule, AgGridTableComponent, CommonModule, ModalComponent,
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
     NavComponent, NavItemComponent, NavLinkDirective,
-    TabContentRefDirective, TabContentComponent, TabPaneComponent, DeployConfirmationComponent],
+    TabContentRefDirective, TabContentComponent, TabPaneComponent, DeployConfirmationComponent,
+    RelativeTimePipe],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'

@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'highlight',
-  standalone: true  // ✅ Required for standalone components
+  standalone: true
 })
 export class HighlightPipe implements PipeTransform {
   transform(value: string, searchText: string): string {

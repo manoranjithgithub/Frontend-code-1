@@ -106,7 +106,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
   private passwordValidator(control: FormControl) {
     const value = control.value || '';
     const errors: any = {};
-    if (value.length < 10) {
+    if (value.length < 8) {
       errors.minLength = true;
     }
     if (!/[a-zA-Z]/.test(value)) {
@@ -158,7 +158,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
           field.showPassword = false;
         }
 
-        if (field.validation?.regex) {
+       if (field.validation?.regex) {
           validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
         }
 

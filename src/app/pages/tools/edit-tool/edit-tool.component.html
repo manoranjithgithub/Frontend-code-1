@@ -43,7 +43,7 @@
                     </div>
                 </ng-container>
 
-                <div *ngIf="form.get([field.key])?.errors?.['regex']" class="text-danger mt-1">
+                <div *ngIf="form.get([field.key])?.errors?.['regex'] && (form.get([field.key])?.touched || submitted)" class="text-danger mt-1">
                     {{ form.get([field.key])?.errors?.['regex']}}
                 </div>
 

@@ -119,7 +119,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       this.currentProjectId = params['projectId'];
     });
     this.shared.user$.subscribe((user: any) => {
-      this.isBusiness = user?.owner == 'nimbuz';
+      this.isBusiness = user?.owner !== 'nimbuz';
     });
     this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
