@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation  } from '@angular/core';
 
 import { DashboardsService } from './dashboard.service';
 import { SummaryCardComponent } from './summary-card/summary-card.component';
@@ -24,7 +24,8 @@ import { ToastrService } from 'ngx-toastr';
     UtilizationChartComponent, DropdownComponent, DropdownItemDirective, DropdownMenuDirective,
     DropdownToggleDirective
   ],
-  providers: [DashboardsService]
+  providers: [DashboardsService],
+  encapsulation: ViewEncapsulation.None
 })
 
 export class DashboardComponent implements OnInit, AfterViewInit {
