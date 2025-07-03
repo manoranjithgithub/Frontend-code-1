@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, FormArray, Validators, ReactiveFormsModule, FormControl } from '@angular/forms';
@@ -39,7 +39,8 @@ import { environment } from '../../../../environments/environment';
   ],
   providers: [ProjectsService, DeploymentsService],
   templateUrl: './project-preference.component.html',
-  styleUrl: './project-preference.component.scss'
+  styleUrl: './project-preference.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 
 export class ProjectPreferenceComponent implements OnInit, OnDestroy {
