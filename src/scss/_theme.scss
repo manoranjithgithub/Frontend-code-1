@@ -189,7 +189,7 @@ body {
 
     .project-switch-section {
       border-width: 1px 0;
-      border-color: #f3f3f4;
+      border-color: #8d8d8f;
       border-style: solid;
       padding: 5px 20px;
       background: #001225;
@@ -228,7 +228,58 @@ body {
       font-family: "plusFont", sans-serif;
     }
 
+    .resource-card[_ngcontent-ng-c2706504322] {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 1rem;
+      background: #0012257e;
+      border-radius: 8px;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+      min-width: 0;
+    }
+
+    .resource-card[_ngcontent-ng-c2301965627] {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 1rem;
+      background: #0012257e;
+      border-radius: 8px;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+      min-width: 0;
+    }
+
     // View Project environment page
+
+    .field-value {
+      color: #fdfdfd;
+      font-family: "plusFont", sans-serif;
+      font-size: 16px;
+    }
+
+    .accordion-sub-title {
+      color: #fdfdfd;
+      font-family: "plusFont", sans-serif;
+      font-size: 18px !important;
+      font-weight: 500 !important;
+    }
+
+    .resource-table tbody tr td {
+      color: #f4f6f7;
+      font-family: "plusFont", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      border: 0;
+    }
+
+    // Project Preferences
+    .environment-list td {
+      color: #f6f4f4;
+      font-family: "plusFont", sans-serif;
+      font-size: 14px;
+    }
+
     .resource-card {
       display: flex;
       flex-direction: column;
@@ -303,7 +354,7 @@ body {
 
     //Dashboard Table
     .endpoint-list {
-      background: #1f1f1f;
+      background: #0f0b0b;
       border-color: #333;
 
       h3 {
@@ -344,6 +395,16 @@ body {
       .disabled-link {
         color: #777;
       }
+    }
+
+    //Deployment Page
+    .review-details p.fw-bold {
+      color: #f5f6f8;
+      font-size: 19px;
+    }
+
+    .review-details span {
+      color: #f6f6f6;
     }
 
     //Deployment settings page
