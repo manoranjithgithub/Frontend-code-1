@@ -136,7 +136,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
             linkPart = `<span title="Endpoint not ready yet" style="color: gray; cursor: not-allowed;">${escapedUrl}</span>`;
           }
         } else {
-          linkPart = `<span style="color: black;">${escapedUrl}</span>`;
+          linkPart = `<span class="link-text">${escapedUrl}</span>`;
         }
 
         const copyTooltip = isSecureLink ? 'Copy URL' : 'Copy Host Name';
