@@ -106,11 +106,11 @@ export class DeploymentObservabilityComponent implements OnInit {
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
-          if (!this.deploymentLogs.data || this.deploymentLogs.data.length === 0) {
+          if (!this.deploymentLogs.logs || this.deploymentLogs.logs.length === 0) {
             console.warn('No logs available for this deployment.');
             return;
           }
-          this.parsedLogs = this.deploymentLogs.data.map((log: string) => {
+          this.parsedLogs = this.deploymentLogs.logs.map((log: string) => {
             const [timestamp, ...messageParts] = log.split(' ');
             return { timestamp, message: messageParts.join(' ') };
           });
@@ -151,13 +151,13 @@ export class DeploymentObservabilityComponent implements OnInit {
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
-          if (!this.deploymentLogs.data || this.deploymentLogs.data.length === 0) {
+          if (!this.deploymentLogs.logs || this.deploymentLogs.logs.length === 0) {
             console.warn('No logs available for this deployment.');
             this.filteredLogs = [];
             this.parsedLogs = [];
             return;
           }
-          this.parsedLogs = this.deploymentLogs.data.map((log: string) => {
+          this.parsedLogs = this.deploymentLogs.logs.map((log: string) => {
             const [timestamp, ...messageParts] = log.split(' ');
             return { timestamp, message: messageParts.join(' ') };
           });
