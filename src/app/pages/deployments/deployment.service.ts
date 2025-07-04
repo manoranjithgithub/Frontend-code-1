@@ -154,14 +154,16 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-  getDeploymentLogs(releaseId: string, logType: string) {
-    return this.http.get(`${this.deploymentManagement}/releases/${releaseId}/logs?logType=${logType}`)
+  getDeploymentLogs(releaseId: string, logType: string, page: number, pageSize: number) {
+    return this.http.get(`${this.deploymentManagement}/releases/${releaseId}/logs?logType=${logType}&page=${page}&limit=${pageSize}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
   }
 
-  getApplicationLogs(deploymentId: string, duration?: string, fromTimestamp?: string, toTimestamp?: string, keyword?: string) {
+  getApplicationLogs(
+    deploymentId: string, page: number = 1, pageSize: number = 300, duration?: string, fromTimestamp?: string, toTimestamp?: string, keyword?: string,
+  ) {
     let params = new HttpParams();
 
     if (duration) {
@@ -176,8 +178,8 @@ export class DeploymentsService {
     if (keyword) {
       params = params.set('keyword', keyword);
     }
-  
-    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/logs`, { params })
+
+    return this.http.get(`${this.deploymentManagement}/deployment/${deploymentId}/logs?page=${page}&limit=${pageSize}`, { params })
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -258,14 +260,14 @@ export class DeploymentsService {
       );
   }
 
-  getAuthenticatedresponse(env: string,deploymentId: string) {
+  getAuthenticatedresponse(env: string, deploymentId: string) {
     return this.http.get(`${this.deploymentManagement}/${env}/endpoint/${deploymentId}`)
       .pipe(
         catchError(this.handleError.bind(this))
-      );  
+      );
   }
 
- deleteEndpoint(env: string, name: string) {
+  deleteEndpoint(env: string, name: string) {
     return this.http.delete(`${this.deploymentManagement}/${env}/endpoint/${name}`)
       .pipe(
         catchError(this.handleError.bind(this))

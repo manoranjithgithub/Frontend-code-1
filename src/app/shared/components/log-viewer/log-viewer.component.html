@@ -1,0 +1,41 @@
+<form [formGroup]="filterForm">
+    <div class="d-flex justify-content-between w-50 gap-2 align-items-center">
+        <label class="form-label">Search</label>
+        <input type="text" class="form-control" placeholder="Search by keyword..." formControlName="searchText" />
+    </div>
+</form>
+<div class="log-container" [ngClass]="isLightMode ? 'log-container-light' : 'log-container-dark'" #scrollContainer>
+    <table class="log-table">
+        <thead>
+            <tr>
+                <th>Timestamp</th>
+                <th>Message</th>
+            </tr>
+        </thead>
+    </table>
+    <div class="log-body">
+        <table class="log-table">
+            <tbody>
+                <tr *ngIf="filteredLogs.length === 0">
+                    <td colspan="2" style="text-align: center;">No logs available</td>
+                </tr>
+                <tr
+                    *ngFor="let log of filteredLogs | paginate: { itemsPerPage: itemsPerPage, currentPage: currentPage }">
+                    <td>{{ log.timestamp }}</td>
+                    <td [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="pagination d-flex justify-content-between gap-3 my-4">
+    <pagination-controls (pageChange)="currentPage = $event" [responsive]="true"></pagination-controls>
+
+    <label class="d-flex align-items-center justify-content-between gap-2">
+        <span class="form-label page-options">Page Size:</span>
+        <select [(ngModel)]="itemsPerPage" (change)="currentPage = 1" class="form-select form-select-sm page-options">
+            <option *ngFor="let page of pageSizes" [value]="page">{{ page }}</option>
+        </select>
+    </label>
+</div>

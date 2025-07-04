@@ -27,6 +27,7 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
+import { LogViewerComponent } from '../../../shared/components/log-viewer/log-viewer.component';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -39,12 +40,12 @@ import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
     NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent, DeployConfirmationComponent,
-    RelativeTimePipe],
+    RelativeTimePipe,LogViewerComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
 })
-export class DeploymentReleasesComponent implements OnInit, AfterViewInit, AfterViewChecked {
+export class DeploymentReleasesComponent implements OnInit {
 
   deploymentdetails: any;
   active: any = [];
@@ -59,7 +60,7 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
 
   showScrollToBottom = false;
   @ViewChild('logsModal') private logsModal!: ModalComponent;
-  @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
+  // @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
 
   public logsModalConfig: any = {
     modalTitle: 'View log',
@@ -72,28 +73,24 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   isLightMode: boolean = false;
   openDropdown: 'active' | 'history' | null = null;
   realeseId: string = '';
-  pageSize = 30;
+  pageSize = 300;
   currentPage = 1;
+  totalPages: number = 0
   deploymentLogs: { timestamp: string; message: string }[] = [];
 
   paginatedLogs: { timestamp: string; message: string }[] = [];
   firstLoadScrolled = false;
   activeTabIndex: number = 0;
   @Input() currentStatus: string = '';
+  pagesArray: number[] = [];
+  pageSizes: number[] = [200, 250, 300];
+  itemsPerPage = 300;
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
     private modalService: NgbModal) { }
 
-  ngAfterViewInit(): void {
-    setTimeout(() => this.scrollToBottom(), 0);
-  }
-  ngAfterViewChecked(): void {
-    if (!this.firstLoadScrolled && this.deploymentLogs.length) {
-      this.scrollToBottom();
-      this.firstLoadScrolled = true;
-    }
-  }
+  
 
   ngOnInit(): void {
     // this.sharedService.deploymentData$.subscribe(data => {
@@ -369,16 +366,18 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   getLogData(index: number, type: string) {
     this.activeTabIndex = index;
     if (type && this.realeseId) {
-      this.deploymentService.getDeploymentLogs(this.realeseId, type).subscribe((res: any) => {
+      this.deploymentService.getDeploymentLogs(this.realeseId, type, this.currentPage, this.pageSize).subscribe((res: any) => {
         if (res.status.toLowerCase() === 'success') {
-          this.deploymentLogs = res.data.map((line: any) => {
+          this.deploymentLogs = res.logs.map((line: any) => {
             const splitIndex = line.indexOf(' ');
             return {
               timestamp: line.slice(0, splitIndex),
               message: line.slice(splitIndex + 1)
             };
           });
-          this.updatePaginatedLogs();
+          this.totalPages = res?.totalPages ?? 0;
+          this.pagesArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
+          // this.updatePaginatedLogs();
         } else {
           this.toaster.error(res.message);
         }
@@ -402,9 +401,9 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
     this.openDropdown = null;
   }
 
-  get totalPages(): number {
-    return Math.ceil(this.deploymentLogs.length / this.pageSize);
-  }
+  // get totalPages(): number {
+  //   return Math.ceil(this.deploymentLogs.length / this.pageSize);
+  // }
 
   updatePaginatedLogs(): void {
     const end = this.currentPage * this.pageSize;
@@ -413,13 +412,13 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
   onScroll(event: Event): void {
     const target = event.target as HTMLElement;
 
-    const threshold = 150; // pixels from bottom to trigger load
+    const threshold = 150;
     const position = target.scrollTop + target.clientHeight;
     const height = target.scrollHeight;
 
     if (height - position < threshold && this.currentPage < this.totalPages) {
       this.currentPage++;
-      this.updatePaginatedLogs();
+      // this.updatePaginatedLogs();
     }
   }
   // previousPage(): void {
@@ -444,48 +443,48 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
     return `${minutes}.${seconds}`;
   }
 
-  scrollToTop(): void {
-    this.scrollContainer.nativeElement.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
-  }
+  // scrollToTop(): void {
+  //   this.scrollContainer.nativeElement.scrollTo({
+  //     top: 0,
+  //     behavior: 'smooth'
+  //   });
+  // }
 
-  scrollToBottom(): void {
-    const container = this.scrollContainer.nativeElement;
-    container.scrollTo({
-      top: container.scrollHeight,
-      behavior: 'smooth'
-    });
-  }
-  scrollToend(): void {
-    const container = this.scrollContainer.nativeElement;
+  // scrollToBottom(): void {
+  //   const container = this.scrollContainer.nativeElement;
+  //   container.scrollTo({
+  //     top: container.scrollHeight,
+  //     behavior: 'smooth'
+  //   });
+  // }
+  // scrollToend(): void {
+  //   const container = this.scrollContainer.nativeElement;
 
-    const loadNext = () => {
-      if (this.currentPage < this.totalPages) {
-        this.currentPage++;
-        this.updatePaginatedLogs();
+  //   const loadNext = () => {
+  //     if (this.currentPage < this.totalPages) {
+  //       this.currentPage++;
+  //       this.updatePaginatedLogs();
 
-        setTimeout(() => {
-          container.scrollTo({
-            top: container.scrollHeight,
-            behavior: 'smooth'
-          });
+  //       setTimeout(() => {
+  //         container.scrollTo({
+  //           top: container.scrollHeight,
+  //           behavior: 'smooth'
+  //         });
 
-          loadNext();
-        }, 300);
-      } else {
-        setTimeout(() => {
-          container.scrollTo({
-            top: container.scrollHeight,
-            behavior: 'smooth'
-          });
-        }, 100);
-      }
-    };
+  //         loadNext();
+  //       }, 300);
+  //     } else {
+  //       setTimeout(() => {
+  //         container.scrollTo({
+  //           top: container.scrollHeight,
+  //           behavior: 'smooth'
+  //         });
+  //       }, 100);
+  //     }
+  //   };
 
-    loadNext();
-  }
+  //   loadNext();
+  // }
 
 
   getLogsInfo(realeseId: string, index: number) {
@@ -498,4 +497,17 @@ export class DeploymentReleasesComponent implements OnInit, AfterViewInit, After
       this.getLogData(1, 'deploy')
     }
   }
+
+  changePage(page: number) {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      this.getLogData(this.activeTabIndex, this.activeTabIndex === 0 ? 'build' : 'deploy');
+    }
+  }
+
+  onPageSizeChange() {
+    this.currentPage = 1;
+    this.getLogData(this.activeTabIndex, this.activeTabIndex === 0 ? 'build' : 'deploy');
+  }
+
 }
