@@ -75,11 +75,13 @@
     </label>
   </div>
 </div>
-<div class="d-flex justify-content-end gap-3 my-2">
-  <button (click)="scrollToTop()" title="Scroll to top" class="btn button-format-solid">
-    <i class="bi bi-arrow-up"></i>
-  </button>
-  <button (click)="scrollToBottom()" title="Scroll to bottom" class="btn button-format-solid">
-    <i class="bi bi-arrow-down"></i>
-  </button>
+<div class="pagination d-flex justify-content-between gap-3 my-4">
+  <pagination-controls (pageChange)="currentPage = $event" [responsive]="true"></pagination-controls>
+
+  <label class="d-flex align-items-center justify-content-between gap-2">
+    <span class="form-label page-options">Page Size:</span>
+    <select [(ngModel)]="itemsPerPage" (change)="currentPage = 1" class="form-select form-select-sm page-options">
+      <option *ngFor="let page of pageSizes" [value]="page">{{ page }}</option>
+    </select>
+  </label>
 </div>

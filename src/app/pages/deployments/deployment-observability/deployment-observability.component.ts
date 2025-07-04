@@ -1,22 +1,22 @@
 import { AfterViewChecked, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { HighlightPipe } from '../../../shared/pipes/highlight.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { DeploymentsService } from '../deployment.service';
+import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-deployment-observability',
   standalone: true,
   imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, ReactiveFormsModule,
     MatSelectModule,
-    MatFormFieldModule,
-    MatCheckboxModule, HighlightPipe,
-  ],
+    MatFormFieldModule, FormsModule,
+    MatCheckboxModule, HighlightPipe, NgxPaginationModule],
   providers: [DeploymentsService],
   templateUrl: './deployment-observability.component.html',
   styleUrl: './deployment-observability.component.scss'
@@ -38,6 +38,10 @@ export class DeploymentObservabilityComponent implements OnInit {
   deploymentLogs: any;
   isAutoRefresh: boolean = false;
   deploymentId: any;
+  pageSizes: number[] = [200, 250, 300];
+  itemsPerPage: number = 300;
+  currentPage = 1;
+  pageSize = 300;
 
   constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) { }
 
@@ -50,7 +54,7 @@ export class DeploymentObservabilityComponent implements OnInit {
 
     const now = new Date();
     const fifteenMinutesAgo = new Date(now.getTime() - 15 * 60000); // 15 minutes in ms
-  
+
     const fromTimestamp = this.formatDateForDatetimeLocal(fifteenMinutesAgo);
     const toTimestamp = this.formatDateForDatetimeLocal(now);
 
@@ -81,11 +85,11 @@ export class DeploymentObservabilityComponent implements OnInit {
     );
   }
 
-  
-private formatDateForDatetimeLocal(date: Date): string {
-  const pad = (n: number) => n < 10 ? '0' + n : n;
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
+
+  private formatDateForDatetimeLocal(date: Date): string {
+    const pad = (n: number) => n < 10 ? '0' + n : n;
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
 
   // ngAfterViewChecked() {
   //   this.scrollToBottom();
@@ -98,7 +102,7 @@ private formatDateForDatetimeLocal(date: Date): string {
   }
 
   getApplicationLogs(deploymentId: string) {
-    this.deploymentService.getApplicationLogs(deploymentId).subscribe(
+    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.pageSize).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
@@ -143,7 +147,7 @@ private formatDateForDatetimeLocal(date: Date): string {
       toTimestamp = `${filterValues.toTimestamp}:00Z`;
     }
 
-    this.deploymentService.getApplicationLogs(this.deploymentId, duration, fromTimestamp, toTimestamp, keyword).subscribe(
+    this.deploymentService.getApplicationLogs(this.deploymentId, this.currentPage, this.pageSize, duration, fromTimestamp, toTimestamp, keyword).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;

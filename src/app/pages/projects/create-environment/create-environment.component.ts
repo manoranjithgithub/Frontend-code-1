@@ -35,6 +35,7 @@ export class CreateEnvironmentComponent implements OnInit {
   resourceQuotaForm !: FormGroup;
 
   projectList: any = [];
+  isBusiness: boolean = false;
 
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
@@ -52,6 +53,11 @@ export class CreateEnvironmentComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
+    this.shared.user$.subscribe((user: any) => {
+      this.isBusiness = user?.owner !== 'nimbuz';
+    });
+
     this.environmentForm = this.fb.group({
       project: [this.projectName],
       name: ['default', [this.shared.isValidName(),Validators.maxLength(30)]],
