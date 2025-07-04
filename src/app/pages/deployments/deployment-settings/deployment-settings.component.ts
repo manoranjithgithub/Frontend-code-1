@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild , ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   AccordionButtonDirective,
@@ -30,7 +30,8 @@ import { ActivatedRoute, Router } from '@angular/router';
     FormCheckComponent, FormsModule, TooltipDirective, AlertComponent],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
-  providers: [DeploymentsService]
+  providers: [DeploymentsService],
+  encapsulation: ViewEncapsulation.None
 })
 export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   domainValue = '3.15.124.155';

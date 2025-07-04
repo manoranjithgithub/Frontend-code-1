@@ -1,8 +1,12 @@
 <form [formGroup]="filterForm" (ngSubmit)="onFilter()" 
-      class="filter-bar d-flex align-items-end gap-3 p-3 bg-light border rounded flex-wrap-md-nowrap w-100">
+      class="filter-bar d-flex align-items-end gap-3 p-3 border rounded flex-wrap-md-nowrap w-100">
 
       <div class="custom-multiselect w-30">
-        <label  class="custom-label">Pods:</label>
+        <label  class="custom-label">Pods:
+          <div *ngIf="showPodError" class="text-danger">
+            (Please select at least one pod.)
+          </div>
+        </label>
         <div class="dropdown-box custom-values" (click)="toggleDropdown()">
             {{ selectedPods.length ? selectedPods.join(', ') : 'Select Pod Names' }}
           <span class="arrow">&#9662;</span>
@@ -17,6 +21,7 @@
             {{ pod }}
           </label>
         </div>
+        
       </div>
       
       <div class="form-group mb-0" style="min-width: 100px;">

@@ -24,9 +24,9 @@
         </div>
         <hr />
         <div class="d-flex justify-content-between">
-            <button class="btn button-format-outline" (click)="toolsBack()">
+            <!-- <button class="btn button-format-outline" (click)="toolsBack()">
                 <i class="bi bi-arrow-left"></i> Tools list
-            </button>
+            </button> -->
             <!-- <div>
                 <button class="btn button-format-outline me-2" (click)="showTools()">View details</button>
                 <button class="btn button-format-solid" (click)="install()">Install</button>
@@ -60,7 +60,7 @@
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
                             <select class="form-select" [formControlName]="field.key" [id]="field.key">
-                                <option *ngFor="let option of field.options">{{option}}</option>
+                                <option *ngFor="let option of field.options" [value]="option">{{option}}</option>
                             </select>
                         </div>
                     </ng-container>
@@ -113,7 +113,7 @@
             <hr class="my-4" />
             <div class="d-flex justify-content-between  my-4">
                 <button class="btn button-format-outline" (click)="toolsListBack()">
-                    <i class="bi bi-arrow-left"></i> Tools list
+                    <i class="bi bi-arrow-left"></i> Back
                 </button>
                 <div>
                     <button class="btn button-format-solid" (click)="onSubmit()">Submit</button>
