@@ -175,12 +175,12 @@
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="activeTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes"
-        [isLightMode]="isLightMode">
+        [isLightMode]="isLightMode" [totalItems]="totalPages" (getLogs)="onPageSizeChange($event, 'build')">
       </app-log-viewer>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes"
-        [isLightMode]="isLightMode">
+        [isLightMode]="isLightMode" [totalItems]="totalPages" (getLogs)="onPageSizeChange($event, 'deploy')">
       </app-log-viewer>
     </c-tab-pane>
   </c-tab-content>
