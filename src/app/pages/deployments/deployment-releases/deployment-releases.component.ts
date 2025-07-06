@@ -376,7 +376,7 @@ export class DeploymentReleasesComponent implements OnInit {
             };
           });
           this.totalPages = res?.totalPages ?? 0;
-          this.pagesArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
+          // this.pagesArray = Array.from({ length: this.totalPages }, (_, i) => i + 1);
           // this.updatePaginatedLogs();
         } else {
           this.toaster.error(res.message);
@@ -505,9 +505,10 @@ export class DeploymentReleasesComponent implements OnInit {
     }
   }
 
-  onPageSizeChange() {
-    this.currentPage = 1;
-    this.getLogData(this.activeTabIndex, this.activeTabIndex === 0 ? 'build' : 'deploy');
+  onPageSizeChange(event: any, type: string) {
+    this.currentPage = event.currentPage;
+    this.pageSize = event.itemsPerPage;
+    this.getLogData(this.activeTabIndex, type);
   }
 
 }

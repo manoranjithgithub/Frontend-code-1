@@ -19,8 +19,7 @@
                 <tr *ngIf="filteredLogs.length === 0">
                     <td colspan="2" style="text-align: center;">No logs available</td>
                 </tr>
-                <tr
-                    *ngFor="let log of filteredLogs | paginate: { itemsPerPage: itemsPerPage, currentPage: currentPage }">
+                <tr *ngFor="let log of filteredLogs">
                     <td>{{ log.timestamp }}</td>
                     <td [innerHTML]="log.message | highlight:filterForm.get('searchText')?.value"></td>
                 </tr>
@@ -30,11 +29,60 @@
 </div>
 
 <div class="pagination d-flex justify-content-between gap-3 my-4">
-    <pagination-controls (pageChange)="currentPage = $event" [responsive]="true"></pagination-controls>
+    <!-- <pagination-controls
+      [id]="'log-pagination'"
+      [maxSize]="5"
+      [responsive]="true"
+      [autoHide]="false"
+      [directionLinks]="true"
+      [previousLabel]="'Prev'"
+      [nextLabel]="'Next'"
+      [totalItems]="totalItems"
+      [itemsPerPage]="itemsPerPage"
+      [(ngModel)]="currentPage"
+      (pageChange)="onPageChange($event)">
+    </pagination-controls> -->
+    <nav>
+        <ul class="pagination justify-content-center align-items-center">
+
+            <!-- Prev Button -->
+            <li class="page-item" [class.disabled]="currentPage === 1">
+                <button class="page-link" (click)="onPageChange(currentPage - 1)">Prev</button>
+            </li>
+
+            <!-- First Page + Ellipsis -->
+            <li class="page-item" *ngIf="pages[0] > 1">
+                <button class="page-link" (click)="onPageChange(1)">1</button>
+            </li>
+            <li class="page-item" *ngIf="pages[0] > 2">
+                <span class="page-link">…</span>
+            </li>
+
+            <!-- Dynamic Page Numbers -->
+            <li class="page-item" *ngFor="let page of pages" [class.active]="currentPage === page">
+                <button class="page-link" (click)="onPageChange(page)">{{ page }}</button>
+            </li>
+
+            <!-- Last Page + Ellipsis -->
+            <li class="page-item" *ngIf="pages[pages.length - 1] < totalItems - 1">
+                <span class="page-link">…</span>
+            </li>
+            <li class="page-item" *ngIf="pages[pages.length - 1] < totalItems">
+                <button class="page-link" (click)="onPageChange(totalItems)">{{ totalItems }}</button>
+            </li>
+
+            <!-- Next Button -->
+            <li class="page-item" [class.disabled]="currentPage === totalItems">
+                <button class="page-link" (click)="onPageChange(currentPage + 1)">Next</button>
+            </li>
+
+        </ul>
+    </nav>
 
     <label class="d-flex align-items-center justify-content-between gap-2">
         <span class="form-label page-options">Page Size:</span>
-        <select [(ngModel)]="itemsPerPage" (change)="currentPage = 1" class="form-select form-select-sm page-options">
+        <select [(ngModel)]="itemsPerPage" (change)="onChangePageSize($event)"
+            class="form-select form-select-sm page-options">
             <option *ngFor="let page of pageSizes" [value]="page">{{ page }}</option>
         </select>
     </label>
