@@ -75,7 +75,7 @@ export class DeploymentObservabilityComponent implements OnInit {
       }
     });
 
-    this.getApplicationLogs(this.deploymentId);
+    this.getApplicationLogs(this.deploymentId, '15m');
 
     this.filterForm.get('searchText')?.valueChanges.subscribe(search => {
       const keyword = (search || '').toLowerCase();
@@ -102,8 +102,8 @@ export class DeploymentObservabilityComponent implements OnInit {
       container.scrollTop = container.scrollHeight;
   }
 
-  getApplicationLogs(deploymentId: string) {
-    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.itemsPerPage).subscribe(
+  getApplicationLogs(deploymentId: string,  duration?: string) {
+    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.itemsPerPage, duration).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
