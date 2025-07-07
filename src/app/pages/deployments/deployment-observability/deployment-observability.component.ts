@@ -8,7 +8,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { HighlightPipe } from '../../../shared/pipes/highlight.pipe';
 import { ActivatedRoute } from '@angular/router';
 import { DeploymentsService } from '../deployment.service';
-import { NgxPaginationModule } from 'ngx-pagination';
 
 @Component({
   selector: 'app-deployment-observability',
@@ -16,7 +15,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
   imports: [CommonModule, CardGroupComponent, CardComponent, CardBodyComponent, ReactiveFormsModule,
     MatSelectModule,
     MatFormFieldModule, FormsModule,
-    MatCheckboxModule, HighlightPipe, NgxPaginationModule],
+    MatCheckboxModule, HighlightPipe],
   providers: [DeploymentsService],
   templateUrl: './deployment-observability.component.html',
   styleUrl: './deployment-observability.component.scss'
@@ -42,6 +41,8 @@ export class DeploymentObservabilityComponent implements OnInit {
   itemsPerPage: number = 300;
   currentPage = 1;
   pageSize = 300;
+  totalItems: number = 0;
+  maxSize = 5;
 
   constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) { }
 
@@ -102,7 +103,7 @@ export class DeploymentObservabilityComponent implements OnInit {
   }
 
   getApplicationLogs(deploymentId: string) {
-    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.pageSize).subscribe(
+    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.itemsPerPage).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
@@ -115,6 +116,7 @@ export class DeploymentObservabilityComponent implements OnInit {
             return { timestamp, message: messageParts.join(' ') };
           });
           this.filteredLogs = [...this.parsedLogs];
+          this.totalItems = response.totalPages;
         } else {
           console.error('Failed to fetch logs:', response.message);
         }
@@ -184,6 +186,35 @@ export class DeploymentObservabilityComponent implements OnInit {
     if (container)
       container.scrollTop = 0;
   }
+  onPageChange(page: number) {
+    console.log(page);
+    this.currentPage = page;
+    this.getApplicationLogs(this.deploymentId);
+  }
+  onChangePageSize(event: any) {
+    this.itemsPerPage = event.target.value;
+    this.currentPage = 1;
+    this.getApplicationLogs(this.deploymentId);
+  }
 
+  get pages(): number[] {
+    const total = this.totalItems;
+    const max = this.maxSize;
+    const current = this.currentPage;
+
+    let start = Math.max(current - Math.floor(max / 2), 1);
+    let end = start + max - 1;
+
+    if (end > total) {
+      end = total;
+      start = Math.max(end - max + 1, 1);
+    }
+
+    const pages: number[] = [];
+    for (let i = start; i <= end; i++) {
+      pages.push(i);
+    }
+    return pages;
+  }
 
 }
