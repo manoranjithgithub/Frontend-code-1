@@ -44,34 +44,24 @@
     </pagination-controls> -->
     <nav>
         <ul class="pagination justify-content-center align-items-center">
-
-            <!-- Prev Button -->
             <li class="page-item" [class.disabled]="currentPage === 1">
                 <button class="page-link" (click)="onPageChange(currentPage - 1)">Prev</button>
             </li>
-
-            <!-- First Page + Ellipsis -->
             <li class="page-item" *ngIf="pages[0] > 1">
                 <button class="page-link" (click)="onPageChange(1)">1</button>
             </li>
             <li class="page-item" *ngIf="pages[0] > 2">
                 <span class="page-link">…</span>
             </li>
-
-            <!-- Dynamic Page Numbers -->
             <li class="page-item" *ngFor="let page of pages" [class.active]="currentPage === page">
                 <button class="page-link" (click)="onPageChange(page)">{{ page }}</button>
             </li>
-
-            <!-- Last Page + Ellipsis -->
             <li class="page-item" *ngIf="pages[pages.length - 1] < totalItems - 1">
                 <span class="page-link">…</span>
             </li>
             <li class="page-item" *ngIf="pages[pages.length - 1] < totalItems">
                 <button class="page-link" (click)="onPageChange(totalItems)">{{ totalItems }}</button>
             </li>
-
-            <!-- Next Button -->
             <li class="page-item" [class.disabled]="currentPage === totalItems">
                 <button class="page-link" (click)="onPageChange(currentPage + 1)">Next</button>
             </li>
