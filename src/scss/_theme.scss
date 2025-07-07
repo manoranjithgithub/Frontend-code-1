@@ -239,7 +239,7 @@ body {
       min-width: 0;
     }
 
-    .resource-card[_ngcontent-ng-c2301965627] {
+    .resource-card[_ngcontent-ng-c3804283338] {
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -398,6 +398,16 @@ body {
     }
 
     //Deployment Page
+    .mat-mdc-select {
+      display: inline-block;
+      width: 100%;
+      outline: none;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-font-smoothing: antialiased;
+      color: rgb(240 234 234 / 87%);
+      font-family: var(--mat-select-trigger-text-font);
+    }
+
     .review-details p.fw-bold {
       color: #f5f6f8;
       font-size: 19px;
@@ -489,6 +499,42 @@ body {
       }
     }
 
+    .status-des[_ngcontent-ng-c1760106845] {
+      color: #f0f3f7;
+      font-family: "plusFont", sans-serif;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+      margin-top: 5px;
+    }
+
+    .custom-heading {
+      color: #f5f7f9;
+      font-family: "plusFont", sans-serif;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+
+    .custom-content {
+      color: #f5f6f8;
+      margin: 10px 0;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+
+    h4[_ngcontent-ng-c2444844390] {
+      color: #f0eaea;
+      font-size: 18px !important;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 28px;
+    }
+
     // Tools Page
     .tool-card {
       background-color: var(--cui-dark-bg);
@@ -554,6 +600,19 @@ body {
     .ag-cell-value {
       line-height: 1.3;
       color: white;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .link-text {
+        color: white;
+      }
+    }
+
+    //Edit Tool Page
+    .form-control:disabled,
+    .form-control[readonly] {
+      background-color: #0012257e;
+      opacity: 1;
     }
   }
 }
