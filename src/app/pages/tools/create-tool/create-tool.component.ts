@@ -168,7 +168,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           field.showPassword = false;
         }
 
-        const control = new FormControl('', validators);
+        const control = new FormControl(field.default_value || '', validators);
 
         group[field.key] = control;
         this.formStructure.push(field);
