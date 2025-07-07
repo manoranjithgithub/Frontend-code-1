@@ -305,7 +305,7 @@ export class DeploymentReleasesComponent implements OnInit {
           time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
 
           message: isDeployFailed
-            ? "Failed to Deploy. Please check the build logs for more details."
+            ? `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}` + "<br><br>" + "Failed to Deploy. Please check the build logs for more details."
             : isPaused
               ? "Deployment is currently paused."
               : ""

@@ -38,7 +38,7 @@
                             (click)="getLogsInfo(active?.id, i)"> ( view logs )</button></span>
                       </div>
                       <div class="time">{{ step.time | date: 'short'}}</div>
-                      <div *ngIf="step.status" class="desc">{{ step.message }}</div>
+                     <div *ngIf="step.status" class="title" [innerHTML]="step.message"></div>
                     </div>
                   </div>
                 </div>
