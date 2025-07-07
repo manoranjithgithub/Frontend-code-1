@@ -28,7 +28,7 @@
     </div>
 </div>
 
-<div class="pagination d-flex justify-content-between gap-3 my-4">
+<div *ngIf="totalItems > 0" class="pagination d-flex justify-content-between gap-3 my-4">
     <!-- <pagination-controls
       [id]="'log-pagination'"
       [maxSize]="5"
