@@ -225,7 +225,7 @@ export class CreateDeploymentsComponent
       // this.configForm.patchValue(res.data)
       // this.stepOneForm.patchValue(res.data)
       this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
-      this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
+     // this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
     });
 
     this.stepOneForm
