@@ -40,7 +40,7 @@ import { LogViewerComponent } from '../../../shared/components/log-viewer/log-vi
     DropdownComponent, DropdownItemDirective, DropdownMenuDirective, DropdownToggleDirective,
     NavComponent, NavItemComponent, NavLinkDirective,
     TabContentRefDirective, TabContentComponent, TabPaneComponent, DeployConfirmationComponent,
-    RelativeTimePipe,LogViewerComponent],
+    RelativeTimePipe, LogViewerComponent],
   providers: [DeploymentsService],
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
@@ -262,12 +262,15 @@ export class DeploymentReleasesComponent implements OnInit {
             title: "Initiated",
             status: "success",
             time: this.active.created_at,
-            message: `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}`
+            message: ""
           }
         ];
 
         // Conditionally add build step if not paused
         if (!isPaused) {
+          const buildTime = this.active.updated_at;
+          const initiatedTime = this.active.created_at;
+          const buildDuration = this.getDuration(initiatedTime, buildTime);
           this.steps.push({
             title: isBuilding
               ? "Building..."
@@ -275,12 +278,20 @@ export class DeploymentReleasesComponent implements OnInit {
                 ? "Build : Passed"
                 : "Build › Build image",
             status: isBuilding ? "in-process" : buildStatus,
-            time: isBuilding ? "" : this.active.updated_at,
+            time: isBuilding ? "" : buildTime,
             message: isBuildFailed
               ? "Failed to build an image. Please check the build logs for more details."
-              : `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}`
+              : `Duration: ${buildDuration}`
           });
         }
+
+        const deployTime = this.active.updated_at;
+        const buildTime = this.active.updated_at;
+        const initiatedTime = this.active.created_at;
+
+        const deployDuration = (isPaused || isBuilding || isBuildFailed)
+          ? ""
+          : this.getDuration(buildTime, deployTime);
 
         // Always add deploy step
         this.steps.push({
@@ -302,13 +313,13 @@ export class DeploymentReleasesComponent implements OnInit {
                 ? "pending"
                 : deployStatus,
 
-          time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
+          time: isBuilding || isBuildFailed || isPaused ? "" : deployTime,
 
           message: isDeployFailed
-            ? `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}` + "<br><br>" + "Failed to Deploy. Please check the build logs for more details."
+            ? `Duration: ${deployDuration}` + "<br><br>" + "Failed to Deploy. Please check the build logs for more details."
             : isPaused
               ? "Deployment is currently paused."
-              : ""
+              : (deployDuration ? `Duration: ${deployDuration}` : "")
         });
       });
     }
