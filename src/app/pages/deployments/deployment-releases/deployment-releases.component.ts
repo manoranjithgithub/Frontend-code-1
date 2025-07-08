@@ -90,7 +90,7 @@ export class DeploymentReleasesComponent implements OnInit {
     private toaster: ToastrService, private ac: ActivatedRoute,
     private modalService: NgbModal) { }
 
-  
+
 
   ngOnInit(): void {
     // this.sharedService.deploymentData$.subscribe(data => {
@@ -262,7 +262,7 @@ export class DeploymentReleasesComponent implements OnInit {
             title: "Initiated",
             status: "success",
             time: this.active.created_at,
-            message: ""
+            message: `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}`
           }
         ];
 
@@ -278,7 +278,7 @@ export class DeploymentReleasesComponent implements OnInit {
             time: isBuilding ? "" : this.active.updated_at,
             message: isBuildFailed
               ? "Failed to build an image. Please check the build logs for more details."
-              : ""
+              : `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}`
           });
         }
 
@@ -305,7 +305,7 @@ export class DeploymentReleasesComponent implements OnInit {
           time: isBuilding || isBuildFailed || isPaused ? "" : this.active.updated_at,
 
           message: isDeployFailed
-            ? "Failed to Deploy. Please check the build logs for more details."
+            ? `Duration: ${this.getDuration(this.active.created_at, this.active.updated_at)}` + "<br><br>" + "Failed to Deploy. Please check the build logs for more details."
             : isPaused
               ? "Deployment is currently paused."
               : ""
@@ -437,10 +437,20 @@ export class DeploymentReleasesComponent implements OnInit {
   getDuration(start: string, end: string): string {
     const startTime = new Date(start).getTime();
     const endTime = new Date(end).getTime();
-    const duration = Math.floor((endTime - startTime) / 1000); // seconds
-    const minutes = Math.floor(duration / 60).toString().padStart(2, '0');
-    const seconds = (duration % 60).toString().padStart(2, '0');
-    return `${minutes}.${seconds}`;
+    const durationInSeconds = Math.floor((endTime - startTime) / 1000);
+    const hours = Math.floor(durationInSeconds / 3600);
+    const minutes = Math.floor((durationInSeconds % 3600) / 60);
+    const seconds = durationInSeconds % 60;
+    const parts: string[] = [];
+    if (hours > 0) {
+      parts.push(`${hours}h`);
+    }
+    if (minutes > 0 || hours > 0) {
+      parts.push(`${minutes}m`);
+    }
+    parts.push(`${seconds}s`);
+
+    return parts.join(' ');
   }
 
   // scrollToTop(): void {
