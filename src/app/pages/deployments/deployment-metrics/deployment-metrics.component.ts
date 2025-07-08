@@ -15,13 +15,17 @@ import {
   PointElement,
   Tooltip,
   Legend,
-  Title
+  Title,
+  TimeScale,
+  Filler
 } from 'chart.js';
 import { DeploymentsService } from '../deployment.service';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { LoaderComponent } from '../../../shared/components/loader/loader.component';
+import 'chartjs-adapter-date-fns';
 
-Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title);
+Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title, TimeScale, Filler);
 
 @Component({
   selector: 'app-deployment-metrics',
@@ -29,7 +33,7 @@ Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointEle
   imports: [CommonModule, ReactiveFormsModule,
       MatSelectModule,
       MatFormFieldModule,
-      MatCheckboxModule ],
+      MatCheckboxModule,LoaderComponent ],
   providers: [DeploymentsService],
   templateUrl: './deployment-metrics.component.html',
   styleUrl: './deployment-metrics.component.scss'
@@ -60,6 +64,16 @@ export class DeploymentMetricsComponent implements OnInit, AfterViewInit {
     { label: 'Past 1 month', value: '43834' },
     { label: 'Custom', value: 'custom' }
   ];
+
+  intervals = [
+    { label: '1 min', value: '1' },
+    { label: '2 mins', value: '2' },
+    { label: '5 mins', value: '5' },
+    { label: '10 mins', value: '10' },
+    { label: '15 mins', value: '15' },
+    { label: '30 mins', value: '30' },
+    { label: '60 mins', value: '60' }
+  ]
 
 storageUsageData = [
   { _id: "2025-07-01T05:00:00.000Z", storageAverage: 20 },
@@ -104,6 +118,7 @@ storageUsageData = [
     duration: ['15'] ,      
     fromTimestamp: [fromTimestamp],
     toTimestamp: [toTimestamp],
+    interval: ['5'],
   });
 
   this.filterForm.get('duration')?.valueChanges.subscribe(value => {
@@ -252,12 +267,13 @@ renderCpuChart(): void {
   if (this.cpuChart) {
     this.cpuChart.destroy();
   }
+  const labels = this.cpuUsageData.map(item => new Date(item._id));
 
-  const labels = this.cpuUsageData.map(item =>
-    new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  );
+  // const labels = this.cpuUsageData.map(item =>
+  //   new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  // );
   const data = this.cpuUsageData.map(item => item.cpuAverage);
-
+  const stepSize = this.filterForm.get('interval')?.value || '5'; 
   this.cpuChart = new Chart(this.chartRef.nativeElement, {
     type: 'line',
     data: {
@@ -292,8 +308,21 @@ renderCpuChart(): void {
         }
       },
       scales: {
+        // x: {
+        //   title: { display: true, text: 'Time' }
+        // },
         x: {
-          title: { display: true, text: 'Time' }
+          type: 'time',
+          time: {
+            unit: 'minute',
+          },
+          title: { display: true, text: 'Time' },
+          ticks: {
+            autoSkip: false, 
+            stepSize: stepSize,
+            maxRotation: 45,
+            minRotation: 0
+          }
         },
         y: {
           title: { display: true, text: 'CPU (mCPU)' },
@@ -315,9 +344,11 @@ renderRamChart(): void {
     this.ramChart.destroy();
   }
 
-  const labels = this.ramUsageData.map(item =>
-    new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  );
+  // const labels = this.ramUsageData.map(item =>
+  //   new Date(item._id).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  // );
+  const labels = this.ramUsageData.map(item => new Date(item._id));
+  const stepSize = this.filterForm.get('interval')?.value || '5';
   const data = this.ramUsageData.map(item => item.ramAverage);
 
   this.ramChart = new Chart(this.ramChartRef.nativeElement, {
@@ -347,7 +378,20 @@ renderRamChart(): void {
         title: { display: true, text: 'RAM Usage Over Time' }
       },
       scales: {
-        x: { title: { display: true, text: 'Time' }},
+        // x: { title: { display: true, text: 'Time' }},
+        x: {
+          type: 'time',
+          time: {
+            unit: 'minute',
+          },
+          title: { display: true, text: 'Time' },
+          ticks: {
+            autoSkip: false, 
+            stepSize: stepSize,
+            maxRotation: 45,
+            minRotation: 0
+          }
+        },
         y: {
                     title: { display: true, text: 'RAM (MiB)' },
                     beginAtZero: true
@@ -452,6 +496,7 @@ onFilter(): void {
   }
  // const timeInterval = duration === '15' ? '5' : '15';
   // Set timeInterval based on duration
+  const formInterval = this.filterForm.get('interval')?.value;
   const timeIntervalMap: { [key: string]: string } = {
     '15': '5',
     '30': '15',
@@ -460,7 +505,7 @@ onFilter(): void {
     '10080': '1440', // timeInterval will be 1day for 7days
     '43834': '1440', // timeInterval will be 1day for 1month
   };
-  const timeInterval = timeIntervalMap[duration.toString()] || '15';
+  const timeInterval = formInterval || timeIntervalMap[duration.toString()] || '15';
 
   this.fetchAndAggregateMetrics(this.selectedPods, fromISO, toISO, timeInterval);
 }
