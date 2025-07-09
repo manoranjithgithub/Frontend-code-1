@@ -24,6 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import 'chartjs-adapter-date-fns';
+import { SharedService } from '../../../shared/services/shared.service';
 
 Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title, TimeScale, Filler);
 
@@ -92,7 +93,7 @@ storageUsageData = [
   maxCpuLimit:number = 0;
   maxRamLimit:number = 0;
 
-  constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
+  constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute, private sharedService:SharedService) {}
 
   ngOnInit() {
     this.activatedRoute.queryParams.subscribe(params => {
@@ -204,6 +205,7 @@ getPodsByDeploymentId(deploymentId: string): void {
 }
 
 getDeploymentMetrics(reqBody:any) : void{
+this.sharedService.show();
 this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
   if (response.data.length === 0) {
     //Placeholder data for no metrics
@@ -255,6 +257,7 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
     }, 100);
   }
 });
+this.sharedService.hide();
 }
 
 renderCpuChart(): void {

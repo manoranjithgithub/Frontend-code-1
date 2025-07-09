@@ -170,7 +170,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   isProjectsPage(): boolean {
-    return ['/projects', '/environment', '/create-project'].some(path =>
+    return ['/projects', '/environment', '/create-project','/create-environment'].some(path =>
       this.currentUrl.includes(path)
     );
     // return this.currentUrl.includes('/project');

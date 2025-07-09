@@ -128,6 +128,17 @@ export class SwitchProjectComponent implements OnInit {
 
     // const savedEnvironment = this.sharedService.getCookie('environment');
     const savedEnvironment = localStorage.getItem('environment');
+    if (!savedEnvironment) {
+      return;
+    }
+    const savedEnvironmentStr = JSON.parse(savedEnvironment);
+
+    if (this.projectId !== savedEnvironmentStr.project_id) {
+      this.selectedEnvironment = '';
+      this.listOfenvironments = [];
+      this.selectedEnvironmentObj = '';
+      return;
+    }
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       const envs = res?.data || [];
       this.listOfenvironments = envs;
