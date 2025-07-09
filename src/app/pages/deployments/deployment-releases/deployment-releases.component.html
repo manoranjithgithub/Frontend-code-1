@@ -95,14 +95,14 @@
                     <div class="history-text">
                       <div class="job-title">
                         <a class="job-link">
-                          {{ deploymentdetails?.name }}
+                          {{ deploymentdetails?.name }} <span class="updated-date">({{ item?.updated_at |date: 'short'}})</span>
                         </a>
                       </div>
                       <div class="status-date">
                         <span>
                           {{ item?.status }}
                         </span>
-                        <span class="date">{{ item?.created_at | relativeTime }}</span>
+                        <span class="date">{{ item?.updated_at | relativeTime }}</span>
                       </div>
                     </div>
                   </div>
