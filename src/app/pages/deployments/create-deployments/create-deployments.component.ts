@@ -161,6 +161,7 @@ export class CreateDeploymentsComponent
   currentProjectId: string = '';
   fileFormData: any;
   storageValidation: string = 'Enter in unit: Gi';
+  fromReview: boolean = false;
 
   constructor(
     private _fb: FormBuilder,
@@ -225,7 +226,7 @@ export class CreateDeploymentsComponent
       // this.configForm.patchValue(res.data)
       // this.stepOneForm.patchValue(res.data)
       this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
-     // this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
+      // this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
     });
 
     this.stepOneForm
@@ -848,8 +849,19 @@ export class CreateDeploymentsComponent
     this.currentStep = index;
   }
 
-  next() {
-    // this.reviewOpen();
+  next(label: string) {
+     // this.reviewOpen();
+    const labels = label;
+    if (labels === 'Submit') {
+      this.submitChanges();
+      return;
+    }
+
+    if (this.fromReview) {
+      this.currentStep = 4;
+       return;
+    }
+
     if (this.currentStep === 1) {
       this.child.addVariable();
       // const childArray = this.child.envList;
@@ -866,7 +878,7 @@ export class CreateDeploymentsComponent
       this.submitChanges();
       return;
     }
-    if (this.currentStep < this.steps.length - 1) {
+     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
   }
@@ -965,9 +977,12 @@ export class CreateDeploymentsComponent
         };
     };
   }
-  editSelectedStep(step: number) {
-    this.currentStep = step;
+
+  editSelectedStep(event: { step: number, fromReview: boolean }) {
+    this.fromReview = event.fromReview;
+    this.currentStep = event.step;
   }
+
   cleanPayload(obj: any): any {
     return Object.entries(obj)
       .filter(([_, v]) => v !== null && v !== undefined && v !== '')

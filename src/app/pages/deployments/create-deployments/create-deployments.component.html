@@ -271,7 +271,7 @@
         *ngIf="currentStep > 0">Previous</button>
     </div>
     <div class="">
-      <button class="btn button-format-solid" (click)="next()" [disabled]="stepOneForm.invalid">
+      <button class="btn button-format-solid" (click)="next(currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue'))" [disabled]="stepOneForm.invalid">
         {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue') }}
       </button>
     </div>

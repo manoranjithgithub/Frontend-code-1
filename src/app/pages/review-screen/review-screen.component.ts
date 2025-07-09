@@ -21,7 +21,7 @@ export class ReviewScreenComponent implements OnInit {
   @Input() envData: any;
   @Input() secretData: any;
   @Input() configFileData: any;
-  @Output() editSelectedStep = new EventEmitter<number>();
+  @Output() editSelectedStep = new EventEmitter<{ step: number, fromReview: boolean }>();
   @Input() selectedRepoName: string = '';
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
@@ -96,7 +96,7 @@ export class ReviewScreenComponent implements OnInit {
     return Object.keys(obj);
   }
   edit(step: number) {
-    this.editSelectedStep.emit(step)
+    this.editSelectedStep.emit({ step: step, fromReview: true })
   }
 
   getFileNameOnly(fullPath: string | undefined): string {
