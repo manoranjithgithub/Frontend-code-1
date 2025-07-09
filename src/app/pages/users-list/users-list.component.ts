@@ -6,6 +6,7 @@ import { AgGridTableComponent } from '../../shared/components/ag-grid-table/ag-g
 import { SharedService } from '../../shared/services/shared.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { sortBy } from 'lodash-es';
 
 @Component({
   selector: 'app-users-list',
@@ -23,7 +24,7 @@ export class UsersListComponent implements OnInit {
   addUserForm!: FormGroup;
 
   columnDefs = [
-    { field: 'ranking', headerName: 'S.No', maxWidth: 80 },
+    { field: 'ranking', headerName: 'S.No', maxWidth: 80,  },
     {
       field: 'avatar',
       headerName: 'Profile',

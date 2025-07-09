@@ -18,7 +18,7 @@
             <div class="header-text-format">Environment</div>
             <div class="d-flex gap-2 mt-3">
                 <div class="flex-fill">
-                    <label for="environmentName" class=" text-format mt-2 d-flex align-items-center">Environment Name
+                    <label for="environmentName" class=" text-format mt-2 d-flex align-items-center">Environment Name <span class="text-danger">*</span>
                         <!-- <span cTooltipPlacement="top" class="text-warning mx-2 cursor">
                             <i class="bi bi-exclamation-circle"></i>
                         </span> -->
@@ -27,6 +27,8 @@
                         class="form-control  text-format">
                     <div *ngIf="environmentForm.get('name')?.invalid && environmentForm.get('name')?.touched"
                         class="text-danger text-format">
+                        <small *ngIf="environmentForm.get('name')?.hasError('required')">This is a required field
+                        </small>
                         <small *ngIf="environmentForm.get('name')?.hasError('invalidName')">Environment name is
                             invalid
                         </small>

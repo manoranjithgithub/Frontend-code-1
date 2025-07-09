@@ -57,6 +57,7 @@ export class AccountComponent implements OnInit {
       console.log('AccountInfoUpdate', this.accountForm.value);
       if (res.status.toLowerCase() === 'success') {
         this.sharedService.setUser(res.data);
+        localStorage.setItem('userInfo', JSON.stringify(res.data));
         this.toaster.success('Updated successfully');
       }
     })
