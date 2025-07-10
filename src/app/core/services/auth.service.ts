@@ -56,7 +56,7 @@ export class AuthService {
   setAccessToken(token: any) {
     localStorage.setItem('casdoor_token', token.access_token);
     localStorage.setItem('refresh_token', token.refresh_token);
-   // this.sharedService.setCookie('refresh_token', token.refresh_token, 10);
+    // this.sharedService.setCookie('refresh_token', token.refresh_token, 10);
     if (token) {
       this.processDecodedToken(token.access_token);
     }
@@ -88,9 +88,13 @@ export class AuthService {
         id: decodeData.id,
         owner: decodeData.owner
       };
-
-      this.sharedService.setUser(userInfo);
-      console.log(decodeData);
+      const storedUserInfo = localStorage.getItem('userInfo');
+      if (storedUserInfo) {
+        const existingUserInfo = JSON.parse(storedUserInfo);
+        this.sharedService.setUser(existingUserInfo);
+      } else {
+        this.sharedService.setUser(userInfo);
+      }
     }
   }
   private getClientInfo(): { clientId: string; state: string; redirectUri: string } {
