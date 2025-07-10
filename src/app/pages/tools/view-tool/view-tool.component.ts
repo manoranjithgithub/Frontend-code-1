@@ -39,7 +39,8 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
   resourceAllocationDetails: any;
-  hide = true;
+  hide: { [key: string]: boolean } = {};
+
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
     private sharedService: SharedService
@@ -99,7 +100,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
         const field = fields[key];
 
         if (field.type === 'password') {
-          field.showPassword = false;
+          this.hide[field.key] = true;
         }
 
         const initialValue = field.value || field.default_value || '';
@@ -165,8 +166,8 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     };
   }
 
-  toggleVisibility(): void {
-    this.hide = !this.hide;
+  toggleVisibility(key: string): void {
+    this.hide[key] = !this.hide[key];
   }
 
 }
