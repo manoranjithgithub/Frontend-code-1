@@ -51,11 +51,15 @@
                             [id]="field.key" type="text" (blur)="onFieldBlur(field.key)">
 
                         <div class="input-group" *ngSwitchCase="'password'">
-                            <input id="password" [formControlName]="field.key" [type]="hide ? 'password' : 'text'"
-                              class="form-control" autocomplete="new-password"/>
+                            <input id="{{field.key}}" [formControlName]="field.key"
+                                [type]="hide[field.key] ? 'password' : 'text'" class="form-control"
+                                autocomplete="new-password" />
+
                             <span class="input-group-addon">
-                              <i class="positioning glyphicon bi" [ngClass]="{'bi-eye': !hide, 'bi-eye-slash': hide}"
-                                (click)="toggleVisibility()"></i>
+                                <i class="positioning glyphicon bi"
+                                    [ngClass]="{'bi-eye': !hide[field.key], 'bi-eye-slash': hide[field.key]}"
+                                    (click)="toggleVisibility(field.key)">
+                                </i>
                             </span>
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">

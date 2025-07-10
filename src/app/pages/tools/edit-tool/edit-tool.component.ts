@@ -37,15 +37,15 @@ export class EditToolComponent implements OnInit, OnDestroy {
   resourceAllocationDetails: any;
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
-  hide = true;
+  hide: { [key: string]: boolean } = {};
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
     private sharedService: SharedService
   ) {
     this.form = this.fb.group({})
-   // const storedValue = this.sharedService.getCookie('environment');
-   const storedValue = localStorage.getItem('environment');
+    // const storedValue = this.sharedService.getCookie('environment');
+    const storedValue = localStorage.getItem('environment');
     if (storedValue) {
       this.env = JSON.parse(storedValue).id;
       console.log('envedit', this.env);
@@ -137,28 +137,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
         ) {
           validators.push(this.lowercaseValidator);
         }
-        if (
-          field.key === 'root_password' ||
-          field.key === 'auth.password' ||
-          field.key === 'auth.postgresPassword' ||
-          field.key === 'auth.rootPassword' ||
-          field.key === 'auth.replicaSetKey'
-        ) {
-          validators.push(this.passwordValidator);
-        }
-        if (field.key === 'mysql.primary.persistance.size' ||
-          field.key === 'postgresql.primary.persistence.size' ||
-          field.key === 'mongodb.persistence.size' ||
-          field.key === 'postgresql.readReplicas.persistence.size'
-        ) {
-          validators.push(this.gigabyteValidator);
-        }
 
         if (field.type === 'password') {
-          field.showPassword = false;
+          this.hide[field.key] = true;
         }
 
-       if (field.validation?.regex) {
+        if (field.validation?.regex) {
           validators.push(this.regexValidator(new RegExp(field.validation.regex), field.validation.error_message));
         }
 
@@ -286,7 +270,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
     };
   }
 
-  toggleVisibility(): void {
-    this.hide = !this.hide;
+  toggleVisibility(key: string): void {
+    this.hide[key] = !this.hide[key];
   }
 }

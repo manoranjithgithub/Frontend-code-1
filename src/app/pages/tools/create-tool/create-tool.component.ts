@@ -46,7 +46,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     hideDismissButton: () => false,
     hideCloseButton: () => false
   };
-  hide = true;
+  hide: { [key: string]: boolean } = {};
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -165,7 +165,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         }
 
         if (field.type === 'password') {
-          field.showPassword = false;
+          this.hide[field.key] = true;
         }
 
         const control = new FormControl(field.default_value || '', validators);
@@ -313,8 +313,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     }
   }
 
-  toggleVisibility(): void {
-    this.hide = !this.hide;
+  toggleVisibility(key: string): void {
+    this.hide[key] = !this.hide[key];
   }
 
 }
