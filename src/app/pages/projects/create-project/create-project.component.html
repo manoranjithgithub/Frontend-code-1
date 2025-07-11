@@ -43,9 +43,9 @@
                 <div class="flex-fill">
                     <label for="projectDesc" class="text-format mt-2">Description (optional)</label>
                     <input type="text" id="projectDesc" name="projectDesc" placeholder="Enter description"
-                        formControlName="projectDesc" class="form-control text-format" maxlength="251">
-                    <div *ngIf="projectForm.get('projectDesc')?.value?.length === 251" class="text-danger my-1">
-                        Maximun 250 characters only.
+                        formControlName="projectDesc" class="form-control text-format" maxlength="250">
+                    <div *ngIf="projectForm.get('projectDesc')?.hasError('maxlength') && projectForm.get('projectDesc')?.touched" class="text-danger my-1">
+                        Maximum 250 characters only.
                     </div>
                 </div>
             </div>
