@@ -46,6 +46,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     hideDismissButton: () => false,
     hideCloseButton: () => false
   };
+  toolNames: any = [];
   hide: { [key: string]: boolean } = {};
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
@@ -73,6 +74,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       // this.selectedTool = this.imgList[0].name;
       // this.onImageClick(this.imgList[0]);
     })
+    const availableTools = JSON.parse(localStorage.getItem('availableTools') || '[]');
+    if (availableTools) {
+      this.toolNames = availableTools.map((item: any) => item.name);
+    }
   }
 
   private lowercaseValidator(control: FormControl) {
@@ -179,6 +184,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   onFieldBlur(fieldKey: string) {
     if (fieldKey === 'name') {
       const nameValue = this.form.get('name')?.value;
+      // const nameExists = this.toolNames.some((name: any) => name === nameValue);
       this.getToolNameValidation(nameValue);
     }
   }

@@ -161,6 +161,7 @@ export class CreateDeploymentsComponent
   currentProjectId: string = '';
   fileFormData: any;
   storageValidation: string = 'Enter in unit: Gi';
+  deploymentNames: any = [];
   fromReview: boolean = false;
 
   constructor(
@@ -315,6 +316,13 @@ export class CreateDeploymentsComponent
     this.cpuQuota = cpuResource;
     this.ramQuota = ramResource;
     this.ephemeralQuota = ephemeralResource;
+
+
+    const availableDeplyements = JSON.parse(localStorage.getItem('availableDeplyements') || '[]');
+    if (availableDeplyements) {
+      this.deploymentNames = availableDeplyements.map((item:any) => item.name);
+    }
+
   }
   ngAfterViewInit(): void {
     this.route.queryParams.subscribe((params) => {
@@ -941,28 +949,43 @@ export class CreateDeploymentsComponent
       this.stepOneForm.markAllAsTouched();
       return;
     }
+
+    const enteredName = this.stepOneForm.get('name')?.value;
+    const nameExists = this.deploymentNames.some((name:any) => name === enteredName);
+    if (nameExists) {
+      this.stepOneForm
+        .get('name')
+        ?.setValidators(this.isNameAvailable(false));
+      this.stepOneForm.get('name')?.updateValueAndValidity();
+    } else {
+      this.stepOneForm
+        .get('name')
+        ?.setValidators(this.isNameAvailable(true));
+      this.stepOneForm.get('name')?.updateValueAndValidity();
+    }
+
     // const environment = this.shared.getCookie('environment');
-    const environment = localStorage.getItem('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentsService
-      .checkDeployNameAvailability(envId, this.stepOneForm.get('name')?.value)
-      .subscribe(
-        (res: any) => {
-          console.log(res);
-          if (res?.status == 'Error') {
-            this.stepOneForm
-              .get('name')
-              ?.setValidators(this.isNameAvailable(false));
-            this.stepOneForm.get('name')?.updateValueAndValidity();
-          }
-        },
-        (catchError) => {
-          this.stepOneForm
-            .get('name')
-            ?.setValidators(this.isNameAvailable(false));
-          this.stepOneForm.get('name')?.updateValueAndValidity();
-        }
-      );
+    // const environment = localStorage.getItem('environment');
+    // const envId = environment ? JSON.parse(environment).id : null;
+    // this.deploymentsService
+    //   .checkDeployNameAvailability(envId, this.stepOneForm.get('name')?.value)
+    //   .subscribe(
+    //     (res: any) => {
+    //       console.log(res);
+    //       if (res?.status == 'Error') {
+    //         this.stepOneForm
+    //           .get('name')
+    //           ?.setValidators(this.isNameAvailable(false));
+    //         this.stepOneForm.get('name')?.updateValueAndValidity();
+    //       }
+    //     },
+    //     (catchError) => {
+    //       this.stepOneForm
+    //         .get('name')
+    //         ?.setValidators(this.isNameAvailable(false));
+    //       this.stepOneForm.get('name')?.updateValueAndValidity();
+    //     }
+    //   );
   }
   isNameAvailable(valid: boolean): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {

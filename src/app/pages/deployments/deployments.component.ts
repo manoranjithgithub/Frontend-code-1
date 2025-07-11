@@ -201,7 +201,7 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.startPolling(JSON.parse(storedEnvironment));
     }
     //if (this.sharedService.getCookie('resourceUsage')) {
-      if (localStorage.getItem('resourceUsage')) {
+    if (localStorage.getItem('resourceUsage')) {
       //const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
       const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
       const deploymentResource = resourceUsage.find(
@@ -251,6 +251,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       this.deploymentsService.getDeployments(env.id).subscribe((res: any) => {
         if (res.status === "Success") {
           this.tableData = res.data;
+          // const deploymentNames = res.dat.map(item => item.name);
+          localStorage.setItem('availableDeplyements', JSON.stringify(res.data));
           this.mergeStatusIntoTable();
         }
       },
