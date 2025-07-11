@@ -131,7 +131,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
       this.environmentForm = this.fb.group({
         project: [{ value: this.projectName, disabled: true }],
-        name: [envName, [this.shared.isValidName(), Validators.maxLength(30)]],
+        name: [envName, [this.shared.isValidName(), Validators.maxLength(50)]],
         region: [region]
       });
     });

@@ -23,7 +23,7 @@
                   <ng-template #editEnvName>
                     <input formControlName="name" class="form-control" [placeholder]="envName" />
                       <small class="text-danger mt-1" *ngIf="environmentForm.get('name')?.hasError('maxlength')">
-                        Maximum 30 characters allowed.
+                        Maximum 50 characters allowed.
                       </small>
                   </ng-template>
                 </div>
