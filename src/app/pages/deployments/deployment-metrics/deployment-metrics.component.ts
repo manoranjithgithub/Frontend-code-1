@@ -24,6 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import 'chartjs-adapter-date-fns';
+import { SharedService } from '../../../shared/services/shared.service';
 
 Chart.register(LineElement, LineController, CategoryScale, LinearScale, PointElement, Tooltip, Legend, Title, TimeScale, Filler);
 
@@ -92,7 +93,7 @@ storageUsageData = [
   maxCpuLimit:number = 0;
   maxRamLimit:number = 0;
 
-  constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute) {}
+  constructor(private eRef: ElementRef, private fb: FormBuilder, private deploymentService: DeploymentsService, private activatedRoute: ActivatedRoute, private sharedService:SharedService) {}
 
   ngOnInit() {
     this.activatedRoute.queryParams.subscribe(params => {
@@ -204,32 +205,14 @@ getPodsByDeploymentId(deploymentId: string): void {
 }
 
 getDeploymentMetrics(reqBody:any) : void{
+this.sharedService.show();
 this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) => {
   if (response.data.length === 0) {
-    //Placeholder data for no metrics
-    const now = new Date();
-    const placeholderData = Array.from({ length: 15 }, (_, i) => {
-      const time = new Date(now.getTime() - (14 - i) * 60000); // 14 to 0 minutes ago
-      return {
-        _id: time.toISOString(),
-        cpuAverage: 0,
-        memoryAverage: 0,
-        storageAverage: 0
-      };
-    });
-
-    this.cpuUsageData = placeholderData.map(item => ({
-      _id: item._id,
-      cpuAverage: item.cpuAverage
-    }));
-    this.ramUsageData = placeholderData.map(item => ({
-      _id: item._id,
-      ramAverage: item.memoryAverage
-    }));
-    this.storageUsageData = placeholderData.map(item => ({
-      _id: item._id,
-      storageAverage: item.storageAverage
-    }));
+    this.showNoDataMessage = true;
+      this.cpuUsageData = [];
+      this.ramUsageData = [];
+      this.storageUsageData = [];
+      return;
   } else {
     this.showNoDataMessage = false;
   this.cpuUsageData = response.data.map((item : any) => ({
@@ -255,6 +238,7 @@ this.deploymentService.getDeploymentMetrics(reqBody).subscribe((response : any) 
     }, 100);
   }
 });
+this.sharedService.hide();
 }
 
 renderCpuChart(): void {
@@ -274,6 +258,13 @@ renderCpuChart(): void {
   // );
   const data = this.cpuUsageData.map(item => item.cpuAverage);
   const stepSize = this.filterForm.get('interval')?.value || '5'; 
+
+  if (labels.length === 1) {
+    const singleTime = labels[0];
+    const offsetTime = new Date(singleTime.getTime() + 60000); // Add 1 minute
+    labels.push(offsetTime);
+    data.push(data[0]); // Duplicate same value
+  }
   this.cpuChart = new Chart(this.chartRef.nativeElement, {
     type: 'line',
     data: {
@@ -351,6 +342,13 @@ renderRamChart(): void {
   const stepSize = this.filterForm.get('interval')?.value || '5';
   const data = this.ramUsageData.map(item => item.ramAverage);
 
+  if (labels.length === 1) {
+    const singleTime = labels[0];
+    const offsetTime = new Date(singleTime.getTime() + 60000); // Add 1 minute
+    labels.push(offsetTime);
+    data.push(data[0]); // Duplicate same value
+  }
+  
   this.ramChart = new Chart(this.ramChartRef.nativeElement, {
     type: 'line',
     data: {
@@ -557,9 +555,12 @@ fetchAndAggregateMetrics(pods: string[], fromISO: string, toISO: string, timeInt
     const aggregatedData: any = {};
     const timestampSet = new Set<string>();
 
+    let hasData = false;
+
     responses.forEach((response:any) => {
       if (response.data && response.data.length > 0) {
         response.data.forEach((item: any) => {
+          hasData = true;
           const ts = item._id;
           timestampSet.add(ts);
 
@@ -573,6 +574,15 @@ fetchAndAggregateMetrics(pods: string[], fromISO: string, toISO: string, timeInt
         });
       }
     });
+    if (!hasData) {
+      this.showNoDataMessage = true;
+      this.cpuUsageData = [];
+      this.ramUsageData = [];
+     // this.storageUsageData = [];
+
+      return;
+    } 
+    this.showNoDataMessage = false;
 
     const timestamps = Array.from(timestampSet).sort();
     this.cpuUsageData = timestamps.map(ts => ({

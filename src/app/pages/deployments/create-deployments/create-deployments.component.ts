@@ -162,6 +162,7 @@ export class CreateDeploymentsComponent
   fileFormData: any;
   storageValidation: string = 'Enter in unit: Gi';
   deploymentNames: any = [];
+  fromReview: boolean = false;
 
   constructor(
     private _fb: FormBuilder,
@@ -856,8 +857,19 @@ export class CreateDeploymentsComponent
     this.currentStep = index;
   }
 
-  next() {
-    // this.reviewOpen();
+  next(label: string) {
+     // this.reviewOpen();
+    const labels = label;
+    if (labels === 'Submit') {
+      this.submitChanges();
+      return;
+    }
+
+    if (this.fromReview) {
+      this.currentStep = 4;
+       return;
+    }
+
     if (this.currentStep === 1) {
       this.child.addVariable();
       // const childArray = this.child.envList;
@@ -874,7 +886,7 @@ export class CreateDeploymentsComponent
       this.submitChanges();
       return;
     }
-    if (this.currentStep < this.steps.length - 1) {
+     if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
   }
@@ -988,9 +1000,12 @@ export class CreateDeploymentsComponent
         };
     };
   }
-  editSelectedStep(step: number) {
-    this.currentStep = step;
+
+  editSelectedStep(event: { step: number, fromReview: boolean }) {
+    this.fromReview = event.fromReview;
+    this.currentStep = event.step;
   }
+
   cleanPayload(obj: any): any {
     return Object.entries(obj)
       .filter(([_, v]) => v !== null && v !== undefined && v !== '')

@@ -14,6 +14,10 @@ import { ProjectsService } from '../../../../pages/projects/projects.service';
 import { DeploymentsService } from '../../../services/deployments.service';
 import { SharedService } from '../../../services/shared.service';
 
+interface RegionGroup {
+  name: string;
+  environments: any[];
+}
 @Component({
   selector: 'app-switch-project',
   standalone: true,
@@ -38,7 +42,8 @@ export class SwitchProjectComponent implements OnInit {
   selectedRegion = '';
   selectedEnvironment = '';
   listOfProjects: ListItem[] = [];
-  listOfRegions: ListItem[] = [];
+  //listOfRegions: ListItem[] = [];
+  listOfRegions: RegionGroup[] = [];
   listOfenvironments: ListItem[] = [];
   showEnvironmentConfig = {
     modalTitle: 'Switch project and environment',
@@ -128,6 +133,17 @@ export class SwitchProjectComponent implements OnInit {
 
     // const savedEnvironment = this.sharedService.getCookie('environment');
     const savedEnvironment = localStorage.getItem('environment');
+    if (!savedEnvironment) {
+      return;
+    }
+    const savedEnvironmentStr = JSON.parse(savedEnvironment);
+
+    if (this.projectId !== savedEnvironmentStr.project_id) {
+      this.selectedEnvironment = '';
+      this.listOfenvironments = [];
+      this.selectedEnvironmentObj = '';
+      return;
+    }
     this.projectService.getEnvironmentsByProject(this.projectId).subscribe((res: any) => {
       const envs = res?.data || [];
       this.listOfenvironments = envs;
@@ -140,20 +156,39 @@ export class SwitchProjectComponent implements OnInit {
     });
   }
 
-  private getRegionsAndEnvironment(): void {
+  private getRegionsAndEnvironment(): void { 
     if (!this.projectId) return;
-
-    //const savedRegion = this.sharedService.getCookie('region');
+  
     const savedRegion = localStorage.getItem('region');
-    this.projectService.getProjectById(this.projectId, true).subscribe((res: any) => {
+  
+    this.projectService.getProjectDetailsById(this.projectId).subscribe((res: any) => {
       const data = res?.data;
-      this.listOfRegions = data?.regions || [];
+      const environments = data?.environments || [];
+  
+      // Group environments by region
+      const groupedByRegion = this.groupEnvironmentsByRegion(environments);
+  
+      this.listOfRegions = Object.keys(groupedByRegion).map(regionName => ({
+        name: regionName,
+        environments: groupedByRegion[regionName]
+      }));
 
-      const regionFromCookie = data?.regions?.find((r: any) => r.name === savedRegion);
-      this.getSelectedRegion(regionFromCookie || data?.regions?.[0]);
+      const regionFromCookie = this.listOfRegions.find((r: any) => r.name === savedRegion);
+      this.getSelectedRegion(regionFromCookie || this.listOfRegions[0]);
     }, () => this.clearEnvAndRegion());
   }
 
+  private groupEnvironmentsByRegion(environments: any[]): Record<string, any[]> {
+    return environments.reduce((acc, env) => {
+      const region = env.region;
+      if (!acc[region]) {
+        acc[region] = [];
+      }
+      acc[region].push(env);
+      return acc;
+    }, {} as Record<string, any[]>);
+  }
+  
   private clearEnvAndRegion(): void {
     this.selectedRegion = '';
     this.listOfRegions = [];
