@@ -152,12 +152,10 @@ body {
       border: 2px solid #f6f9f7;
     }
 
-    .project-switch-nav[_ngcontent-ng-c1346569670]
-      ul[_ngcontent-ng-c1346569670]
-      li[_ngcontent-ng-c1346569670]
-      a[_ngcontent-ng-c1346569670] {
+    // Project Switch Navigation
+    ::ng-deep .project-switch-nav ul li a {
       color: #ebebf3 !important;
-      font-family: "" plusFont ", sans-serif";
+      font-family: "plusFont", sans-serif;
       font-size: 14px;
       font-style: normal;
       font-weight: 500 !important;
