@@ -226,18 +226,7 @@ body {
       font-family: "plusFont", sans-serif;
     }
 
-    .resource-card[_ngcontent-ng-c2706504322] {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      padding: 1rem;
-      background: #0012257e;
-      border-radius: 8px;
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
-      min-width: 0;
-    }
-
-    .resource-card[_ngcontent-ng-c3804283338] {
+    .resource-card {
       display: flex;
       flex-direction: column;
       height: 100%;

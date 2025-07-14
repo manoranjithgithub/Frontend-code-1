@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {
@@ -21,7 +21,8 @@ import { RegionOptions } from '../../../core/constants/create-environment.consta
   imports: [ReactiveFormsModule, CommonModule, CardGroupComponent, CardComponent, CardBodyComponent,
     AccordionButtonDirective, AccordionComponent, AccordionItemComponent, TemplateIdDirective, TooltipDirective, AlertComponent],
   templateUrl: './create-environment.component.html',
-  styleUrl: './create-environment.component.scss'
+  styleUrl: './create-environment.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 
 export class CreateEnvironmentComponent implements OnInit {
