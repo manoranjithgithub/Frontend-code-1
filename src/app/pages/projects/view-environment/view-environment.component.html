@@ -229,7 +229,7 @@
     </c-accordion-item>
   </c-accordion>
 
-  <c-accordion>
+  <!-- <c-accordion>
     <c-accordion-item #item5="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item5.toggleItem()" [collapsed]="!item5.visible" cAccordionButton>
@@ -238,7 +238,7 @@
       </ng-template>
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
-          <!-- <form cForm [formGroup]="resourceQuotaForm">
+          <form cForm [formGroup]="resourceQuotaForm">
                       <div class="resource-grid">
                           <div class="resource-card outline-blue text-format">
                               <div formGroupName="ram">
@@ -305,16 +305,15 @@
                       <a class="link">
                           Upgrade to Nimbuz Business to enable the resource limits.
                       </a>
-                  </div> -->
+                  </div>
           <div class="row">
             <div class="col-md-6 col-lg-4 mb-4" *ngFor="let item of resourceQuotas">
               <div class="card h-100 shadow-sm border">
                 <div class="card-body">
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h5 class="card-title text-capitalize mb-0">{{ item.resource_type.replace('_', ' ') }}
-                      <sub class="text-uppercase"> ( {{ item.unit }} )</sub>
+                    <h5 class="card-title text-capitalize mb-0"><b>{{ item.resource_type.replace('_', ' ') }}</b>
+                      <sub class=""> ( {{ item.unit }} )</sub>
                     </h5>
-                    <!-- <span class="badge bg-secondary text-uppercase">{{ item.unit }}</span> -->
                   </div>
 
                   <p class="text-muted mb-1 small">
@@ -338,7 +337,7 @@
         </div>
       </ng-template>
     </c-accordion-item>
-  </c-accordion>
+  </c-accordion> -->
 
 
   <!-- <c-accordion class="accordion-gap  mb-4">
