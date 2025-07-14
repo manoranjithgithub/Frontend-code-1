@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -24,7 +24,8 @@ import { REGION_OPTIONS } from '../../../shared/constants/nimbuz.constant';
   ],
   providers: [ProjectsService],
   templateUrl: './create-project.component.html',
-  styleUrl: './create-project.component.scss'
+  styleUrl: './create-project.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
 export class CreateProjectComponent implements OnInit {
   projectForm !: FormGroup;
@@ -61,7 +62,7 @@ export class CreateProjectComponent implements OnInit {
     }
     this.projectForm = this.fb.group({
       projectName: ['', [this.shared.isValidName(), Validators.maxLength(30)]],
-      projectDesc: [''],
+      projectDesc: ['', [Validators.maxLength(250)]],
       environmentName: ['default', [this.shared.isValidName(), Validators.maxLength(30)]],
       region: [this.regionOptions[0].name],
     })
