@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { Component, ViewChild, OnInit } from '@angular/core';
+import { Component, ViewChild, OnInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
@@ -30,7 +30,8 @@ interface RegionGroup {
   ],
   templateUrl: './switch-project.component.html',
   styleUrl: './switch-project.component.scss',
-  providers: [DeploymentsService, ProjectsService]
+  providers: [DeploymentsService, ProjectsService],
+  encapsulation: ViewEncapsulation.None
 })
 export class SwitchProjectComponent implements OnInit {
   showSwitchProject = false;
