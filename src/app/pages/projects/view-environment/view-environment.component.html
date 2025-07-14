@@ -22,9 +22,9 @@
                   </ng-container>
                   <ng-template #editEnvName>
                     <input formControlName="name" class="form-control" [placeholder]="envName" />
-                      <small class="text-danger mt-1" *ngIf="environmentForm.get('name')?.hasError('maxlength')">
-                        Maximum 30 characters allowed.
-                      </small>
+                    <small class="text-danger mt-1" *ngIf="environmentForm.get('name')?.hasError('maxlength')">
+                      Maximum 30 characters allowed.
+                    </small>
                   </ng-template>
                 </div>
 
@@ -230,18 +230,16 @@
   </c-accordion>
 
   <c-accordion>
-      <c-accordion-item #item5="cAccordionItem" [visible]="true">
-          <ng-template cTemplateId="accordionHeaderTemplate">
-              <button (click)="item5.toggleItem()" [collapsed]="!item5.visible"
-                  cAccordionButton>
-                  Resource limits
-              </button>
-          </ng-template>
-          <ng-template cTemplateId="accordionBodyTemplate">
-              <div class="accordion-body">
-                  <form cForm [formGroup]="resourceQuotaForm">
+    <c-accordion-item #item5="cAccordionItem" [visible]="true">
+      <ng-template cTemplateId="accordionHeaderTemplate">
+        <button (click)="item5.toggleItem()" [collapsed]="!item5.visible" cAccordionButton>
+          Resource limits
+        </button>
+      </ng-template>
+      <ng-template cTemplateId="accordionBodyTemplate">
+        <div class="accordion-body">
+          <!-- <form cForm [formGroup]="resourceQuotaForm">
                       <div class="resource-grid">
-                          <!-- RAM Card -->
                           <div class="resource-card outline-blue text-format">
                               <div formGroupName="ram">
                                   <label for="current_ram">Max <b>RAM</b></label>
@@ -261,8 +259,6 @@
                                   </div>
                               </div>
                           </div>
-
-                          <!-- CPU Card -->
                           <div class="resource-card outline-green text-format">
                               <div formGroupName="cpu">
                                   <label for="current_cpu">Max <b>CPU</b></label>
@@ -282,8 +278,6 @@
                                   </div>
                               </div>
                           </div>
-
-                          <!-- Storage Card -->
                           <div class="resource-card outline-orange text-format">
                               <div formGroupName="storage">
                                   <label for="current_storage">Max <b>Storage</b></label>
@@ -311,10 +305,39 @@
                       <a class="link">
                           Upgrade to Nimbuz Business to enable the resource limits.
                       </a>
+                  </div> -->
+          <div class="row">
+            <div class="col-md-6 col-lg-4 mb-4" *ngFor="let item of resourceQuotas">
+              <div class="card h-100 shadow-sm border">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="card-title text-capitalize mb-0">{{ item.resource_type.replace('_', ' ') }}
+                      <sub class="text-uppercase"> ( {{ item.unit }} )</sub>
+                    </h5>
+                    <!-- <span class="badge bg-secondary text-uppercase">{{ item.unit }}</span> -->
                   </div>
+
+                  <p class="text-muted mb-1 small">
+                    {{ item.current_usage }} / {{ item.max_limit }} {{ item.unit }}
+                    <span class="float-end">Remaining: {{ item.remaining }}</span>
+                  </p>
+
+                  <div class="progress" style="height: 8px;">
+                    <div class="" role="progressbar" [ngStyle]="{
+              width: getUsagePercent(item) + '%',
+              backgroundColor: getBarColor(item)
+            }" [attr.aria-valuenow]="item.current_usage" [attr.aria-valuemin]="0"
+                      [attr.aria-valuemax]="item.max_limit"></div>
+                  </div>
+                </div>
               </div>
-          </ng-template>
-      </c-accordion-item>
+            </div>
+          </div>
+
+
+        </div>
+      </ng-template>
+    </c-accordion-item>
   </c-accordion>
 
 
