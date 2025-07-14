@@ -89,6 +89,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   isBusiness: boolean = false;
 
+  resourceQuotas: any[] = [];
+
   constructor(
     private fb: FormBuilder, private project: ProjectsService, private shared: SharedService,
     private toaster: ToastrService, private router: Router, private route: ActivatedRoute,
@@ -103,6 +105,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       this.projectName = JSON.parse(storedValue).name;
       this.projectId = JSON.parse(storedValue).id;
     }
+    this.resourceQuotas = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
   }
 
   ngOnInit(): void {
@@ -214,7 +217,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.onLayoutButtonClick();
       });
-    
+
     this.getPlanLimits();
   }
 
@@ -347,7 +350,18 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       error => {
         console.error('Error:', error);
       });
-    }
+  }
+
+  getUsagePercent(item: any): number {
+    return Math.min((item.current_usage / item.max_limit) * 100, 100);
+  }
+
+  getBarColor(item: any): string {
+    const percent = this.getUsagePercent(item);
+    if (percent < 60) return '#198754'; 
+    if (percent < 85) return '#ffc107';
+    return '#dc3545';              
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
