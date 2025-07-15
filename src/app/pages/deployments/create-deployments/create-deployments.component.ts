@@ -185,7 +185,7 @@ export class CreateDeploymentsComponent
           Validators.pattern(
             /^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/
           ),
-          Validators.maxLength(30),
+          Validators.maxLength(50),
         ],
       ],
       replicas: ['', [Validators.pattern('^[0-9]+$')]],
