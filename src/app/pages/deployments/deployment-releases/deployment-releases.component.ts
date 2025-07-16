@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, Component, ElementRef, HostListener, Input, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   AccordionButtonDirective,
   AccordionComponent,
@@ -28,6 +28,7 @@ import { DeployConfirmationComponent } from '../../../shared/components/deploy-c
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { LogViewerComponent } from '../../../shared/components/log-viewer/log-viewer.component';
+import { Subject, switchMap, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -45,7 +46,7 @@ import { LogViewerComponent } from '../../../shared/components/log-viewer/log-vi
   templateUrl: './deployment-releases.component.html',
   styleUrl: './deployment-releases.component.scss'
 })
-export class DeploymentReleasesComponent implements OnInit {
+export class DeploymentReleasesComponent implements OnInit, OnDestroy {
 
   deploymentdetails: any;
   active: any = [];
@@ -85,6 +86,7 @@ export class DeploymentReleasesComponent implements OnInit {
   pagesArray: number[] = [];
   pageSizes: number[] = [200, 250, 300];
   itemsPerPage = 300;
+  private destroy$ = new Subject<void>();
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -99,20 +101,23 @@ export class DeploymentReleasesComponent implements OnInit {
     //     this.getReleasesByDeploymentId();
     //   }
     // });
-    this.ac.queryParams.subscribe(params => {
-      const depolyementId = params['id']
-      this.deploymentService.getDeploymentById(depolyementId).subscribe((res: any) => {
-        console.log(res)
+    this.ac.queryParams.pipe(takeUntil(this.destroy$),
+      switchMap(params => {
+        const depolyementId = params['id'];
+        return this.deploymentService.getDeploymentById(depolyementId);
+      })
+    )
+      .subscribe((res: any) => {
         this.deploymentdetails = res.data;
         this.getReleasesByDeploymentId();
       });
-    });
-    this.sharedService.releaseStatus$.subscribe(status => {
-      if (status) {
-        this.getReleasesByDeploymentId();
-      }
-
-    });
+    this.sharedService.releaseStatus$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(status => {
+        if (status && status !== this.currentStatus) {
+          this.getReleasesByDeploymentId();
+        }
+      });
   }
 
   onOptionSelected(selectedValue: string, releaseId: string, sectionName: string): void {
@@ -531,5 +536,8 @@ export class DeploymentReleasesComponent implements OnInit {
     this.pageSize = event.itemsPerPage;
     this.getLogData(this.activeTabIndex, type);
   }
-
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 }

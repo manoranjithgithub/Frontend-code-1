@@ -12,7 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LayoutActionService } from '../../../shared/services/layout-action.service';
-import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
 import { WebsocketService } from '../../../core/services/websocket.service';
@@ -50,19 +50,23 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-    this.activateRoute.queryParams.subscribe(params => {
-      if (params['id'] != undefined) {
-        this.deploymentId = params['id'];
-        this.selectedTabIndex = Number(params['tabIndex']) || 0;
-        this.deploymentService.getDeploymentById(this.deploymentId).subscribe((data: any) => {
-          if (data.status === 'Success') {
-            this.deploymentService.getReleasesByDeploymentId(this.deploymentId).subscribe((res: any) => {
-              this.sharedService.setlastReleaseStatus(res?.data[0]?.status);
-              this.lastReleaseStatus = this.sharedService.getlastReleaseStatus() ?? '';
-            })
-            this.layoutActionService.setExtraTitle(data.data.name);
-          }
-        })
+    this.activateRoute.queryParams.pipe(takeUntil(this.destroy$),
+      switchMap(params => {
+        if (params['id'] != undefined) {
+          this.deploymentId = params['id'];
+          this.selectedTabIndex = Number(params['tabIndex']) || 0;
+          return this.deploymentService.getDeploymentById(this.deploymentId);
+        }
+        return [];
+      }))
+      .subscribe((data: any) => {
+        if (data.status === 'Success') {
+          this.deploymentService.getReleasesByDeploymentId(this.deploymentId).subscribe((res: any) => {
+            this.sharedService.setlastReleaseStatus(res?.data[0]?.status);
+            this.lastReleaseStatus = this.sharedService.getlastReleaseStatus() ?? '';
+          });
+        }
+        this.layoutActionService.setExtraTitle(data.data.name);
         this.onNewMessage().subscribe((msg: any) => {
           const res = JSON.parse(msg);
           console.log(res)
@@ -71,9 +75,8 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
             console.log(res.status)
           }
         })
-      }
 
-    });
+      });
     this.activateRoute.fragment.subscribe((fragment: string | null) => {
       if (fragment === 'network-section') {
         this.onTabChange(4)
