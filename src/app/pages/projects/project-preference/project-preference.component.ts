@@ -170,8 +170,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     sevenDaysAgo.setDate(now.getDate() - 7);
 
     const req = {
-      fromTimestamp: sevenDaysAgo.toISOString(),
-      toTimestamp: now.toISOString(),
+      fromTimestamp: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 0, 0, 0)).toISOString(),
+      toTimestamp: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0, 23, 59, 59, 999)).toISOString(),
       userId: localStorage.getItem('userId')
     };
     if (req) {
@@ -188,7 +188,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
         });
         this.estimatedUsageData = (res.data?.estimatedUsage || []).map((item: any) => {
           const hours = parseFloat(item.usageHours) || 0;
-          const cost = parseFloat(item.totalCost) || 0;
+          const cost = parseFloat(item.estimatedCost) || 0;
 
           return {
             ...item,
