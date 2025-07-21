@@ -77,6 +77,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
   originalCommands = {
+    installCommand: '',
     buildCommand: '',
     startCommand: '',
     zip_file_name: ''
@@ -307,6 +308,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
         });
 
         this.originalCommands.buildCommand = res.data.build_command;
+        this.originalCommands.installCommand = res.data.install_command;
         this.originalCommands.startCommand = res.data.start_command;
         this.originalCommands.zip_file_name = res.data.zip_file_name;
 
@@ -476,10 +478,11 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     const sourceFormValue = this.sourceSettingsForm.getRawValue();
     const fileName = sourceFormValue.fileName?.trim();
     const buildChanged = formValue.buildCommand?.trim() !== this.originalCommands.buildCommand?.trim();
+    const installChanged = formValue.installCommand?.trim() !== this.originalCommands.installCommand?.trim();
     const startChanged = formValue.startCommand?.trim() !== this.originalCommands.startCommand?.trim();
     const fileNameChanged = fileName !== this.originalCommands.zip_file_name?.trim();
 
-    const stageToExecute = buildChanged || startChanged || fileNameChanged ? 'BuildDeploy' : 'Deploy';
+    const stageToExecute = buildChanged || installChanged || startChanged || fileNameChanged ? 'BuildDeploy' : 'Deploy';
 
     const ephemeralStorage = formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null;
     const req = {
@@ -494,6 +497,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       if (res.status === "Success") {
         this.toaster.success(res.message);
         this.originalCommands.buildCommand = res.data.build_command;
+        this.originalCommands.installCommand = res.data.install_command;
         this.originalCommands.startCommand = res.data.start_command;
         this.originalCommands.zip_file_name = res.data.zip_file_name;
         // this.generalSettingsForm.markAsPristine();
