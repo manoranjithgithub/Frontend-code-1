@@ -184,6 +184,9 @@
                   <label for="startCommand" class="custom-label">Start command</label>
                   <input type="text" placeholder="npm run start" class="form-control custom-values"
                     formControlName="startCommand">
+                  <div class="text-danger my-1" *ngIf="isError('startCommand', 'maxlength')">
+                    Maximum 40 characters allowed.
+                  </div>
                 </div>
               </div>
               <div class="d-flex gap-2">
@@ -191,6 +194,9 @@
                   <label for="installCommand" class="custom-label">Install command</label>
                   <input type="text" placeholder="npm install" class="form-control custom-values"
                     formControlName="installCommand">
+                  <div class="text-danger my-1" *ngIf="isError('installCommand', 'maxlength')">
+                    Maximum 40 characters allowed.
+                  </div>
                 </div>
                 <div class="flex-fill mb-3">
                   <label for="healthEndpoint" class="custom-label">Health Endpoint

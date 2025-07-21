@@ -128,7 +128,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     });
 
     this.generalSettingsForm = this.fb.group({
-      name: [{ value: '', disabled: true }, Validators.maxLength(40)],
+      name: ['', Validators.maxLength(40)],
       instanceType: ['', Validators.required],
       region: [{ value: '', disabled: true }],
       replicas: ['', Validators.required],
@@ -136,9 +136,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [''],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
-      buildCommand: [''],
-      startCommand: [''],
-      installCommand: [''],
+      buildCommand: ['', Validators.maxLength(40)],
+      startCommand: ['', Validators.maxLength(40)],
+      installCommand: ['', Validators.maxLength(40)],
     })
 
     this.sourceSettingsForm = this.fb.group({
@@ -285,8 +285,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   getDeploymentById(): void {
-   // const regionCookie = this.sharedService.getCookie('region');
-   const regionCookie = localStorage.getItem('region');
+    // const regionCookie = this.sharedService.getCookie('region');
+    const regionCookie = localStorage.getItem('region');
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
       if (res.status === "Success") {
         this.ingressDomain = res.data?.app_ingress_domain;
@@ -463,6 +463,10 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   onGeneralSubmit(): void {
     // const regionCookie = this.sharedService.getCookie('region');
     const regionCookie = localStorage.getItem('region');
+    if (this.generalSettingsForm.invalid) {
+      this.generalSettingsForm.markAllAsTouched();
+      return;
+    }
     const formValue = this.generalSettingsForm.value;
     //const typeValue = this.sourceSettingsForm.getRawValue().type;
     // if (typeValue === "zip" && !this.fileUploadedSuccessfully) {
@@ -634,8 +638,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   getDeployments(): void {
-   // const environment = this.sharedService.getCookie('environment');
-   const environment = localStorage.getItem('environment');
+    // const environment = this.sharedService.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     if (envId) {
       this.deploymentService.getDeployments(envId).subscribe((res: any) => {
@@ -692,8 +696,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
   }
 
   fetchCustomDnsHost() {
-   // const environment = this.sharedService.getCookie('environment');
-   const environment = localStorage.getItem('environment');
+    // const environment = this.sharedService.getCookie('environment');
+    const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
     this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
       this.showAuthenticationData = res.data;
