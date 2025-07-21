@@ -780,7 +780,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       });
   }
 
-  onPortBlur() {
+  Port() {
     const portControl = this.generalSettingsForm.get('port');
     if (portControl && portControl.value === '') {
       portControl.setValue(null, { emitEvent: false });
