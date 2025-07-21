@@ -61,9 +61,9 @@ export class CreateProjectComponent implements OnInit {
       this.getResourceUsage(envId);
     }
     this.projectForm = this.fb.group({
-      projectName: ['', [this.shared.isValidName(), Validators.maxLength(30)]],
+      projectName: ['', [this.shared.isValidName(), Validators.maxLength(40)]],
       projectDesc: ['', [Validators.maxLength(250)]],
-      environmentName: ['default', [this.shared.isValidName(), Validators.maxLength(30)]],
+      environmentName: ['default', [this.shared.isValidName(), Validators.maxLength(40)]],
       region: [this.regionOptions[0].name],
     })
 

@@ -61,7 +61,7 @@ export class CreateEnvironmentComponent implements OnInit {
 
     this.environmentForm = this.fb.group({
       project: [this.projectName],
-      name: ['default', [this.shared.isValidName(),Validators.maxLength(30), Validators.required]],
+      name: ['default', [this.shared.isValidName(),Validators.maxLength(40), Validators.required]],
       region: [this.regionOptions[0].name]
     })
     this.project.getAllProjects().subscribe((res: any) => {

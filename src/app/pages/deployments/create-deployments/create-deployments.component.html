@@ -89,7 +89,7 @@
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
                 <div class="text-danger my-1" *ngIf="isError('name', 'maxlength')">
-                    Maximum 50 characters allowed.
+                    Maximum 40 characters allowed.
                   </div>
               </div>
               <div class="col-md-4">
@@ -165,7 +165,7 @@
                 <label class="form-label">Health Endpoint</label>
                 <input type="text" class="form-control" formControlName="healthEndpoint" placeholder="/health">
                   <div *ngIf="isError('healthEndpoint','maxlength')" class="text-danger my-1">
-                    Maximun 30 characters only.
+                    Maximun 40 characters only.
                   </div>
               </div>
               <div class="col-md-4">
