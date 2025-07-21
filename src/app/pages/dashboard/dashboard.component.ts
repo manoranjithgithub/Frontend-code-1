@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation  } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 
 import { DashboardsService } from './dashboard.service';
 import { SummaryCardComponent } from './summary-card/summary-card.component';
@@ -84,27 +84,36 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     };
     this.http.getUsageCost(req).subscribe((res: any) => {
       if (res.status.toLowerCase() === 'success') {
-        const totalCostSum = res.data?.usage.reduce((acc: any, item: any) => acc + item.totalCost, 0);
+        const totalCostSum = res.data?.usage?.reduce(
+          (acc: number, item: any) => acc + (item.totalCost || 0),
+          0
+        ) ?? 0;
+        const roundedTotalCost = Math.round(totalCostSum * 100) / 100;
+
         this.cards[0].value = totalCostSum === 0
-          ? '$0'
-          : totalCostSum.toLocaleString('en-US', {
+          ? '$0.00'
+          : roundedTotalCost.toLocaleString('en-US', {
             style: 'currency',
             currency: 'USD',
-            minimumFractionDigits: 4,
-            maximumFractionDigits: 4
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
           });
 
-        const estimatedCostSum = res.data?.estimatedUsage.reduce(
-          (acc: any, item: any) => acc + item.totalCost, 0
-        );
+        const estimatedCostSum = res.data?.estimatedUsage
+          ? res.data.estimatedUsage.reduce(
+            (acc: number, item: any) => acc + (item.estimatedCost || 0),
+            0
+          )
+          : 0;
+        const roundedEstimatedCost = Math.round(estimatedCostSum * 100) / 100;
 
         this.cards[1].value = estimatedCostSum === 0
           ? '$0'
-          : estimatedCostSum.toLocaleString('en-US', {
+          : roundedEstimatedCost.toLocaleString('en-US', {
             style: 'currency',
             currency: 'USD',
-            minimumFractionDigits: 4,
-            maximumFractionDigits: 4
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
           });
       }
     })
@@ -214,7 +223,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     console.log(data)
   }
 
-  getCurrentMonthRange(): string  {
+  getCurrentMonthRange(): string {
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), 1);
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
