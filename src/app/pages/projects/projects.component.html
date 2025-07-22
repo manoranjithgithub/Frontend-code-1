@@ -62,7 +62,7 @@
       <div class="my-2 project-list" *ngFor="let project of projectList">
         <div class="card custom-card-height solid-outline"
           [ngClass]="{'selected-card': selectedProjectId === project.id}"
-          (click)="onProjectChange(project); filterEnvironments(); selectedProjectId = project.id">
+          (click)="onProjectChange(project); selectedProjectId = project.id">
 
           <div class="card-body  p-2">
             <div class="d-flex justify-content-between ">
@@ -108,7 +108,7 @@
   <p class="subtitle">Geographic location for hosting environments. Choose one near your users for better performance. </p>
   <div class="d-flex align-items-center mx-2 my-3">
     <div *ngFor="let region of regionList" class="d-flex align-items-center me-3 cursor-pointer"
-      (click)="selectedRegion = region; onRegionChange(region); filterEnvironments()">
+      (click)="selectedRegion = region; onRegionChange(region)">
 
       <div class="d-flex align-items-center">
         <ng-container *ngIf="selectedRegion === region; else unselectedRegionIcon">
