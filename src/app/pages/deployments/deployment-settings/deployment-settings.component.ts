@@ -137,9 +137,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       storage: [null, Validators.pattern("^[0-9]+$")],
       healthEndpoint: [''],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
-      buildCommand: ['', Validators.maxLength(40)],
-      startCommand: ['', Validators.maxLength(40)],
-      installCommand: ['', Validators.maxLength(40)],
+      buildCommand: ['', Validators.maxLength(250)],
+      startCommand: ['', Validators.maxLength(250)],
+      installCommand: ['', Validators.maxLength(250)],
     })
 
     this.sourceSettingsForm = this.fb.group({

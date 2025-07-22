@@ -179,13 +179,16 @@
                   <label for="buildCommand" class="custom-label">Build command</label>
                   <input type="text" placeholder="npm run build" class="form-control custom-values"
                     formControlName="buildCommand">
+                  <div class="text-danger my-1" *ngIf="isError('buildCommand', 'maxlength')">
+                    Maximum 250 characters allowed.
+                  </div>
                 </div>
                 <div class="flex-fill mb-3">
                   <label for="startCommand" class="custom-label">Start command</label>
                   <input type="text" placeholder="npm run start" class="form-control custom-values"
                     formControlName="startCommand">
                   <div class="text-danger my-1" *ngIf="isError('startCommand', 'maxlength')">
-                    Maximum 40 characters allowed.
+                    Maximum 250 characters allowed.
                   </div>
                 </div>
               </div>
@@ -195,7 +198,7 @@
                   <input type="text" placeholder="npm install" class="form-control custom-values"
                     formControlName="installCommand">
                   <div class="text-danger my-1" *ngIf="isError('installCommand', 'maxlength')">
-                    Maximum 40 characters allowed.
+                    Maximum 250 characters allowed.
                   </div>
                 </div>
                 <div class="flex-fill mb-3">
