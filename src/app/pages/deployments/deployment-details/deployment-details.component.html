@@ -66,7 +66,7 @@
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 5">
-        <app-deployment-observability (closeModalEvent)="closeModalEvent.emit()"></app-deployment-observability>
+        <app-deployment-observability (closeModalEvent)="closeModalEvent.emit()" [appName]="appName"></app-deployment-observability>
       </ng-container>
 
     </c-tab-pane>

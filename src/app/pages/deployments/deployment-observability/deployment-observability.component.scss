@@ -150,5 +150,18 @@
     font-size: 12px;
 }
 .page-options{
-    width: 80px;
+    min-width: 70px;
+}
+.page-item{
+    padding: 0;
+    font-size: 13px;
+    &.active{
+        .page-link{
+        background: #080a0c;
+        border: 0;
+        }
+    }
+    .page-link{
+        font-size: 13px;
+    }
 }

@@ -1,4 +1,4 @@
-import { AfterViewChecked, Component, OnInit } from '@angular/core';
+import { AfterViewChecked, Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CardBodyComponent, CardComponent, CardGroupComponent } from '@coreui/angular';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -43,8 +43,10 @@ export class DeploymentObservabilityComponent implements OnInit {
   pageSize = 300;
   totalItems: number = 0;
   maxSize = 5;
+  @Input() appName: string = '';
 
-  constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) { }
+  constructor(private fb: FormBuilder, private activateRoute: ActivatedRoute, private deploymentService: DeploymentsService) {
+  }
 
   ngOnInit() {
     this.activateRoute.queryParams.subscribe(params => {
@@ -84,6 +86,7 @@ export class DeploymentObservabilityComponent implements OnInit {
       );
     }
     );
+
   }
 
 
@@ -102,8 +105,20 @@ export class DeploymentObservabilityComponent implements OnInit {
       container.scrollTop = container.scrollHeight;
   }
 
-  getApplicationLogs(deploymentId: string,  duration?: string) {
-    this.deploymentService.getApplicationLogs(deploymentId, this.currentPage, this.itemsPerPage, duration).subscribe(
+  getApplicationLogs(deploymentId: string, duration?: string) {
+    const environmentStr = localStorage.getItem('environment');
+    const environmentId = environmentStr ? JSON.parse(environmentStr).id : '';
+
+    const req = {
+      environmentId: environmentId,
+      logType: 'application',
+      name: this.appName,
+      page: this.currentPage,
+      limit: this.pageSize,
+      timeRange: duration,
+    };
+
+    this.deploymentService.getSelectedDeploymentLogs(req).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
@@ -149,7 +164,21 @@ export class DeploymentObservabilityComponent implements OnInit {
       toTimestamp = `${filterValues.toTimestamp}:00Z`;
     }
 
-    this.deploymentService.getApplicationLogs(this.deploymentId, this.currentPage, this.pageSize, duration, fromTimestamp, toTimestamp, keyword).subscribe(
+    const environmentStr = localStorage.getItem('environment');
+    const environmentId = environmentStr ? JSON.parse(environmentStr).id : '';
+
+    const req = {
+      environmentId: environmentId,
+      logType: 'application',
+      name: this.appName,
+      page: this.currentPage,
+      limit: this.pageSize,
+      timeRange: duration,
+      keyword: keyword,
+      fromTimestamp: fromTimestamp,
+    };
+    
+    this.deploymentService.getSelectedDeploymentLogs(req).subscribe(
       (response: any) => {
         if (response.status === 'Success') {
           this.deploymentLogs = response;
@@ -164,6 +193,7 @@ export class DeploymentObservabilityComponent implements OnInit {
             return { timestamp, message: messageParts.join(' ') };
           });
           this.filteredLogs = [...this.parsedLogs];
+          this.totalItems = response.totalPages;
         } else {
           console.error('Failed to fetch logs:', response.message);
         }
