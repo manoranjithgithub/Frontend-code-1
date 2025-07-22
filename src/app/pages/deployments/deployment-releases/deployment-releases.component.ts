@@ -87,6 +87,8 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
   pageSizes: number[] = [200, 250, 300];
   itemsPerPage = 300;
   private destroy$ = new Subject<void>();
+  selectedRelease: any;
+  selectedReleaseDetails: any;
 
   constructor(private deploymentService: DeploymentsService, private sharedService: SharedService,
     private toaster: ToastrService, private ac: ActivatedRoute,
@@ -112,7 +114,7 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
         this.getReleasesByDeploymentId();
       });
     this.sharedService.releaseStatus$
-      .pipe(takeUntil(this.destroy$),skip(1))
+      .pipe(takeUntil(this.destroy$), skip(1))
       .subscribe(status => {
         if (status && status !== this.currentStatus) {
           this.getReleasesByDeploymentId();
@@ -120,10 +122,13 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
       });
   }
 
-  onOptionSelected(selectedValue: string, releaseId: string, sectionName: string): void {
+  onOptionSelected(selectedValue: string, realeseData: any, sectionName: string): void {
+
+    this.realeseId = realeseData.id;
+    this.selectedReleaseDetails = realeseData;
     // const moreOptions = event.target as HTMLSelectElement;
     // const selectedValue = moreOptions.value;
-    this.onActionSelected(selectedValue, releaseId, sectionName);
+    this.onActionSelected(selectedValue, realeseData.id, sectionName);
     // if (selectedValue !== "three-dots") {
     //   moreOptions.options[0].text = '⋮';
     //   moreOptions.value = "three-dots";
@@ -381,8 +386,17 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
   }
   getLogData(index: number, type: string) {
     this.activeTabIndex = index;
+    const environmentStr = localStorage.getItem('environment');
+    const environmentId = environmentStr ? JSON.parse(environmentStr).id : '';
+    const req = {
+      environmentId: environmentId,
+      logType: type,
+      name: type === 'build' ? this.selectedReleaseDetails.build_job_name : this.selectedReleaseDetails.deploy_job_name,
+      page: this.currentPage,
+      limit: this.pageSize,
+    };
     if (type && this.realeseId) {
-      this.deploymentService.getDeploymentLogs(this.realeseId, type, this.currentPage, this.pageSize).subscribe((res: any) => {
+      this.deploymentService.getSelectedDeploymentLogs(req).subscribe((res: any) => {
         if (res.status.toLowerCase() === 'success') {
           this.deploymentLogs = res.logs.map((line: any) => {
             const splitIndex = line.indexOf(' ');
@@ -513,13 +527,15 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
   // }
 
 
-  getLogsInfo(realeseId: string, index: number) {
-    this.realeseId = realeseId;
+  getLogsInfo(realeseData: any, index: number) {
+    this.realeseId = realeseData.id;
+    this.selectedReleaseDetails = realeseData;
     this.openModal();
     if (index === 1) {
+      this.selectedRelease = realeseData?.build_job_name;
       this.getLogData(0, 'build')
-
     } else {
+      this.selectedRelease = realeseData?.deploy_job_name;
       this.getLogData(1, 'deploy')
     }
   }

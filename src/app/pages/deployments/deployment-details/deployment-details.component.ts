@@ -43,6 +43,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
 
   private wsSubscription!: Subscription;
   messages: any[] = [];
+  appName: string = '';
 
   constructor(private router: Router, private modalService: NgbModal, private sharedService: SharedService,
     private layoutActionService: LayoutActionService, private deploymentService: DeploymentsService, private location: Location,
@@ -62,6 +63,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       .subscribe((data: any) => {
         if (data.status === 'Success') {
           this.deploymentService.getReleasesByDeploymentId(this.deploymentId).subscribe((res: any) => {
+            this.appName = data.data.name;
             this.sharedService.setlastReleaseStatus(res?.data[0]?.status);
             this.lastReleaseStatus = this.sharedService.getlastReleaseStatus() ?? '';
           });

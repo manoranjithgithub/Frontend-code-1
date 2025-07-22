@@ -13,6 +13,7 @@ export class DeploymentsService {
   private apiUrl = environment.apiUrl;
   private deploymentManagement = environment.deploymentManagement;
   private jobExecutorUrl = environment.jobExecutorBaseUrl;
+  private logServiceUrl = environment.logServiceUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -273,7 +274,12 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
-
+ getSelectedDeploymentLogs(req: any) {
+    return this.http.post(`${this.logServiceUrl}/v1/logs`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';

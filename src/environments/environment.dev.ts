@@ -23,7 +23,7 @@ export const environment = {
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
-  
+
   apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
   legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
   loginUrl: 'https://api.dev.nimbuz.cloud',
@@ -36,5 +36,6 @@ export const environment = {
   wss: 'wss://api.dev.nimbuz.cloud/deployment-management',
   pricingManagement: 'https://api.dev.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
+  logServiceUrl: 'https://api.dev.nimbuz.cloud/nimbuz-logs-be',
   domain: 'dev.nimbuz.cloud',
 };
