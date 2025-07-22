@@ -31,7 +31,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   selectedRegion: string = 'ap-south-1';
   projectExhausted: boolean = false;
   environmentExhausted: boolean = false;
-  orgName:string = '';
+  orgName: string = '';
 
   constructor(private projectService: ProjectsService, private sharedService: SharedService,
     private authService: AuthService, private router: Router, private sideNavService: SidebarService,
@@ -54,8 +54,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     //     this.getAllProjects();
     //   }
     // })
-     this.sharedService.user$.subscribe((user: any) => {
-      if(user){
+    this.sharedService.user$.subscribe((user: any) => {
+      if (user) {
         this.orgName = user.owner;
       }
     });
@@ -85,11 +85,11 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       this.sideNavService.setProject(this.projectList);
       if (!this.projectList.length) {
         this.environmentList = [];
-       // this.sharedService.setCookie('environment', '', 10);
+        // this.sharedService.setCookie('environment', '', 10);
         localStorage.removeItem('environment');
-       // this.sharedService.setCookie('project', '', 10);
+        // this.sharedService.setCookie('project', '', 10);
         localStorage.removeItem('project');
-       // this.sharedService.setCookie('resourceUsage', '', 10);
+        // this.sharedService.setCookie('resourceUsage', '', 10);
         localStorage.removeItem('resourceUsage');
         return;
       }
@@ -154,7 +154,9 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     if (!regionFromCookie) {
       this.onRegionChange(this.regionList[0])
-    } else { this.filterEnvironments(); }
+    } else {
+      this.filterEnvironments();
+    }
   }
 
   onProjectChange(project: any) {
@@ -163,26 +165,28 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     localStorage.setItem('project', JSON.stringify(project));
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
     this.onRegionChange(this.selectedRegion);
-    // this.filterEnvironments();
   }
 
   onRegionChange(region: string) {
     this.selectedRegion = region;
-   // this.sharedService.setCookie('region', region, 10);
-   localStorage.setItem('region', region);
+    // this.sharedService.setCookie('region', region, 10);
+    localStorage.setItem('region', region);
 
     this.filterEnvironments();
   }
 
   onEnvironmentChange(env: any) {
     this.selectedEnvId = env?.id;
-   // this.sharedService.setCookie('environment', JSON.stringify(env), 10);
-   localStorage.setItem('environment', JSON.stringify(env));
-    if (env?.id) {
+    // this.sharedService.setCookie('environment', JSON.stringify(env), 10);
+    localStorage.setItem('environment', JSON.stringify(env));
+    localStorage.getItem('resourceUsage');
+    if (localStorage.getItem('resourceUsage')) {
+      this.loadResourceUsageFromCookie();
+
+    } else if (env?.id) {
       this.getResourceUsage(env?.id);
       this.loadResourceUsageFromCookie();
     }
-    // this.filterEnvironments();
   }
 
   filterEnvironments() {

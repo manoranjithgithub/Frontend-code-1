@@ -358,6 +358,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     if (!selectedResource) return;
 
     this.selectedResource = selectedResource;
+
+    // const rawPrice = parseFloat(selectedResource.price.replace('$', '')); 
+    // this.selectedResource.price = `$${rawPrice.toFixed(2)}`;
     // CPU conversion from m to core
     let selectedCPU = 0;
     if (selectedResource.cpu.endsWith('m')) {

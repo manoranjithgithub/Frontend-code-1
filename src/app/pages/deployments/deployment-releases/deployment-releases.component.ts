@@ -28,7 +28,7 @@ import { DeployConfirmationComponent } from '../../../shared/components/deploy-c
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { LogViewerComponent } from '../../../shared/components/log-viewer/log-viewer.component';
-import { Subject, switchMap, take, takeUntil } from 'rxjs';
+import { skip, Subject, switchMap, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-deployment-releases',
@@ -112,7 +112,7 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
         this.getReleasesByDeploymentId();
       });
     this.sharedService.releaseStatus$
-      .pipe(takeUntil(this.destroy$))
+      .pipe(takeUntil(this.destroy$),skip(1))
       .subscribe(status => {
         if (status && status !== this.currentStatus) {
           this.getReleasesByDeploymentId();
