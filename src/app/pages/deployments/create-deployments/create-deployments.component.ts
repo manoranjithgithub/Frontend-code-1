@@ -195,7 +195,7 @@ export class CreateDeploymentsComponent
       installCommand: [null],
       ephemeralStorage: ['2', Validators.pattern('^[0-9]*\\.?[0-9]+$')],
       storage: [null, Validators.pattern('^[0-9]+$')],
-      healthEndpoint: [null, Validators.maxLength(30)],
+      healthEndpoint: [null, Validators.maxLength(40)],
       zipFilename: [{ value: null, disabled: true }],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$')]],
     });
@@ -277,7 +277,7 @@ export class CreateDeploymentsComponent
         }
         this.stepOneForm.get('name')?.setValidators([
           Validators.required,
-          Validators.maxLength(30),
+          Validators.maxLength(40),
           this.isNameAvailable(true),
           Validators.pattern(/^(?!.*[.-]{2,})(?!.*[A-Z])(?!.*_)[a-z0-9]+([.-]?[a-z0-9]+)*$/)
         ]);
