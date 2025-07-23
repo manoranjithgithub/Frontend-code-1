@@ -14,6 +14,7 @@ export class DeploymentsService {
   private deploymentManagement = environment.deploymentManagement;
   private userApiUrl = environment.usermanagementApiUrl;
   private jobExecutorUrl = environment.jobExecutorBaseUrl;
+  private projectsBaseUrl = environment.projectsBaseUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -103,7 +104,7 @@ export class DeploymentsService {
   }
 
   disconnectProfile(projectID: string, provider: string) {
-    return this.http.delete(`${this.deploymentManagement}/${provider}/${projectID}`)
+    return this.http.delete(`${this.projectsBaseUrl}/integrations/vcs?provider=${provider}&projectId=${projectID}`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
