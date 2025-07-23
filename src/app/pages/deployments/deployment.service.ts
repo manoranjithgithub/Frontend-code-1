@@ -294,7 +294,7 @@ export class DeploymentsService {
       projectId: projectID,
       provider: provider
     }
-    return this.http.post(`${this.projectsBaseUrl}//integrations/vcs/oauth/callback?code=${auth_code}`, req)
+    return this.http.post(`${this.projectsBaseUrl}/integrations/vcs/oauth/callback?code=${auth_code}`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
