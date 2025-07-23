@@ -122,7 +122,6 @@ export class CreateDeploymentsComponent
   gitLabAuthenticated: boolean = false;
   isTypeSelected: boolean = false;
   selectedVCS: string = '';
-  userData: any;
   reposList: any;
   resources: any[] = [];
   selectedResource: any;
@@ -212,7 +211,6 @@ export class CreateDeploymentsComponent
   }
 
   ngOnInit(): void {
-    // this.currentProjectId = JSON.parse(this.shared.getCookie('project')).id
     this.currentProjectId = JSON.parse(localStorage.getItem('project') || '{}').id || '';
 
     // this.wsSubscription = this.websocketService.getMessages().subscribe({
@@ -224,10 +222,7 @@ export class CreateDeploymentsComponent
     // });
 
     this.deploymentsService.getDefualtConfigInfo().subscribe((res: any) => {
-      // this.configForm.patchValue(res.data)
-      // this.stepOneForm.patchValue(res.data)
       this.stepOneForm.get('replicas')?.setValue(res.data?.replicas);
-      // this.stepOneForm.get('instanceType')?.setValue(res.data?.instanceType);
     });
 
     this.stepOneForm
@@ -236,7 +231,6 @@ export class CreateDeploymentsComponent
         this.selectedResource = this.resources.find(
           (resource) => resource.name === selectedValue
         );
-        // console.log("Selected Object:", this.selectedResource);
       });
     this.stepOneForm
       .get('selectedRepo')
@@ -289,7 +283,6 @@ export class CreateDeploymentsComponent
     })
 
     this.deploymentsService.getInstanceTypes().subscribe((res: any) => {
-      // this.configForm.patchValue(res.data)
       this.resources = Object.entries(res.data).map(([key, value]) => ({
         name: key.trim(),
         ...(value as object),
@@ -301,7 +294,6 @@ export class CreateDeploymentsComponent
         this.selectedResource = defaultResource;
       }
     });
-    // const resourceUsage = JSON.parse(this.shared.getCookie('resourceUsage'));
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
       (res: any) => res.resource_type === 'CPU'
@@ -320,7 +312,7 @@ export class CreateDeploymentsComponent
 
     const availableDeplyements = JSON.parse(localStorage.getItem('availableDeplyements') || '[]');
     if (availableDeplyements) {
-      this.deploymentNames = availableDeplyements.map((item:any) => item.name);
+      this.deploymentNames = availableDeplyements.map((item: any) => item.name);
     }
 
   }
@@ -331,24 +323,22 @@ export class CreateDeploymentsComponent
       this.selectedVCS = provider;
       if (code) {
         if (provider === 'github') {
+          this.selectedVCS = 'github';
           this.stepOneForm.get('type')?.setValue('github');
-          this.deploymentsService
-            .getCallback(code, this.currentProjectId)
-            .subscribe((res: any) => {
-              if (res && res.status?.toLowerCase() === 'success') {
-                this.getGitHubRepos();
-              }
-            });
+         
+          this.deploymentsService.getVCSCallback(code, this.currentProjectId, provider).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitHubRepos();
+            }
+          })
         } else {
           this.selectedVCS = 'gitlab';
           this.stepOneForm.get('type')?.setValue('gitlab');
-          this.deploymentsService
-            .getGitLabCallback(code, this.currentProjectId)
-            .subscribe((res: any) => {
-              if (res && res.status?.toLowerCase() === 'success') {
-                this.getGitLabRepos();
-              }
-            });
+          this.deploymentsService.getVCSCallback(code, this.currentProjectId, provider).subscribe((res: any) => {
+            if (res && res.status?.toLowerCase() === 'success') {
+              this.getGitLabRepos();
+            }
+          })
         }
       }
     });
@@ -460,7 +450,7 @@ export class CreateDeploymentsComponent
   }
 
   getGitHubRepos() {
-    this.deploymentsService.getUserRepos(this.currentProjectId).subscribe({
+    this.deploymentsService.getAvailableRepos('github', this.currentProjectId).subscribe({
       next: (data: any) => {
         this.githubRepos = data;
 
@@ -469,10 +459,7 @@ export class CreateDeploymentsComponent
 
           this.reposList = this.reposList.map((repo: any) => ({
             ...repo,
-            webhook: !(
-              repo.permissions?.admin === false &&
-              repo.permissions?.maintain === false
-            ),
+            webhook: repo.webhook || false,
           }));
           this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
           // this.cdr.detectChanges()
@@ -490,7 +477,7 @@ export class CreateDeploymentsComponent
     });
   }
   getGitLabRepos() {
-    this.deploymentsService.getGitLabUserRepos(this.currentProjectId).subscribe(
+    this.deploymentsService.getAvailableRepos('gitlab', this.currentProjectId).subscribe(
       (data: any) => {
         if (Array.isArray(data)) {
           this.reposList = data
@@ -521,7 +508,6 @@ export class CreateDeploymentsComponent
           this.reposList = [];
         }
 
-        console.log('GitLab repos:', this.reposList);
       },
       (err) => {
         console.error('Error fetching GitLab repos:', err);
@@ -532,70 +518,25 @@ export class CreateDeploymentsComponent
   }
 
   getUserProfile() {
-    this.deploymentsService.getUserProfile(this.currentProjectId).subscribe(
-      (data: any) => {
-        this.userData = data;
-        this.githubAuthenticated =
-          !!data && data.data && Object.keys(data.data).length > 0;
-        if (this.githubAuthenticated) {
-          this.getGitHubRepos();
-        } else {
-          // this.deploymentsService.integrateWithGitHub().subscribe(
-          //   (res: any) => {
-          //     if (res) {
-          //       const githubAuthUrl = res?.authUrl;
-          //       console.log(githubAuthUrl)
-          //       // window.location.href = githubAuthUrl;
-          //       this.redirectToOAuth('github');
-          //     }
-          //   },
-          //   (error) => {
-          //     this.stepOneForm.setErrors({ invalid: true });
-          //   }
-          // );
-          this.redirectToOAuth('github');
-        }
-      },
-      (err) => {
-        console.log(err);
-        this.toaster.error('Error in getting user profile');
-      }
-    );
+    const profileInfo = JSON.parse(localStorage.getItem('vcsProfileInfo') || '{}');
+    if (profileInfo.github) {
+      this.githubAuthenticated = true;
+      this.getGitHubRepos();
+    } else {
+      this.githubAuthenticated = false;
+      this.redirectToOAuth('github');
+    }
   }
   getGitLabUserProfile() {
-    this.deploymentsService
-      .getGitLabUserProfile(this.currentProjectId)
-      .subscribe(
-        (data: any) => {
-          if (data.status?.toLowerCase() === 'success') {
-            this.userData = data;
-            this.gitLabAuthenticated =
-              data && data.data && Object.keys(data.data).length > 0;
-            if (this.gitLabAuthenticated) {
-              this.getGitLabRepos();
-            } else {
-              this.redirectToOAuth('gitlab');
-              // this.deploymentsService.integrateWithGitLab().subscribe(
-              //   (res: any) => {
-              //     if (res) {
-              //       console.log(res);
-              //       const gitlabAuthUrl = res?.authUrl;
-              //       console.log(gitlabAuthUrl);
-              //       window.location.href = gitlabAuthUrl;
-              //     }
-              //   },
-              //   (error) => {
-              //     this.stepOneForm.setErrors({ invalid: true });
-              //   }
-              // );
-            }
-          }
-        },
-        (err) => {
-          console.log(err);
-          this.toaster.error('Error in getting user profile');
-        }
-      );
+    const profileInfo = JSON.parse(localStorage.getItem('vcsProfileInfo') || '{}');
+    if (profileInfo.gitlab) {
+      this.gitLabAuthenticated = true;
+      this.getGitLabRepos();
+    } else {
+      this.gitLabAuthenticated = false;
+      this.redirectToOAuth('gitlab');
+    }
+    
   }
   submitChanges() {
     const filePathControl = this.fileUploadForm.get('filePath')?.value;
@@ -738,7 +679,6 @@ export class CreateDeploymentsComponent
           formData.append('appName', this.stepOneForm.get('name')?.value);
         }
         formData.append('type', 'ZIP');
-        console.log(formData);
         this.fileFormData = formData;
         this.stepOneForm
           .get('zipFilename')
@@ -858,7 +798,7 @@ export class CreateDeploymentsComponent
   }
 
   next(label: string) {
-     // this.reviewOpen();
+    // this.reviewOpen();
     const labels = label;
     if (labels === 'Submit') {
       this.submitChanges();
@@ -867,7 +807,7 @@ export class CreateDeploymentsComponent
 
     if (this.fromReview) {
       this.currentStep = 4;
-       return;
+      return;
     }
 
     if (this.currentStep === 1) {
@@ -886,7 +826,7 @@ export class CreateDeploymentsComponent
       this.submitChanges();
       return;
     }
-     if (this.currentStep < this.steps.length - 1) {
+    if (this.currentStep < this.steps.length - 1) {
       this.currentStep++;
     }
   }
@@ -951,7 +891,7 @@ export class CreateDeploymentsComponent
     }
 
     const enteredName = this.stepOneForm.get('name')?.value;
-    const nameExists = this.deploymentNames.some((name:any) => name === enteredName);
+    const nameExists = this.deploymentNames.some((name: any) => name === enteredName);
     if (nameExists) {
       this.stepOneForm
         .get('name')
@@ -963,29 +903,6 @@ export class CreateDeploymentsComponent
         ?.setValidators(this.isNameAvailable(true));
       this.stepOneForm.get('name')?.updateValueAndValidity();
     }
-
-    // const environment = this.shared.getCookie('environment');
-    // const environment = localStorage.getItem('environment');
-    // const envId = environment ? JSON.parse(environment).id : null;
-    // this.deploymentsService
-    //   .checkDeployNameAvailability(envId, this.stepOneForm.get('name')?.value)
-    //   .subscribe(
-    //     (res: any) => {
-    //       console.log(res);
-    //       if (res?.status == 'Error') {
-    //         this.stepOneForm
-    //           .get('name')
-    //           ?.setValidators(this.isNameAvailable(false));
-    //         this.stepOneForm.get('name')?.updateValueAndValidity();
-    //       }
-    //     },
-    //     (catchError) => {
-    //       this.stepOneForm
-    //         .get('name')
-    //         ?.setValidators(this.isNameAvailable(false));
-    //       this.stepOneForm.get('name')?.updateValueAndValidity();
-    //     }
-    //   );
   }
   isNameAvailable(valid: boolean): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {

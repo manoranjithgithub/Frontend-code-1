@@ -124,7 +124,14 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     });
     this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
       if (res.status === "Success") {
+        this.updateIntegrationStatus('github', res.data.github,);
+        this.updateIntegrationStatus('gitlab', res.data.gitlab);
         this.projectDetails = res.data;
+        const vcsProfileInfo = {
+          github: res.data.github,
+          gitlab: res.data.gitlab
+        }
+        localStorage.setItem('vcsProfileInfo', JSON.stringify(vcsProfileInfo));
         this.layoutActionService.setExtraTitle(this.projectDetails.name);
         // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
         this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
@@ -163,8 +170,8 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
     this.environmentForm = this.fb.group({
       envName: ['', this.shared.isValidName()]
     });
-    this.checkIntegrationStatus('GitHub');
-    this.checkIntegrationStatus('GitLab');
+    // this.checkIntegrationStatus('GitHub');
+    // this.checkIntegrationStatus('GitLab');
     const now = new Date();
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(now.getDate() - 7);
@@ -206,17 +213,17 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       });
   }
   updateIntegrationStatus(name: string, isConnected: boolean) {
-    const integration = this.integrations.find(i => i.name === name);
+    const integration = this.integrations.find(i => i.provider === name);
     if (integration) {
       integration.status = isConnected ? 'connected' : 'not connected';
     }
   }
-  checkIntegrationStatus(provider: string) {
-    this.deploymentsService.getUserProfile(this.currentProjectId, provider.toLowerCase()).subscribe((data: any) => {
-      const isConnected = data && data.status === 'Success' && Object.keys(data.data).length > 0;
-      this.updateIntegrationStatus(provider, isConnected);
-    });
-  }
+  // checkIntegrationStatus(provider: string) {
+  //   this.deploymentsService.getUserProfile(this.currentProjectId, provider.toLowerCase()).subscribe((data: any) => {
+  //     const isConnected = data && data.status === 'Success' && Object.keys(data.data).length > 0;
+  //     this.updateIntegrationStatus(provider, isConnected);
+  //   });
+  // }
   updateEnvironments() {
     const envCount = this.projectEnvNames.length;
     this.mapEnvironments(this.projectEnvNames)

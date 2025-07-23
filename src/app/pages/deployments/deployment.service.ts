@@ -14,6 +14,7 @@ export class DeploymentsService {
   private deploymentManagement = environment.deploymentManagement;
   private jobExecutorUrl = environment.jobExecutorBaseUrl;
   private logServiceUrl = environment.logServiceUrl;
+  private projectsBaseUrl = environment.projectsBaseUrl;
 
   constructor(public http: HttpClient, private toastr: ToastrService) { }
 
@@ -93,6 +94,12 @@ export class DeploymentsService {
 
   getUserRepos(projectID: string) {
     return this.http.get(`${this.deploymentManagement}/github/${projectID}/repos`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+  getAvailableRepos(provider: string, projectId: string) {
+    return this.http.get(`${this.projectsBaseUrl}/integrations/vcs/resources?provider=${provider}&projectId=${projectId}&type=repositories`)
       .pipe(
         catchError(this.handleError.bind(this))
       );
@@ -274,11 +281,27 @@ export class DeploymentsService {
         catchError(this.handleError.bind(this))
       );
   }
- getSelectedDeploymentLogs(req: any) {
+  getSelectedDeploymentLogs(req: any) {
     return this.http.post(`${this.logServiceUrl}/v1/logs`, req)
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+
+  getVCSCallback(auth_code: string, projectID: string, provider: string) {
+    const req = {
+      projectId: projectID,
+      provider: provider
+    }
+    return this.http.post(`${this.projectsBaseUrl}//integrations/vcs/oauth/callback?code=${auth_code}`, req)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
+  getAvailableBranches(repoId: any, projectID: string) {
+    return this.http.get(`${this.projectsBaseUrl}/gitlab/${projectID}/repos/${repoId}/branches`)
   }
 
   private handleError(error: HttpErrorResponse) {
