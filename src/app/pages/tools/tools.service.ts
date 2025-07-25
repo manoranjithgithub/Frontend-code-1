@@ -94,6 +94,13 @@ export class ToolsService {
             );
     }
 
+    getInstanceTypes() {
+    return this.http.get(`${this.deploymentUrl}/instanceTypes`)
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
+
     private handleError(error: HttpErrorResponse) {
         let errorMessage = 'Something went wrong. Please try again later.';
         if (error.error) {

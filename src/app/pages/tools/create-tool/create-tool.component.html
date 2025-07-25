@@ -43,12 +43,18 @@
             <hr class="mb-2" />
             <div class="row mt-4">
                 <div *ngFor="let field of formStructure" class="col-md-6 mt-2">
-                    <label class="form-label text-capitalize" [for]="field.key">
-                        {{ field.label }}<span class="text-danger">*</span>
+                    <label class="form-label text-capitalize d-flex justify-content-between" [for]="field.key">
+                        <span>{{ field.label }} <span class="text-danger">*</span></span>
+                        <span class="text-gray ml-auto text-nowrap" *ngIf="field.label === 'Instance Type'">
+                            ( <span class="mx-1"><b>CPU:</b> {{selectedResource?.cpu}}</span>
+                            <span class="mx-1"><b>Memory:</b> {{selectedResource?.memory}}</span>
+                            <span class="mx-1"><b>Price:</b> {{selectedResource?.price}}</span> )
+                        </span>
                     </label>
                     <ng-container [ngSwitch]="field.type">
                         <input class="form-control " *ngSwitchCase="'text'" [formControlName]="field.key"
-                            [id]="field.key" type="text" (blur)="onFieldBlur(field.key)" placeholder="{{field.placeholder}}">
+                            [id]="field.key" type="text" (blur)="onFieldBlur(field.key)"
+                            placeholder="{{field.placeholder}}">
 
                         <div class="input-group" *ngSwitchCase="'password'">
                             <input id="{{field.key}}" [formControlName]="field.key"
@@ -63,7 +69,7 @@
                             </span>
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
-                            <select class="form-select" [formControlName]="field.key" [id]="field.key">
+                            <select class="form-select" [formControlName]="field.key" [id]="field.key" (change)="onFieldChange($event,field.label)">
                                 <option *ngFor="let option of field.options" [value]="option">{{option}}</option>
                             </select>
                         </div>
