@@ -20,7 +20,7 @@ export class LogViewerComponent implements OnInit, AfterViewInit, OnChanges {
   filteredLogs: any[] = [];
   maxSize = 5;
 
-  currentPage = 1;
+  @Input() currentPage: number = 1;
   @ViewChild('scrollContainer') scrollContainer!: ElementRef<HTMLDivElement>;
   filterForm!: FormGroup;
 
@@ -31,6 +31,10 @@ export class LogViewerComponent implements OnInit, AfterViewInit, OnChanges {
     if (changes['logs'] && changes['logs'].currentValue) {
       this.filteredLogs = this.logs;
       // this.scrollToBottom();
+    }
+
+    if (changes['currentPage'] && !changes['currentPage'].firstChange) {
+      this.currentPage = changes['currentPage'].currentValue;
     }
   }
 
