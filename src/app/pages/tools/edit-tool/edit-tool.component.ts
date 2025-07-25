@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
 import { LoaderComponent } from '../../../shared/components/loader/loader.component';
 import { ToolsService } from '../tools.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
+import { placements } from '@popperjs/core';
 
 @Component({
   selector: 'app-edit-tool',
@@ -165,7 +166,8 @@ export class EditToolComponent implements OnInit, OnDestroy {
         children: {},
         depends_on: null,
         default_value: '',
-        value: this.toolDetails.name
+        value: this.toolDetails.name,
+        placeholder: '',
       },
       ...schema
     };

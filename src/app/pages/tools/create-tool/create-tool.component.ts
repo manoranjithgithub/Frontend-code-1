@@ -200,7 +200,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         default_value: '',
         value: this.toolDetails.name,
         options: [],
-        validation: {}
+        validation: {},
+        placeholder:''
       },
       ...schema
     };

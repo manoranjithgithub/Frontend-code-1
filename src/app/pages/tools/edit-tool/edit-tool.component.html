@@ -25,7 +25,7 @@
                     <input class="form-control" *ngSwitchCase="'disabled'" [formControlName]="field.key"
                         [id]="field.key" type="text" [value]="field.key" readonly>
                     <input class="form-control" *ngSwitchCase="'text'" [formControlName]="field.key" [id]="field.key"
-                        type="text">
+                        type="text" placeholder="{{field.placeholder}}">
 
                     <div class="input-group" *ngSwitchCase="'password'">
                         <input id="{{field.key}}" [formControlName]="field.key"

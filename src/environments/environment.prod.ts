@@ -37,6 +37,6 @@ export const environment = {
   wss: 'wss://api.nimbuz.cloud/deployment-management',
   pricingManagement: 'https://api.nimbuz.cloud/pricing-engine',
   userManagement: 'https://api.nimbuz.cloud/user-management/v1/business/organisation',
-  logServiceUrl: 'https://api.dev.nimbuz.cloud/nimbuz-logs-be',
+  logServiceUrl: 'https://api.nimbuz.cloud/nimbuz-logs-be',
   domain: 'nimbuz.cloud'
 };

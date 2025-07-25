@@ -127,11 +127,6 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
         this.updateIntegrationStatus('github', res.data.github,);
         this.updateIntegrationStatus('gitlab', res.data.gitlab);
         this.projectDetails = res.data;
-        const vcsProfileInfo = {
-          github: res.data.github,
-          gitlab: res.data.gitlab
-        }
-        localStorage.setItem('vcsProfileInfo', JSON.stringify(vcsProfileInfo));
         this.layoutActionService.setExtraTitle(this.projectDetails.name);
         // this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => env.name);
         this.projectEnvNames = (this.projectDetails.environments || []).map((env: any) => ({
