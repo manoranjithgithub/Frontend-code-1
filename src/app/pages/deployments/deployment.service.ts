@@ -300,8 +300,17 @@ export class DeploymentsService {
       );
   }
 
-  getAvailableBranches(repoId: any, projectID: string) {
-    return this.http.get(`${this.projectsBaseUrl}/gitlab/${projectID}/repos/${repoId}/branches`)
+  getAvailableBranches(projectID: string, provider: string, repoId:string) {
+    let url = `${this.projectsBaseUrl}/integrations/vcs/resources?provider=${provider}&projectId=${projectID}&type=branches`;
+    if (provider === 'gitlab') {
+      url += `&repoId=${repoId}`;
+    }
+    if (provider === 'github') {
+      url += `&repoName=${repoId}`;
+    }
+    return this.http.get(url).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   private handleError(error: HttpErrorResponse) {

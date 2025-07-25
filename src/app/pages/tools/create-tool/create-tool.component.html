@@ -48,7 +48,7 @@
                     </label>
                     <ng-container [ngSwitch]="field.type">
                         <input class="form-control " *ngSwitchCase="'text'" [formControlName]="field.key"
-                            [id]="field.key" type="text" (blur)="onFieldBlur(field.key)">
+                            [id]="field.key" type="text" (blur)="onFieldBlur(field.key)" placeholder="{{field.placeholder}}">
 
                         <div class="input-group" *ngSwitchCase="'password'">
                             <input id="{{field.key}}" [formControlName]="field.key"
