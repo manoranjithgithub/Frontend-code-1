@@ -19,11 +19,11 @@ export class InvoiceComponent implements OnInit {
   tableData: any[] = [];
   columnDefs: ColDef[] = [
     {
-      field: 'invoiceNumber', headerName: 'Invoice Number', minWidth: 250, tooltipField: 'invoiceNumber',
+      field: 'invoiceNumber', headerName: 'Invoice Number',  flex: 2, tooltipField: 'invoiceNumber',
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'amount', headerName: 'Amount Payable', width: 120,
+      field: 'amount', headerName: 'Amount Payable',  flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -32,7 +32,7 @@ export class InvoiceComponent implements OnInit {
         }).format(params.value),
     },
     {
-      field: 'invoiceAmount', headerName: 'Outstanding Amount', width: 150,
+      field: 'invoiceAmount', headerName: 'Outstanding Amount',  flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -41,7 +41,7 @@ export class InvoiceComponent implements OnInit {
         }).format(params.value)
     },
     {
-      field: 'creditApplied', headerName: 'Credit Applied', width: 150,
+      field: 'creditApplied', headerName: 'Credit Applied',  flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -53,7 +53,7 @@ export class InvoiceComponent implements OnInit {
     {
       field: 'status',
       headerName: 'Status',
-      width: 120,
+      flex: 1,
       cellRenderer: (params: any) => {
         const wrapper = document.createElement('div');
         wrapper.style.textAlign = 'left';
@@ -86,12 +86,12 @@ export class InvoiceComponent implements OnInit {
     },
 
     {
-      field: 'issueDate', headerName: 'Issue Date', width: 120,
+      field: 'issueDate', headerName: 'Issue Date',  flex: 1,
       valueFormatter: params => new Date(params.value).toLocaleDateString()
     },
     {
       field: 'dueDate', headerName: 'Due Date',
-      width: 100, valueFormatter: params => new Date(params.value).toLocaleDateString()
+      flex: 1, valueFormatter: params => new Date(params.value).toLocaleDateString()
     }
   ];
   cashfree: any;
