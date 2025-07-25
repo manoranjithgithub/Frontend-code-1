@@ -47,3 +47,8 @@ export interface DeploymentOptions {
   icon: string;
   value: string;
 }
+export interface ResourceInfo {
+  cpu: string | number;
+  memory: string | number;
+  price: string | number;
+}
