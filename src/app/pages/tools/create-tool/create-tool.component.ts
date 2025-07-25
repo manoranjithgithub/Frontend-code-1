@@ -131,8 +131,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           validators.push(
             Validators.maxLength(40),
             this.regexValidator(
-              new RegExp("^(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
-              "Name must contain only lowercase letters, numbers, and separators (., -). Consecutive separators and uppercase letters are not allowed."
+               new RegExp("^(?!\\d)(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
+               "Name must not start with a number. Only lowercase letters, numbers, and separators (., -) are allowed. No consecutive separators or uppercase letters."
             )
           );
           if (this.selectedTool === 'mysql') {

@@ -12,7 +12,7 @@
 
       <ng-template cTemplateId="accordionBodyTemplate">
         <div class="accordion-body">
-          <form *ngIf="generalSettingForm"  [formGroup]="generalSettingForm" >
+          <form *ngIf="generalSettingForm" [formGroup]="generalSettingForm">
             <div class="d-flex justify-content-between align-items-start mb-3">
               <div class="row w-100">
                 <div class="col-md-6">
@@ -22,13 +22,25 @@
                   </ng-container>
                   <ng-template #editName>
                     <input formControlName="projectName" class="form-control" placeholder="Enter project name" />
-                      <small class="text-danger mt-1" *ngIf="generalSettingForm.get('projectName')?.hasError('maxlength')">
-                        Maximum 40 characters allowed.
-                      </small>
+                    <small class="text-danger mt-1"
+                      *ngIf="generalSettingForm.get('projectName')?.hasError('maxlength')">
+                      Maximum 40 characters allowed.
+                    </small>
                   </ng-template>
                 </div>
 
                 <div class="col-md-6">
+                  <p class="field-label">Description</p>
+                  <ng-container *ngIf="!isGeneralEditMode; else editDesc">
+                    <p class="field-value">{{ descriptionControl.value }}</p>
+                  </ng-container>
+                  <ng-template #editDesc>
+                    <textarea formControlName="description" class="form-control" rows="3"
+                      placeholder="Enter description"></textarea>
+                  </ng-template>
+                </div>
+
+                <!-- <div class="col-md-6">
                   <p class="field-label">Project ID</p>
                   <ng-container *ngIf="!isGeneralEditMode; else editId">
                     <p class="field-value">{{ projectIdControl.value }}</p>
@@ -36,7 +48,7 @@
                   <ng-template #editId>
                     <input class="form-control" [value]="projectIdControl.value" disabled />
                   </ng-template>
-                </div>
+                </div> -->
               </div>
 
               <div class="col-md-2 text-end">
@@ -50,16 +62,7 @@
               </div>
             </div>
 
-            <div class="col-md-12">
-              <p class="field-label">Description</p>
-              <ng-container *ngIf="!isGeneralEditMode; else editDesc">
-                <p class="field-value">{{ descriptionControl.value }}</p>
-              </ng-container>
-              <ng-template #editDesc>
-                <textarea formControlName="description" class="form-control" rows="3"
-                  placeholder="Enter description"></textarea>
-              </ng-template>
-            </div>
+
           </form>
         </div>
       </ng-template>
@@ -198,7 +201,7 @@
     </c-accordion-item>
   </c-accordion>
 
-  <c-accordion class="accordion-gap  mb-4">
+  <!-- <c-accordion class="accordion-gap  mb-4">
     <c-accordion-item #item3="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
         <button (click)="item3.toggleItem()" [collapsed]="!item3.visible" cAccordionButton>
@@ -269,6 +272,7 @@
       </ng-template>
     </c-accordion-item>
   </c-accordion>
+
   <c-accordion class="accordion-gap mb-4">
     <c-accordion-item #item4="cAccordionItem" [visible]="true">
       <ng-template cTemplateId="accordionHeaderTemplate">
@@ -349,15 +353,7 @@
                   <td class="py-3">{{ user.role }}</td>
                   <td class="py-3 text-end">
                     <button class="btn btn-outline-danger btn-sm" (click)="deleteAccess(user)">Revoke access</button>
-                    <!-- <div class="dropdown">
-                      <button class="btn btn-link p-0" data-bs-toggle="dropdown">
-                        <i class="bi bi-three-dots-vertical"></i>
-                      </button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item">Edit details</a></li>
-                        <li><a class="dropdown-item text-danger" >Delete access</a></li>
-                      </ul>
-                    </div> -->
+              
                   </td>
                 </tr>
               </tbody>
@@ -366,7 +362,7 @@
         </div>
       </ng-template>
     </c-accordion-item>
-  </c-accordion>
+  </c-accordion> -->
 
 
   <c-accordion class="accordion-gap  mb-4">
