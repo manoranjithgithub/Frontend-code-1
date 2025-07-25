@@ -92,9 +92,7 @@ export class InvoiceComponent implements OnInit {
     {
       field: 'dueDate', headerName: 'Due Date',
       width: 100, valueFormatter: params => new Date(params.value).toLocaleDateString()
-    },
-    { field: 'createdAt', headerName: 'Created At', valueFormatter: params => new Date(params.value).toLocaleString() },
-    { field: 'updatedAt', headerName: 'Updated At', valueFormatter: params => new Date(params.value).toLocaleString() },
+    }
   ];
   cashfree: any;
 
