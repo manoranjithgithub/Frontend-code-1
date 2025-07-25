@@ -45,19 +45,19 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   utilizationData = [
     {
       title: 'CPU',
-      subtitle: 'CPU Provisioned vs. Quota',
+      subtitle: 'CPU Utilized vs. Allocated',
       value: 0,
       rawValue: '1056'
     },
     {
       title: 'Memory',
-      subtitle: 'Memory Provisioned vs. Quota',
+      subtitle: 'Memory Utilized vs. Allocated',
       value: 0,
       rawValue: '3200'
     },
     {
       title: 'Storage',
-      subtitle: 'Storage Provisioned vs. Quota',
+      subtitle: 'Storage Utilized vs. Allocated',
       value: 0,
       rawValue: '5800'
     }
