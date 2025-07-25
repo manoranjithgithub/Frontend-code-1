@@ -235,6 +235,7 @@ export class CreateDeploymentsComponent
     this.stepOneForm
       .get('selectedRepo')
       ?.valueChanges.subscribe((selectedValue) => {
+        console.log('Selected Repo:', selectedValue);
         const repoDetails = this.reposList.find(
           (item: any) => item.id == selectedValue
         );
@@ -255,7 +256,7 @@ export class CreateDeploymentsComponent
         this.selectedRepoDetails.webhook = repoDetails.webhook;
         this.stepOneForm.get('name')?.setValue(repoDetails.name.toLowerCase());
         this.checkAvailablity();
-        this.selectedRepoBranch(selectedValue);
+        this.selectedRepoBranch(repoDetails);
       });
 
     this.stepOneForm
@@ -479,32 +480,41 @@ export class CreateDeploymentsComponent
   getGitLabRepos() {
     this.deploymentsService.getAvailableRepos('gitlab', this.currentProjectId).subscribe(
       (data: any) => {
-        if (Array.isArray(data)) {
-          this.reposList = data
-            .filter((repo: any) => {
-              const accessLevel =
-                repo.permissions?.group_access?.access_level ||
-                repo.permissions?.project_access?.access_level;
-              return accessLevel === 40 || accessLevel === 50;
-            })
-            .map((repo: any) => ({
-              ...repo,
-              webhook: true,
-            }));
-        } else if (data.status?.toLowerCase() === 'success') {
-          this.reposList = (data.data || []).map((repo: any) => {
-            const accessLevel =
-              repo.permissions?.group_access?.access_level ||
-              repo.permissions?.project_access?.access_level;
-            const hasAccess = accessLevel === 40 || accessLevel === 50;
-
-            return {
-              ...repo,
-              webhook: hasAccess,
-            };
-          });
+        if (data.status?.toLowerCase() === 'success') {
+          this.reposList = data.data.map((repo: any) => ({
+            ...repo,
+            webhook: repo.permission || false,
+          }));
           this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
-        } else {
+        }
+
+        // if (Array.isArray(data)) {
+        //   this.reposList = data
+        //     .filter((repo: any) => {
+        //       const accessLevel =
+        //         repo.permissions?.group_access?.access_level ||
+        //         repo.permissions?.project_access?.access_level;
+        //       return accessLevel === 40 || accessLevel === 50;
+        //     })
+        //     .map((repo: any) => ({
+        //       ...repo,
+        //       webhook: true,
+        //     }));
+        // } else if (data.status?.toLowerCase() === 'success') {
+        //   this.reposList = (data.data || []).map((repo: any) => {
+        //     const accessLevel =
+        //       repo.permissions?.group_access?.access_level ||
+        //       repo.permissions?.project_access?.access_level;
+        //     const hasAccess = accessLevel === 40 || accessLevel === 50;
+
+        //     return {
+        //       ...repo,
+        //       webhook: hasAccess,
+        //     };
+        //   });
+        //   this.stepOneForm.get('selectedRepo')?.setValue(this.reposList[0].id);
+        // }
+         else {
           this.reposList = [];
         }
 
@@ -755,10 +765,11 @@ export class CreateDeploymentsComponent
   selectedRepoBranch(event: any) {
     if (this.selectedVCS === 'gitlab') {
       this.selectedLabRepo = event;
+      console.log('Selected Lab Repo:', this.selectedLabRepo);
       this.deploymentsService
-        .getGitLabbranch(this.selectedLabRepo, this.currentProjectId)
+        .getAvailableBranches(this.currentProjectId,'gitlab',this.selectedLabRepo?.id)
         .subscribe((branchDetails: any) => {
-          this.branches = branchDetails.data.map((branch: any) => branch.name);
+          this.branches = branchDetails.data.map((branch: any) => branch);
           this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
           this.selectedRepoDetails.branchName = this.branches[0];
         });

@@ -85,11 +85,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       this.sideNavService.setProject(this.projectList);
       if (!this.projectList.length) {
         this.environmentList = [];
-        // this.sharedService.setCookie('environment', '', 10);
         localStorage.removeItem('environment');
-        // this.sharedService.setCookie('project', '', 10);
         localStorage.removeItem('project');
-        // this.sharedService.setCookie('resourceUsage', '', 10);
         localStorage.removeItem('resourceUsage');
         return;
       }
@@ -163,6 +160,13 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.selectedProjectId = project.id;
     //this.sharedService.setCookie('project', JSON.stringify(project), 10);
     localStorage.setItem('project', JSON.stringify(project));
+    this.projectService.getProjectDetailsById(project.id).subscribe((res: any) => {
+      const vcsProfileInfo = {
+          github: res.data.github,
+          gitlab: res.data.gitlab
+        }
+        localStorage.setItem('vcsProfileInfo', JSON.stringify(vcsProfileInfo));
+    })
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)
     this.onRegionChange(this.selectedRegion);
   }
