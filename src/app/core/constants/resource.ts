@@ -14,7 +14,7 @@ export const pageHeaders = [
   { title: 'Dashboard', url: '/dashboard' , subText:'Get real-time insights on cost, deployments, resource usage, and endpoint access—all in one place.'},
   { title: 'Deployments', url: '/deployment', subText:'Upload a ZIP or connect to VCS to automate deployment, configuration, and scaling.' },
   { title: 'New Deployment', url: '/create-deployment', subText:'Deploy your app to production effortlessly' },
-  { title: 'Tools', url: '/tools', subText:'Create tools for persistent services like databases, build agents, or dev environments.' },
+  { title: 'Tools', url: '/tools', subText:'Develop tools to manage and support persistent services such as databases and build agents.' },
   { title: 'Endpoints', url: '/endpoints', subText:'' },
   { title: 'Configs', url: '/configs', subText:'' },
   { title: 'Secrets', url: '/secrets', subText:'' },
