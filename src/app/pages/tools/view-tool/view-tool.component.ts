@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormField, } from '../../../core/models/list-item.model';
+import { FormField, ResourceInfo, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -40,6 +40,9 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   underprovisioned: boolean = false;
   resourceAllocationDetails: any;
   hide: { [key: string]: boolean } = {};
+  selectedResource: ResourceInfo = { cpu: '', memory: '', price: 0 };
+  resources: any[] = [];
+  
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -67,6 +70,12 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     this.viewToolDetails();
 
     this.getToolsResourceAllocation();
+    this.http.getInstanceTypes().subscribe((res: any) => {
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key.trim(),
+        ...(value as object),
+      }));
+    })
   }
 
   getToolsResourceAllocation() {
@@ -107,6 +116,10 @@ export class ViewToolComponent implements OnInit, OnDestroy {
         const control = new FormControl({ value: initialValue, disabled: true });
         group[field.key] = control;
         group[field.key] = control;
+        console.log(field.label, initialValue)
+        if(field.label === 'Instance Type') {
+        this.selectedResource = this.resources.find(resource => resource.name === initialValue) || { cpu: '', memory: '', price: 0 };
+        }
         this.formStructure.push(field);
       }
     }

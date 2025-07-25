@@ -192,8 +192,18 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
 
     this.getDeployments();
     this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
-      this.networkSettingsForm.get('host')?.setValue(`${value}-${envId}.dev.ap-south-1a.lb.nimbuz.cloud`)
-    })
+      let envType = '';
+      const region = localStorage.getItem('region') || 'ap-south-1a';
+      
+      if (environment) {
+        const envObj = JSON.parse(environment);
+        envType = envObj?.type || '';
+      }
+      const domainSuffix = envType === 'prod'
+        ? `${envId}.${region}.lb.nimbuz.cloud`
+        : `${envId}.dev.${region}.lb.nimbuz.cloud`;
+      this.networkSettingsForm.get('host')?.setValue(`${value}-${domainSuffix}`);
+    });
     this.customDnsHost?.valueChanges.subscribe(value => {
       this.networkSettingsForm.get('customDnsHost')?.setValue(value)
     })
