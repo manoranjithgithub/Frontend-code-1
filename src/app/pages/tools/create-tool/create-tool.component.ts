@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormField, } from '../../../core/models/list-item.model';
+import { FormField, ResourceInfo, } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -48,6 +48,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   };
   toolNames: any = [];
   hide: { [key: string]: boolean } = {};
+  selectedResource: ResourceInfo = { cpu: '', memory: '', price: 0 };
+  resources: any[] = [];
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -78,6 +80,12 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     if (availableTools) {
       this.toolNames = availableTools.map((item: any) => item.name);
     }
+    this.http.getInstanceTypes().subscribe((res: any) => {
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key.trim(),
+        ...(value as object),
+      }));
+    })
   }
 
   private lowercaseValidator(control: FormControl) {
@@ -124,15 +132,14 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       if (fields.hasOwnProperty(key)) {
 
         const field = fields[key];
-        console.log('field', field)
 
         const validators = [Validators.required];
         if (field.key === 'name') {
           validators.push(
             Validators.maxLength(40),
             this.regexValidator(
-               new RegExp("^(?!\\d)(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
-               "Name must not start with a number. Only lowercase letters, numbers, and separators (., -) are allowed. No consecutive separators or uppercase letters."
+              new RegExp("^(?!\\d)(?!.*[.-]{2})(?!.*[A-Z])[a-z0-9]+(?:[.-][a-z0-9]+)*$"),
+              "Name must not start with a number. Only lowercase letters, numbers, and separators (., -) are allowed. No consecutive separators or uppercase letters."
             )
           );
           if (this.selectedTool === 'mysql') {
@@ -172,7 +179,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         if (field.type === 'password') {
           this.hide[field.key] = true;
         }
-
+        if(field.label === 'Instance Type') {
+          console.log(field.options[0]);
+          field.default_value = field.options[0];
+          this.selectedResource = this.resources.find(resource => resource.name === field.options[0]) || { cpu: '', memory: '', price: 0 };
+        }
         const control = new FormControl(field.default_value || '', validators);
 
         group[field.key] = control;
@@ -201,7 +212,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         value: this.toolDetails.name,
         options: [],
         validation: {},
-        placeholder:''
+        placeholder: ''
       },
       ...schema
     };
@@ -323,6 +334,12 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toggleVisibility(key: string): void {
     this.hide[key] = !this.hide[key];
   }
-
+  onFieldChange(event: Event, field: any) {
+    const value = (event.target as HTMLSelectElement).value;
+    if (field === 'Instance Type') {
+      console.log('Selected value:', value);
+      this.selectedResource = this.resources.find(resource => resource.name === value);
+    }
+  }
 }
 

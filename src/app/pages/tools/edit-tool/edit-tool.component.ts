@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormField } from '../../../core/models/list-item.model';
+import { FormField, ResourceInfo } from '../../../core/models/list-item.model';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators, ValidatorFn } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -39,6 +39,8 @@ export class EditToolComponent implements OnInit, OnDestroy {
   overprovisioned: boolean = false;
   underprovisioned: boolean = false;
   hide: { [key: string]: boolean } = {};
+  selectedResource: ResourceInfo = { cpu: '', memory: '', price: 0 };
+  resources: any[] = [];
 
   constructor(private http: ToolsService, private ac: ActivatedRoute,
     private route: Router, private fb: FormBuilder, private toastr: ToastrService,
@@ -63,6 +65,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
     });
     this.viewToolDetails();
     this.getToolsResourceAllocation()
+    this.http.getInstanceTypes().subscribe((res: any) => {
+      this.resources = Object.entries(res.data).map(([key, value]) => ({
+        name: key.trim(),
+        ...(value as object),
+      }));
+    })
   }
 
   getToolsResourceAllocation() {
@@ -148,6 +156,9 @@ export class EditToolComponent implements OnInit, OnDestroy {
         }
 
         const initialValue = field.value || field.default_value || '';
+        if(field.label === 'Instance Type') {
+          this.selectedResource = this.resources.find(resource => resource.name === initialValue) || { cpu: '', memory: '', price: 0 };
+        }
         const control = new FormControl(initialValue, validators);
         group[field.key] = control;
         this.formStructure.push(field);
@@ -274,5 +285,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
 
   toggleVisibility(key: string): void {
     this.hide[key] = !this.hide[key];
+  }
+  onFieldChange(event: Event, field: any) {
+    const value = (event.target as HTMLSelectElement).value;
+    if (field === 'Instance Type') {
+      console.log('Selected value:', value);
+      this.selectedResource = this.resources.find(resource => resource.name === value);
+    }
   }
 }
