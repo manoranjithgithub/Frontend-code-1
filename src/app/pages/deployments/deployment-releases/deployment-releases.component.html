@@ -148,12 +148,12 @@
   </div> -->
   <c-nav variant="underline-border" class="d-flex align-items-center w-100">
     <div class="d-flex flex-grow-1">
-      <c-nav-item (click)="getLogData(0,'build')">
+      <c-nav-item (click)="getLogData(0,'build', true)">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
           Build log
         </a>
       </c-nav-item>
-      <c-nav-item (click)="getLogData(1,'deploy')">
+      <c-nav-item (click)="getLogData(1,'deploy', true)">
         <a [cTabContent]="tabContent1" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
           Deploy log
         </a>
@@ -174,12 +174,12 @@
 
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="activeTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes"
+      <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes" [currentPage]="currentPage" 
         [isLightMode]="isLightMode" [totalItems]="totalPages" (getLogs)="onPageSizeChange($event, 'build')">
       </app-log-viewer>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
-      <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes"
+      <app-log-viewer [logs]="deploymentLogs" [itemsPerPage]="itemsPerPage" [pageSizes]="pageSizes" [currentPage]="currentPage"
         [isLightMode]="isLightMode" [totalItems]="totalPages" (getLogs)="onPageSizeChange($event, 'deploy')">
       </app-log-viewer>
     </c-tab-pane>

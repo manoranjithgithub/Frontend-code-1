@@ -384,8 +384,11 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
     this.activeTabIndex = 0;
     this.logsModal.open('right');
   }
-  getLogData(index: number, type: string) {
+  getLogData(index: number, type: string, resetPage: boolean = false) {
     this.activeTabIndex = index;
+    if (resetPage) {
+      this.currentPage = 1;
+    }
     const environmentStr = localStorage.getItem('environment');
     const environmentId = environmentStr ? JSON.parse(environmentStr).id : '';
     const req = {
