@@ -278,8 +278,8 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
 
         // Conditionally add build step if not paused
         if (!isPaused) {
-          const buildTime = this.active.updated_at;
-          const initiatedTime = this.active.created_at;
+          const buildTime = new Date(this.active.updated_at).toLocaleString();
+          const initiatedTime = new Date(this.active.created_at).toLocaleString() ;
           const buildDuration = this.getDuration(initiatedTime, buildTime);
           this.steps.push({
             title: isBuilding

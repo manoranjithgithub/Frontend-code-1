@@ -127,7 +127,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       flex: 1,
       width: 100,
       //sort: 'desc',
-      valueFormatter: (params: any) => this.sharedService.formatDate(params.value),
+      valueFormatter: (params: any) => {
+        return new Date(params.value).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+      },
       onCellClicked: (event: CellClickedEvent) =>
         this.gotoAction(event.data)
     },

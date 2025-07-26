@@ -20,6 +20,8 @@ import { ModalComponent } from '../../../shared/components/model/model.component
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -27,7 +29,7 @@ import { ActivatedRoute, Router } from '@angular/router';
     AccordionItemComponent,
     TemplateIdDirective, ModalComponent,
     AccordionButtonDirective, ReactiveFormsModule, ResourceQuotaComponent, CommonModule, CalloutComponent,
-    FormCheckComponent, FormsModule, TooltipDirective, AlertComponent],
+    FormCheckComponent, FormsModule, TooltipDirective, AlertComponent, MatIconModule, NgbPopoverModule],
   templateUrl: './deployment-settings.component.html',
   styleUrl: './deployment-settings.component.scss',
   providers: [DeploymentsService],

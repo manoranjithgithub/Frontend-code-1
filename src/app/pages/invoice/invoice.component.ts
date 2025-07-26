@@ -19,11 +19,11 @@ export class InvoiceComponent implements OnInit {
   tableData: any[] = [];
   columnDefs: ColDef[] = [
     {
-      field: 'invoiceNumber', headerName: 'Invoice Number',  flex: 2, tooltipField: 'invoiceNumber',
+      field: 'invoiceNumber', headerName: 'Invoice Number', flex: 2, tooltipField: 'invoiceNumber',
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'amount', headerName: 'Amount Payable',  flex: 1,
+      field: 'amount', headerName: 'Amount Payable', flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -32,7 +32,7 @@ export class InvoiceComponent implements OnInit {
         }).format(params.value),
     },
     {
-      field: 'invoiceAmount', headerName: 'Outstanding Amount',  flex: 1,
+      field: 'invoiceAmount', headerName: 'Outstanding Amount', flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -41,7 +41,7 @@ export class InvoiceComponent implements OnInit {
         }).format(params.value)
     },
     {
-      field: 'creditApplied', headerName: 'Credit Applied',  flex: 1,
+      field: 'creditApplied', headerName: 'Credit Applied', flex: 1,
       valueFormatter: params =>
         new Intl.NumberFormat('en-US', {
           style: 'currency',
@@ -86,12 +86,24 @@ export class InvoiceComponent implements OnInit {
     },
 
     {
-      field: 'issueDate', headerName: 'Issue Date',  flex: 1,
-      valueFormatter: params => new Date(params.value).toLocaleDateString()
+      field: 'issueDate', headerName: 'Issue Date', flex: 1,
+      valueFormatter: params => {
+        return new Date(params.value).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+      }
     },
     {
       field: 'dueDate', headerName: 'Due Date',
-      flex: 1, valueFormatter: params => new Date(params.value).toLocaleDateString()
+      flex: 1, valueFormatter: params => {
+        return new Date(params.value).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        });
+      }
     }
   ];
   cashfree: any;
@@ -135,7 +147,7 @@ export class InvoiceComponent implements OnInit {
           if (message === 'Payment finished. Check status.') {
             this.getInvoiceList()
           }
-        }, (error:any) =>{
+        }, (error: any) => {
           this.toastr.error('Payment Dismissed');
         });
 

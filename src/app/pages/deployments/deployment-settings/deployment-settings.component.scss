@@ -88,15 +88,29 @@
 .fz-13 {
   font-size: 13px;
 }
-.custom-domain-section{
+
+.custom-domain-section {
   background: #F8F8F8;
   margin: 10px auto;
 }
-.fieldset-section{
+
+.fieldset-section {
   min-height: 280px;
 }
-.btn{
-  &:focus{
+
+.btn {
+  &:focus {
     box-shadow: none;
   }
+}
+
+.info-icon {
+  font-size: 18px;
+  color: #EA7131;
+  cursor: pointer;
+  vertical-align: middle;
+  margin-left: 10px;
+}
+.wide-popover.popover {
+  max-width: 500px;
 }
