@@ -254,6 +254,16 @@ export class SwitchProjectComponent implements OnInit {
     //this.sharedService.setCookie('environment', JSON.stringify(this.selectedEnvironmentObj), 10);
     localStorage.setItem('environment', JSON.stringify(this.selectedEnvironmentObj));
     this.sharedService.emitEnvValueChange(this.selectedEnvironmentObj);
+    const projectId = this.form.value.project?.id;
+      if (projectId) {
+        this.projectService.getProjectDetailsById(projectId).subscribe((res: any) => {
+          const vcsProfileInfo = {
+            github: res.data.github,
+            gitlab: res.data.gitlab
+          }
+          localStorage.setItem('vcsProfileInfo', JSON.stringify(vcsProfileInfo));
+        });
+      }
     this.closeModal();
   }
 
