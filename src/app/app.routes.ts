@@ -6,7 +6,7 @@ import '@angular/localize/init';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'projects',
+    redirectTo: 'login',
     pathMatch: 'full',
   },
   {
@@ -276,6 +276,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/vcs-callback/vcs-callback.component').then(
         (m) => m.VcsCallbackComponent
+      ),
+  },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./pages/auth-callback/auth-callback.component').then(
+        (m) => m.AuthCallbackComponent
       ),
   },
   { path: '**', redirectTo: 'project' },

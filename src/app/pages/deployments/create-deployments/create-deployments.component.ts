@@ -776,7 +776,7 @@ export class CreateDeploymentsComponent
     } else if (this.selectedVCS === 'github') {
       this.selectedHubRepo = event;
       this.githubRepoDetails = this.githubRepos.data.find(
-        (repo: any) => this.selectedHubRepo == repo.id
+        (repo: any) => this.selectedHubRepo?.id == repo.id
       );
       if (this.githubRepoDetails) {
         this.deploymentsService
