@@ -82,7 +82,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       });
     this.activateRoute.fragment.subscribe((fragment: string | null) => {
       if (fragment === 'network-section') {
-        this.onTabChange(4)
+        this.onTabChange(7)
       }
     });
 
