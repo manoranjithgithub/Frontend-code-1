@@ -35,6 +35,11 @@
         Metrics
       </a>
     </c-nav-item>
+    <c-nav-item (click)="onTabChange(7)">
+      <a [cTabContent]="tabContent1" [tabPaneIdx]="7" cNavLink class="px-4 py-2">
+        Networking
+      </a>
+    </c-nav-item>
   </c-nav>
   <c-tab-content #tabContent1="cTabContent" [activeTabPaneIdx]="selectedTabIndex" cRounded="bottom">
     <c-tab-pane class="p-3 preview" role="tabpanel">
@@ -73,6 +78,12 @@
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 6">
         <app-deployment-metrics (closeModalEvent)="closeModalEvent.emit()"></app-deployment-metrics>
+      </ng-container>
+
+    </c-tab-pane>
+    <c-tab-pane class="p-3 preview" role="tabpanel">
+      <ng-container *ngIf="selectedTabIndex === 7">
+        <app-deployment-networking (closeModalEvent)="closeModalEvent.emit()" [currentStatus]="lastReleaseStatus"></app-deployment-networking>
       </ng-container>
 
     </c-tab-pane>
