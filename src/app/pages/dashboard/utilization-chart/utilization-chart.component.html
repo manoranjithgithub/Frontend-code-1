@@ -5,7 +5,7 @@
 
   <div class="chart-header">
     <h4>
-      <b>{{ title }}</b> Utilisation
+      <b>{{ title }}</b> Utilization
       <i class="bi bi-info-circle"
          [cTooltip]="'Usage for the past 5 minutes'"
          cTooltipPlacement="top"
@@ -18,7 +18,7 @@
   <div class="chart-wrapper">
     <canvas #chartCanvas></canvas>
     <div class="chart-center-label">
-      <div>Total utilisation</div>
+      <div>Total utilization</div>
       <div class="utilization-value" [ngStyle]="{ color: getValueColor(value) }">{{ value }}%</div>
       <div *ngIf="rawValue" class="chart-raw">({{ rawValue }})</div>
     </div>

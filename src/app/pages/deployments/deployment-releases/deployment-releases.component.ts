@@ -536,10 +536,10 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
     this.openModal();
     if (index === 1) {
       this.selectedRelease = realeseData?.build_job_name;
-      this.getLogData(0, 'build')
+      this.getLogData(0, 'build', true);
     } else {
       this.selectedRelease = realeseData?.deploy_job_name;
-      this.getLogData(1, 'deploy')
+      this.getLogData(1, 'deploy', true);
     }
   }
 
