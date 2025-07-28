@@ -49,8 +49,23 @@
                   </div>
                   <fieldset [disabled]="!networkSettingsForm.get('customDns')?.value" class="custom-domain-section">
                     <div class="border p-3 rounded fieldset-section">
-                      <h6 class="mb-3"><b>Setup your domain manually by adding following records</b></h6>
+                      <h6 class="mb-3"><b>Setup your domain manually by adding following records</b>
+                        <i class="bi bi-info-circle info-icon" [ngbPopover]="popoverContent"
+                          popoverTitle="Steps to setup custom DNS" placement="right"
+                          triggers="mouseenter:mouseleave" popoverClass="wide-popover"></i>
 
+                        <ng-template #popoverContent>
+                          <ol>
+                            <li>Fill in the fields below to add a <strong>CNAME</strong> record.</li>
+                            <li>The <strong>DNS Name</strong> field is <em>read‑only</em> and is auto‑generated.</li>
+                            <li>Use the <strong>Host</strong> field to enter your subdomain (e.g. <code>app</code>).
+                            </li>
+                            <!-- <li>Use the <strong>Value</strong> field to enter the DNS name shown here.</li> -->
+                            <!-- <li>Enter the provided DNS name in the <strong>Value</strong> field.</li> -->
+                            <li>Click <b>Generate</b> to complete the setup. It may take a few minutes for the changes to take effect.</li>
+                          </ol>
+                        </ng-template>
+                      </h6>
                       <div class="mb-3">
                         <label class="form-label">DNS name</label>
                         <input type="text" class="form-control"

@@ -12,12 +12,12 @@ import {
 } from '@coreui/angular';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
-
+import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-deployment-networking',
   standalone: true,
@@ -30,7 +30,7 @@ import { ToastrService } from 'ngx-toastr';
     AlertComponent,
     TooltipDirective,
     ConfirmationModalComponent,CommonModule,
-    FormsModule, ModalComponent, ReactiveFormsModule],
+    FormsModule, ModalComponent, ReactiveFormsModule, MatIconModule, NgbPopoverModule],
   templateUrl: './deployment-networking.component.html',
   styleUrl: './deployment-networking.component.scss',
   providers: [DeploymentsService],
