@@ -153,20 +153,20 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       fileName: [{ value: '', disabled: true }]
     });
 
-    this.networkSettingsForm = this.fb.group({
-      service: [''],
-      host: [''],
-      showAuthentication: [false],
-      authentication: this.fb.group({
-        username: [''],
-        password: ['']
-      }),
-      customDns: [false],
-      customDnsHost: ['']
-      // serviceDomainPort : [''],
-      // customDomainPort : [''],
-      // privateNetworkUrl : ['']
-    });
+    // this.networkSettingsForm = this.fb.group({
+    //   service: [''],
+    //   host: [''],
+    //   showAuthentication: [false],
+    //   authentication: this.fb.group({
+    //     username: [''],
+    //     password: ['']
+    //   }),
+    //   customDns: [false],
+    //   customDnsHost: ['']
+    //   // serviceDomainPort : [''],
+    //   // customDomainPort : [''],
+    //   // privateNetworkUrl : ['']
+    // });
 
     // this.buildSettingsForm = this.fb.group({
     //   buildCommand: ['']
@@ -187,28 +187,28 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       const depolyementId = params['id'];
       this.deploymentService.getDeploymentById(depolyementId).subscribe((res: any) => {
         this.deploymentdetails = res.data;
-        this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name)
+        //this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name)
         this.getDeploymentById();
       })
     });
 
     this.getDeployments();
-    this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
-      let envType = '';
-      const region = localStorage.getItem('region') || 'ap-south-1a';
+    // this.networkSettingsForm.get('service')?.valueChanges.subscribe(value => {
+    //   let envType = '';
+    //   const region = localStorage.getItem('region') || 'ap-south-1a';
       
-      if (environment) {
-        const envObj = JSON.parse(environment);
-        envType = envObj?.type || '';
-      }
-      const domainSuffix = envType === 'prod'
-        ? `${envId}.${region}.lb.nimbuz.cloud`
-        : `${envId}.dev.${region}.lb.nimbuz.cloud`;
-      this.networkSettingsForm.get('host')?.setValue(`${value}-${domainSuffix}`);
-    });
-    this.customDnsHost?.valueChanges.subscribe(value => {
-      this.networkSettingsForm.get('customDnsHost')?.setValue(value)
-    })
+    //   if (environment) {
+    //     const envObj = JSON.parse(environment);
+    //     envType = envObj?.type || '';
+    //   }
+    //   const domainSuffix = envType === 'prod'
+    //     ? `${envId}.${region}.lb.nimbuz.cloud`
+    //     : `${envId}.dev.${region}.lb.nimbuz.cloud`;
+    //   this.networkSettingsForm.get('host')?.setValue(`${value}-${domainSuffix}`);
+    // });
+    // this.customDnsHost?.valueChanges.subscribe(value => {
+    //   this.networkSettingsForm.get('customDnsHost')?.setValue(value)
+    // })
     //.dev.ap-south-1a.lb.nimbuz.cloud
     // const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
@@ -247,27 +247,27 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       // console.log("Selected Object:", this.selectedResource);
     });
 
-    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
-      this.showAuthenticationData = res.data;
-      this.endpointStatus = res.data?.status;
-      const customDomain = res.data.customDomain || '';
-      const authentication = this.showAuthenticationData?.authentication || null;
+    // this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+    //   this.showAuthenticationData = res.data;
+    //   this.endpointStatus = res.data?.status;
+    //   const customDomain = res.data.customDomain || '';
+    //   const authentication = this.showAuthenticationData?.authentication || null;
 
-      if (customDomain) { this.isHostDisabled = true; }
-      this.customDnsHost.setValue(customDomain);
+    //   if (customDomain) { this.isHostDisabled = true; }
+    //   this.customDnsHost.setValue(customDomain);
 
-      if (authentication) {
-        this.networkSettingsForm.get('showAuthentication')?.setValue(true);
-      }
+    //   if (authentication) {
+    //     this.networkSettingsForm.get('showAuthentication')?.setValue(true);
+    //   }
 
-      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
-      if (authGroup && authentication.username && authentication.password) {
-        authGroup.patchValue({
-          username: authentication.username,
-          password: authentication.password
-        });
-      }
-    });
+    //   const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+    //   if (authGroup && authentication.username && authentication.password) {
+    //     authGroup.patchValue({
+    //       username: authentication.username,
+    //       password: authentication.password
+    //     });
+    //   }
+    // });
 
     this.getResourceAllocationStatus(this.deploymentId);
 
@@ -302,8 +302,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     const regionCookie = localStorage.getItem('region');
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
       if (res.status === "Success") {
-        this.ingressDomain = res.data?.app_ingress_domain;
-        this.showCustomDnsHost = !!res.data.is_custom_dns;
+        // this.ingressDomain = res.data?.app_ingress_domain;
+        // this.showCustomDnsHost = !!res.data.is_custom_dns;
         //General settings
         this.generalSettingsForm.setValue({
           name: res.data.name,
@@ -353,8 +353,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
           this.isSourceSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(loadingValues);
         });
         ///////////////////////////
-        this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
-        this.customDnsHost?.setValue(res.data.custom_domain)
+        // this.networkSettingsForm.get('customDns')?.setValue(!!res.data.is_custom_dns)
+        // this.customDnsHost?.setValue(res.data.custom_domain)
         //Build
         // this.buildSettingsForm.setValue({ build_command: res.data.build_command });
 
@@ -561,34 +561,34 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
       });
   }
 
-  onNetworkingSubmit(): void {
-    this.isGenerateDomain = false;
-    // const environment = this.sharedService.getCookie('environment');
-    const environment = localStorage.getItem('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-    const formValue = this.networkSettingsForm.value
-    if (!formValue.showAuthentication) delete formValue.authentication;
-    delete formValue.showAuthentication;
-    delete formValue.host;
-    if (!formValue.customDns) delete formValue.customDnsHost;
+  // onNetworkingSubmit(): void {
+  //   this.isGenerateDomain = false;
+  //   // const environment = this.sharedService.getCookie('environment');
+  //   const environment = localStorage.getItem('environment');
+  //   const envId = environment ? JSON.parse(environment).id : null;
+  //   const formValue = this.networkSettingsForm.value
+  //   if (!formValue.showAuthentication) delete formValue.authentication;
+  //   delete formValue.showAuthentication;
+  //   delete formValue.host;
+  //   if (!formValue.customDns) delete formValue.customDnsHost;
 
-    this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
-      if (res && res.status.toLowerCase() === 'success') {
-        if (res.data?.customDomain) {
-          this.showCustomDnsHost = true;
-        } else {
-          this.ingressDomain = res.data?.domain;
-        }
-        this.toaster.success(res.message);
-        this.fetchCustomDnsHost();
-        // this.confirmationModel.close();
-      } else {
-        this.showCustomDnsHost = false;
-        this.closeModal()
-      }
+  //   this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
+  //     if (res && res.status.toLowerCase() === 'success') {
+  //       if (res.data?.customDomain) {
+  //         this.showCustomDnsHost = true;
+  //       } else {
+  //         this.ingressDomain = res.data?.domain;
+  //       }
+  //       this.toaster.success(res.message);
+  //       this.fetchCustomDnsHost();
+  //       // this.confirmationModel.close();
+  //     } else {
+  //       this.showCustomDnsHost = false;
+  //       this.closeModal()
+  //     }
 
-    })
-  }
+  //   })
+  // }
 
   onBuildSubmit(): void {
     console.log(this.buildSettingsForm.value);
@@ -672,82 +672,82 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     }
   }
 
-  toggleAuthentication(event: Event): void {
-    this.showAuthentication = (event.target as HTMLInputElement).checked;
-    this.networkSettingsForm.get('showAuthentication')?.setValue(this.showAuthentication);
-    this.updateAuthenticationValidation();
-  }
-  private updateAuthenticationValidation(): void {
-    const authGroup = this.authentication;
+  // toggleAuthentication(event: Event): void {
+  //   this.showAuthentication = (event.target as HTMLInputElement).checked;
+  //   this.networkSettingsForm.get('showAuthentication')?.setValue(this.showAuthentication);
+  //   this.updateAuthenticationValidation();
+  // }
+  // private updateAuthenticationValidation(): void {
+  //   const authGroup = this.authentication;
 
-    if (this.showAuthentication) {
-      authGroup.get('username')?.setValidators(Validators.required);
-      authGroup.get('password')?.setValidators(Validators.required);
-    } else {
-      authGroup.get('username')?.clearValidators();
-      authGroup.get('password')?.clearValidators();
-    }
-    authGroup.get('username')?.updateValueAndValidity();
-    authGroup.get('password')?.updateValueAndValidity();
-  }
-  get authentication(): FormGroup {
-    return this.networkSettingsForm.get('authentication') as FormGroup;
-  }
-  isInvalid(controlName: string): boolean {
-    const control = this.networkSettingsForm.get(controlName);
-    return control ? control.invalid && (control.dirty || control.touched) : false;
-  }
-  toggleVisibility(): void {
-    this.hide = !this.hide;
-  }
+  //   if (this.showAuthentication) {
+  //     authGroup.get('username')?.setValidators(Validators.required);
+  //     authGroup.get('password')?.setValidators(Validators.required);
+  //   } else {
+  //     authGroup.get('username')?.clearValidators();
+  //     authGroup.get('password')?.clearValidators();
+  //   }
+  //   authGroup.get('username')?.updateValueAndValidity();
+  //   authGroup.get('password')?.updateValueAndValidity();
+  // }
+  // get authentication(): FormGroup {
+  //   return this.networkSettingsForm.get('authentication') as FormGroup;
+  // }
+  // isInvalid(controlName: string): boolean {
+  //   const control = this.networkSettingsForm.get(controlName);
+  //   return control ? control.invalid && (control.dirty || control.touched) : false;
+  // }
+  // toggleVisibility(): void {
+  //   this.hide = !this.hide;
+  // }
 
-  toggleHost(event: Event): void {
-    this.isHostDisabled = !(event.target as HTMLInputElement).checked;
-    const hostControl = this.networkSettingsForm.get('host');
-    if (this.isHostDisabled) {
-      hostControl?.disable();
-      this.customDnsHost?.setValue('')
-      this.networkSettingsForm.get('customDnsHost')?.setValue('')
-      this.onNetworkingSubmit()
-    } else {
-      hostControl?.enable();
-    }
-  }
+  // toggleHost(event: Event): void {
+  //   this.isHostDisabled = !(event.target as HTMLInputElement).checked;
+  //   const hostControl = this.networkSettingsForm.get('host');
+  //   if (this.isHostDisabled) {
+  //     hostControl?.disable();
+  //     this.customDnsHost?.setValue('')
+  //     this.networkSettingsForm.get('customDnsHost')?.setValue('')
+  //     this.onNetworkingSubmit()
+  //   } else {
+  //     hostControl?.enable();
+  //   }
+  // }
 
-  fetchCustomDnsHost() {
-    // const environment = this.sharedService.getCookie('environment');
-    const environment = localStorage.getItem('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
-      this.showAuthenticationData = res.data;
-      this.endpointStatus = res.data?.status;
-      const customDomain = res.data.customDomain || '';
-      const authentication = this.showAuthenticationData?.authentication || null;
+  // fetchCustomDnsHost() {
+  //   // const environment = this.sharedService.getCookie('environment');
+  //   const environment = localStorage.getItem('environment');
+  //   const envId = environment ? JSON.parse(environment).id : null;
+  //   this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+  //     this.showAuthenticationData = res.data;
+  //     this.endpointStatus = res.data?.status;
+  //     const customDomain = res.data.customDomain || '';
+  //     const authentication = this.showAuthenticationData?.authentication || null;
 
-      if (customDomain) { this.isHostDisabled = true; }
-      this.customDnsHost.setValue(customDomain);
+  //     if (customDomain) { this.isHostDisabled = true; }
+  //     this.customDnsHost.setValue(customDomain);
 
-      if (authentication) {
-        this.networkSettingsForm.get('showAuthentication')?.setValue(true);
-      }
+  //     if (authentication) {
+  //       this.networkSettingsForm.get('showAuthentication')?.setValue(true);
+  //     }
 
-      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
-      if (authGroup && authentication.username && authentication.password) {
-        authGroup.patchValue({
-          username: authentication.username,
-          password: authentication.password
-        });
-      }
-    });
-  }
+  //     const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+  //     if (authGroup && authentication.username && authentication.password) {
+  //       authGroup.patchValue({
+  //         username: authentication.username,
+  //         password: authentication.password
+  //       });
+  //     }
+  //   });
+  // }
 
-  closeModal() {
-    this.networkSettingsForm.get('customDns')?.setValue(false)
-    this.customDnsHost?.setValue('');
-    this.networkSettingsForm.get('customDnsHost')?.setValue('');
-    this.showCustomDnsHost = false;
-    // this.confirmationModel.close()
-  }
+  // closeModal() {
+  //   this.networkSettingsForm.get('customDns')?.setValue(false)
+  //   this.customDnsHost?.setValue('');
+  //   this.networkSettingsForm.get('customDnsHost')?.setValue('');
+  //   this.showCustomDnsHost = false;
+  //   // this.confirmationModel.close()
+  // }
 
   copyDomainValue(inputElement: HTMLInputElement): void {
     inputElement.select();
@@ -773,35 +773,35 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     return control.hasError(errorType) && control.touched;
   }
 
-  shouldEnableButtons(): boolean {
-    const auth = this.networkSettingsForm.get('showAuthentication')?.value;
-    const dns = this.networkSettingsForm.get('customDns')?.value;
-    return !!auth || !!dns;
-  }
+  // shouldEnableButtons(): boolean {
+  //   const auth = this.networkSettingsForm.get('showAuthentication')?.value;
+  //   const dns = this.networkSettingsForm.get('customDns')?.value;
+  //   return !!auth || !!dns;
+  // }
 
-  deleteEndpoint(){
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
-    modalRef.componentInstance.selectedItem = 'Endpoint';
-    modalRef.componentInstance.message = 'Are you sure you want to delete this endpoint?';
+  // deleteEndpoint(){
+  //   const modalRef = this.modalService.open(ConfirmationModalComponent);
+  //   modalRef.componentInstance.selectedItem = 'Endpoint';
+  //   modalRef.componentInstance.message = 'Are you sure you want to delete this endpoint?';
 
-    modalRef.result.then(
-      (result) => {
-        if (result) {
-          // const environment = this.sharedService.getCookie('environment');
-          const environment = localStorage.getItem('environment');
-          const envId = environment ? JSON.parse(environment).id : null;
-          this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe((res: any) => {
-            if (res.status === "Success") {
-              this.toaster.success(res.message);
-              this.ingressDomain ='';
-              // this.fetchCustomDnsHost();
-            }
-          });
-        } else {
-          console.log('Cancelled delete endpoint!');
-        }
-      });
-  }
+  //   modalRef.result.then(
+  //     (result) => {
+  //       if (result) {
+  //         // const environment = this.sharedService.getCookie('environment');
+  //         const environment = localStorage.getItem('environment');
+  //         const envId = environment ? JSON.parse(environment).id : null;
+  //         this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe((res: any) => {
+  //           if (res.status === "Success") {
+  //             this.toaster.success(res.message);
+  //             this.ingressDomain ='';
+  //             // this.fetchCustomDnsHost();
+  //           }
+  //         });
+  //       } else {
+  //         console.log('Cancelled delete endpoint!');
+  //       }
+  //     });
+  // }
 
   Port() {
     const portControl = this.generalSettingsForm.get('port');

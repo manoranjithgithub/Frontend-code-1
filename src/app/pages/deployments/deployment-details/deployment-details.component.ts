@@ -7,6 +7,7 @@ import { DeploymentSecretsComponent } from '../deployment-secrets/deployment-sec
 import { DeploymentSettingsComponent } from '../deployment-settings/deployment-settings.component';
 import { DeploymentMetricsComponent } from '../deployment-metrics/deployment-metrics.component';
 import { DeploymentObservabilityComponent } from '../deployment-observability/deployment-observability.component';
+import { DeploymentNetworkingComponent } from '../deployment-networking/deployment-networking.component';
 import { EnvironmentVariablesComponent } from '../environment-variables/environment-variables.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
@@ -28,7 +29,7 @@ import { SharedService } from '../../../shared/services/shared.service';
     TabContentRefDirective, TabContentComponent, TabPaneComponent,
     DeploymentReleasesComponent, DeploymentSettingsComponent,
     DeploymentSecretsComponent, DeploymentConfigMapsComponent, EnvironmentVariablesComponent,
-    DeploymentMetricsComponent, DeploymentObservabilityComponent],
+    DeploymentMetricsComponent, DeploymentObservabilityComponent, DeploymentNetworkingComponent],
   providers: [DeploymentsService, WebsocketService],
   templateUrl: './deployment-details.component.html',
   styleUrl: './deployment-details.component.scss'
