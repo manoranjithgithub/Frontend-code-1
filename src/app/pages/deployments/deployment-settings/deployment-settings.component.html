@@ -158,11 +158,11 @@
                         <i class="bi bi-exclamation-circle"></i>
                       </span>
                     </span>
-                    <span class="text-gray ml-auto text-nowrap custom-label">
+                    <!-- <span class="text-gray ml-auto text-nowrap custom-label">
                       ( <span class="mx-1"> <b>Current:</b> {{ ephemeralQuota?.current_usage }}Gi </span>
                       <span class="mx-1"><b>Max:</b> {{ ephemeralQuota?.max_limit }}Gi</span>
                       <span class="mx-1"><b>Unused:</b> {{ ephemeralQuota?.remaining }}Gi</span> )
-                    </span>
+                    </span> -->
                   </label>
                   <input type="text" class="form-control custom-values" formControlName="ephemeralStorage"
                     (blur)="onEphemeralMouseOut()">
