@@ -252,7 +252,7 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
       this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe((res: any) => {
         [this.active, ...this.history] = res.data;
         const status = this.currentStatus;
-        const isBuilding = status === "Building";
+        const isBuilding = status === "Initiated" || status === "Building";
         const isBuildFailed = ["Build Failed", "Build Timeout"].includes(status);
         const isDeploying = status === "Deploying";
         const isDeployFailed = ["Deploy Failed", "Deploy Timeout", "Create Job Failed"].includes(status);
