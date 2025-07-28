@@ -160,6 +160,7 @@ export class CreateDeploymentsComponent
   currentProjectId: string = '';
   fileFormData: any;
   storageValidation: string = 'Enter in unit: Gi';
+  commandValidation: string = 'Please provide the command which application you are deploying';
   deploymentNames: any = [];
   fromReview: boolean = false;
 
