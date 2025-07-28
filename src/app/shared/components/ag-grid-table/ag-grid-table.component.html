@@ -25,10 +25,17 @@
 <div style="overflow-x: auto; width: 100%;">
   <ag-grid-angular class="ag-theme-alpine" style="width: 100%; height: 400px; min-width: 600px; max-width: 100%;"
     [rowData]="rowData" [columnDefs]="columnDefs" [pagination]="true" [paginationPageSize]="paginationPageSize"
-    [defaultColDef]="defaultColDef" (gridReady)="onGridReady($event)" [gridOptions]="gridOptions"
-     [overlayNoRowsTemplate]="overlayMessage"
-    (cellClicked)="getSeletedRow($event)">
+    [defaultColDef]="defaultColDef" 
+    (gridReady)="onGridReady($event)" 
+    [gridOptions]="gridOptions"
+    (cellClicked)="getSeletedRow($event)"
+    [overlayNoRowsTemplate]="noRowsTemplate">
   </ag-grid-angular>
+  <!-- <ng-template *ngIf="rowData && rowData.length === 0">
+    <div class="text-center py-4">
+      {{NoRowsMessage}}
+    </div>
+  </ng-template> -->
 </div>
 
 

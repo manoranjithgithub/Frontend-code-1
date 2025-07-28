@@ -71,15 +71,19 @@ export class AgGridTableComponent implements OnInit {
     this.sharedService.valueChange$.subscribe(value => {
       this.tableTheme = value;
     });
+    // this.gridApi.hideOverlay();
     this.sharedService.isLoading$.subscribe((isLoading: boolean) => {
       if (isLoading) {
         this.overlayMessage = 'Loading...';
-        if (this.gridApi) {
+        this.gridApi.showNoRowsOverlay();
+      } else {
+        if (this.rowData && this.rowData.length > 0) {
+          this.overlayMessage = '';
+          this.gridApi.hideOverlay();
+        } else {
+          this.overlayMessage = `You do not have a ${this.tableName}, please click 'New ${this.tablebtn}' to create one.`;
           this.gridApi.showNoRowsOverlay();
         }
-      } else {
-        this.overlayMessage = `You do not have a ${this.tableName}, please click 'New ${this.tablebtn}' to create one.`;
-        this.gridApi.showNoRowsOverlay();
       }
     });
     this.gridOptions.components = {
@@ -105,5 +109,8 @@ export class AgGridTableComponent implements OnInit {
   }
   addNewUser() {
     this.addUuserEvent.emit(true);
+  }
+  get noRowsTemplate(): string {
+    return `<div class="text-center py-4">${this.overlayMessage}</div>`;
   }
 }
