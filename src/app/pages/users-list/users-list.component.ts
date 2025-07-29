@@ -24,7 +24,12 @@ export class UsersListComponent implements OnInit {
   addUserForm!: FormGroup;
 
   columnDefs = [
-    { field: 'ranking', headerName: 'S.No', maxWidth: 80,  },
+    { field: '', headerName: 'S.No', maxWidth: 80,sortable: true,
+      valueGetter: (params: any) => {
+        const rowIndex = params.node.rowIndex;
+        return rowIndex + 1;
+      },
+    },
     {
       field: 'avatar',
       headerName: 'Profile',
@@ -41,16 +46,16 @@ export class UsersListComponent implements OnInit {
       filter: false
     },
     {
-      field: 'displayName', headerName: 'Display Name', minWidth: 250, tooltipField: 'name', sortable: true,
+      field: 'displayName', headerName: 'Display Name', tooltipField: 'name', sortable: true, flex: 1,
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
 
     {
-      field: 'name', headerName: 'Name', minWidth: 250, tooltipField: 'name', sortable: true,
+      field: 'name', headerName: 'Name',  tooltipField: 'name', sortable: true, flex: 1,
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' },
     },
     {
-      field: 'email', headerName: 'Email', minWidth: 300, tooltipField: 'email',
+      field: 'email', headerName: 'Email',  tooltipField: 'email', flex: 1,
       cellStyle: { 'white-space': 'nowrap', 'overflow': 'hidden !important', 'text-overflow': 'ellipsis' }
     },
     // {
@@ -66,16 +71,16 @@ export class UsersListComponent implements OnInit {
     //   }
     // },
 
-    {
-      field: 'createdTime', headerName: 'Added on',
-      valueFormatter: (params: any) => {
-        const value = params.value;
-        const date = value ? new Date(value) : null;
-        return date instanceof Date && !isNaN(date.getTime())
-          ? date.toLocaleDateString()
-          : '';
-      }
-    },
+    // {
+    //   field: 'createdTime', headerName: 'Added on',
+    //   valueFormatter: (params: any) => {
+    //     const value = params.value;
+    //     const date = value ? new Date(value) : null;
+    //     return date instanceof Date && !isNaN(date.getTime())
+    //       ? date.toLocaleDateString()
+    //       : '';
+    //   }
+    // },
     // {
     //   field: 'updatedTime',
     //   headerName: 'Updated At',

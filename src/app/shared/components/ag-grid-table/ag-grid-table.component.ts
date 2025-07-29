@@ -38,7 +38,9 @@ export class AgGridTableComponent implements OnInit {
   onGridReady(params: GridReadyEvent) {
     this.gridApi = params.api;
     this.overlayMessage = `You do not have a ${this.tableName}, please click 'New ${this.tablebtn}' to create one.`;
-    //  params.api.sizeColumnsToFit(); 
+  //    setTimeout(() => {
+  //   this.gridApi.sizeColumnsToFit(); 
+  // }, 0);
   }
 
   defaultColDef =
