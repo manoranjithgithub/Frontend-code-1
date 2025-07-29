@@ -769,7 +769,7 @@ export class CreateDeploymentsComponent
       this.deploymentsService
         .getAvailableBranches(this.currentProjectId,'gitlab',this.selectedLabRepo?.id)
         .subscribe((branchDetails: any) => {
-          this.branches = branchDetails.data.map((branch: any) => branch);
+          this.branches = branchDetails.data;
           this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
           this.selectedRepoDetails.branchName = this.branches[0];
         });
@@ -780,12 +780,14 @@ export class CreateDeploymentsComponent
       );
       if (this.githubRepoDetails) {
         this.deploymentsService
-          .getGitHubBranch(
+          .getAvailableBranches(
+            this.currentProjectId,
+            'github',
             this.githubRepoDetails.full_name,
-            this.currentProjectId
+            
           )
           .subscribe((hubBranch: any) => {
-            this.branches = hubBranch.data.map((branch: any) => branch.name);
+            this.branches = hubBranch.data;
             this.stepOneForm.get('branchName')?.setValue(this.branches[0]);
             this.selectedRepoDetails.branchName = this.branches[0];
           });

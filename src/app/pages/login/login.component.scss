@@ -37,3 +37,9 @@ p {
   transform: rotate(286deg);
   z-index: 0;
 }
+.form-check{
+  position: relative;z-index: 999;
+  .form-check-input{
+  cursor: pointer;
+  }
+}

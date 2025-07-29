@@ -83,7 +83,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       return sum + (isNaN(cost) ? 0 : cost);
     }, 0);
 
-    return total === 0 ? '0' : total.toFixed(4);
+    return total === 0 ? '0' : total.toFixed(2);
   }
 
   get estimatedUsageTotal() {
@@ -185,7 +185,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
           return {
             ...item,
             hoursFormatted: `${hours.toFixed(2)} hours`,
-            costFormatted: `$${cost.toFixed(4)}`
+            costFormatted: `$${cost.toFixed(2)}`
           };
         });
         this.estimatedUsageData = (res.data?.estimatedUsage || []).map((item: any) => {

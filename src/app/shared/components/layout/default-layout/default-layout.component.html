@@ -5,7 +5,7 @@
     <c-sidebar-header>
       <c-sidebar-brand [routerLink]="[]">
         <img src="assets/images/logo-with-name.png" class="sidebar-brand-narrow" height="20" />
-        <img src="assets/images/logo-with-name.png" class="sidebar-brand-full" height="20"/>
+        <img src="assets/images/logo-with-name.png" class="sidebar-brand-full" height="20" />
         <!-- <span class="logo-title sidebar-brand-full">NIMBUZ</span> -->
       </c-sidebar-brand>
     </c-sidebar-header>
@@ -25,24 +25,24 @@
   </ng-scrollbar>
   @if (!sidebar1.narrow) {
   <c-sidebar-footer cSidebarToggle="sidebar1" class="d-none d-lg-flex" toggle="unfoldable" style="cursor: pointer;">
-  <button cSidebarToggler></button>
-</c-sidebar-footer>
+    <button cSidebarToggler></button>
+  </c-sidebar-footer>
   }
   <div class="fixed-profile mx-4 mb-2 rounded mt-3 mb-4">
     <div class="hstack gap-4">
       <div class="text-dark mode-type">{{ colorMode() === 'light' ? 'Light Mode' : 'Dark Mode' }}</div>
-    <div class="john-title">
-      <div class="theme-toggle">
+      <div class="john-title">
+        <div class="theme-toggle">
           <label class="switch">
-          <input type="checkbox" [checked]="colorMode() === 'light'" (change)="setTheme($event)">
-          <span class="slider">
-            <i class="bi bi-moon icon-moon"></i>
-            <i class="bi bi-sun icon-sun"></i>
-          </span>
-        </label>
+            <input type="checkbox" [checked]="colorMode() === 'light'" (change)="setTheme($event)">
+            <span class="slider">
+              <i class="bi bi-moon icon-moon"></i>
+              <i class="bi bi-sun icon-sun"></i>
+            </span>
+          </label>
+        </div>
       </div>
     </div>
-  </div>
   </div>
 </c-sidebar>
 
@@ -58,8 +58,13 @@
     <div class="mt-2 mb-4">
       <div class="d-flex  align-items-start">
         <div class="d-flex align-items-center gap-2">
-          <h2 class="page-title">{{ pageTitle }} <span *ngIf="selectedItemFromCom" class="selectedItemFromCom"> <span class="page-title"> - </span> {{
-              selectedItemFromCom }}</span></h2>
+          <h2 class="page-title">{{ pageTitle }}
+            <span *ngIf="selectedItemFromCom" class="selectedItemFromCom">
+              <span class="page-title"> - </span>
+              {{ getItemName() }}
+              <small *ngIf="getItemStatus()" class="font-16">({{ getItemStatus() }})</small>
+            </span>
+          </h2>
         </div>
         <div class="mt-1" *ngIf="selectedItemFromCom">
           <c-dropdown class="action-dropdown">

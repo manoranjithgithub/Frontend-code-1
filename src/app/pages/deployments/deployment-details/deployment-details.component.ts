@@ -65,11 +65,12 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         if (data.status === 'Success') {
           this.deploymentService.getReleasesByDeploymentId(this.deploymentId).subscribe((res: any) => {
             this.appName = data.data.name;
+            console.log( data.data)
             this.sharedService.setlastReleaseStatus(res?.data[0]?.status);
             this.lastReleaseStatus = this.sharedService.getlastReleaseStatus() ?? '';
           });
         }
-        this.layoutActionService.setExtraTitle(data.data.name);
+        this.layoutActionService.setExtraTitle(`${data.data.name} (${data.data.status})`);
         this.onNewMessage().subscribe((msg: any) => {
           const res = JSON.parse(msg);
           console.log(res)

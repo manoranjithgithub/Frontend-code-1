@@ -44,7 +44,8 @@ export class LoginComponent implements OnInit {
       username: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       phone: ['', Validators.required],
-      address: ['', Validators.required]
+      address: ['', Validators.required],
+      terms: [false, Validators.requiredTrue]
     });
   }
 

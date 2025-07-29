@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild, ViewEncapsulation  } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Event as RouterEvent } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
@@ -170,7 +170,7 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   isProjectsPage(): boolean {
-    return ['/projects', '/environment', '/create-project','/create-environment'].some(path =>
+    return ['/projects', '/environment', '/create-project', '/create-environment'].some(path =>
       this.currentUrl.includes(path)
     );
     // return this.currentUrl.includes('/project');
@@ -276,5 +276,13 @@ export class DefaultLayoutComponent implements OnInit {
   }
   logout() {
     this.authService.logout();
-}
+  }
+  getItemName(): string {
+    return this.selectedItemFromCom?.split(' (')[0] || '';
+  }
+
+  getItemStatus(): string {
+    const match = this.selectedItemFromCom?.match(/\(([^)]+)\)/);
+    return match ? match[1] : '';
+  }
 }
