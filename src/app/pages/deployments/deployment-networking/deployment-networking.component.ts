@@ -280,4 +280,17 @@ export class DeploymentNetworkingComponent implements OnInit{
     return control ? control.invalid && (control.dirty || control.touched) : false;
   }
 
+
+  copyDomain(domain: string) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(domain);
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = domain;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+  }
 }
