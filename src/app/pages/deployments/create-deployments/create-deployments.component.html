@@ -89,8 +89,8 @@
                 </div>
                 <div class="text-danger my-1" *ngIf="isError('name','nameValidation')"> Name is already taken</div>
                 <div class="text-danger my-1" *ngIf="isError('name', 'maxlength')">
-                    Maximum 40 characters allowed.
-                  </div>
+                  Maximum 40 characters allowed.
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label">Replicas</label>
@@ -146,29 +146,29 @@
               <div class="col-md-4">
                 <label class="form-label">Build Command
                   <span [cTooltip]="commandValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
-                        <i class="bi bi-exclamation-circle"></i>
+                    <i class="bi bi-exclamation-circle"></i>
                   </span>
-                  </label>
+                </label>
                 <input type="text" class="form-control" formControlName="buildCommand" placeholder="">
                 <div *ngIf="isError('buildCommand','maxlength')" class="text-danger my-1">
                   Maximun 60 characters only.
                 </div>
               </div>
               <div class="col-md-4">
-                <label class="form-label">Start Command 
+                <label class="form-label">Start Command
                   <span [cTooltip]="commandValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
-                        <i class="bi bi-exclamation-circle"></i>
+                    <i class="bi bi-exclamation-circle"></i>
                   </span>
                 </label>
                 <input type="text" class="form-control" formControlName="startCommand" placeholder="">
-                  <div *ngIf="isError('startCommand','maxlength')" class="text-danger my-1">
-                    Maximun 60 characters only.
-                  </div>
+                <div *ngIf="isError('startCommand','maxlength')" class="text-danger my-1">
+                  Maximun 60 characters only.
                 </div>
+              </div>
               <div class="col-md-4">
                 <label class="form-label">Install Command
                   <span [cTooltip]="commandValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
-                        <i class="bi bi-exclamation-circle"></i>
+                    <i class="bi bi-exclamation-circle"></i>
                   </span>
                 </label>
                 <input type="text" class="form-control" formControlName="installCommand" placeholder="">
@@ -176,9 +176,9 @@
               <div class="col-md-4">
                 <label class="form-label">Health Endpoint</label>
                 <input type="text" class="form-control" formControlName="healthEndpoint" placeholder="/health">
-                  <div *ngIf="isError('healthEndpoint','maxlength')" class="text-danger my-1">
-                    Maximun 250 characters only.
-                  </div>
+                <div *ngIf="isError('healthEndpoint','maxlength')" class="text-danger my-1">
+                  Maximun 250 characters only.
+                </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label w-100">
@@ -189,15 +189,18 @@
                         <i class="bi bi-exclamation-circle"></i>
                       </span>
                     </span>
-                     <span *ngIf="ephemeralQuota" class="text-gray ml-auto text-nowrap"> (
+                    <span *ngIf="ephemeralQuota" class="text-gray ml-auto text-nowrap"> (
                       <span class="mx-1"><b>Current:</b> {{ephemeralQuota?.current_usage}}Gi</span>
                       <span class="mx-1"><b>Max:</b> {{ephemeralQuota?.max_limit}}Gi</span>
                       <span class="mx-1"><b>Unused:</b> {{ephemeralQuota?.remaining}}Gi</span> )
                     </span>
                   </div>
                 </label>
-                <input type="text" class="form-control" formControlName="ephemeralStorage"
-                  (blur)="onEphemeralMouseOut()">
+                <div class="input-group">
+                  <input type="text" class="form-control" formControlName="ephemeralStorage"
+                    (blur)="onEphemeralMouseOut()">
+                  <span class="input-group-text">Gi</span>
+                </div>
                 <div class="text-danger my-1" *ngIf="ephemeralExhausted">
                   Ephemeral storage usage exceeded.
                 </div>
@@ -283,7 +286,9 @@
         *ngIf="currentStep > 0">Previous</button>
     </div>
     <div class="">
-      <button class="btn button-format-solid" (click)="next(currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue'))" [disabled]="stepOneForm.invalid">
+      <button class="btn button-format-solid"
+        (click)="next(currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue'))"
+        [disabled]="stepOneForm.invalid">
         {{ currentStep === 4 ? 'Submit' : (currentStep === 3 ? 'Review' : 'Save & Continue') }}
       </button>
     </div>
