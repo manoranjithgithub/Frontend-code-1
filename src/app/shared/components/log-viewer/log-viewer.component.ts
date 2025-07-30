@@ -92,4 +92,13 @@ export class LogViewerComponent implements OnInit, AfterViewInit, OnChanges {
     }
     return pages;
   }
+
+  onRefresh(): void {
+    const searchText = this.filterForm.get('searchText')?.value || '';
+    this.getLogs.emit({
+      itemsPerPage: this.itemsPerPage,
+      currentPage: this.currentPage,
+      searchText
+    });
+  }
 }
