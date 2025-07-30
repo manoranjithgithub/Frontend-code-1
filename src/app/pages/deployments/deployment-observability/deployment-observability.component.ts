@@ -120,7 +120,7 @@ export class DeploymentObservabilityComponent implements OnInit {
 
     this.deploymentService.getSelectedDeploymentLogs(req).subscribe(
       (response: any) => {
-        if (response.status === 'Success') {
+        if (response.status === 'success') {
           this.deploymentLogs = response;
           if (!this.deploymentLogs.logs || this.deploymentLogs.logs.length === 0) {
             console.warn('No logs available for this deployment.');
@@ -180,7 +180,7 @@ export class DeploymentObservabilityComponent implements OnInit {
     
     this.deploymentService.getSelectedDeploymentLogs(req).subscribe(
       (response: any) => {
-        if (response.status === 'Success') {
+        if (response.status === 'success') {
           this.deploymentLogs = response;
           if (!this.deploymentLogs.logs || this.deploymentLogs.logs.length === 0) {
             console.warn('No logs available for this deployment.');
