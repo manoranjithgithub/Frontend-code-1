@@ -92,6 +92,7 @@ export class DefaultLayoutComponent implements OnInit {
   openDropdown = '';
   selectedItemFromCom: string | null = null;
   currentUser: string = '';
+  savedTheme: string = '';
 
 
   constructor(private authService: AuthService, private deployemntService: DeploymentsService,
@@ -177,6 +178,9 @@ export class DefaultLayoutComponent implements OnInit {
   }
 
   ngOnInit(): void {
+  this.savedTheme = localStorage.getItem('theme') || 'light';
+  console.log('Saved theme:', this.savedTheme);
+  this.colorMode.set(this.savedTheme);
     if (this.router.url.includes('/projects') && window.location.href.includes('code')) {
       this.ac.queryParams.subscribe(params => {
         if (params['code']) {
@@ -250,7 +254,7 @@ export class DefaultLayoutComponent implements OnInit {
     // this.sharedService.setCookie('theme', color, 10)\
     localStorage.setItem('theme', color);
     this.colorMode.set(color);
-    this.sharedService.emitValueChange(color);
+  this.sharedService.emitValueChange(color);
     this.#colorModeService.setStoredTheme('selectedTheme', color);
   }
 
