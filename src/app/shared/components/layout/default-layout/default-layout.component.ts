@@ -102,6 +102,8 @@ export class DefaultLayoutComponent implements OnInit {
     private layoutActionService: LayoutActionService
   ) {
 
+    this.#colorModeService.localStorageItemName.set('coreui-free-angular-admin-template-theme-default');
+    
     this.router.events.pipe(
       filter((event): event is NavigationStart | NavigationEnd =>
         event instanceof NavigationStart || event instanceof NavigationEnd
