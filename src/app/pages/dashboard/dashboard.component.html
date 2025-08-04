@@ -63,10 +63,15 @@
                                 </td>
                                 <td>{{ endpoint.name }}</td>
                                 <td>
-                                    <a [href]="endpoint.host" target="_blank"
-                                        [ngClass]="{'disabled-link': endpoint.status !== 'accessible'}"
-                                        [attr.title]="endpoint.status !== 'accessible' ? 'Endpoint not ready yet' : endpoint.host">{{
-                                        endpoint.host }}</a>
+                                    <span [ngClass]="{'disabled-link': endpoint.status !== 'accessible'}"
+                                        [attr.title]="endpoint.status === 'unreachable' ? 'Endpoint not ready yet' : endpoint.host">
+
+                                        <button class="btn btn-link p-0 ms-2" (click)="copyToUrl(endpoint.host)"
+                                            title="Copy URL">
+                                            <i class="bi bi-clipboard"></i>
+                                        </button>
+                                        {{ endpoint.host }}
+                                    </span>
                                 </td>
                                 <td class="text-center text-info">
                                     <c-dropdown class="action-dropdown">
