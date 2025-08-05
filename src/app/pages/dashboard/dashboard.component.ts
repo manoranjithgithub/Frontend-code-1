@@ -99,12 +99,14 @@ export class DashboardComponent implements OnInit, AfterViewInit {
             maximumFractionDigits: 2
           });
 
-        const estimatedCostSum = res.data?.estimatedUsage
-          ? res.data.estimatedUsage.reduce(
-            (acc: number, item: any) => acc + (item.estimatedCost || 0),
-            0
-          )
-          : 0;
+        const estimatedCostSum =
+          res.data?.estimatedUsage && res.data.estimatedUsage.length > 0
+            ? res.data.estimatedUsage.reduce(
+              (acc: number, item: any) => acc + (item.estimatedCost || 0),
+              0
+            )
+            : 150;
+        console.log(estimatedCostSum)
         const roundedEstimatedCost = Math.round(estimatedCostSum * 100) / 100;
 
         this.cards[1].value = estimatedCostSum === 0
