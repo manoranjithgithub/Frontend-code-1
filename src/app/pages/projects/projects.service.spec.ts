@@ -34,7 +34,7 @@ describe('ProjectsService', () => {
     });
 
     // Mock the HTTP request
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/projects');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.tech/project-management/v1/projects');
     expect(req.request.method).toBe('GET'); 
     req.flush(mockData); 
 
@@ -77,7 +77,7 @@ describe('ProjectsService', () => {
     });
 
     // Mock the HTTP request
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/projects/');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.tech/project-management/v1/projects/');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(projectData); 
 
@@ -99,7 +99,7 @@ describe('ProjectsService', () => {
             id: 'env-mf4ybd',
             name: 'devdt1',
             cluster_id: '91c58a65-4f24-4b2d-a491-a2521f5c2056',
-            ingress_domain: '*.env-mf4ybd.*.dev-lb.nimbuz.cloud'
+            ingress_domain: '*.env-mf4ybd.*.dev-lb.nimbuz.tech'
           }
         ]
       }
@@ -119,11 +119,11 @@ describe('ProjectsService', () => {
       expect(response.data.environments.length).toBeGreaterThan(0); // Ensure there is at least one environment
       expect(response.data.environments[0].id).toBe('env-mf4ybd');
       expect(response.data.environments[0].name).toBe('devdt1');
-      expect(response.data.environments[0].ingress_domain).toBe('*.env-mf4ybd.*.dev-lb.nimbuz.cloud');
+      expect(response.data.environments[0].ingress_domain).toBe('*.env-mf4ybd.*.dev-lb.nimbuz.tech');
     });
 
     // Mock the HTTP request
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${projectId}`);
     expect(reqMock.request.method).toBe('GET'); // Ensure the request method is GET
     reqMock.flush(mockResponse); // Return the mock response
   });
@@ -153,7 +153,7 @@ describe('ProjectsService', () => {
       expect(response.data.description).toBe(req.description); 
     });
 
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${projectId}`);
     expect(reqMock.request.method).toBe('PUT');
     expect(reqMock.request.body).toEqual(req); 
 
@@ -174,7 +174,7 @@ describe('ProjectsService', () => {
       expect(response.message).toBe('Project deleted successfully'); 
     });
 
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${projectId}`);
     expect(reqMock.request.method).toBe('DELETE'); 
     reqMock.flush(mockResponse); 
   });
@@ -210,7 +210,7 @@ describe('ProjectsService', () => {
       expect(response.data.ingressDomain).toBe('*.env-abc123.example.com');
     });
 
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}/environments`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${projectId}/environments`);
     expect(reqMock.request.method).toBe('POST'); 
     reqMock.flush(mockResponse); 
   });
@@ -244,7 +244,7 @@ describe('ProjectsService', () => {
       expect(response.data.project_id).toBe('8a0263f3-bbdc-4e54-ac68-9cebbe03fa5c');
     });
 
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${projectId}/environments/${environmentId}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${projectId}/environments/${environmentId}`);
     expect(reqMock.request.method).toBe('PUT'); 
     reqMock.flush(mockResponse); 
   });
@@ -263,7 +263,7 @@ describe('ProjectsService', () => {
       expect(response.message).toBe('Environment deleted successfully.'); 
     });
 
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${mockReq.projectId}/environments/${mockReq.envId}`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${mockReq.projectId}/environments/${mockReq.envId}`);
     expect(reqMock.request.method).toBe('DELETE'); 
     reqMock.flush(mockResponse); 
   });
@@ -282,7 +282,7 @@ describe('ProjectsService', () => {
           cluster_id: '91c58a65-4f24-4b2d-a491-a2521f5c2056',
           user_id: '6be443bb-1007-4cfb-a42a-85248d352f4f',
           project_id: '258fc589-bb2b-4948-af09-faae959c18f9',
-          ingress_domain: '*.env-mf4ybd.*.dev-lb.nimbuz.cloud',
+          ingress_domain: '*.env-mf4ybd.*.dev-lb.nimbuz.tech',
           created_by: '6be443bb-1007-4cfb-a42a-85248d352f4f',
           updated_by: null,
           created_at: '2025-03-10T08:29:38.296Z',
@@ -300,11 +300,11 @@ describe('ProjectsService', () => {
       expect(response.data[0].id).toBe('env-mf4ybd');
       expect(response.data[0].name).toBe('devdt1');
       expect(response.data[0].cluster_id).toBe('91c58a65-4f24-4b2d-a491-a2521f5c2056');
-      expect(response.data[0].ingress_domain).toBe('*.env-mf4ybd.*.dev-lb.nimbuz.cloud');
+      expect(response.data[0].ingress_domain).toBe('*.env-mf4ybd.*.dev-lb.nimbuz.tech');
       expect(response.data[0].created_at).toBe('2025-03-10T08:29:38.296Z');
     });
   
-    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${mockReq.projectId}/environments`);
+    const reqMock = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${mockReq.projectId}/environments`);
     expect(reqMock.request.method).toBe('GET'); 
     reqMock.flush(mockResponse);
   });
@@ -360,7 +360,7 @@ describe('ProjectsService', () => {
       expect(response).toEqual(mockResponse); 
     });
 
-    const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/plans/${plan}`);
+    const req = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/plans/${plan}`);
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse);
   });

@@ -59,7 +59,7 @@ describe('DefaultHeaderComponent', () => {
     });
 
     // Mock the HTTP request
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/projects');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.tech/project-management/v1/projects');
     expect(req.request.method).toBe('GET'); 
     req.flush(mockData); 
 
@@ -85,7 +85,7 @@ describe('DefaultHeaderComponent', () => {
                           "cluster_id": "91c58a65-4f24-4b2d-a491-a2521f5c2056",
                           "user_id": "b580f89a-e2a9-11ef-ae74-2c3b70582256",
                           "project_id": "8910b3b1-d25e-4191-80f1-5d8fa5a66db6",
-                          "ingress_domain": "*.env-yj3g9h.*.dev-lb.nimbuz.cloud",
+                          "ingress_domain": "*.env-yj3g9h.*.dev-lb.nimbuz.tech",
                           "created_by": "b580f89a-e2a9-11ef-ae74-2c3b70582256",
                           "updated_by": null,
                           "created_at": "2025-03-14T18:15:51.849Z",
@@ -98,7 +98,7 @@ describe('DefaultHeaderComponent', () => {
                           "cluster_id": "91c58a65-4f24-4b2d-a491-a2521f5c2056",
                           "user_id": "b580f89a-e2a9-11ef-ae74-2c3b70582256",
                           "project_id": "8910b3b1-d25e-4191-80f1-5d8fa5a66db6",
-                          "ingress_domain": "*.env-yj3g9h.*.dev-lb.nimbuz.cloud",
+                          "ingress_domain": "*.env-yj3g9h.*.dev-lb.nimbuz.tech",
                           "created_by": "b580f89a-e2a9-11ef-ae74-2c3b70582256",
                           "updated_by": null,
                           "created_at": "2025-03-14T18:15:51.849Z",
@@ -116,7 +116,7 @@ describe('DefaultHeaderComponent', () => {
     //component.getRegionsAndEnvironment();  // This method will trigger the HTTP request
 
     // Mock the HTTP request
-    const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/project-management/v1/projects/${mockProjectId}?includeRegions=true`);
+    const req = httpMock.expectOne(`https://api.dev.nimbuz.tech/project-management/v1/projects/${mockProjectId}?includeRegions=true`);
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse);  // Simulate the HTTP response
 

@@ -37,7 +37,7 @@ export class LoginComponent implements OnInit {
     private casdoorService: CasdoorService,
     private sanitizer: DomSanitizer
   ) {
-    const rawUrl = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize?client_id=86de869cdf28f17b0e71&response_type=code&redirect_uri=http://localhost:4200/dashboard&scope=read&state=casdoor`;
+    const rawUrl = `https://casdoor.dev.nimbuz.tech/login/oauth/authorize?client_id=86de869cdf28f17b0e71&response_type=code&redirect_uri=http://localhost:4200/dashboard&scope=read&state=casdoor`;
     this.casdoorUrl = this.sanitizer.bypassSecurityTrustResourceUrl(rawUrl);
     this.registrationForm = this.fb.group({
       orgName: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
@@ -97,7 +97,7 @@ export class LoginComponent implements OnInit {
     if (!this.orgName.trim()) {
       return;
     }
-    const url = `https://casdoor.dev.nimbuz.cloud/login/oauth/authorize?client_id=${this.orgName.trim()}&response_type=code&redirect_uri=https://app.dev.nimbuz.cloud/&scope=read&state=random_state`
+    const url = `https://casdoor.dev.nimbuz.tech/login/oauth/authorize?client_id=${this.orgName.trim()}&response_type=code&redirect_uri=https://app.dev.nimbuz.tech/&scope=read&state=random_state`
 
     console.log('Organization name:', url);
     this.http.post(environment.userManagement, { orgName: this.orgName.trim() }).subscribe({

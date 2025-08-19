@@ -80,7 +80,7 @@ describe('ResourceQuotaComponent', () => {
   it('should initialize the form correctly', () => {
     fixture.detectChanges();
 
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/plans/Trial');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.tech/project-management/v1/plans/Trial');
     expect(req.request.method).toBe('GET');
 
     req.flush(mockResponse);
@@ -93,7 +93,7 @@ describe('ResourceQuotaComponent', () => {
   it('should call getPlanLimits and populate form with response data', () => {
     fixture.detectChanges(); 
   
-    const req = httpMock.expectOne('https://api.dev.nimbuz.cloud/project-management/v1/plans/Trial');
+    const req = httpMock.expectOne('https://api.dev.nimbuz.tech/project-management/v1/plans/Trial');
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse); 
 

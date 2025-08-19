@@ -103,8 +103,8 @@ export class DeploymentNetworkingComponent implements OnInit{
           envType = envObj?.type || '';
         }
         const domainSuffix = envType === 'prod'
-          ? `${envId}.${region}.lb.nimbuz.cloud`
-          : `${envId}.dev.${region}.lb.nimbuz.cloud`;
+          ? `${envId}.${region}.lb.nimbuz.tech`
+          : `${envId}.dev.${region}.lb.nimbuz.tech`;
         this.networkSettingsForm.get('host')?.setValue(`${value}-${domainSuffix}`);
       });
       this.customDnsHost?.valueChanges.subscribe(value => {

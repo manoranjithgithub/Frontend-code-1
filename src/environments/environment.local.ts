@@ -1,10 +1,10 @@
 export const environment = {
     production: false,
     auth: {
-        baseAuthUrl: 'https://auth.dev.nimbuz.cloud',
+        baseAuthUrl: 'https://auth.dev.nimbuz.tech',
     },
     casdoorConfig: {
-        serverUrl: 'https://auth.dev.nimbuz.cloud',
+        serverUrl: 'https://auth.dev.nimbuz.tech',
         clientId: 'nimbuz',
         appName: 'nimbuz',
         organizationName: 'built-in',
@@ -18,18 +18,18 @@ export const environment = {
     },
 
 
-    apiUrl: 'https://api.dev.nimbuz.cloud/core/v1/environments',
-    legacyUrl: 'https://api.dev.nimbuz.cloud/core/v1',
-    loginUrl: 'https://api.dev.nimbuz.cloud',
-    projectsApiUrl: 'https://api.dev.nimbuz.cloud/project-management/v1/projects',
-    projectsBaseUrl: 'https://api.dev.nimbuz.cloud/project-management/v1',
-    usermanagementApiUrl: 'https://api.dev.nimbuz.cloud/user-management/v1/users/user',
-    usermanagementBaseUrl: 'https://api.dev.nimbuz.cloud/user-management/v1',
-    deploymentManagement: 'https://api.dev.nimbuz.cloud/deployment-management/v1',
-    jobExecutorBaseUrl: 'https://api.dev.nimbuz.cloud/job-executor/v1',
-    wss: 'wss://api.dev.nimbuz.cloud/job-executor',
+    apiUrl: 'https://api.dev.nimbuz.tech/core/v1/environments',
+    legacyUrl: 'https://api.dev.nimbuz.tech/core/v1',
+    loginUrl: 'https://api.dev.nimbuz.tech',
+    projectsApiUrl: 'https://api.dev.nimbuz.tech/project-management/v1/projects',
+    projectsBaseUrl: 'https://api.dev.nimbuz.tech/project-management/v1',
+    usermanagementApiUrl: 'https://api.dev.nimbuz.tech/user-management/v1/users/user',
+    usermanagementBaseUrl: 'https://api.dev.nimbuz.tech/user-management/v1',
+    deploymentManagement: 'https://api.dev.nimbuz.tech/deployment-management/v1',
+    jobExecutorBaseUrl: 'https://api.dev.nimbuz.tech/job-executor/v1',
+    wss: 'wss://api.dev.nimbuz.tech/job-executor',
     pricingManagement: 'http://pricing-engine-sme.nimbuz.dev',
-    userManagement: 'https://api.dev.nimbuz.cloud/user-management/v1/business/organisation',
-    logServiceUrl: 'https://api.dev.nimbuz.cloud/nimbuz-logs-be',
+    userManagement: 'https://api.dev.nimbuz.tech/user-management/v1/business/organisation',
+    logServiceUrl: 'https://api.dev.nimbuz.tech/nimbuz-logs-be',
 
 };
