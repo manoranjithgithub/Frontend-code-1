@@ -78,7 +78,7 @@ describe('DeploymentsService', () => {
   }
 
     deploymentComponent.getDeployment(mockEnv);
-    const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/deployment-management/v1/${mockEnv.id}/deployments`);
+    const req = httpMock.expectOne(`https://api.dev.nimbuz.tech/deployment-management/v1/${mockEnv.id}/deployments`);
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse); 
 
@@ -117,7 +117,7 @@ describe('DeploymentsService', () => {
   }
 
     deploymentSettingsComponent.getDeploymentById();
-    const req = httpMock.expectOne(`https://api.dev.nimbuz.cloud/deployment-management/v1/deployments/${mockEnv.deployment_id}`);
+    const req = httpMock.expectOne(`https://api.dev.nimbuz.tech/deployment-management/v1/deployments/${mockEnv.deployment_id}`);
     expect(req.request.method).toBe('GET');
     req.flush(mockResponse); 
 

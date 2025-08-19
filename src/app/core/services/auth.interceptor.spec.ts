@@ -24,7 +24,7 @@ describe('AuthInterceptor', () => {
   });
 
   it('should add an Authorization header', () => {
-    const testUrl = 'https://api.dev.nimbuz.cloud/core/v1/';
+    const testUrl = 'https://api.dev.nimbuz.tech/core/v1/';
 
     httpClient.get(testUrl).subscribe(response => expect(response).toBeTruthy());
 

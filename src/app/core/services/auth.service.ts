@@ -104,8 +104,8 @@ export class AuthService {
     const state = clientId;
     // const redirectUri = `http://localhost:4200`;
     const redirectUri = environment.production
-      ? `https://${subdomain}.nimbuz.cloud`
-      : `https://${subdomain}.dev.nimbuz.cloud`;
+      ? `https://${subdomain}.nimbuz.tech`
+      : `https://${subdomain}.dev.nimbuz.tech`;
     return { clientId, state, redirectUri };
   }
 

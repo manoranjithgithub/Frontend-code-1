@@ -202,14 +202,14 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit {
     //     envType = envObj?.type || '';
     //   }
     //   const domainSuffix = envType === 'prod'
-    //     ? `${envId}.${region}.lb.nimbuz.cloud`
-    //     : `${envId}.dev.${region}.lb.nimbuz.cloud`;
+    //     ? `${envId}.${region}.lb.nimbuz.tech`
+    //     : `${envId}.dev.${region}.lb.nimbuz.tech`;
     //   this.networkSettingsForm.get('host')?.setValue(`${value}-${domainSuffix}`);
     // });
     // this.customDnsHost?.valueChanges.subscribe(value => {
     //   this.networkSettingsForm.get('customDnsHost')?.setValue(value)
     // })
-    //.dev.ap-south-1a.lb.nimbuz.cloud
+    //.dev.ap-south-1a.lb.nimbuz.tech
     // const resourceUsage = JSON.parse(this.sharedService.getCookie('resourceUsage'));
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
