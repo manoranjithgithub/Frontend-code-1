@@ -62,23 +62,26 @@
     <div class="mt-2 mb-4" *ngIf="shouldShowPageHeader()">
       <div class="d-flex  align-items-start">
         <div class="d-flex align-items-center gap-2">
-          <h2 class="page-title">{{ pageTitle }}
-            <ng-container *ngIf="pageTitle === 'Dashboard'">
-              <span *ngIf="currentProjectName" class="selectedItemFromCom">
-                <span class="page-title"> - </span>
-                {{ currentProjectName }}
-              </span>
-              <span *ngIf="currentEnvName" class="selectedItemFromCom">
-                <span class="page-title"> > </span>
-                {{ currentEnvName }}
-              </span>
-            </ng-container>
+          <h2 class="page-title mb-0">{{ pageTitle }}
             <span *ngIf="selectedItemFromCom" class="selectedItemFromCom">
               <span class="page-title"> - </span>
               {{ getItemName() }}
               <small *ngIf="getItemStatus()" class="font-16">({{ getItemStatus() }})</small>
             </span>
           </h2>
+          <div *ngIf="pageTitle === 'Dashboard' && currentProjectName" class="dashboard-header-badges">
+            <span class="project-badge">
+              <span class="dot project-dot"></span>
+              {{ currentProjectName }}
+            </span>
+            <span *ngIf="currentEnvName" class="badge-separator">
+              <i class="bi bi-chevron-right" style="font-size: 14px;"></i>
+            </span>
+            <span *ngIf="currentEnvName" class="env-badge">
+              <span class="dot env-dot"></span>
+              {{ currentEnvName }}
+            </span>
+          </div>
         </div>
         <div class="mt-1" *ngIf="selectedItemFromCom">
           <c-dropdown class="action-dropdown">
