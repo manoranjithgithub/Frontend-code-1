@@ -124,7 +124,7 @@
                   Maximum 40 characters allowed.
                 </div>
                 <div class="text-danger my-1" data-testid="error-name-pattern" *ngIf="!isError('name', 'required') && !isError('name', 'maxlength') && isError('name','pattern')">
-                  <small>Application must contain only letters, numbers, hyphens, or underscores (no consecutive or leading/trailing hyphens/underscores).</small>
+                  <small>Application must contain only letters, numbers, or hyphens, (no consecutive or leading/trailing hyphens).</small>
                 </div>
                 <div class="text-danger my-1" data-testid="error-name-validation"
                   *ngIf="!isError('name', 'required') && !isError('name', 'maxlength') && !isError('name', 'pattern') && isError('name','nameValidation')">
@@ -172,7 +172,7 @@
                         data-testid="input-hpa-min" placeholder="Min" maxlength="5">
                       <div class="text-danger my-1" data-testid="error-hpamin-required"
                         *ngIf="isError('hpaMinReplicas', 'required')">
-                        This field is required.
+                        Min and Max replicas are required when auto scaling is enabled.
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamin-pattern"
                         *ngIf="isError('hpaMinReplicas', 'pattern') && !isError('hpaMinReplicas', 'required')">
@@ -180,7 +180,7 @@
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamin-min"
                         *ngIf="isError('hpaMinReplicas', 'min') && !isError('hpaMinReplicas', 'required')">
-                        Minimum value should be 1.
+                        Min replicas must be at least 1.
                       </div>
                     </div>
                     <div class="w-100">
@@ -189,7 +189,7 @@
                         data-testid="input-hpa-max" placeholder="Max" maxlength="5">
                       <div class="text-danger my-1" data-testid="error-hpamax-required"
                         *ngIf="isError('hpaMaxReplicas', 'required')">
-                        This field is required.
+                        Min and Max replicas are required when auto scaling is enabled.
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamax-pattern"
                         *ngIf="isError('hpaMaxReplicas', 'pattern') && !isError('hpaMaxReplicas', 'required')">
@@ -197,7 +197,7 @@
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamax-maxlessthanmin"
                         *ngIf="isError('hpaMaxReplicas', 'maxLessThanMin') && !isError('hpaMaxReplicas', 'required')">
-                        Max value must be greater than min value.
+                        Max replicas must be greater than Min replicas.
                       </div>
                     </div>
                   </div>
