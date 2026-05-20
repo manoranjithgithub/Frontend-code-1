@@ -86,6 +86,8 @@ export class DefaultLayoutComponent implements OnInit {
   currentUrl: string = '';
   showSwitchProject = false;
   showBillingCard = false;
+  currentProjectName: string = '';
+  currentEnvName: string = '';
   isClosing = false;
   billingToastData: { availableCredit: number; currency?: string } | null = null;
   billingCardLoaded = false;
@@ -203,6 +205,28 @@ export class DefaultLayoutComponent implements OnInit {
     }
   }
 
+  getCurrentProjectName(): string {
+    const p = localStorage.getItem('project');
+    if (!p || p === 'undefined') return '';
+    try {
+      const parsed = JSON.parse(p);
+      return parsed?.name || '';
+    } catch {
+      return '';
+    }
+  }
+
+  getCurrentEnvName(): string {
+    const e = localStorage.getItem('environment');
+    if (!e || e === 'undefined') return '';
+    try {
+      const parsed = JSON.parse(e);
+      return parsed?.name || '';
+    } catch {
+      return '';
+    }
+  }
+
   @HostListener('window:scroll', [])
   onScroll() {
     this.isScrolled = window.scrollY > 50;
@@ -262,6 +286,14 @@ export class DefaultLayoutComponent implements OnInit {
         this.loadBillingCardData();
       }
     });
+
+    this.sharedService.projectValueChange$.subscribe(() => {
+      this.currentProjectName = this.getCurrentProjectName();
+    });
+
+    this.sharedService.envValueChange$.subscribe(() => {
+      this.currentEnvName = this.getCurrentEnvName();
+    });
   }
 
   updateTitle(): void {
@@ -278,6 +310,8 @@ export class DefaultLayoutComponent implements OnInit {
 
     const project = localStorage.getItem('project');
     this.showSwitchProject = !!project && project !== 'undefined';
+    this.currentProjectName = this.getCurrentProjectName();
+    this.currentEnvName = this.getCurrentEnvName();
   }
 
   public canPerformPageDelete(): boolean {

@@ -63,6 +63,10 @@
       <div class="d-flex  align-items-start">
         <div class="d-flex align-items-center gap-2">
           <h2 class="page-title">{{ pageTitle }}
+            <ng-container *ngIf="pageTitle === 'Dashboard'">
+              <ng-container *ngIf="currentProjectName"> - {{ currentProjectName }}</ng-container>
+              <ng-container *ngIf="currentEnvName"> - {{ currentEnvName }}</ng-container>
+            </ng-container>
             <span *ngIf="selectedItemFromCom" class="selectedItemFromCom">
               <span class="page-title"> - </span>
               {{ getItemName() }}
