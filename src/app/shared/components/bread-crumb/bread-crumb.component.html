@@ -1,5 +1,5 @@
 <nav aria-label="breadcrumb" *ngIf="shouldShowBreadcrumb()">
-  <ol class="breadcrumb">
+  <ol class="breadcrumb mb-0">
     <li class="breadcrumb-item" *ngFor="let breadcrumb of breadcrumbs; let last = last">
       <a *ngIf="!last" [routerLink]="breadcrumb.url">{{ breadcrumb.label }}</a>
       <span *ngIf="last">{{ breadcrumb.label }}</span>

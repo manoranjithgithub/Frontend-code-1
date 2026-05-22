@@ -10,29 +10,7 @@
   gap: 1rem;
 }
 
-.dashboard-current-selection {
-  gap: 1rem;
-}
 
-.current-label {
-  white-space: nowrap;
-  color: #6c757d;
-  font-size: 0.95rem;
-}
-
-.current-value {
-  color: #232323;
-  font-weight: 700;
-}
-
-@media (max-width: 767.98px) {
-  .dashboard-header {
-    text-align: left;
-  }
-  .dashboard-current-selection {
-    justify-content: flex-start;
-  }
-}
 
  a,a:hover {
         color: #f60;
