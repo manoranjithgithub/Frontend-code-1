@@ -6,11 +6,15 @@
         </div> -->
         <div class="col-auto ms-auto">
             <div class="dashboard-current-selection d-flex flex-wrap align-items-center gap-3 justify-content-end text-end">
-                <div class="current-label">
-                    current project : <span class="current-value">{{ currentProjectName }}</span>
+                <div class="current-selection-pill project-pill">
+                    <span class="current-label-text">CURRENT PROJECT</span>
+                    <div class="divider"></div>
+                    <span class="current-value">{{ currentProjectName }}</span>
                 </div>
-                <div class="current-label">
-                    current env : <span class="current-value">{{ currentEnvName }}</span>
+                <div class="current-selection-pill env-pill">
+                    <span class="current-label-text">CURRENT ENV</span>
+                    <div class="divider"></div>
+                    <span class="current-value">{{ currentEnvName }}</span>
                 </div>
             </div>
         </div>

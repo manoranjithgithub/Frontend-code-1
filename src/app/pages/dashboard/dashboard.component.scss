@@ -14,15 +14,51 @@
   gap: 1rem;
 }
 
-.current-label {
-  white-space: nowrap;
-  color: #6c757d;
-  font-size: 0.95rem;
-}
+.current-selection-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 1rem;
+  border-radius: 50rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+  border: 1px solid #f0f0f0;
+  gap: 0.75rem;
 
-.current-value {
-  color: #232323;
-  font-weight: 700;
+  &.env-pill {
+    background-color: #ff6600;
+    border-color: #ff6600;
+    color: #ffffff;
+
+    .current-label-text {
+      color: #ffffff;
+    }
+    .current-value {
+      color: #ffffff;
+    }
+    .divider {
+      background-color: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  .current-label-text {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: #5c7590;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 16px;
+    background-color: #e0e0e0;
+  }
+
+  .current-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #002e5d;
+  }
 }
 
 @media (max-width: 767.98px) {
