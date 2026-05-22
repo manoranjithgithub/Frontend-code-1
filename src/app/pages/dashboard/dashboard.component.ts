@@ -34,6 +34,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   utilizationData = UTILIZATION_DATA;
   endpoints: any = [];
   currentEnvId: string = '';
+  currentProjectName: string = 'N/A';
+  currentEnvName: string = 'N/A';
   private subscriptions: Subscription[] = [];
   statusDeploymentsSub?: Subscription;
   statusToolsSub?: Subscription;
@@ -60,6 +62,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private llmService: LLMService
   ) { }
+
+  private parseStoredItem(item: string | null): any {
+    if (!item) {
+      return {};
+    }
+
+    try {
+      return JSON.parse(item);
+    } catch {
+      return item;
+    }
+  }
 
   // Real-time status using SSE streams for deployments and tools
   startStatusStreams() {
@@ -158,9 +172,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(now.getDate() - 7);
 
-    const env = JSON.parse(localStorage.getItem('environment') || '{}');
+    const env = this.parseStoredItem(localStorage.getItem('environment'));
+    const project = this.parseStoredItem(localStorage.getItem('project'));
     const accountId = localStorage.getItem('accountId');
-    const project = JSON.parse(localStorage.getItem('project') || '{}');
+
+    const projectName = typeof project === 'string'
+      ? project
+      : project?.name || project?.projectName || project?.projectname || project?.id;
+    const envName = typeof env === 'string'
+      ? env
+      : env?.name || env?.environment || env?.envname || env?.id;
+
+    this.currentProjectName = projectName || 'N/A';
+    this.currentEnvName = envName || 'N/A';
+
     this.http.getCostDetails(accountId, project?.id, env?.id).subscribe((res: any) => {
       if (res && res.success) {
         this.lastCostResponse = res.data;
