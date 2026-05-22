@@ -69,7 +69,7 @@
               <small *ngIf="getItemStatus()" class="font-16">({{ getItemStatus() }})</small>
             </span>
           </h2>
-          <div *ngIf="pageTitle === 'Dashboard' && currentProjectName" class="dashboard-header-badges">
+          <!-- <div *ngIf="pageTitle === 'Dashboard' && currentProjectName" class="dashboard-header-badges">
             <span class="project-badge">
               <span class="dot project-dot"></span>
               {{ currentProjectName }}
@@ -81,7 +81,7 @@
               <span class="dot env-dot"></span>
               {{ currentEnvName }}
             </span>
-          </div>
+          </div> -->
         </div>
         <div class="mt-1" *ngIf="selectedItemFromCom">
           <c-dropdown class="action-dropdown">

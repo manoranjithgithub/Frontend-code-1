@@ -34,6 +34,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   utilizationData = UTILIZATION_DATA;
   endpoints: any = [];
   currentEnvId: string = '';
+  projectName: string = '';
+  environmentName: string = '';
   private subscriptions: Subscription[] = [];
   statusDeploymentsSub?: Subscription;
   statusToolsSub?: Subscription;
@@ -161,6 +163,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const env = JSON.parse(localStorage.getItem('environment') || '{}');
     const accountId = localStorage.getItem('accountId');
     const project = JSON.parse(localStorage.getItem('project') || '{}');
+    
+    // Load project and environment names
+    this.projectName = project?.name || 'Unknown Project';
+    this.environmentName = env?.name || 'Unknown Environment';
+    
     this.http.getCostDetails(accountId, project?.id, env?.id).subscribe((res: any) => {
       if (res && res.success) {
         this.lastCostResponse = res.data;

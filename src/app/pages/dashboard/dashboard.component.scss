@@ -1,3 +1,223 @@
+// Modern Dashboard Header Card
+.dashboard-header-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    width: 100%;
+  }
+
+  .project-section,
+  .environment-section {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+
+    .section-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+    }
+  }
+
+  .project-section {
+    padding-right: 20px;
+  }
+
+  .environment-section {
+    .section-item {
+      flex: 0 1 auto;
+    }
+  }
+
+  // Icon Wrappers
+  .icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    flex-shrink: 0;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      stroke-width: 2;
+    }
+  }
+
+  .project-icon-wrapper {
+    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+    color: #374151;
+  }
+
+  .env-icon-wrapper {
+    background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+    color: white;
+
+    svg {
+      stroke-width: 1.5;
+    }
+  }
+
+  // Section Info
+  .section-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+
+    .label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #9ca3af;
+      display: block;
+    }
+
+    .value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1f2937;
+      word-break: break-word;
+      display: block;
+    }
+  }
+
+  // Divider
+  .card-divider {
+    width: 1px;
+    height: 52px;
+    background: linear-gradient(to bottom, transparent, rgba(209, 213, 219, 0.5), transparent);
+    margin: 0 12px;
+    flex-shrink: 0;
+  }
+
+  // Action Button
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(255, 107, 53, 0.2);
+
+    &:hover {
+      background: linear-gradient(135deg, #ff5722 0%, #ff7a3a 100%);
+      box-shadow: 0 4px 8px rgba(255, 107, 53, 0.3);
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .dashboard-header-card {
+    padding: 16px 16px;
+
+    .card-content {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .project-section,
+    .environment-section {
+      width: 100%;
+      min-height: auto;
+    }
+
+    .project-section {
+      padding-right: 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-divider {
+      display: none;
+    }
+
+    .environment-section {
+      justify-content: space-between;
+    }
+
+    .btn-action {
+      padding: 8px 14px;
+      font-size: 12px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header-card {
+    padding: 12px 12px;
+
+    .card-content {
+      gap: 12px;
+    }
+
+    .icon-wrapper {
+      width: 40px;
+      height: 40px;
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    .section-info {
+      gap: 2px;
+
+      .label {
+        font-size: 10px;
+      }
+
+      .value {
+        font-size: 14px;
+      }
+    }
+
+    .environment-section {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 10px;
+    }
+  }
+}
+
 .utilization-dashboard {
   display: flex;
   justify-content: space-around;
