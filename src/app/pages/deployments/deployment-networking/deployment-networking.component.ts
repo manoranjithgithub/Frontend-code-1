@@ -48,8 +48,8 @@ export class DeploymentNetworkingComponent implements OnInit {
   };
   copiedButtonId: string = '';
   ipAddresses = [
-    { ip: '151.185.41.131', id: 'ip-1-copy' },
-    { ip: '164.52.195.24', id: 'ip-2-copy' }
+    { ip: '13.207.144.189', id: 'ip-1-copy' },
+    { ip: '13.207.93.101', id: 'ip-2-copy' }
   ];
   readonly dnsSetupContent = {
     step1: {
@@ -136,7 +136,7 @@ export class DeploymentNetworkingComponent implements OnInit {
         this.networkSettingsForm.get('customDnsHost')?.setValue(this.deploymentdetails?.network?.customDomain, { emitEvent: false });
         this.dnsInfo = {
           dnsName: this.deploymentdetails?.network?.customDomain || '',
-          ipAddress: this.deploymentdetails?.ipAddress || '151.185.41.131'
+          ipAddress: this.deploymentdetails?.ipAddress || '13.207.144.189'
         };
         this.getDeploymentById();
         
@@ -343,7 +343,7 @@ export class DeploymentNetworkingComponent implements OnInit {
         const domainSuffix = `${hostname}.${this.getEnvId()}.nimbuz.tech`;
         this.dnsInfo = {
           dnsName: domainSuffix,
-          ipAddress: res.data?.ipAddress || '151.185.41.131'
+          ipAddress: res.data?.ipAddress || '13.207.144.189'
         };
         this.fetchCustomDnsHost();
         this.openDnsSetupModal();
