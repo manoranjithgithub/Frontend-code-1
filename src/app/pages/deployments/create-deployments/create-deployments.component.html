@@ -151,6 +151,13 @@
                 <ng-container *ngIf="!isAutoScaleEnabled">
                   <input type="text" class="form-control" formControlName="replicas" data-testid="input-replicas"
                     *ngIf="!isAutoScaleEnabled">
+                    <div class="text-danger my-1" data-testid="error-replicas-required"
+                    *ngIf="stepOneForm.get('replicas')?.hasError('required') 
+                     && stepOneForm.get('replicas')?.touched
+                     && !isAutoScaleEnabled">
+                    Replicas must be at least 1.
+                  
+                  </div>
                   <div class="text-danger my-1" data-testid="error-replicas-pattern"
                     *ngIf="isError('replicas', 'pattern') && !isError('replicas', 'min') && !isError('replicas', 'maxlength') && !isAutoScaleEnabled">
                     Replicas must be a number.
@@ -172,7 +179,7 @@
                         data-testid="input-hpa-min" placeholder="Min" maxlength="5">
                       <div class="text-danger my-1" data-testid="error-hpamin-required"
                         *ngIf="isError('hpaMinReplicas', 'required')">
-                        Min and Max replicas are required when auto scaling is enabled.
+                        Min replicas are required when auto scaling is enabled.
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamin-pattern"
                         *ngIf="isError('hpaMinReplicas', 'pattern') && !isError('hpaMinReplicas', 'required')">
@@ -189,7 +196,7 @@
                         data-testid="input-hpa-max" placeholder="Max" maxlength="5">
                       <div class="text-danger my-1" data-testid="error-hpamax-required"
                         *ngIf="isError('hpaMaxReplicas', 'required')">
-                        Min and Max replicas are required when auto scaling is enabled.
+                        Max replicas are required when auto scaling is enabled.
                       </div>
                       <div class="text-danger my-1" data-testid="error-hpamax-pattern"
                         *ngIf="isError('hpaMaxReplicas', 'pattern') && !isError('hpaMaxReplicas', 'required')">
