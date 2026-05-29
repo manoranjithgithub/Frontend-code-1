@@ -432,14 +432,17 @@
           <div *ngIf="zipUploadForm.get('zipfileInput')?.hasError('invalidFileType')" class="text-danger mt-2">
             Invalid file type. Only .zip and .tar files are allowed.
           </div>
+          <div *ngIf="zipUploadForm.get('zipfileInput')?.hasError('emptyFile')" class="text-danger mt-2">
+            Uploaded file is empty. Please upload a valid application package
+          </div>
           <div *ngIf="zipUploadForm.get('zipfileInput')?.hasError('fileSizeExceeded')" class="text-danger mt-2">
             File size exceeds the allowed limit of 500mb.
           </div>
         </div>
         <div class="d-flex justify-content-center mt-2">
           <button class="btn btn-primary btn-visible-disabled" data-testid="btn-zip-submit"
-            [disabled]="zipUploadForm.get('zipfileInput')?.hasError('fileSizeExceeded') || zipUploadForm.get('zipfileInput')?.hasError('invalidFileType')"
-            [attr.title]="(zipUploadForm.get('zipfileInput')?.hasError('fileSizeExceeded') || zipUploadForm.get('zipfileInput')?.hasError('invalidFileType')) ? 'You are not authorized to view that page.' : null"
+            [disabled]="zipUploadForm.get('zipfileInput')?.hasError('fileSizeExceeded') || zipUploadForm.get('zipfileInput')?.hasError('invalidFileType') || zipUploadForm.get('zipfileInput')?.hasError('emptyFile')"
+            [attr.title]="(zipUploadForm.get('zipfileInput')?.hasError('fileSizeExceeded') || zipUploadForm.get('zipfileInput')?.hasError('invalidFileType') || zipUploadForm.get('zipfileInput')?.hasError('emptyFile')) ? 'Please choose a valid zip or tar file.' : null"
             (click)="onZipUpload()">Submit</button>
         </div>
       </form>

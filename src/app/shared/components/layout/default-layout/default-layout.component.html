@@ -33,7 +33,7 @@
   </c-sidebar-footer>
   }
   <div class="fixed-profile mx-4 mb-2 rounded mt-3 mb-4">
-    <div class="hstack gap-4">
+    <!-- <div class="hstack gap-4">
       <div class="text-dark mode-type">{{ cleanColorMode === 'light' ? 'Light Mode' : 'Dark Mode' }}</div>
       <div class="john-title">
         <div class="theme-toggle">
@@ -46,7 +46,7 @@
           </label>
         </div>
       </div>
-    </div>
+    </div> -->
   </div>
 </c-sidebar>
 
@@ -58,11 +58,31 @@
   </ul> -->
 
   <div class="body flex-grow-1 main-container">
-    <app-breadcrumb></app-breadcrumb>
+    <div class="d-flex justify-content-between align-items-center mb-1 pe-4">
+      <app-breadcrumb></app-breadcrumb>
+      <!-- <div class="dashboard-current-selection d-flex flex-wrap align-items-center gap-3 justify-content-end text-end" *ngIf="isDashboardPage()">
+        <div class="current-selection-pill project-pill">
+            <span class="current-label-text">CURRENT PROJECT</span>
+            <div class="divider"></div>
+            <span class="current-value">{{ currentProjectName }}</span>
+        </div>
+        <div class="current-selection-pill env-pill">
+            <span class="current-label-text">CURRENT ENV</span>
+            <div class="divider"></div>
+            <span class="current-value">{{ currentEnvName }}</span>
+        </div>
+      </div> -->
+    </div>
     <div class="mt-2 mb-4" *ngIf="shouldShowPageHeader()">
       <div class="d-flex  align-items-start">
         <div class="d-flex align-items-center gap-2">
           <h2 class="page-title">{{ pageTitle }}
+            <span *ngIf="isDashboardPage()" class="selectedItemFromCom">
+                <span class="page-title"> - </span>
+                {{ currentProjectName | lowercase }}
+                <span class="page-title"> - </span>
+                {{ currentEnvName | lowercase }}
+            </span>
             <span *ngIf="selectedItemFromCom" class="selectedItemFromCom">
               <span class="page-title"> - </span>
               {{ getItemName() }}
@@ -76,8 +96,38 @@
               <i class="bi bi-three-dots-vertical"></i>
             </button>
             <ul cDropdownMenu class="dropdown-menu dropdown-menu-end" style="padding: 0;">
+              <li *ngIf="isApplicationDetailsPage()"
+                [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
+                <a class="dropdown-item" role="button"
+                  (click)="canPerformApplicationRedeploy() && onPageActionClick('redeploy')"
+                  [class.disabled]="!canPerformApplicationRedeploy()"
+                  [attr.aria-disabled]="!canPerformApplicationRedeploy()"
+                  [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
+                  Redeploy
+                </a>
+              </li>
+              <li *ngIf="isApplicationDetailsPage()"
+                [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
+                <a class="dropdown-item" role="button"
+                  (click)="canPerformApplicationPauseResume() && onPageActionClick('pauseResume')"
+                  [class.disabled]="!canPerformApplicationPauseResume()"
+                  [attr.aria-disabled]="!canPerformApplicationPauseResume()"
+                  [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
+                  {{ getApplicationPauseResumeLabel() }}
+                </a>
+              </li>
+              <li *ngIf="isViewToolPage()"
+                [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
+                <a class="dropdown-item" role="button"
+                  (click)="canPerformToolStartStop() && onPageActionClick('startStop')"
+                  [class.disabled]="!canPerformToolStartStop()"
+                  [attr.aria-disabled]="!canPerformToolStartStop()"
+                  [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
+                  {{ getToolStartStopLabel() }}
+                </a>
+              </li>
               <li [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
-                <a class="dropdown-item" role="button" (click)="canPerformPageDelete() && onPageActionClick()"
+                <a class="dropdown-item" role="button" (click)="canPerformPageDelete() && onPageActionClick('delete')"
                   [class.disabled]="!canPerformPageDelete()" [attr.aria-disabled]="!canPerformPageDelete()"
                   [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
                   Delete
