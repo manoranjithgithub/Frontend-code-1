@@ -9,6 +9,7 @@ implementation: tool monthly calculation, qb ui changes, application logs change
 - Added Display Current Project and Environment in the Dashboard
 - Updated Tools Metrics with reusable Datepicker changes
 - Removed Usage Analytics refresh loading behavior
+- instance type incident fixed
 
 
 ### 1.0.9
