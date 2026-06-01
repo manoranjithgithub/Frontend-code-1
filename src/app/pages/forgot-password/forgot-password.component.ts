@@ -63,7 +63,7 @@ export class ForgotPasswordComponent implements OnInit {
     // Initialize form based on whether user is landing on reset page (has token)
     if (this.resetToken) {
       this.forgotPasswordForm = this.fb.group({
-        password: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
+        newPassword: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
         confirmPassword: ['', [Validators.required]],
       }, { validators: this.passwordMatchValidator });
     } else {
