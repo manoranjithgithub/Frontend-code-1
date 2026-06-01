@@ -1,23 +1,22 @@
-const base = 'https://api.dev.nimbuz.tech';
+const base = 'https://api.nimbuz.tech';
 
 export const environment = {
-  production: false,
-  envName: 'dev',
-  cashFree: 'sandbox',
-  
+  production: true,
+  envName: 'prod',
+  cashFree: 'production',
+
   gitlab: {
-    clientId: '3a8091146b8916dd68b95b0d89dfda4992d8fa10dfc436a97e591e1b82bbd30a',
-    redirectUri: 'https://app.dev.nimbuz.tech/vcs/callback',
+    clientId: '36920baeac0044278f753546f3466bcc70cf5c9db3a302a794a90d36f9426962',
+    redirectUri: 'https://app.nimbuz.tech/vcs/callback',
     authUrl: 'https://gitlab.com/oauth/authorize',
     tokenUrl: 'https://gitlab.com/oauth/token',
   },
-
   github: {
-    clientId: 'Ov23lizhCMt2Ih4SgeyJ',
-    redirectUri: 'https://app.dev.nimbuz.tech/vcs/callback'
+    clientId: 'Ov23liIFW74APX3INF2N',
+    redirectUri: 'https://app.nimbuz.tech/vcs/callback'
   },
-  domain: 'dev.nimbuz.tech',
-  wss: 'wss://api.dev.nimbuz.tech/deployment',
+  domain: 'nimbuz.tech',
+  wss: 'wss://api.nimbuz.tech/deployment',
 
   baseUrl: `${base}`,
   projectsApiUrl: `${base}/project/v1/projects`,
@@ -30,5 +29,6 @@ export const environment = {
   userManagement: `${base}/user/v1/business/organisation`,
   logServiceUrl: `${base}/logs`,
   metricsUrl: `${base}/metrics/v1`,
+
   llmGatewayBaseUrl: `${base}/llmgateway/v1`,
 };
