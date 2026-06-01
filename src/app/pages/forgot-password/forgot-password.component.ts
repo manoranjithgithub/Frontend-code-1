@@ -39,7 +39,7 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   passwordMatchValidator(form: FormGroup) {
-    const password = form.get('password');
+    const password = form.get('newPassword');
     const confirmPassword = form.get('confirmPassword');
     if (!password || !confirmPassword) {
       return null;
@@ -102,7 +102,8 @@ Please check your email for instructions to reset your password.`;
       delete (payload as any).confirmPassword;
       this.http.forgotPassword(payload).subscribe({
         next: () => {
-          this.handleSuccess();
+          this.toaster.success('Your password has been reset successfully!');
+          this.router.navigate(['/login']);
         },
         error: (error) => {
           this.handleError(error);
