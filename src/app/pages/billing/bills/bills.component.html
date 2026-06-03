@@ -131,7 +131,7 @@
                   </div>
                 </td>
                 <td>{{ row.instanceType || '-' }}</td>
-                <td>{{ formatMoney(row.instanceCost || 0, row.currency) }}</td>
+                <td>{{ formatMoney(getMonthlyInstanceCost(row), row.currency)}} /mo</td>
                 <td>{{ row.cpu }}</td>
                 <td>{{ row.memory }}</td>
                 <td>{{ row.uptimeHours }}</td>

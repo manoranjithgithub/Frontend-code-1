@@ -20,7 +20,7 @@ import { LayoutActionService } from '../../../shared/services/layout-action.serv
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PermissionService } from '../../../shared/services/permission.service';
-import { currentUsageFields, estimatedUsageFields, RegionOptions, userList } from '../../../core/constants/app.constants';
+import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields, RegionOptions, userList } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-view-environment',
@@ -58,6 +58,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
   currentUsageFields = currentUsageFields;
   estimatedUsageFields = estimatedUsageFields;
+  environmentResourceTooltips = ENVIRONMENT_RESOURCE_TOOLTIPS;
   userList = userList;
   integrations = Integrations;
   environments = [{ name: '', resourceLimit: '', members: 1 }];

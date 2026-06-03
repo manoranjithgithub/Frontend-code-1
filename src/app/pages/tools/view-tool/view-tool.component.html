@@ -25,7 +25,7 @@
                 Metrics
             </a>
         </c-nav-item>
-        <c-nav-item class="ms-auto">
+        <c-nav-item class="ms-auto" *ngIf="selectedTabIndex !== 1">
             <button class="btn button-format-solid px-4 btn-align" (click)="editTool()" [disabled]="isToolStopped">
                 <i class="bi bi-pencil"></i> Edit
             </button>
@@ -96,7 +96,8 @@
         <c-tab-pane class="p-3 preview" role="tabpanel">
             <ng-container *ngIf="viewdata">
                 <!-- <p class="text-center m-4">We're enhancing this page to serve you better. Stay tuned!</p> -->
-                <app-tool-networking-view [viewdata]="toolDetails" [readOnlyMode]="isToolStopped"></app-tool-networking-view>
+                <app-tool-networking-view [viewdata]="toolDetails" [allowGenerate]="true" [readOnlyMode]="isToolStopped"
+                    (generateHost)="onGenerateHost()"></app-tool-networking-view>
             </ng-container>
         </c-tab-pane>
 

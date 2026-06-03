@@ -115,7 +115,14 @@
                 </div>
               </div>
               <div class="resource-card outline-orange text-format">
-                <label for="ephemeralStorageMaxUserLimit">Max <b>Storage</b></label>
+                <label for="ephemeralStorageMaxUserLimit">
+                  Max <b>Temporary Storage</b>
+                  <span
+                    [cTooltip]="environmentResourceTooltips.temporaryStorage"
+                    cTooltipPlacement="top" class="text-warning cursor mx-1">
+                    <i class="bi bi-info-circle"></i>
+                  </span>
+                </label>
                 <div class="input-slider-container slider-row">
                   <input id="ephemeralStorageMaxUserLimit" type="range" class="custom-range-orange" [min]="0"
                     [max]="resourceQuotaForm.get('ephemeralStorageMaxPlatformLimit')?.value"
@@ -128,7 +135,14 @@
                 </div>
               </div>
               <div class="resource-card outline-orange text-format">
-                <label for="pvcStorageMaxUserLimit">Max <b>persisitanceVolumeClaims</b></label>
+                <label for="pvcStorageMaxUserLimit">
+                  Max <b>Persistent Storage</b>
+                  <span
+                    [cTooltip]="environmentResourceTooltips.persistentStorage"
+                    cTooltipPlacement="top" class="text-warning cursor mx-1">
+                    <i class="bi bi-info-circle"></i>
+                  </span>
+                </label>
                 <div class="input-slider-container slider-row">
                   <input id="pvcStorageMaxUserLimit" type="range" class="custom-range-orange" [min]="0"
                     [max]="resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value"

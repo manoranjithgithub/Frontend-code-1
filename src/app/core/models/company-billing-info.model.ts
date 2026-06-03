@@ -35,6 +35,7 @@ export interface BillServiceRow {
   name?: string;
   uptimeHours?: string | number;
   instanceCost?: number;
+  instanceHourRate?: number;
   cpuCost?: number;
   memoryCost?: number;
   instanceType?: string;

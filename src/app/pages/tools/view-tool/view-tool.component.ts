@@ -320,6 +320,27 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     this.route.navigate(['/tools/edit-tool'], { queryParams: { selectedEdit: this.toolName, id: this.deploymentId } });
   }
 
+  onGenerateHost() {
+    if (this.isToolStopped) return;
+    const { name, ...formValues } = this.form.getRawValue();
+    const req = {
+      name: name || this.toolViewName || this.toolName,
+      chart: this.toolDetails.data.chart,
+      version: this.toolDetails.data.version,
+      repository: this.toolDetails.data.repository,
+      values: formValues,
+      environmentId: this.env,
+      exposePublicly: true
+    };
+
+    this.http.updateTools(req).subscribe((res: any) => {
+      if (res.status) {
+        this.toastr.success('Host generated successfully!');
+        this.viewToolDetails();
+      }
+    });
+  }
+
   toggleToolState(): void {
     const isStart = this.isToolStopped;
     const label = isStart ? 'Start' : 'Stop';
