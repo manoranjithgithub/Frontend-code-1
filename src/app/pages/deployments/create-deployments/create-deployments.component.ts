@@ -356,13 +356,21 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
               req.sourceCode.s3FileKey = s3Data.s3Key;
             })
           );
+        }),
+        catchError((err) => {
+          console.error('File Upload Error:', err);
+          this.toaster.error('File upload failed. Please try again.');
+          return of(null);
         })
       );
     }
 
     upload$
       .pipe(
-        concatMap(() => this.deploymentsService.createDeployement(payload)),
+        concatMap((uploadResult: any) => {
+          if (this.fileFormData && !uploadResult) return of(null);
+          return this.deploymentsService.createDeployement(payload);
+        }),
         finalize(() => { }),
         catchError((err) => {
           console.error('Deployment Error:', err);
@@ -536,7 +544,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       }
 
       if (zipfileinput?.hasError('fileSizeExceeded')) {
-        this.fileError = 'File size exceeds the allowed limit.';
+        this.fileError = 'File size exceeds the allowed limit of 500MB';
       } else if (zipfileinput?.hasError('invalidFileType')) {
         this.fileError = 'Please upload valid file type';
       } else {

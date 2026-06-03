@@ -576,6 +576,14 @@ export class BillsComponent implements OnInit, OnChanges {
     return 0;
   }
 
+  getMonthlyInstanceCost(row: BillServiceRow): number {
+    const hourlyRate = this.getAmount(row?.instanceHourRate);
+    if (hourlyRate > 0) {
+      return hourlyRate * 730;
+    }
+    return this.getAmount(row?.instanceCost);
+  }
+
   private initializeScopeFilters(): void {
     this.loadProjectOptions();
   }
@@ -812,6 +820,7 @@ export class BillsComponent implements OnInit, OnChanges {
     const cpuCost = this.getAmount(item?.costCpu);
     const memoryCost = this.getAmount(item?.costMem);
     const instanceCost = this.getAmount(item?.costInstance);
+    const instanceHourRate = this.getAmount(item?.instanceHourRate);
     const cpu = item?.cpu;
     const memory = item?.memory;
     return {
@@ -828,6 +837,7 @@ export class BillsComponent implements OnInit, OnChanges {
       currency: item?.currency || 'USD',
       uptimeHours: `${uptimeHours.toFixed(2)}h`,
       instanceCost,
+      instanceHourRate,
       instanceType,
       cpuCost,
       memoryCost,
