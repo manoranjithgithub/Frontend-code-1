@@ -132,7 +132,7 @@ export class PaymentsComponent implements OnInit {
       const currentDate = this.getInvoiceDate(current);
       if (!oldestDate) return current;
       if (!currentDate) return oldest;
-      return currentDate < oldestDate ? current : oldest;
+      return currentDate > oldestDate ? current : oldest;
     });
 
     const invoiceDate = this.getInvoiceDate(oldestInvoice);
@@ -513,7 +513,7 @@ export class PaymentsComponent implements OnInit {
   }
 
   private getInvoiceDate(row: InvoiceRow): Date | null {
-    const value = row.issued_at || row.period;
+    const value = row.created_at || row.period;
     if (!value) {
       return null;
     }

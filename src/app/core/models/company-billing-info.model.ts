@@ -24,6 +24,7 @@ export interface InvoiceRow {
   pdf_generated_at?: string;
   credit_applied?: number;
   [key: string]: any;
+  created_at?: string;
 }
 
 export interface BillServiceRow {
