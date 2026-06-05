@@ -28,6 +28,7 @@ export interface InvoiceRow {
 }
 
 export interface BillServiceRow {
+  deploymentId?: string | number;
   description: string;
   usage: string;
   amount: number;
