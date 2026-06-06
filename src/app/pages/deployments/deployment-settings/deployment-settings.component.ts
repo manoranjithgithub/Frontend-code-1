@@ -108,16 +108,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     private toaster: ToastrService, private modalService: NgbModal, private route: Router, private ac: ActivatedRoute,
     private cdr: ChangeDetectorRef,
     private viewportScroller: ViewportScroller, public permissionService: PermissionService
-  ) { 
-    this.deploymentService.getInstanceTypes().subscribe((res: any) => {
-      const items = Array.isArray(res?.data) ? res.data.slice() : [];
-      items.sort((a: any, b: any) => {
-        const pa = parseFloat(String(a.price || a.instanceHourRate || '').replace(/[^0-9.]/g, '')) || 0;
-        const pb = parseFloat(String(b.price || b.instanceHourRate || '').replace(/[^0-9.]/g, '')) || 0;
-        return pa - pb;
-      });
-      this.resources = items;
-    });
+  ) {
+
   }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['currentStatus'] || changes['forceDisable']) {
@@ -226,7 +218,17 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
-        this.getDeploymentById();
+        this.deploymentService.getInstanceTypes().subscribe((res: any) => {
+          const items = Array.isArray(res?.data) ? res.data.slice() : [];
+          items.sort((a: any, b: any) => {
+            const pa = parseFloat(String(a.price || a.instanceHourRate || '').replace(/[^0-9.]/g, '')) || 0;
+            const pb = parseFloat(String(b.price || b.instanceHourRate || '').replace(/[^0-9.]/g, '')) || 0;
+            return pa - pb;
+          });
+          this.resources = items;
+          this.getDeploymentById();
+
+        });
       }
     });
 
@@ -247,7 +249,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     this.ramQuota = ramResource;
     this.ephemeralQuota = ephemeralResource;
 
-    
+
 
     // update view when currency changes
     this.sharedService.currencyChange$.subscribe(() => {

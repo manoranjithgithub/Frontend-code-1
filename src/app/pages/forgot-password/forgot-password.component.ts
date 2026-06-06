@@ -39,7 +39,7 @@ export class ForgotPasswordComponent implements OnInit {
   }
 
   passwordMatchValidator(form: FormGroup) {
-    const password = form.get('password');
+    const password = form.get('newPassword');
     const confirmPassword = form.get('confirmPassword');
     if (!password || !confirmPassword) {
       return null;
@@ -63,7 +63,7 @@ export class ForgotPasswordComponent implements OnInit {
     // Initialize form based on whether user is landing on reset page (has token)
     if (this.resetToken) {
       this.forgotPasswordForm = this.fb.group({
-        password: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
+        newPassword: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
         confirmPassword: ['', [Validators.required]],
       }, { validators: this.passwordMatchValidator });
     } else {
@@ -102,7 +102,8 @@ Please check your email for instructions to reset your password.`;
       delete (payload as any).confirmPassword;
       this.http.forgotPassword(payload).subscribe({
         next: () => {
-          this.handleSuccess();
+          this.toaster.success('Your password has been reset successfully!');
+          this.router.navigate(['/login']);
         },
         error: (error) => {
           this.handleError(error);

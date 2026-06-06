@@ -34,7 +34,7 @@
           </div>
           <div class="billing-info-row d-flex align-items-center gap-1">
             <p class="muted-line">Overdue: </p>
-            <p class="bill-strong">{{ overdueDays }} days</p>
+            <p class="bill-strong">{{ overdueDays > 0 ? overdueDays + ' days' : '-' }}</p>
           </div>
         </div>
       </article>
