@@ -24,9 +24,11 @@ export interface InvoiceRow {
   pdf_generated_at?: string;
   credit_applied?: number;
   [key: string]: any;
+  created_at?: string;
 }
 
 export interface BillServiceRow {
+  deploymentId?: string | number;
   description: string;
   usage: string;
   amount: number;
@@ -35,6 +37,7 @@ export interface BillServiceRow {
   name?: string;
   uptimeHours?: string | number;
   instanceCost?: number;
+  instanceHourRate?: number;
   cpuCost?: number;
   memoryCost?: number;
   instanceType?: string;

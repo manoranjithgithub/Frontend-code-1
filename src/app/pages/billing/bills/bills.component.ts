@@ -15,6 +15,12 @@ interface MonthOption {
   label: string;
 }
 
+interface BillServiceGroup {
+  key: string;
+  rows: BillServiceRow[];
+  displayRow: BillServiceRow;
+}
+
 @Component({
   selector: 'app-bills',
   standalone: true,
@@ -78,6 +84,7 @@ export class BillsComponent implements OnInit, OnChanges {
   billTotalRecords = 0;
   readonly pageSizeOptions = [10, 20, 50, 100];
   llmIntegrationRows: BillServiceRow[] = [];
+  expandedBillGroups = new Set<string>();
 
   // Get all LLM-related billing rows
   get llmCostRows(): BillServiceRow[] {
@@ -294,17 +301,34 @@ export class BillsComponent implements OnInit, OnChanges {
       );
     }
     if (!query) {
-      return rowsWithUptime;
+      return this.sortBillRowsByCharge(rowsWithUptime);
     }
-    return rowsWithUptime.filter((row) =>
+    return this.sortBillRowsByCharge(rowsWithUptime.filter((row) =>
       `${row.description} ${row.usage}`.toLowerCase().includes(query)
-    );
+    ));
   }
 
-  get paginatedBillRows(): BillServiceRow[] {
+  get filteredBillGroups(): BillServiceGroup[] {
+    const groups = new Map<string, BillServiceRow[]>();
+
+    this.filteredBillRows.forEach((row, index) => {
+      const key = this.getBillGroupKey(row, index);
+      const rows = groups.get(key) || [];
+      rows.push(row);
+      groups.set(key, rows);
+    });
+
+    return Array.from(groups.entries()).map(([key, rows]) => ({
+      key,
+      rows,
+      displayRow: this.buildBillGroupDisplayRow(rows),
+    }));
+  }
+
+  get paginatedBillGroups(): BillServiceGroup[] {
     const start = this.billOffset;
     const end = start + this.billLimit;
-    return this.filteredBillRows.slice(start, end);
+    return this.filteredBillGroups.slice(start, end);
   }
 
   get billCurrentPage(): number {
@@ -312,19 +336,19 @@ export class BillsComponent implements OnInit, OnChanges {
   }
 
   get billTotalPages(): number {
-    if (!this.filteredBillRows.length) {
+    if (!this.filteredBillGroups.length) {
       return 1;
     }
-    return Math.max(1, Math.ceil(this.filteredBillRows.length / this.billLimit));
+    return Math.max(1, Math.ceil(this.filteredBillGroups.length / this.billLimit));
   }
 
   get billPageRangeLabel(): string {
-    if (!this.filteredBillRows.length) {
+    if (!this.filteredBillGroups.length) {
       return '0-0 of 0';
     }
     const start = this.billOffset + 1;
-    const end = Math.min(this.billOffset + this.billLimit, this.filteredBillRows.length);
-    return `${start}-${end} of ${this.filteredBillRows.length}`;
+    const end = Math.min(this.billOffset + this.billLimit, this.filteredBillGroups.length);
+    return `${start}-${end} of ${this.filteredBillGroups.length}`;
   }
 
   get filteredBillInstanceSubtotal(): number {
@@ -415,6 +439,30 @@ export class BillsComponent implements OnInit, OnChanges {
     this.billOffset = this.billOffset + this.billLimit;
   }
 
+  toggleBillGroup(key: string): void {
+    if (this.expandedBillGroups.has(key)) {
+      this.expandedBillGroups.delete(key);
+      return;
+    }
+    this.expandedBillGroups.add(key);
+  }
+
+  isBillGroupExpanded(key: string): boolean {
+    return this.expandedBillGroups.has(key);
+  }
+
+  canExpandBillGroup(group: BillServiceGroup): boolean {
+    return group.rows.length > 1;
+  }
+
+  getBillGroupDetailRows(group: BillServiceGroup): BillServiceRow[] {
+    return group.rows.slice(1);
+  }
+
+  getVisibleBillGroupRows(group: BillServiceGroup): BillServiceRow[] {
+    return this.isBillGroupExpanded(group.key) ? group.rows : [group.displayRow];
+  }
+
   formatMoney(amount: number | undefined | null, currencyFrom?: string): string {
     return this.sharedService.formatMoney(amount, currencyFrom);
   }
@@ -462,6 +510,7 @@ export class BillsComponent implements OnInit, OnChanges {
     const value = `${this.monthPickerYear}-${month}`;
     this.selectedMonth = value;
     this.applyMonthSelection(value);
+    this.billOffset = 0;
     this.loadBillServiceCharges();
     this.loadMonthlyInvoiceData();
     this.monthPickerOpen = false;
@@ -574,6 +623,14 @@ export class BillsComponent implements OnInit, OnChanges {
       return Number.isFinite(parsed) ? parsed : 0;
     }
     return 0;
+  }
+
+  getMonthlyInstanceCost(row: BillServiceRow): number {
+    const hourlyRate = this.getAmount(row?.instanceHourRate);
+    if (hourlyRate > 0) {
+      return hourlyRate * 730;
+    }
+    return this.getAmount(row?.instanceCost);
   }
 
   private initializeScopeFilters(): void {
@@ -717,6 +774,7 @@ export class BillsComponent implements OnInit, OnChanges {
         );
         this.monthBillRows = rows;
         this.billRows = rows;
+        this.normalizeBillOffset();
         this.billLoading = false;
       },
       error: () => {
@@ -812,9 +870,11 @@ export class BillsComponent implements OnInit, OnChanges {
     const cpuCost = this.getAmount(item?.costCpu);
     const memoryCost = this.getAmount(item?.costMem);
     const instanceCost = this.getAmount(item?.costInstance);
+    const instanceHourRate = this.getAmount(item?.instanceHourRate);
     const cpu = item?.cpu;
     const memory = item?.memory;
     return {
+      deploymentId: item?.deploymentId,
       name,
       description: `${source === 'tool' ? 'Tool' : 'Application'}: ${name}`,
       usage: usageParts.join(' | '),
@@ -828,12 +888,29 @@ export class BillsComponent implements OnInit, OnChanges {
       currency: item?.currency || 'USD',
       uptimeHours: `${uptimeHours.toFixed(2)}h`,
       instanceCost,
+      instanceHourRate,
       instanceType,
       cpuCost,
       memoryCost,
       cpu,
       memory
     };
+  }
+
+  private getBillGroupKey(row: BillServiceRow, index: number): string {
+    const deploymentId = row?.deploymentId;
+    if (deploymentId !== undefined && deploymentId !== null && String(deploymentId).trim()) {
+      return `deployment-${deploymentId}`;
+    }
+    return `row-${row.source}-${row.name || row.description}-${index}`;
+  }
+
+  private sortBillRowsByCharge(rows: BillServiceRow[]): BillServiceRow[] {
+    return [...rows].sort((a, b) => this.getAmount(b.amount) - this.getAmount(a.amount));
+  }
+
+  private buildBillGroupDisplayRow(rows: BillServiceRow[]): BillServiceRow {
+    return rows[0];
   }
 
   private loadMonthlyInvoiceData(): void {
@@ -878,5 +955,17 @@ export class BillsComponent implements OnInit, OnChanges {
   }
   onBillServiceTypeFilterChange(value: string): void {
     this.billServiceTypeFilter = value;
+    this.billOffset = 0;
+  }
+
+  private normalizeBillOffset(): void {
+    const totalRecords = this.activeBillTab === 'llm'
+      ? this.filteredLlmCostRows.length
+      : this.filteredBillGroups.length;
+    const maxOffset = Math.max(0, (Math.ceil(totalRecords / this.billLimit) - 1) * this.billLimit);
+
+    if (this.billOffset > maxOffset) {
+      this.billOffset = maxOffset;
+    }
   }
 }
