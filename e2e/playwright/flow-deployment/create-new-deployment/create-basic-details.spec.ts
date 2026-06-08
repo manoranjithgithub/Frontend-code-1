@@ -89,49 +89,33 @@ test.describe('Create New Deployment - General Details Phase', () => {
 
     await expect(submitFileBtn).toBeEnabled({ timeout: 60000 });
     await submitFileBtn.click();
-
-    // Verify name prefilled
     const nameInput = page.locator('input[formcontrolname="name"]');
     await expect(nameInput).toHaveValue(/.+/);
-
-    // Verify replicas prefilled with 1
     await expect(page.getByTestId('input-replicas'))
         .toHaveValue('1');
 
-    // Verify instance type visible
     await expect(
         page.locator('select[formcontrolname="instanceType"]')
     ).toBeVisible();
-
-    // Enter valid port
     const portInput = page.locator('input[formcontrolname="port"]');
     await portInput.fill('3000');
-
-    // Verify Save button enabled
     await expect(page.getByTestId('btn-next'))
         .toBeEnabled();
-
-    // Click Save & Continue
     await page.getByTestId('btn-next').click();
-
     await expect(
    page.locator('.active').filter({ hasText: 'Environment variable' })
 ).toBeVisible({ timeout: 30000 });
 });
+
     test('3.1.2 - Create Application With Edited Deployment Name', async ({ page }) => {
         await page.evaluate(() => { localStorage.setItem('availableDeployments', JSON.stringify([])); });
-
         await uploadZipDirect(page);
-
         const nameInput = page.locator('input[formcontrolname="name"]');
         await nameInput.fill('user-service-prod');
         await nameInput.blur();
-
         const portInput = page.locator('input[formcontrolname="port"]');
         await portInput.fill('8080');
-
         await page.getByTestId('btn-next').click();
-
         await expect(
    page.locator('.active').filter({ hasText: 'Environment variable' })
 ).toBeVisible({ timeout: 30000 });
@@ -251,27 +235,18 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
 });
     test('3.1.8 - Create Application with Folder Path (Mono Repo)', async ({ page }) => {
 
-    // Select deployment type
+
     await page.getByTestId('select-type').click();
     await page.getByTestId('option-type-github').click();
-
-    // Select repository
     const repoDropdown = page.locator(
         'select[formcontrolname="selectedRepo"]'
     );
-
     await repoDropdown.selectOption({ index: 1 });
-
-    // Branch dropdown
     const branchDropdown = page.locator(
         'select[formcontrolname="branchName"]'
     );
-
-    // Wait for branch dropdown enabled
     await expect(branchDropdown)
         .toBeEnabled({ timeout: 60000 });
-
-    // Wait until real branch values appear
     await page.waitForFunction(() => {
 
         const dropdown = document.querySelector(
@@ -287,45 +262,28 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
             );
 
     }, { timeout: 60000 });
-
-    // Get available branch options
-    const options = await branchDropdown.locator('option').allTextContents();
-
-    console.log('Available branches:', options);
-
-    // Select first valid branch
-    await branchDropdown.selectOption({ index: 1 });
-
-    // Verify branch selected
-    await expect(branchDropdown)
+   const options = await branchDropdown.locator('option').allTextContents();
+   console.log('Available branches:', options);
+   await branchDropdown.selectOption({ index: 1 });
+   await expect(branchDropdown)
         .not.toHaveValue('');
-
-    // Fill app name
-    const nameInput = page.locator(
+   const nameInput = page.locator(
         'input[formcontrolname="name"]'
     );
 
     await nameInput.fill(`mono-repo-app-${Date.now()}`);
-
-    // Fill port
     const portInput = page.locator(
         'input[formcontrolname="port"]'
     );
-
     await portInput.fill('3000');
-
-    // Fill folder path
     await page.locator(
         'input[formcontrolname="folderPath"]'
     ).fill('/frontend');
-
-    // Click Save & Continue
     await page.getByTestId('btn-next').click();
      await expect(
    page.locator('.active').filter({ hasText: 'Environment variable' })
 ).toBeVisible({ timeout: 30000 });
 
-    
 });
    
     test('3.1.9 - Create Application with Docker File Name', async ({ page }) => {
@@ -422,7 +380,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await nameInput.clear();
     await nameInput.fill('this-application-name-exceeds-forty-characters');
     await nameInput.blur();
-    await page.getByTestId('btn-nexet').click();
+    await page.getByTestId('btn-next').click();
     await expect(page.getByTestId('error-name-maxlength'))
         .toBeVisible({ timeout: 15000 });
 
