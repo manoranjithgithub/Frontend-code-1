@@ -440,7 +440,7 @@ export class PaymentsComponent implements OnInit {
 
     this.http.getAvailableCredits(accountId).subscribe({
       next: (response: any) => {
-        this.availableCredit = this.getAmount(response?.data?.total_available_credit);
+        this.availableCredit = this.getAmount(response?.data?.availableCredit);
       },
       error: (error) => {
         console.error('Error fetching available credit:', error);

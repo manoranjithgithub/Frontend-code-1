@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, HostListener, inject, OnInit, Renderer2, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnDestroy, OnInit, Renderer2, ViewChild, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet, Event as RouterEvent } from '@angular/router';
 import { NgScrollbar } from 'ngx-scrollbar';
 
@@ -76,7 +76,7 @@ import { PricingsService } from '../../../../pages/billing/pricing.service';
   providers: [DeploymentsService, ProjectsService],
   encapsulation: ViewEncapsulation.None
 })
-export class DefaultLayoutComponent implements OnInit {
+export class DefaultLayoutComponent implements OnInit, OnDestroy {
   public navItems = navItems;
   isScrolled = false;
   userInfo: any;
@@ -90,6 +90,7 @@ export class DefaultLayoutComponent implements OnInit {
   billingToastData: { availableCredit: number; currency?: string } | null = null;
   billingCardLoaded = false;
   private billingCardRequestStarted = false;
+  private billingCardInterval?: any;
 
   readonly #colorModeService = inject(ColorModeService);
   readonly colorMode = this.#colorModeService.colorMode;
@@ -299,6 +300,7 @@ export class DefaultLayoutComponent implements OnInit {
       this.navItems = baseItems;
       if (this.showBillingCard && userData && !this.billingCardRequestStarted) {
         this.loadBillingCardData();
+        this.startBillingCardPolling();
       }
     });
 
@@ -309,6 +311,10 @@ export class DefaultLayoutComponent implements OnInit {
       this.updateCurrentSelectionNames();
     });
     this.updateCurrentSelectionNames();
+  }
+
+  ngOnDestroy(): void {
+    this.stopBillingCardPolling();
   }
 
   updateTitle(): void {
@@ -439,19 +445,41 @@ export class DefaultLayoutComponent implements OnInit {
         if (!response?.success) {
           this.billingToastData = null;
           this.billingCardLoaded = true;
+          this.billingCardRequestStarted = false;
           return;
         }
 
         this.billingToastData = {
-          availableCredit: this.getAmount(response?.data?.total_available_credit)
+          availableCredit: this.getAmount(response?.data?.availableCredit ?? response?.data?.total_available_credit)
         };
         this.billingCardLoaded = true;
+        this.billingCardRequestStarted = false;
       },
       error: () => {
         this.billingToastData = null;
         this.billingCardLoaded = true;
+        this.billingCardRequestStarted = false;
       }
     });
+  }
+
+  private startBillingCardPolling(): void {
+    if (this.billingCardInterval) return;
+
+    this.billingCardInterval = setInterval(() => {
+      if (!this.showBillingCard || !this.shouldShowBillingBalanceCard() || this.billingCardRequestStarted) {
+        return;
+      }
+
+      this.loadBillingCardData();
+    }, 60 * 60 * 1000);
+  }
+
+  private stopBillingCardPolling(): void {
+    if (!this.billingCardInterval) return;
+
+    clearInterval(this.billingCardInterval);
+    this.billingCardInterval = undefined;
   }
 
   private getAmount(value: any): number {
@@ -470,6 +498,7 @@ export class DefaultLayoutComponent implements OnInit {
       this.showBillingCard = false;
       this.isClosing = false;
       localStorage.removeItem('isshowBalance');
+      this.stopBillingCardPolling();
     }, 300);
   }
 }
