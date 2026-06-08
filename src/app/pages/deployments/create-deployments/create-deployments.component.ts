@@ -145,7 +145,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         ],
       ],
       vcsAutoDeploy: [false],
-      replicas: ['1', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.maxLength(5)]],
+      replicas: ['1', [
+      Validators.required,
+     Validators.pattern('^[0-9]+$'),
+     Validators.min(1),
+     Validators.maxLength(5)
+     ]],
       hpaEnabled: [false],
       hpaMinReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.maxLength(5)]],
       hpaMaxReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.maxLength(5)]],
