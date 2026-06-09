@@ -41,6 +41,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
 
 
   @Output() closeModalEvent = new EventEmitter<void>();
+  @Output() saveSuccess = new EventEmitter<void>();
   generalSettingsForm !: FormGroup;
   sourceSettingsForm!: FormGroup;
   networkSettingsForm !: FormGroup;
@@ -572,6 +573,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         });
         this.isGeneralSettingsChanged = false;
         this.isSourceSettingsChanged = false;
+        this.saveSuccess.emit();
       }
     },
       err => {

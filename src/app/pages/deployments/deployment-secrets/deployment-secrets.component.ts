@@ -35,6 +35,7 @@ export class DeploymentSecretsComponent implements OnInit {
   @Input({ required: false }) secretDataFromParent: any;
   @Input() forceDisable: boolean = false;
   @Output() secretDetails = new EventEmitter<any>();
+  @Output() saveSuccess = new EventEmitter<void>();
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
   deploymentResourceExhausted: boolean = false;
@@ -294,6 +295,7 @@ export class DeploymentSecretsComponent implements OnInit {
         this.secretList = this.mapEnvVariables(res.data.secret || {});
         this.deploymentdetails.secret = res.data.secret || {};
         this.toaster.success('Secrets updated successfully');
+        this.saveSuccess.emit();
       },
       error: (err) => {
         this.toaster.error(err);
