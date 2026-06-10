@@ -160,63 +160,183 @@ test.describe('Compressed File (ZIP/TAR) Deployment Flow', () => {
 
     test.describe('Negative Scenarios', () => {
 
-        // test('Should block submission in modal if no file is selected', async ({ page }) => {
-        //     await page.getByTestId('select-type').click();
-        //     await page.getByTestId('option-type-zip').click();
+        const supportedFormats = ['zip', 'tar'] as const;
 
-        //     const submitBtn = page.getByTestId('btn-zip-submit');
-        //     await expect(submitBtn).toBeDisabled();
-        // });
-
-        // test('Should show error when an invalid file format is uploaded', async ({ page }) => {
-        //     await page.getByTestId('select-type').click();
-        //     await page.getByTestId('option-type-zip').click();
-
-        //     const fileInput = page.locator('input[data-testid="input-zip-file"]');
-        //     const invalidFilePath = path.resolve('invalid.txt');
-        //     fs.writeFileSync(invalidFilePath, 'content');
-
-        //     await fileInput.setInputFiles(invalidFilePath);
-
-        //     const errorMsg = page.locator('.text-danger').filter({ hasText: 'Invalid file type' });
-        //     await expect(errorMsg).toBeVisible();
-
-        //     if (fs.existsSync(invalidFilePath)) fs.unlinkSync(invalidFilePath);
-        // });
-
-        // test('Should show error if the application name extracted from ZIP already exists', async ({ page }) => {
-        //     await page.getByTestId('select-type').click();
-        //     await page.getByTestId('option-type-zip').click();
-
-        //     const existingPath = path.resolve('existing-app-name.zip');
-        //     fs.writeFileSync(existingPath, 'content');
-
-        //     await page.locator('input[data-testid="input-zip-file"]').setInputFiles(existingPath);
-        //     await page.getByTestId('btn-zip-submit').click();
-
-        //     const nameInput = page.locator('input[formcontrolname="name"]');
-        //     await nameInput.blur();
-
-        //     await expect(page.locator('.text-danger').filter({ hasText: 'Name is already taken' })).toBeVisible();
-
-        //     if (fs.existsSync(existingPath)) fs.unlinkSync(existingPath);
-        // });
-
-        test('Should show error if file exceeds the 500MB limit', async ({ page }) => {
+        async function openZipUploadModal(page: Page) {
             await page.getByTestId('select-type').click();
             await page.getByTestId('option-type-zip').click();
+            await expect(page.getByTestId('input-zip-file')).toBeVisible({ timeout: 15000 });
+        }
 
-            await page.evaluate(() => {
+        async function setSyntheticFile(page: Page, fileName: string, size: number, content = 'dummy content') {
+            await page.evaluate(({ fileName, size, content }) => {
+                const input = document.querySelector('input[data-testid="input-zip-file"]') as HTMLInputElement;
                 const dt = new DataTransfer();
-                const file = new File([''], 'huge.zip', { type: 'application/zip' });
-                Object.defineProperty(file, 'size', { value: 600 * 1024 * 1024 });
+                const file = new File([content], fileName);
+                Object.defineProperty(file, 'size', { value: size });
                 dt.items.add(file);
-                (document.querySelector('input[data-testid="input-zip-file"]') as HTMLInputElement).files = dt.files;
-                (document.querySelector('input[data-testid="input-zip-file"]') as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+                input.files = dt.files;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }, { fileName, size, content });
+        }
+
+        async function uploadPackage(page: Page, format: 'zip' | 'tar', fileName = `negative-${Date.now()}.${format}`) {
+            await openZipUploadModal(page);
+            const filePath = path.resolve(fileName);
+            fs.writeFileSync(filePath, `dummy ${format} content placeholder`);
+
+            try {
+                await page.getByTestId('input-zip-file').setInputFiles(filePath);
+                const submitFileBtn = page.getByTestId('btn-zip-submit');
+                await expect(submitFileBtn).toBeEnabled({ timeout: 15000 });
+                await submitFileBtn.click();
+                await expect(page.locator('input[formcontrolname="name"]')).toBeVisible({ timeout: 15000 });
+            } finally {
+                if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+            }
+        }
+
+        async function moveUploadedPackageToReview(page: Page, format: 'zip' | 'tar', appName: string) {
+            await uploadPackage(page, format, `${appName}.${format}`);
+
+            await page.locator('input[formcontrolname="name"]').fill(appName);
+            const portInput = page.locator('input[formcontrolname="port"]');
+            if (await portInput.isVisible()) {
+                await portInput.fill('8080');
+            }
+
+            await page.getByTestId('btn-next').click();
+            await page.getByTestId('btn-next').click();
+            await page.getByTestId('btn-next').click();
+            await page.getByTestId('btn-next').click();
+            await expect(page.getByTestId('review-details-title')).toBeVisible({ timeout: 60000 });
+        }
+
+        async function expectToast(page: Page, message: string) {
+            await expect(page.locator('.toast-message, .toast-title, ngx-toastr').filter({ hasText: message }).first()).toBeVisible({ timeout: 30000 });
+        }
+
+        async function mockS3Upload(page: Page, status = 200) {
+            await page.route(/\/artificat\?/, async route => {
+                const requestUrl = new URL(route.request().url());
+                const fileExtension = requestUrl.searchParams.get('fileExtension') || 'zip';
+                await route.fulfill({
+                    status: 200,
+                    contentType: 'application/json',
+                    body: JSON.stringify({
+                        status: 'success',
+                        data: {
+                            uploadUrl: `https://s3.mock/upload-${fileExtension}`,
+                            s3Key: `mock/uploads/app.${fileExtension}`,
+                            contentType: fileExtension === 'zip' ? 'application/zip' : 'application/x-tar',
+                        },
+                    }),
+                });
             });
 
-            const errorMsg = page.locator('.text-danger').filter({ hasText: 'File size exceeds' });
-            await expect(errorMsg).toBeVisible();
+            await page.route(/https:\/\/s3\.mock\/upload-.*/, async route => {
+                await route.fulfill({ status, body: '' });
+            });
+        }
+
+        async function mockBackendDeploymentFailure(page: Page, message: string) {
+            await mockS3Upload(page);
+            await page.route(/\/deployments\/?(\?.*)?$/, async route => {
+                if (route.request().method() !== 'POST') {
+                    await route.continue();
+                    return;
+                }
+
+                await route.fulfill({
+                    status: 400,
+                    contentType: 'application/json',
+                    body: JSON.stringify({ status: 'error', message }),
+                });
+            });
+        }
+
+        test('2.2.1 - Upload Without Selecting ZIP/TAR File', async ({ page }) => {
+            await openZipUploadModal(page);
+            await page.getByTestId('btn-zip-submit').click();
+
+            await expect(page.getByRole('dialog').locator('.text-danger').filter({ hasText: 'Please choose a valid zip or tar file' })).toBeVisible();
+            await expect(page).toHaveURL(/.*\/create-application$/);
         });
+
+        test('2.2.2 - Close Dialog Box Without Selecting ZIP/TAR File', async ({ page }) => {
+            await openZipUploadModal(page);
+            await page.locator('.modal .btn-close').click();
+
+            await expect(page.getByTestId('error-zip-file-required')).toContainText('Please choose a valid zip or tar file');
+            await expect(page).toHaveURL(/.*\/create-application$/);
+        });
+
+        test('2.2.3 - Upload Invalid File Format', async ({ page }) => {
+            await openZipUploadModal(page);
+            const invalidFilePath = path.resolve('invalid-deploy-package.exe');
+            fs.writeFileSync(invalidFilePath, 'invalid package');
+
+            try {
+                await page.getByTestId('input-zip-file').setInputFiles(invalidFilePath);
+
+                await expect(page.locator('.text-danger').filter({ hasText: 'Invalid file type. Only .zip and .tar files are allowed.' })).toBeVisible();
+                await expect(page.getByTestId('btn-zip-submit')).toBeDisabled();
+            } finally {
+                if (fs.existsSync(invalidFilePath)) fs.unlinkSync(invalidFilePath);
+            }
+        });
+
+        for (const format of supportedFormats) {
+            test(`2.2.${format === 'zip' ? '4' : '5'} - Empty ${format.toUpperCase()} File`, async ({ page }) => {
+                await openZipUploadModal(page);
+                const emptyFilePath = path.resolve(`empty-package.${format}`);
+                fs.writeFileSync(emptyFilePath, '');
+
+                try {
+                    await page.getByTestId('input-zip-file').setInputFiles(emptyFilePath);
+
+                    await expect(page.locator('.text-danger').filter({ hasText: 'Uploaded file is empty. Please upload a valid application package' })).toBeVisible();
+                    await expect(page.getByTestId('btn-zip-submit')).toBeDisabled();
+                } finally {
+                    if (fs.existsSync(emptyFilePath)) fs.unlinkSync(emptyFilePath);
+                }
+            });
+
+            test(`2.2.${format === 'zip' ? '7' : '8'} - Corrupted ${format.toUpperCase()} File`, async ({ page }) => {
+                await mockBackendDeploymentFailure(page, 'Unable to extract the folder. The file appears to be corrupted.');
+                await moveUploadedPackageToReview(page, format, `corrupted-${format}-${Date.now()}`);
+                await page.getByTestId('btn-next').click();
+
+                await expectToast(page, 'Error during deployment process');
+                await expect(page).toHaveURL(/.*\/create-application$/);
+            });
+
+            test(`2.2.${format === 'zip' ? '10' : '11'} - ${format.toUpperCase()} File with Nested Folders Only`, async ({ page }) => {
+                await mockBackendDeploymentFailure(page, 'Invalid application folder structure.');
+                await moveUploadedPackageToReview(page, format, `nested-${format}-${Date.now()}`);
+                await page.getByTestId('btn-next').click();
+
+                await expectToast(page, 'Error during deployment process');
+                await expect(page).toHaveURL(/.*\/create-application$/);
+            });
+
+            test(`2.2.${format === 'zip' ? '13' : '14'} - ${format.toUpperCase()} File Size Exceeds Allowed Limit`, async ({ page }) => {
+                await openZipUploadModal(page);
+                await setSyntheticFile(page, `huge.${format}`, 600 * 1024 * 1024);
+
+                const errorMsg = page.locator('.text-danger').filter({ hasText: 'File size exceeds the allowed limit of 500MB' });
+                await expect(errorMsg).toBeVisible();
+                await expect(page.getByTestId('btn-zip-submit')).toBeDisabled();
+            });
+
+            test(`2.2.${format === 'zip' ? '16' : '17'} - ${format.toUpperCase()} Upload Fails During Submission`, async ({ page }) => {
+                await mockS3Upload(page, 500);
+                await moveUploadedPackageToReview(page, format, `upload-fail-${format}-${Date.now()}`);
+                await page.getByTestId('btn-next').click();
+
+                await expectToast(page, 'File upload failed. Please try again.');
+                await expect(page).toHaveURL(/.*\/create-application$/);
+            });
+        }
     });
 });
