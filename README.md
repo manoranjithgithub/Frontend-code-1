@@ -4,6 +4,12 @@
 1.0.10
 
 ## change log
+### 1.0.12
+Bug fixes:
+
+Automation: 
+basic details - qb ui and testfile
+
 ### 1.0.11
 Bug fixes:
 - Tools network page fixes
