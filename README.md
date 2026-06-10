@@ -1,14 +1,16 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.10
+1.0.12
 
 ## change log
 ### 1.0.12
-Bug fixes:
-
+implementation:
+deployment error messages changes as per qb
+navigate to release tab once save from tabs
 Automation: 
 basic details - qb ui and testfile
+deployment type - testfiles
 
 ### 1.0.11
 Bug fixes:
