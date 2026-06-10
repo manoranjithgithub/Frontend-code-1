@@ -317,13 +317,13 @@ export class ToolsComponent implements OnInit, OnDestroy {
     const createdAt = new Date(params?.createdAt);
     const now = new Date();
 
-    const diffInHours =
-      (now.getTime() - createdAt.getTime()) / (1000 * 60 * 60);
+    const diffInMinutes  =
+      (now.getTime() - createdAt.getTime()) / (1000 * 60);
 
     const isToday =
       createdAt.toDateString() === now.toDateString();
 
-    return isToday && diffInHours <= 5;
+    return isToday && diffInMinutes  <= 30;
   }
 
   getAvailableTools(envId: string): void {

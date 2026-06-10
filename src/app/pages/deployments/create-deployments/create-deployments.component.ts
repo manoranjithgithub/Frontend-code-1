@@ -145,7 +145,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         ],
       ],
       vcsAutoDeploy: [false],
-      replicas: ['1', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.maxLength(5)]],
+      replicas: ['1', [
+      Validators.required,
+     Validators.pattern('^[0-9]+$'),
+     Validators.min(1),
+     Validators.maxLength(5)
+     ]],
       hpaEnabled: [false],
       hpaMinReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.maxLength(5)]],
       hpaMaxReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.maxLength(5)]],
@@ -356,13 +361,21 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
               req.sourceCode.s3FileKey = s3Data.s3Key;
             })
           );
+        }),
+        catchError((err) => {
+          console.error('File Upload Error:', err);
+          this.toaster.error('File upload failed. Please try again.');
+          return of(null);
         })
       );
     }
 
     upload$
       .pipe(
-        concatMap(() => this.deploymentsService.createDeployement(payload)),
+        concatMap((uploadResult: any) => {
+          if (this.fileFormData && !uploadResult) return of(null);
+          return this.deploymentsService.createDeployement(payload);
+        }),
         finalize(() => { }),
         catchError((err) => {
           console.error('Deployment Error:', err);
@@ -536,7 +549,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       }
 
       if (zipfileinput?.hasError('fileSizeExceeded')) {
-        this.fileError = 'File size exceeds the allowed limit.';
+        this.fileError = 'File size exceeds the allowed limit of 500MB';
       } else if (zipfileinput?.hasError('invalidFileType')) {
         this.fileError = 'Please upload valid file type';
       } else {

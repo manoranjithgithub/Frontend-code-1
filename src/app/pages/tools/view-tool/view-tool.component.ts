@@ -62,6 +62,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   toolStatus: string = '';
   private statusPollInterval?: any;
   private statusSseSub: Subscription | null = null;
+  private generateHostTimer?: any;
 
   get isToolStopped(): boolean {
     const status = String(this.toolDetails?.data?.status || this.toolStatus || '').toLowerCase();
@@ -188,6 +189,11 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
     this.stopStatusPolling();
+    if (this.generateHostTimer) {
+      clearTimeout(this.generateHostTimer);
+      this.generateHostTimer = undefined;
+      this.sharedService.hide();
+    }
     this.statusSseSub?.unsubscribe();
     this.statusSseSub = null;
   }
@@ -318,6 +324,33 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   editTool() {
     if (this.isToolStopped) return;
     this.route.navigate(['/tools/edit-tool'], { queryParams: { selectedEdit: this.toolName, id: this.deploymentId } });
+  }
+
+  onGenerateHost() {
+    if (this.isToolStopped) return;
+    const { name, ...formValues } = this.form.getRawValue();
+    const req = {
+      name: name || this.toolViewName || this.toolName,
+      chart: this.toolDetails.data.chart,
+      version: this.toolDetails.data.version,
+      repository: this.toolDetails.data.repository,
+      values: formValues,
+      environmentId: this.env,
+      exposePublicly: true
+    };
+
+    this.http.updateTools(req).subscribe((res: any) => {
+      if (res.status) {
+        this.toastr.success('Host generated successfully!');
+        setTimeout(() => {
+          this.sharedService.show();
+        }, 200);
+        this.generateHostTimer = setTimeout(() => {
+          this.generateHostTimer = undefined;
+          this.viewToolDetails();
+        }, 5000);
+      }
+    });
   }
 
   toggleToolState(): void {

@@ -4,11 +4,27 @@
 1.0.10
 
 ## change log
+### 1.0.12
+Bug fixes:
+
+Automation: 
+basic details - qb ui and testfile
+
+### 1.0.11
+Bug fixes:
+- Tools network page fixes
+- billing instant type monthly values
+- pagination in billing fixes
+Automation: 
+deployment type 2 ui Changes
+
+
 ### 1.0.10
 implementation: tool monthly calculation, qb ui changes, application logs changes, billing filter fix and bugfixes
 - Added Display Current Project and Environment in the Dashboard
 - Updated Tools Metrics with reusable Datepicker changes
 - Removed Usage Analytics refresh loading behavior
+- instance type incident fixed
 
 
 ### 1.0.9
