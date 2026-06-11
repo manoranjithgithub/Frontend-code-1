@@ -21,6 +21,8 @@ class MockDeploymentsService {
   deleteDeployment = jasmine.createSpy('deleteDeployment').and.returnValue(of({ status: 'success', message: 'Deleted successfully' }));
   getS3Details = jasmine.createSpy('getS3Details').and.returnValue(of({ data: { uploadUrl: 'url', contentType: 'application/zip', s3Key: 'key' } }));
   uploadFileToS3 = jasmine.createSpy('uploadFileToS3').and.returnValue(of({}));
+  getAvailableBranches = jasmine.createSpy('getAvailableBranches').and.returnValue(of({ data: ['main', 'develop'] }));
+  getAvailableRepos = jasmine.createSpy('getAvailableRepos').and.returnValue(of({ status: 'success', data: [] }));
 }
 
 class MockSharedService {
@@ -491,25 +493,27 @@ describe('DeploymentSettingsComponent', () => {
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  it('should include dockerfilePath in sourceCode when present', () => {
+  it('should include folderPath and dockerFileName in sourceCode when present', () => {
     component.deploymentdetails = {
       id: 'dep123',
       application: {},
       buildConfig: {},
       network: {},
-      sourceCode: { type: 'file' }
+      sourceCode: { type: 'file', folderPath: '', dockerFileName: '' }
     };
     component.generalSettingsForm.patchValue({
       instanceType: { instanceType: 'small' },
       replicas: 1,
-      dockerfilePath: 'custom/Dockerfile'
+      folderPath: 'custom',
+      dockerFileName: 'Dockerfile.prod'
     });
     component.sourceSettingsForm.patchValue({ type: 'file' });
     
     component.onGeneralSubmit();
     
     const callArgs = (deploymentService.updateDeployment as jasmine.Spy).calls.mostRecent().args[1];
-    expect(callArgs.sourceCode.dockerfilePath).toBe('custom/Dockerfile');
+    expect(callArgs.sourceCode.folderPath).toBe('custom');
+    expect(callArgs.sourceCode.dockerFileName).toBe('Dockerfile.prod');
   });
 
   it('should handle parse error in getCurrentProjectId', () => {
@@ -648,5 +652,49 @@ describe('DeploymentSettingsComponent', () => {
     (deploymentService.getDeployments as jasmine.Spy).calls.reset();
     component.getDeployments();
     expect(deploymentService.getDeployments).not.toHaveBeenCalled();
+  });
+
+  it('should load branches for github provider when getting deployment by ID', () => {
+    localStorage.setItem('project', JSON.stringify({ id: 'proj123' }));
+    (deploymentService as any).getDeploymentById.and.returnValue(
+      of({
+        status: 'success',
+        data: {
+          sourceCode: { type: 'vcs', gitUrl: 'https://oauth:token@github.com/user/repo.git -b develop' },
+          application: { instanceType: 'small' }
+        }
+      })
+    );
+    (deploymentService as any).getAvailableBranches.and.returnValue(of({ data: ['main', 'develop'] }));
+    component.resources = [{ instanceType: 'small' }];
+    
+    component.getDeploymentById();
+    
+    expect(deploymentService.getAvailableBranches).toHaveBeenCalledWith('proj123', 'github', 'user/repo');
+    expect(component.branches).toEqual(['develop', 'main']);
+  });
+
+  it('should load branches for gitlab provider by mapping path to repo ID when getting deployment by ID', () => {
+    localStorage.setItem('project', JSON.stringify({ id: 'proj123' }));
+    (deploymentService as any).getDeploymentById.and.returnValue(
+      of({
+        status: 'success',
+        data: {
+          sourceCode: { type: 'vcs', gitUrl: 'https://user/repo:token@gitlab.com/user/repo.git -b main' },
+          application: { instanceType: 'small' }
+        }
+      })
+    );
+    (deploymentService as any).getAvailableRepos.and.returnValue(
+      of({ status: 'success', data: [{ id: 987, path_with_namespace: 'user/repo' }] })
+    );
+    (deploymentService as any).getAvailableBranches.and.returnValue(of({ data: ['main', 'feature'] }));
+    component.resources = [{ instanceType: 'small' }];
+    
+    component.getDeploymentById();
+    
+    expect(deploymentService.getAvailableRepos).toHaveBeenCalledWith('gitlab', 'proj123');
+    expect(deploymentService.getAvailableBranches).toHaveBeenCalledWith('proj123', 'gitlab', 987);
+    expect(component.branches).toEqual(['main', 'feature']);
   });
 });

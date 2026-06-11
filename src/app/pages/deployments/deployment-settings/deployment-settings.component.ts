@@ -74,6 +74,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   cpuExhausted: boolean = false;
   ramExhausted: boolean = false;
   resources: any[] = [];
+  branches: string[] = [];
   selectedResource: any;
   resourceAllocationDetails: any;
   fileUploadedSuccessfully: boolean = false;
@@ -123,6 +124,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       } else {
         this.generalSettingsForm?.enable?.();
         this.sourceSettingsForm?.enable?.();
+        this.sourceSettingsForm.get('type')?.disable();
       }
     }
   }
@@ -190,7 +192,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       type: [{ value: '', disabled: true }],
       provider: [{ value: '', disabled: true }],
       repoUrl: [{ value: '', disabled: true }],
-      branchName: [{ value: '', disabled: true }],
+      branchName: [{ value: '', disabled: true }, Validators.required],
       fileInput: ['', [Validators.required, this.fileValidator.bind(this)]],
       fileName: [{ value: '', disabled: true }],
       // dockerfilePath: ['', Validators.maxLength(250)],
@@ -208,7 +210,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       this.sourceSettingsForm?.disable?.();
     } else {
       this.generalSettingsForm?.enable?.();
-      // this.sourceSettingsForm?.enable?.();
+      this.sourceSettingsForm?.enable?.();
+      this.sourceSettingsForm.get('type')?.disable();
     }
     this.ac.queryParams.subscribe(params => {
       const depolyementId = params['id'];
@@ -219,6 +222,14 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
+        if (shouldDisable) {
+          this.generalSettingsForm?.disable?.();
+          this.sourceSettingsForm?.disable?.();
+        } else {
+          this.generalSettingsForm?.enable?.();
+          this.sourceSettingsForm?.enable?.();
+          this.sourceSettingsForm.get('type')?.disable();
+        }
         this.deploymentService.getInstanceTypes().subscribe((res: any) => {
           const items = Array.isArray(res?.data) ? res.data.slice() : [];
           items.sort((a: any, b: any) => {
@@ -350,6 +361,34 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         if (this.sourceSettingsForm.get('type')?.value?.toLowerCase() === "vcs") {
           this.zipUpload = false;
           this.vcsDeploy = true;
+          const projectId = this.getCurrentProjectId();
+          if (projectId) {
+            const repoPath = repoUrl.replace(/^(https?:\/\/)?(www\.)?[^/]+\//, '');
+            if (provider === 'github') {
+              this.loadBranches(projectId, 'github', repoPath, branchName);
+            } else if (provider === 'gitlab') {
+              this.deploymentService.getAvailableRepos('gitlab', projectId).subscribe({
+                next: (repoRes: any) => {
+                  if (repoRes.status?.toLowerCase() === 'success') {
+                    const matchingRepo = repoRes.data?.find((r: any) => {
+                      return r.path_with_namespace?.toLowerCase() === repoPath.toLowerCase();
+                    });
+                    const repoId = matchingRepo?.id;
+                    if (repoId) {
+                      this.loadBranches(projectId, 'gitlab', repoId, branchName);
+                    } else {
+                      this.loadBranches(projectId, 'gitlab', repoPath, branchName);
+                    }
+                  } else {
+                    this.loadBranches(projectId, 'gitlab', repoPath, branchName);
+                  }
+                },
+                error: (err) => {
+                  this.loadBranches(projectId, 'gitlab', repoPath, branchName);
+                }
+              });
+            }
+          }
         }
         else if (this.sourceSettingsForm.get('type')?.value === "file") {
           this.zipUpload = true;
@@ -513,10 +552,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     const baseData = {
       type: sourceFormValue.type,
       gitUrl: this.buildGitUrl(),
-      s3FileKey: fileName ? this.s3FileKey : '',
-      // dockerfilePath: sourceFormValue.dockerfilePath
-      folderPath: sourceFormValue.folderPath,
-      dockerFileName: sourceFormValue.dockerFileName,
+      s3FileKey: fileName ? this.s3FileKey : null,
+      folderPath: formValue.folderPath || '',
+      dockerFileName: formValue.dockerFileName || '',
       vcsAutoDeploy: sourceFormValue.vcsAutoDeploy
     };
     const hpa = {
@@ -525,19 +563,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       hpaMaxReplicas: formValue.hpaEnabled ? formValue.hpaMaxReplicas : 1,
     };
 
-    const isDockerfilePathChanged =
-      // formValue.dockerfilePath !== sourceFormValue.dockerfilePath;
-      formValue.folderPath !== sourceFormValue.folderPath ||
-      formValue.dockerFileName !== sourceFormValue.dockerFileName;
-
-    if (isDockerfilePathChanged) {
-      // baseData.dockerfilePath = formValue.dockerfilePath;
-      baseData.folderPath = formValue.folderPath;
-      baseData.dockerFileName = formValue.dockerFileName;
-    }
-    const sourceCode = isDockerfilePathChanged
-      ? baseData
-      : this.getChangedFields(baseData, originalSource);
+    const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
+    const sourceCode = Object.keys(sourceCodeChanges).length > 0 ? baseData : {};
 
     const nameChanged = this.getChangedFields({ name: formValue.name }, { name: this.deploymentdetails?.name });
 
@@ -862,5 +889,21 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       err => {
         console.error(err);
       });
+  }
+
+  loadBranches(projectId: string, provider: string, repoIdOrName: string | number, currentBranch: string) {
+    this.deploymentService.getAvailableBranches(projectId, provider, repoIdOrName).subscribe({
+      next: (res: any) => {
+        const list = res?.data || [];
+        if (currentBranch && !list.includes(currentBranch)) {
+          list.unshift(currentBranch);
+        }
+        this.branches = list;
+      },
+      error: (err) => {
+        console.error('Failed to load branches', err);
+        this.branches = currentBranch ? [currentBranch] : [];
+      }
+    });
   }
 }

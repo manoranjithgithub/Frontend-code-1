@@ -63,8 +63,14 @@
                         </span>
                       </label>
                     </div>
-                    <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values"
-                      readonly>
+                    <select id="branchName" formControlName="branchName" class="form-select custom-values">
+                      <option *ngIf="!branches || branches.length === 0" [value]="sourceSettingsForm.get('branchName')?.value">
+                        {{ sourceSettingsForm.get('branchName')?.value }}
+                      </option>
+                      <option *ngFor="let option of branches" [value]="option">
+                        {{ option }}
+                      </option>
+                    </select>
                   </div>
 
                   <div class="mb-3 w-50">
@@ -367,10 +373,10 @@
               </div>
 
               <div class="d-flex justify-content-end">
-                <button type="submit" class="btn btn-primary custom-label mt-2"
-                  [disabled]="!(isGeneralSettingsChanged) || generalSettingsForm.invalid"><i class="bi bi-save"></i>
-                  Save changes
-                </button>
+                 <button type="submit" class="btn btn-primary custom-label mt-2"
+                   [disabled]="!(isGeneralSettingsChanged || isSourceSettingsChanged) || generalSettingsForm.invalid || (vcsDeploy && sourceSettingsForm.get('branchName')?.invalid)"><i class="bi bi-save"></i>
+                   Save changes
+                 </button>
               </div>
             </form>
           </div>
