@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, EventEmitter } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { ActivatedRoute } from '@angular/router';
@@ -19,7 +19,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
   @Input() deploymentdetails: any;
   @Input() currentStatus: string = '';
   @Input() forceDisable: boolean = false;
-
+  @Output() saveSuccess = new EventEmitter<void>();
   fileName: string | null = null;
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
@@ -138,6 +138,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
           if (res.status.toLowerCase() === 'success') {
             // this.fileUploadForm.get('fileName')
             this.toaster.success('Config Map updated successfully');
+            this.saveSuccess.emit();
             // this.clearFile();
           }
         },

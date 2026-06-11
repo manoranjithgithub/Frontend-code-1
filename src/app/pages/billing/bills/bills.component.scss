@@ -98,6 +98,96 @@
   }
 }
 
+.bill-serial-cell {
+  text-align: center !important;
+  width: 48px;
+}
+
+.bill-serial-number {
+  display: inline-block;
+  min-width: 16px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.bill-row-toggle {
+  // align-items: center;
+  background: transparent;
+  border: 0;
+  color: #334556;
+  cursor: pointer;
+  // display: inline-flex;
+  font-weight: 700;
+  // justify-content: center;
+  // margin-right: 8px;
+  padding: 0;
+  // min-width: 20px;
+  // min-height: 20px;
+  transition: color 0.2s ease;
+  margin-left: -20px;
+    margin-top: 5px;
+
+  &:hover {
+    color: #ff6600;
+  }
+
+  i,
+  span {
+    color: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+  }
+}
+
+.bill-summary-row {
+  background: #fff;
+  border-bottom: 1px solid #e3e8ef;
+  border-top: 1px solid #e3e8ef;
+
+  &.expanded {
+    background: #fafbfc;
+    border-bottom: 0;
+    border-top: 0;
+
+    td {
+      border-bottom: 0 !important;
+      color: oklch(0.554 0.046 257.417) !important;
+    }
+  }
+
+  td {
+    padding: 12px 10px;
+    vertical-align: middle;
+  }
+
+  .service-cell {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.bill-detail-row {
+  background: #fff1e8;
+  border-bottom: 1px solid #eef3f6;
+
+  td {
+    background: #fff4e7;
+    padding: 10px 10px;
+    color: oklch(0.554 0.046 257.417) !important;
+    font-size: 12px;
+    vertical-align: middle;
+    border-bottom: none !important;
+  }
+
+  .service-cell.detail {
+    padding-left: 0;
+    color: #566676;
+    font-weight: 500;
+  }
+}
+
 .table-footer {
   align-items: center;
   display: flex;
@@ -143,7 +233,7 @@
     border-radius: 6px;
     color: #232323;
     display: inline-flex;
-    font-size: 11px;
+    font-size: 10px;
     justify-content: center;
     min-height: 30px;
     min-width: 30px;

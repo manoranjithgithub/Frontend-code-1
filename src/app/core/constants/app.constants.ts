@@ -56,6 +56,11 @@ export const estimatedUsageFields = [
     { key: 'storageUsageEstimated', label: 'Storage Usage' }
 ];
 
+export const ENVIRONMENT_RESOURCE_TOOLTIPS = {
+    temporaryStorage: 'Cumulative amount of temporary storage can be provisioned within the environment. The storage will get erased when the service restarted or stopped',
+    persistentStorage: 'Cumulative amount of storage can be provisioned within the environment. The storage will be persisted when the tool stopped.'
+};
+
 export const Integrations = [
     {
         name: 'GitHub',

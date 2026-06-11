@@ -232,7 +232,7 @@ test.describe('4.2 - Negative Create Environment variables', () => {
         await page.locator('input[formcontrolname="value"]').fill('production');
         await page.getByTestId('btn-env-add-to-list').click();
 
-        await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (_ ,.) are allowed.')).toBeVisible();
+        await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (-, _, .) are allowed.')).toBeVisible();
     });
 
     test('4.2.6 - Partial Entry in Multiple Rows', async ({ page }) => {

@@ -113,30 +113,53 @@
                 <th>Service</th>
                 <th>Instance Type</th>
                 <th>Instance Cost</th>
-                <th>CPU (mCPU)</th>
-                <th>Memory (MiB)</th>
+                <th>CPU (Cores)</th>
+                <th>Memory (GiB)</th>
                 <th>Uptime Hours</th>
                 <th>Charge</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let row of paginatedBillRows; let i = index">
-                <td>{{ billOffset + i + 1 }}</td>
-                <td>
-                  <div class="service-cell">
-                    <span>{{ row.name || row.description }}</span>
-                    <span class="service-type-badge" [class.tool]="row.source !== 'application'">
-                      {{ row.source === 'application' ? 'Application' : 'Tool' }}
-                    </span>
-                  </div>
-                </td>
-                <td>{{ row.instanceType || '-' }}</td>
-                <td>{{ formatMoney(row.instanceCost || 0, row.currency) }}</td>
-                <td>{{ row.cpu }}</td>
-                <td>{{ row.memory }}</td>
-                <td>{{ row.uptimeHours }}</td>
-                <td>{{ formatMoney(row.amount, row.currency) }}</td>
-              </tr>
+              <ng-container *ngFor="let group of paginatedBillGroups; let i = index">
+                <!-- Parent/Summary Row (always visible) -->
+                <tr class="bill-summary-row" [class.expanded]="isBillGroupExpanded(group.key)">
+                  <td class="bill-serial-cell">
+                    <span class="bill-serial-number">{{ billOffset + i + 1 }}</span>
+                  </td>
+                  <td>
+                    <div class="service-cell">
+                      <button type="button" class="bill-row-toggle" *ngIf="canExpandBillGroup(group)"
+                        (click)="toggleBillGroup(group.key)"
+                        [attr.aria-expanded]="isBillGroupExpanded(group.key)"
+                        title="{{ isBillGroupExpanded(group.key) ? 'Hide billing entries' : 'Show billing entries' }}">
+                        <i class="bi bi-chevron-down" *ngIf="isBillGroupExpanded(group.key)"></i>
+                        <i class="bi bi-chevron-right" *ngIf="!isBillGroupExpanded(group.key)"></i>
+                      </button>
+                      <span>{{ group.displayRow.name || group.displayRow.description }}</span>
+                      <span class="service-type-badge" [class.tool]="group.displayRow.source !== 'application'">
+                        {{ group.displayRow.source === 'application' ? 'Application' : 'Tool' }}
+                      </span>
+                    </div>
+                  </td>
+                  <td>{{ group.displayRow.instanceType || '-' }}</td>
+                  <td>{{ formatMoney(getMonthlyInstanceCost(group.displayRow), group.displayRow.currency)}} /mo</td>
+                  <td>{{ group.displayRow.cpu }}</td>
+                  <td>{{ group.displayRow.memory }}</td>
+                  <td>{{ group.displayRow.uptimeHours }}</td>
+                  <td>{{ formatMoney(group.displayRow.amount, group.displayRow.currency) }}</td>
+                </tr>
+                <!-- Child/Detail Rows (hidden when not expanded) -->
+                <tr class="bill-detail-row" *ngFor="let row of getBillGroupDetailRows(group)" [hidden]="!isBillGroupExpanded(group.key)">
+                  <td class="bill-serial-cell" aria-hidden="true"></td>
+                  <td aria-hidden="true"></td>
+                  <td>{{ row.instanceType || '-' }}</td>
+                  <td>{{ formatMoney(getMonthlyInstanceCost(row), row.currency)}} /mo</td>
+                  <td>{{ row.cpu }}</td>
+                  <td>{{ row.memory }}</td>
+                  <td>{{ row.uptimeHours }}</td>
+                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                </tr>
+              </ng-container>
             </tbody>
             <tfoot *ngIf="filteredBillRows.length">
               <tr class="subtotal-row">
@@ -150,7 +173,7 @@
           </table>
         </div>
         <div class="table-footer">
-          <div class="footer-count">Total records: {{ filteredBillRows.length }}</div>
+          <div class="footer-count">Total records: {{ filteredBillGroups.length }}</div>
           <div class="footer-controls">
             <label class="page-size-label">
               Items per page

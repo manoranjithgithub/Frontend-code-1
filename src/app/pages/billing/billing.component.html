@@ -58,7 +58,7 @@
       <div>
         <p class="overdue-alert-title">Payment overdue</p>
         <p class="overdue-alert-text">
-          Your payment of {{ formatMoney(totalOutstandingBalance) }} is {{ overdueDays }} day{{ overdueDays === 1 ? '' : 's' }} overdue.
+          Your payment of {{ formatMoney(totalOutstandingBalance) }} is {{ overdueDays }} {{ overdueDays > 1 ? 'days' : 'day' }} overdue.
         </p>
       </div>
     </div>
