@@ -125,7 +125,7 @@ describe('ViewToolComponent', () => {
     tick();
     expect(component.form.controls['fieldA']).toBeDefined();
     expect(component.form.controls['fieldA'].disabled).toBeTrue();
-    expect(component.selectedResource.instanceHourRate).toBe(3);
+    expect((component.selectedResource as any).instanceHourRate).toBe(3);
   }));
 
   it('should populate toolDetails and create form on viewToolDetails', fakeAsync(() => {
