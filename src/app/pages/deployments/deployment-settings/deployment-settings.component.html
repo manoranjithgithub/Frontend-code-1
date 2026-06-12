@@ -63,8 +63,15 @@
                         </span>
                       </label>
                     </div>
-                    <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values"
-                      readonly>
+                    <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
+                      <option *ngIf="!branches || branches.length === 0"
+                        [value]="sourceSettingsForm.get('branchName')?.value">
+                        {{ sourceSettingsForm.get('branchName')?.value }}
+                      </option>
+                      <option *ngFor="let option of branches" [value]="option">
+                        {{ option }}
+                      </option>
+                    </select>
                   </div>
 
                   <div class="mb-3 w-50">
@@ -188,8 +195,10 @@
                         required</small>
                       <small *ngIf="generalSettingsForm.get('replicas')?.hasError('min')">Replicas must be at least
                         1.</small>
-                      <small *ngIf="generalSettingsForm.get('replicas')?.hasError('maxlength')">Replicas must be at most 5 characters.</small>
-                      <small *ngIf="generalSettingsForm.get('replicas')?.hasError('pattern')">Replicas must be a number.</small>
+                      <small *ngIf="generalSettingsForm.get('replicas')?.hasError('maxlength')">Replicas must be at most
+                        5 characters.</small>
+                      <small *ngIf="generalSettingsForm.get('replicas')?.hasError('pattern')">Replicas must be a
+                        number.</small>
                     </div>
                   </ng-container>
                   <ng-container *ngIf="isAutoScaleEnabled">
@@ -228,7 +237,7 @@
                           *ngIf="isError('hpaMaxReplicas', 'pattern') && !isError('hpaMaxReplicas', 'required')">
                           <small>Only numbers are allowed.</small>
                         </div>
-                      <div class="text-danger text-format"
+                        <div class="text-danger text-format"
                           *ngIf="generalSettingsForm.get('hpaMaxReplicas')?.hasError('maxLessThanMin') && !generalSettingsForm.get('hpaMaxReplicas')?.hasError('required') && ((generalSettingsForm.get('hpaMaxReplicas')?.touched || generalSettingsForm.get('hpaMaxReplicas')?.dirty) || (generalSettingsForm.get('hpaMinReplicas')?.touched || generalSettingsForm.get('hpaMinReplicas')?.dirty))">
                           <small>Max value must be greater than min value.</small>
                         </div>
@@ -250,7 +259,8 @@
                   <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
                     Port must be a number.
                   </div>
-                  <div class="text-danger my-1" *ngIf="!isError('port', 'pattern') && (isError('port', 'min') || isError('port', 'max'))">
+                  <div class="text-danger my-1"
+                    *ngIf="!isError('port', 'pattern') && (isError('port', 'min') || isError('port', 'max'))">
                     Port Number must be between 1 and 65535.
                   </div>
                 </div>
@@ -274,7 +284,8 @@
                   <div class="text-danger my-1" *ngIf="ephemeralExhausted">
                     Ephemeral storage usage exceeded.
                   </div>
-                  <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'pattern') && !isError('ephemeralStorage', 'maxlength')">
+                  <div class="text-danger my-1"
+                    *ngIf="isError('ephemeralStorage', 'pattern') && !isError('ephemeralStorage', 'maxlength')">
                     Only numbers are allowed.The value will be considered in 'Gi'.
                   </div>
                   <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'maxlength')">
@@ -368,7 +379,8 @@
 
               <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary custom-label mt-2"
-                  [disabled]="!(isGeneralSettingsChanged) || generalSettingsForm.invalid"><i class="bi bi-save"></i>
+                  [disabled]="!(isGeneralSettingsChanged || isSourceSettingsChanged) || generalSettingsForm.invalid || (vcsDeploy && sourceSettingsForm.get('branchName')?.invalid)"><i
+                    class="bi bi-save"></i>
                   Save changes
                 </button>
               </div>
