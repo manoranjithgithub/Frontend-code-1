@@ -311,6 +311,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
 
   getDeploymentById(): void {
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
+
       if (res.status.toLowerCase() === "success") {
         const rawGitUrl = res.data.sourceCode?.gitUrl || '';
         const [urlPart, , branch] = rawGitUrl?.split(' ') || [];
@@ -318,6 +319,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         const provider = cleanUrl?.split('/')[2]?.split('.')[0] || '';
         const repoUrl = cleanUrl;
         const branchName = branch || '';
+        console.log('Branch Name Details', branchName)
         const patchInstanceType = this.resources.find(resource => resource.instanceType === res.data.application?.instanceType);
         this.generalSettingsForm.patchValue({
           name: res.data.name,
@@ -895,7 +897,11 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     this.deploymentService.getAvailableBranches(projectId, provider, repoIdOrName).subscribe({
       next: (res: any) => {
         const list = res?.data || [];
-        if (currentBranch && !list.includes(currentBranch)) {
+        if (currentBranch) {
+          const index = list.indexOf(currentBranch);
+          if (index > -1) {
+            list.splice(index, 1);
+          }
           list.unshift(currentBranch);
         }
         this.branches = list;
