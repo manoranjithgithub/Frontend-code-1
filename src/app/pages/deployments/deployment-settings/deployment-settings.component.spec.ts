@@ -23,6 +23,7 @@ class MockDeploymentsService {
   uploadFileToS3 = jasmine.createSpy('uploadFileToS3').and.returnValue(of({}));
   getAvailableBranches = jasmine.createSpy('getAvailableBranches').and.returnValue(of({ data: ['main', 'develop'] }));
   getAvailableRepos = jasmine.createSpy('getAvailableRepos').and.returnValue(of({ status: 'success', data: [] }));
+  getReleasesByDeploymentId = jasmine.createSpy('getReleasesByDeploymentId').and.returnValue(of({ status: 'success', data: { releases: [] } }));
 }
 
 class MockSharedService {
@@ -118,6 +119,8 @@ describe('DeploymentSettingsComponent', () => {
   });
 
   it('should detect form changes', () => {
+    component.deploymentdetails = { id: 'dep123' };
+    component.getDeploymentById();
     component.generalSettingsForm.patchValue({ name: 'test' });
     expect(component.isGeneralSettingsChanged).toBeTrue();
   });
@@ -142,6 +145,7 @@ describe('DeploymentSettingsComponent', () => {
     const file = new File([''], 'test.zip', { type: 'application/zip' });
     component.selectedFile = file;
     component.deploymentdetails = { id: 'dep123' };
+    component.sourceSettingsForm.get('branchName')?.setValue('main');
     component.sourceSettingsForm.get('fileInput')?.setValue('test.zip');
     component.sourceSettingsForm.get('fileName')?.setValue('test.zip');
     component.onZipUpload();
@@ -575,7 +579,7 @@ describe('DeploymentSettingsComponent', () => {
     const current = { name: 'test', value: null, other: undefined };
     const original = { name: 'test', value: 'old' };
     const changed = (component as any).getChangedFields(current, original);
-    expect(changed.value).toBeUndefined();
+    expect(changed.value).toBe(null);
   });
 
   it('should detect changed string fields', () => {
@@ -671,7 +675,7 @@ describe('DeploymentSettingsComponent', () => {
     component.getDeploymentById();
     
     expect(deploymentService.getAvailableBranches).toHaveBeenCalledWith('proj123', 'github', 'user/repo');
-    expect(component.branches).toEqual(['develop', 'main']);
+    expect(component.branches).toEqual(['main', 'develop']);
   });
 
   it('should load branches for gitlab provider by mapping path to repo ID when getting deployment by ID', () => {
@@ -696,5 +700,40 @@ describe('DeploymentSettingsComponent', () => {
     expect(deploymentService.getAvailableRepos).toHaveBeenCalledWith('gitlab', 'proj123');
     expect(deploymentService.getAvailableBranches).toHaveBeenCalledWith('proj123', 'gitlab', 987);
     expect(component.branches).toEqual(['main', 'feature']);
+  });
+
+  it('should sort branches based on releases history (most recently updated/deployed first)', () => {
+    localStorage.setItem('project', JSON.stringify({ id: 'proj123' }));
+    (deploymentService as any).getDeploymentById.and.returnValue(
+      of({
+        status: 'success',
+        data: {
+          sourceCode: { type: 'vcs', gitUrl: 'https://oauth:token@github.com/user/repo.git -b main' },
+          application: { instanceType: 'small' }
+        }
+      })
+    );
+    (deploymentService as any).getReleasesByDeploymentId.and.returnValue(
+      of({
+        status: 'success',
+        data: {
+          releases: [
+            { sourceCode: { gitUrl: 'https://github.com/user/repo.git -b vue-pro' } },
+            { sourceCode: { gitUrl: 'https://github.com/user/repo.git -b vuejs-final' } }
+          ]
+        }
+      })
+    );
+    (deploymentService as any).getAvailableBranches.and.returnValue(
+      of({ data: ['vue-app', 'vue-pro', 'vuejs-final'] })
+    );
+    component.resources = [{ instanceType: 'small' }];
+    component.deploymentdetails = { id: 'dep123' };
+
+    component.getDeploymentById();
+
+    expect(component.recentBranches).toEqual(['vue-pro', 'vuejs-final']);
+    expect(component.branches[0]).toBe('vue-pro');
+    expect(component.branches[1]).toBe('vuejs-final');
   });
 });

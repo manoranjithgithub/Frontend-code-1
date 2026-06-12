@@ -85,6 +85,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   isSourceSettingsChanged = false;
   generalcurrentValues: any;
   sourcecurrentValues: any;
+  recentBranches: string[] = [];
 
   @ViewChild('confirmationModel') private confirmationModel!: ModalComponent;
 
@@ -318,6 +319,21 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         const provider = cleanUrl?.split('/')[2]?.split('.')[0] || '';
         const repoUrl = cleanUrl;
         const branchName = branch || '';
+        this.deploymentService.getReleasesByDeploymentId(this.deploymentdetails?.id).subscribe({
+          next: (relRes: any) => {
+            const releases = relRes?.data?.releases || [];
+            const recentBranches: string[] = [];
+            releases.forEach((rel: any) => {
+              const rawGitUrl = rel.sourceCode?.gitUrl || '';
+              const [urlPart, , relBranch] = rawGitUrl?.split(' ') || [];
+              if (relBranch && !recentBranches.includes(relBranch)) {
+                recentBranches.push(relBranch);
+              }
+            });
+            this.recentBranches = recentBranches;
+            this.sortBranches();
+          }
+        });
         const patchInstanceType = this.resources.find(resource => resource.instanceType === res.data.application?.instanceType);
         this.generalSettingsForm.patchValue({
           name: res.data.name,
@@ -708,17 +724,18 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     this.closeModalEvent.emit();
   }
 
-  // getDeployments(): void {
-
-  //   this.deploymentService.getDeployments(this.getCurrentEnvId(), this.getCurrentProjectId()).subscribe((res: any) => {
-  //     if (res.status === "Success") {
-  //       this.serviceList = res.data;
-  //     }
-  //   },
-  //     err => {
-
-  //     });
-  // }
+  getDeployments(): void {
+    const envId = this.getCurrentEnvId();
+    if (!envId) return;
+    this.deploymentService.getDeployments(envId).subscribe((res: any) => {
+      if (res.status === "Success") {
+        this.serviceList = res.data;
+      }
+    },
+      err => {
+        console.error(err);
+      });
+  }
 
   copyDomainValue(inputElement: HTMLInputElement): void {
     inputElement.select();
@@ -899,11 +916,28 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           list.unshift(currentBranch);
         }
         this.branches = list;
+        this.sortBranches();
       },
       error: (err) => {
         console.error('Failed to load branches', err);
         this.branches = currentBranch ? [currentBranch] : [];
       }
+    });
+  }
+
+  sortBranches() {
+    if (!this.branches || this.branches.length === 0 || !this.recentBranches || this.recentBranches.length === 0) {
+      return;
+    }
+    this.branches.sort((a, b) => {
+      const idxA = this.recentBranches.indexOf(a);
+      const idxB = this.recentBranches.indexOf(b);
+      if (idxA !== -1 && idxB !== -1) {
+        return idxA - idxB;
+      }
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return 0;
     });
   }
 }
