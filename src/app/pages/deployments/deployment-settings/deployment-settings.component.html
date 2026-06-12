@@ -63,8 +63,15 @@
                         </span>
                       </label>
                     </div>
-                    <input id="branchName" type="text" formControlName="branchName" class="form-control custom-values"
-                      readonly>
+                     <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
+                      <option *ngIf="!branches || branches.length === 0"
+                        [value]="sourceSettingsForm.get('branchName')?.value">
+                        {{ sourceSettingsForm.get('branchName')?.value }}
+                      </option>
+                      <option *ngFor="let option of branches" [value]="option">
+                        {{ option }}
+                      </option>
+                    </select>
                   </div>
 
                   <div class="mb-3 w-50">
