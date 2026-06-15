@@ -38,6 +38,7 @@ export class EnvironmentVariablesComponent implements OnInit {
   };
 
   @Output() envDetails = new EventEmitter<any>();
+  @Output() saveSuccess = new EventEmitter<void>();
   @Input() deploymentData: any;
   @Input() canAddVariables: boolean = false;
   @Input({ required: false }) envDataFromParent: any;
@@ -286,6 +287,7 @@ export class EnvironmentVariablesComponent implements OnInit {
         this.envList = this.mapEnvVariables(res.data.environment || {});
         this.deploymentdetails.environment = res.data.environment || {};
         this.toaster.success('Environment variables updated successfully');
+        this.saveSuccess.emit();
       },
       error: (err) => {
         this.toaster.error(err);
