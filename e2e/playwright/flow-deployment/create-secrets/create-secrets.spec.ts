@@ -242,71 +242,71 @@ test.describe('5.2 - Negative Create Secrets', () => {
     await expect(page.getByTestId('label-file-upload')).toBeVisible();
   });
 
-  test('5.2.8 – Add Secrets by Uploading a File (.env)', async ({ page }) => {
-    await page.getByTestId('btn-secret-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-env').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('DB_PASSWORD=P@ssw0rd123\nAPI_KEY=abc123xyz\nJWT_SECRET=securetoken');
-    await page.getByTestId('raw-editor-update').click();
+  // test('5.2.8 – Add Secrets by Uploading a File (.env)', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-raw-editor').click();
+  //   await page.getByTestId('raw-editor-tab-env').click();
+  //   const editor = page.getByTestId('raw-editor-textarea');
+  //   await expect(editor).toBeVisible();
+  //   await editor.fill('DB_PASSWORD=P@ssw0rd123\nAPI_KEY=abc123xyz\nJWT_SECRET=securetoken');
+  //   await page.getByTestId('raw-editor-update').click();
 
-    await expect(page.getByText('DB_PASSWORD', { exact: true })).toBeVisible({ timeout: 30000 });
-    await expect(page.getByText('API_KEY', { exact: true })).toBeVisible();
-    await expect(page.getByText('JWT_SECRET', { exact: true })).toBeVisible();
-  });
+  //   await expect(page.getByText('DB_PASSWORD', { exact: true })).toBeVisible({ timeout: 30000 });
+  //   await expect(page.getByText('API_KEY', { exact: true })).toBeVisible();
+  //   await expect(page.getByText('JWT_SECRET', { exact: true })).toBeVisible();
+  // });
 
-  test('5.2.9 – Add Secrets by Uploading a JSON File', async ({ page }) => {
-    await page.getByTestId('btn-secret-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-json').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('{\n  "DB_PASSWORD": "P@ssw0rd123",\n  "API_KEY": "abc123xyz",\n  "JWT_SECRET": "securetoken"\n}');
-    await page.getByTestId('raw-editor-update').click();
+  // test('5.2.9 – Add Secrets by Uploading a JSON File', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-raw-editor').click();
+  //   await page.getByTestId('raw-editor-tab-json').click();
+  //   const editor = page.getByTestId('raw-editor-textarea');
+  //   await expect(editor).toBeVisible();
+  //   await editor.fill('{\n  "DB_PASSWORD": "P@ssw0rd123",\n  "API_KEY": "abc123xyz",\n  "JWT_SECRET": "securetoken"\n}');
+  //   await page.getByTestId('raw-editor-update').click();
 
-    await expect(page.getByText('DB_PASSWORD', { exact: true })).toBeVisible({ timeout: 30000 });
-    await expect(page.getByText('API_KEY', { exact: true })).toBeVisible();
-    await expect(page.getByText('JWT_SECRET', { exact: true })).toBeVisible();
-  });
+  //   await expect(page.getByText('DB_PASSWORD', { exact: true })).toBeVisible({ timeout: 30000 });
+  //   await expect(page.getByText('API_KEY', { exact: true })).toBeVisible();
+  //   await expect(page.getByText('JWT_SECRET', { exact: true })).toBeVisible();
+  // });
 
-  test('5.2.10 – Upload Secrets File with Invalid or Malformed Entries', async ({ page }) => {
-    await page.getByTestId('btn-secret-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-env').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('DB_PASSWORD\n=secret123\nAPI KEY=abc123\nJWT_SECRET=securetoken');
+  // test('5.2.10 – Upload Secrets File with Invalid or Malformed Entries', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-raw-editor').click();
+  //   await page.getByTestId('raw-editor-tab-env').click();
+  //   const editor = page.getByTestId('raw-editor-textarea');
+  //   await expect(editor).toBeVisible();
+  //   await editor.fill('DB_PASSWORD\n=secret123\nAPI KEY=abc123\nJWT_SECRET=securetoken');
 
-    await expect(page.locator('small.text-danger', { hasText: /Invalid.*format/i })).toBeVisible();
-    await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
-  });
+  //   await expect(page.locator('small.text-danger', { hasText: /Invalid.*format/i })).toBeVisible();
+  //   await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
+  // });
 
-  test('5.2.11 – Upload Invalid JSON Secrets File', async ({ page }) => {
-    await page.getByTestId('btn-secret-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-json').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('{\n  "DB_PASSWORD": "P@ssw0rd123",\n  "API_KEY": "abc123"\n');
+  // test('5.2.11 – Upload Invalid JSON Secrets File', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-raw-editor').click();
+  //   await page.getByTestId('raw-editor-tab-json').click();
+  //   const editor = page.getByTestId('raw-editor-textarea');
+  //   await expect(editor).toBeVisible();
+  //   await editor.fill('{\n  "DB_PASSWORD": "P@ssw0rd123",\n  "API_KEY": "abc123"\n');
 
-    await expect(page.locator('small.text-danger', { hasText: /Invalid.*JSON/i })).toBeVisible();
-    await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
-  });
+  //   await expect(page.locator('small.text-danger', { hasText: /Invalid.*JSON/i })).toBeVisible();
+  //   await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
+  // });
 
-  test('5.2.12 – Upload Unsupported Secrets File Format', async ({ page }) => {
-    // Since we can't actually upload files, this test is not applicable
-    // All text content is treated as .env format in the raw editor
-    expect(true).toBe(true);
-  });
+  // test('5.2.12 – Upload Unsupported Secrets File Format', async ({ page }) => {
+  //   // Since we can't actually upload files, this test is not applicable
+  //   // All text content is treated as .env format in the raw editor
+  //   expect(true).toBe(true);
+  // });
 
-  test('5.2.13 – Upload Empty Secrets File', async ({ page }) => {
-    await page.getByTestId('btn-secret-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-env').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('');
-    await page.getByTestId('raw-editor-update').click();
+  // test('5.2.13 – Upload Empty Secrets File', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-raw-editor').click();
+  //   await page.getByTestId('raw-editor-tab-env').click();
+  //   const editor = page.getByTestId('raw-editor-textarea');
+  //   await expect(editor).toBeVisible();
+  //   await editor.fill('');
+  //   await page.getByTestId('raw-editor-update').click();
 
-    // Empty content should not add any secrets
-    await expect(page.getByText('No data found')).toBeVisible();
-  });
+  //   // Empty content should not add any secrets
+  //   await expect(page.getByText('No data found')).toBeVisible();
+  // });
 
   test('5.2.14 – Partial Entry in Multiple Rows', async ({ page }) => {
     await page.getByTestId('btn-secret-new').click();

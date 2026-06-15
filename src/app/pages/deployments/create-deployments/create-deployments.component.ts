@@ -666,8 +666,21 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         this.child.addVariable();
         break;
       case 2:
-        this.secretChild.addSecret();
-        break;
+  if (
+    this.secretChild.showSecretForm &&
+    this.secretChild.secretForm.invalid
+  ) {
+    this.secretChild.secretForm.markAllAsTouched();
+    return;
+  }
+
+  this.secretChild.addSecret();
+
+  if (this.secretChild.showSecretForm) {
+    return;
+  }
+
+  break;
       case 3:
         if (this.fileUploadForm.invalid) {
           this.fileUploadForm.markAllAsTouched();
