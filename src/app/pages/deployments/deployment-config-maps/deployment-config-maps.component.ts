@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Output, OnChanges, SimpleChanges, EventEmitter } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { ActivatedRoute } from '@angular/router';
@@ -14,12 +14,12 @@ import { PermissionService } from '../../../shared/services/permission.service';
   templateUrl: './deployment-config-maps.component.html',
   styleUrl: './deployment-config-maps.component.scss'
 })
-export class DeploymentConfigMapsComponent implements OnInit {
+export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
   fileUploadForm!: FormGroup;
   @Input() deploymentdetails: any;
   @Input() currentStatus: string = '';
   @Input() forceDisable: boolean = false;
-
+  @Output() saveSuccess = new EventEmitter<void>();
   fileName: string | null = null;
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
@@ -35,6 +35,14 @@ export class DeploymentConfigMapsComponent implements OnInit {
     private deploymentsService: DeploymentsService, private ac: ActivatedRoute, private toaster: ToastrService,
     public permissionService: PermissionService
   ) { }
+  ngOnChanges(changes: SimpleChanges): void {
+  if (changes['deploymentdetails']?.currentValue && this.fileUploadForm) {
+    this.fileUploadForm.patchValue({
+      filePath: this.deploymentdetails?.config?.path || '',
+      fileName: this.deploymentdetails?.config?.name || ''
+    });
+  }
+}
 
   ngOnInit(): void {
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus === 'Building' ? true : false);
@@ -70,7 +78,7 @@ export class DeploymentConfigMapsComponent implements OnInit {
         } else {
           this.fileUploadForm.enable();
         }
-
+        
         const configPath = this.deploymentdetails?.config?.path || '';
         const configName = this.deploymentdetails?.config?.name || '';
 
@@ -137,7 +145,14 @@ export class DeploymentConfigMapsComponent implements OnInit {
         next: (res: any) => {
           if (res.status.toLowerCase() === 'success') {
             // this.fileUploadForm.get('fileName')
+             
+      this.deploymentdetails.config = res.data.config;
+      this.fileUploadForm.patchValue({
+      filePath: res.data.config.path,
+      fileName: res.data.config.name
+  });
             this.toaster.success('Config Map updated successfully');
+            this.saveSuccess.emit();
             // this.clearFile();
           }
         },
