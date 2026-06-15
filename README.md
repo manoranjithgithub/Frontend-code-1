@@ -1,7 +1,7 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.12
+1.0.13
 
 ## change log
 ### 1.0.13
