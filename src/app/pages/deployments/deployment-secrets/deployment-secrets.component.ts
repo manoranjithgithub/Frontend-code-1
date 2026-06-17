@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit,Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from '../deployment.service';
@@ -20,7 +20,7 @@ import { PermissionService } from '../../../shared/services/permission.service';
   styleUrl: './deployment-secrets.component.scss'
 })
 
-export class DeploymentSecretsComponent implements OnInit  {
+export class DeploymentSecretsComponent implements OnInit {
 
   secretForm!: FormGroup;
   showSecretForm: boolean = false;
@@ -35,6 +35,7 @@ export class DeploymentSecretsComponent implements OnInit  {
   @Input({ required: false }) secretDataFromParent: any;
   @Input() forceDisable: boolean = false;
   @Output() secretDetails = new EventEmitter<any>();
+  @Output() saveSuccess = new EventEmitter<void>();
 
   @ViewChild('rawEditorModel') private rawEditorModel!: ModalComponent;
   deploymentResourceExhausted: boolean = false;
@@ -60,7 +61,6 @@ export class DeploymentSecretsComponent implements OnInit  {
   ) {
     this.storedEnvironment = JSON.parse(localStorage.getItem('environment') || '{}');
   }
-  
 
   ngOnInit() {
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
@@ -268,20 +268,14 @@ export class DeploymentSecretsComponent implements OnInit  {
   }
 
   private handleSecretListLoading(): void {
-  this.secretList = [];
-
-  
-
-  if (!this.deploymentdetails?.name) return;
-
-  if (!this.canAddVariables && this.secretDataFromParent?.data) {
-    this.secretList = this.secretDataFromParent.data;
-  } else {
-    this.secretList = this.mapEnvVariables(this.deploymentdetails?.secret || {});
+    this.secretList = [];
+    if (!this.deploymentdetails?.name) return;
+    if (!this.canAddVariables && this.secretDataFromParent?.data) {
+      this.secretList = this.secretDataFromParent.data;
+    } else {
+      this.secretList = this.mapEnvVariables(this.deploymentdetails?.secret || {});
+    }
   }
-
-  
-}
 
   createSecretVariable(): void {
     if (!this.updatedReq) {
@@ -301,6 +295,7 @@ export class DeploymentSecretsComponent implements OnInit  {
         this.secretList = this.mapEnvVariables(res.data.secret || {});
         this.deploymentdetails.secret = res.data.secret || {};
         this.toaster.success('Secrets updated successfully');
+        this.saveSuccess.emit();
       },
       error: (err) => {
         this.toaster.error(err);
