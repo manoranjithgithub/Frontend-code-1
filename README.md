@@ -1,9 +1,14 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.12
+1.0.13
 
 ## change log
+### 1.0.13
+implementation:
+Deployment : Type-VCS:  Allow users to change the branch
+credit balance api key changes
+
 ### 1.0.12
 implementation:
 deployment error messages changes as per qb
