@@ -450,7 +450,9 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
         }
 
         this.billingToastData = {
-          availableCredit: this.getAmount(response?.data?.availableCredit ?? response?.data?.total_available_credit)
+         
+          
+          availableCredit: this.getAmount(response?.data?.credits?.availableCredit ?? response?.data?.total_available_credit)
         };
         this.billingCardLoaded = true;
         this.billingCardRequestStarted = false;
