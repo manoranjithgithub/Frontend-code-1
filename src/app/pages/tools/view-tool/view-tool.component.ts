@@ -100,8 +100,12 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     });
   }
   ngOnInit(): void {
+    this.ac.queryParams.subscribe(params => {
+    this.selectedTabIndex = Number(params['tabIndex'] || 0);
+  });
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-      this.route.navigate(['/tools']);
+    this.route.navigate(['/tools']);
+
     });
     this.viewToolDetails();
 
@@ -121,8 +125,15 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(index: number) {
-    this.selectedTabIndex = index;
-  }
+  this.selectedTabIndex = index;
+
+  this.route.navigate([], {
+    relativeTo: this.ac,
+    queryParams: { tabIndex: index },
+    queryParamsHandling: 'merge',
+    replaceUrl: true
+  });
+}
 
 
   createForm(fields: { [key: string]: FormField }): void {
