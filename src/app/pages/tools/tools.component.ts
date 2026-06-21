@@ -283,6 +283,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       cellRenderer: ActionCellRendererComponent,
       cellRendererParams: {
         additionalParam: 'tools',
+        isToolInstalling: (data: any) => this.isToolInstalling(data),
       },
     }
   ];
