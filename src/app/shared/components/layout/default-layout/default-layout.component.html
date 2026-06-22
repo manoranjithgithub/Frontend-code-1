@@ -74,7 +74,7 @@
       </div> -->
     </div>
     <div class="mt-2 mb-4" *ngIf="shouldShowPageHeader()">
-      <div class="d-flex  align-items-start">
+      <div class="d-flex align-items-start justify-content-between w-100">
         <div class="d-flex align-items-center gap-2">
           <h2 class="page-title">{{ pageTitle }}
             <span *ngIf="isDashboardPage()" class="selectedItemFromCom">
@@ -90,12 +90,16 @@
             </span>
           </h2>
         </div>
-        <div class="mt-1" *ngIf="selectedItemFromCom">
+        <div class="action-dropdown-wrap" [ngClass]="isViewToolPage() ? 'me-1' : 'me-3'" *ngIf="selectedItemFromCom">
           <c-dropdown class="action-dropdown">
-            <button class="btn btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bi bi-three-dots-vertical"></i>
+            <button class="btn action-dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="action-dropdown-label">
+                <i class="bi bi-pencil-square"></i>
+                Actions
+              </span>
+              <i class="bi bi-caret-down-fill action-caret"></i>
             </button>
-            <ul cDropdownMenu class="dropdown-menu dropdown-menu-end" style="padding: 0;">
+            <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
               <li *ngIf="isApplicationDetailsPage()"
                 [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
                 <a class="dropdown-item" role="button"
@@ -103,6 +107,7 @@
                   [class.disabled]="!canPerformApplicationRedeploy()"
                   [attr.aria-disabled]="!canPerformApplicationRedeploy()"
                   [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
+                  <i class="bi bi-arrow-clockwise"></i>
                   Redeploy
                 </a>
               </li>
@@ -113,6 +118,7 @@
                   [class.disabled]="!canPerformApplicationPauseResume()"
                   [attr.aria-disabled]="!canPerformApplicationPauseResume()"
                   [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
+                  <i class="bi" [ngClass]="getApplicationPauseResumeLabel() === 'Resume' ? 'bi-play-fill' : 'bi-pause-fill'"></i>
                   {{ getApplicationPauseResumeLabel() }}
                 </a>
               </li>
@@ -123,13 +129,26 @@
                   [class.disabled]="!canPerformToolStartStop()"
                   [attr.aria-disabled]="!canPerformToolStartStop()"
                   [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
+                  <i class="bi" [ngClass]="getToolStartStopLabel() === 'Start' ? 'bi-play-fill' : 'bi-stop-fill'"></i>
                   {{ getToolStartStopLabel() }}
                 </a>
               </li>
+              <li *ngIf="isViewToolPage()"
+                [attr.title]="!canPerformToolEdit() ? getToolEditDisabledTitle() : null">
+                <a class="dropdown-item" role="button"
+                  (click)="canPerformToolEdit() && onPageActionClick('edit')"
+                  [class.disabled]="!canPerformToolEdit()"
+                  [attr.aria-disabled]="!canPerformToolEdit()"
+                  [attr.title]="!canPerformToolEdit() ? getToolEditDisabledTitle() : null">
+                  <i class="bi bi-pencil"></i>
+                  Edit
+                </a>
+              </li>
               <li [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
-                <a class="dropdown-item" role="button" (click)="canPerformPageDelete() && onPageActionClick('delete')"
+                <a class="dropdown-item delete-action" role="button" (click)="canPerformPageDelete() && onPageActionClick('delete')"
                   [class.disabled]="!canPerformPageDelete()" [attr.aria-disabled]="!canPerformPageDelete()"
                   [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
+                  <i class="bi bi-trash"></i>
                   Delete
                 </a>
               </li>

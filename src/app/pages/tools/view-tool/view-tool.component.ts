@@ -120,6 +120,10 @@ export class ViewToolComponent implements OnInit, OnDestroy {
           this.toggleToolState();
           return;
         }
+        if (action === 'edit') {
+          this.editTool();
+          return;
+        }
         this.onLayoutButtonClick();
       });
   }
