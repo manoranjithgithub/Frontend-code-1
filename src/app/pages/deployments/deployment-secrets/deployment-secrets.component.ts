@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, OnChanges,
+  SimpleChanges, Output, ViewChild } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from '../deployment.service';
@@ -20,7 +21,7 @@ import { PermissionService } from '../../../shared/services/permission.service';
   styleUrl: './deployment-secrets.component.scss'
 })
 
-export class DeploymentSecretsComponent implements OnInit {
+export class DeploymentSecretsComponent implements OnInit, OnChanges {
 
   secretForm!: FormGroup;
   showSecretForm: boolean = false;
@@ -98,6 +99,14 @@ export class DeploymentSecretsComponent implements OnInit {
     });
 
   }
+  ngOnChanges(changes: SimpleChanges): void {
+  if (
+    changes['deploymentdetails'] &&
+    changes['deploymentdetails'].currentValue
+  ) {
+    this.handleSecretListLoading();
+  }
+}
 
   get rulesFormArray(): FormArray {
     return this.secretForm.get('rules') as FormArray;

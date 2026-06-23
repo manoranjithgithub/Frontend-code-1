@@ -257,18 +257,17 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(event: number) {
-    this.selectedTabIndex = event;
+  this.selectedTabIndex = event;
 
-    const queryParams = { ...this.activateRoute.snapshot.queryParams };
-    delete queryParams['tabIndex'];
-
-    const currentPath = this.router.url.split('?')[0];
-    const queryString = new URLSearchParams(queryParams).toString();
-
-    this.location.replaceState(
-      queryString ? `${currentPath}?${queryString}` : currentPath
-    );
-  }
+  this.router.navigate([], {
+    relativeTo: this.activateRoute,
+    queryParams: {
+      tabIndex: event
+    },
+    queryParamsHandling: 'merge',
+    replaceUrl: true
+  });
+}
 
   onCloseClicked() {
     this.closeModalEvent.emit();
