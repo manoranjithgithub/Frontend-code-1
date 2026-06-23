@@ -1,5 +1,8 @@
 <div class="container llm-page">
   <app-ag-grid-table [columnDefs]="columnDefs" [rowData]="rowData">
+    <button class="btn btn-outline-secondary  btn-align" (click)="generateApiKey()">
+      <i class="bi bi-key"></i> Generate Shared API Key
+    </button>
     <button class="btn button-format-solid px-4 btn-align" (click)="goToCreateModel()">
       <i class="bi bi-plus"></i> Add New Model
     </button>
@@ -11,8 +14,8 @@
     <h5 class="modal-title">{{ keyModalTitle }}</h5>
     <button type="button" class="btn-close" aria-label="Close" (click)="rotatedKeyModalRef?.dismiss()"></button>
   </div>
-
   <div class="modal-body">
+    
     <p class="mb-2 text-muted">Copy this key now. For security reasons it may not be shown again.</p>
     <div class="mb-2">
       <small class="text-muted">Key Prefix</small>
@@ -22,6 +25,15 @@
       <small class="text-muted">New API Key</small>
       <div class="rotated-key-box">
         <code>{{ rotatedKeyValue }}</code>
+      </div>
+    </div>
+    <div class="info-badge my-3" role="alert" *ngIf="isEnvApiKeyGenerated">
+      <div class="info-badge-icon">
+        <i class="bi bi-info-circle-fill"></i>
+      </div>
+      <div class="info-badge-content">
+        <p class="info-badge-title mb-1">This is an environment-level API key.</p>
+        <p class="info-badge-text mb-0">You can use this key to access all AI models and services in this environment.</p>
       </div>
     </div>
   </div>
