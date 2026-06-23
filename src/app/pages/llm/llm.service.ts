@@ -59,6 +59,12 @@ export class LLMService {
       .pipe(catchError(this.handleError.bind(this)));
   }
 
+  generateEnvApiKey(envId: string): Observable<any> {
+    return this.http
+      .post(`${this.llmGatewayBaseUrl}/llms/create-env-key`, { envId })
+      .pipe(catchError(this.handleError.bind(this)));
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 
