@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, OnChanges,
+  SimpleChanges} from '@angular/core';
 import { FormGroup, Validators, FormBuilder, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
@@ -19,7 +20,7 @@ import { PermissionService } from '../../../shared/services/permission.service';
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
-export class EnvironmentVariablesComponent implements OnInit {
+export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   newVariableForm!: FormGroup;
   showNewVariableForm: boolean = false;
   storedEnvironment: any;
@@ -88,12 +89,16 @@ export class EnvironmentVariablesComponent implements OnInit {
         }
       }
     });
-
-
-
-
-
   }
+  ngOnChanges(changes: SimpleChanges): void {
+  if (
+    changes['deploymentdetails'] &&
+    changes['deploymentdetails'].currentValue &&
+    this.canAddVariables
+  ) {
+    this.loadEnvironmentVariables();
+  }
+}
 
   get rulesFormArray(): FormArray {
     return this.newVariableForm.get('rules') as FormArray;

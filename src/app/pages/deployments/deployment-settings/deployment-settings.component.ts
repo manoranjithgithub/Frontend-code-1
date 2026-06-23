@@ -114,18 +114,42 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
 
   }
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['currentStatus'] || changes['forceDisable']) {
-      this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
-      this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
-      this.formDisabled = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-      if (this.formDisabled) {
-        this.generalSettingsForm?.disable?.();
-        this.sourceSettingsForm?.disable?.();
-      } else {
-        this.generalSettingsForm?.enable?.();
-        this.sourceSettingsForm?.enable?.();
-      }
+
+  if (changes['currentStatus'] || changes['forceDisable']) {
+    this.freezeAddNewData = Boolean(
+  this.forceDisable ||
+  this.currentStatus?.toLowerCase() === 'building'
+);
+    this.isBuilding =
+      this.currentStatus?.toLowerCase() === 'building';
+
+    this.formDisabled =
+      this.freezeAddNewData ||
+      !(this.permissionService.canWriteGlobal() ||
+        this.permissionService.canAdminGlobal() ||
+        this.permissionService.canDeleteForCurrentUser(null, null));
+
+    if (this.formDisabled) {
+      this.generalSettingsForm?.disable?.();
+      this.sourceSettingsForm?.disable?.();
+    } else {
+      this.generalSettingsForm?.enable?.();
+      this.sourceSettingsForm?.enable?.();
     }
+  }
+
+ if (
+  changes['deploymentdetails'] &&
+  changes['deploymentdetails'].currentValue
+) {
+  console.log('deploymentdetails received', this.deploymentdetails);
+
+  setTimeout(() => {
+    if (this.deploymentdetails?.id) {
+      this.getDeploymentById();
+    }
+  });
+}
   }
 
   ngAfterViewInit() {
@@ -294,15 +318,10 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         });
       }
     });
-
-
   }
-
-
-
-  getDeploymentById(): void {
-    this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
-      if (res.status.toLowerCase() === "success") {
+ getDeploymentById(): void {
+     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
+       if (res.status.toLowerCase() === "success") {    
         const rawGitUrl = res.data.sourceCode?.gitUrl || '';
         const [urlPart, , branch] = rawGitUrl?.split(' ') || [];
         const cleanUrl = urlPart?.replace(/\/\/.*@/, '//').replace(/\.git$/, '') || '';
