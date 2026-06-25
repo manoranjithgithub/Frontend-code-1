@@ -397,8 +397,8 @@
       </div>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Review'">
-      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData" [secretData]="secretData"
-        (editSelectedStep)="editSelectedStep($event)" [configFileData]="fileUploadForm.value"
+      <app-review-screen [generalDetails]="savedGeneralData" [envData]="savedEnvData" [secretData]="savedSecretData"
+        (editSelectedStep)="editSelectedStep($event)" [configFileData]="savedConfigData"
         [selectedRepoName]="selectedRepoName" [isAutoScaleEnabled]="isAutoScaleEnabled"></app-review-screen>
     </ng-container>
   </div>

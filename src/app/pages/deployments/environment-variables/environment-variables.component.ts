@@ -92,9 +92,8 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   }
   ngOnChanges(changes: SimpleChanges): void {
   if (
-    changes['deploymentdetails'] &&
-    changes['deploymentdetails'].currentValue &&
-    this.canAddVariables
+    (changes['deploymentdetails'] && this.canAddVariables) ||
+    (changes['envDataFromParent'] && !this.canAddVariables)
   ) {
     this.loadEnvironmentVariables();
   }
@@ -258,22 +257,25 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   }
 
   private loadEnvironmentVariables(): void {
-    this.envList = [];
-    
-    if (this.storedEnvironment && this.canAddVariables && this.deploymentdetails) {
-      // this.deploymentsService
-      //   .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
-      //   .subscribe((res: any) => {
-      const envVariables = this.mapEnvVariables(this.deploymentdetails.environment || {});
-      this.envList = envVariables;
-      //   });
-    }
+  this.envList = [];
 
-    if (!this.canAddVariables && this.envDataFromParent?.data) {
-      const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
-      this.envList = envVariables;
+  if (this.canAddVariables && this.deploymentdetails) {
+    this.envList = this.mapEnvVariables(
+      this.deploymentdetails.environment || {}
+    );
+    return;
+  }
+
+  if (!this.canAddVariables) {
+    if (this.envDataFromParent?.data) {
+      this.envList = this.mapEnvVariables(
+        this.envDataFromParent.data
+      );
+    } else {
+      this.envList = [];
     }
   }
+}
   savePendingFormData(): void {
     if (this.showNewVariableForm && this.newVariableForm.valid) {
       this.addVariable();
