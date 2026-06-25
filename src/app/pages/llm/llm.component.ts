@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ColDef } from 'ag-grid-community';
 import { Router } from '@angular/router';
@@ -17,7 +17,8 @@ import { ConfirmationModalComponent } from '../../shared/components/modal/confir
   imports: [SHARED_IMPORTS],
   templateUrl: './llm.component.html',
   styleUrl: './llm.component.scss',
-  providers: [LLMService]
+  providers: [LLMService],
+  encapsulation: ViewEncapsulation.None
 })
 export class LLMComponent implements OnInit, OnDestroy {
   @ViewChild('addModelModal') addModelModal!: TemplateRef<any>;
@@ -115,6 +116,7 @@ export class LLMComponent implements OnInit, OnDestroy {
       }
     }
   ];
+  isEnvApiKeyGenerated = false;
 
   constructor(
     private llmService: LLMService,
@@ -248,6 +250,7 @@ export class LLMComponent implements OnInit, OnDestroy {
         this.toastr.success('Model added successfully');
         this.addModelModalRef?.close();
         if (key) {
+          this.isEnvApiKeyGenerated = false;
           this.keyModalTitle = 'Model Added';
           this.rotatedKeyValue = key;
           this.rotatedKeyPrefix = keyPrefix || '-';
@@ -872,5 +875,28 @@ export class LLMComponent implements OnInit, OnDestroy {
 
   private getDisplayStatusLabel(status: any): string {
     return String(status || '').toLowerCase() === 'running' ? 'subscribed' : String(status || '').toLowerCase();
+  }
+  generateApiKey(): void {
+      this.llmService.generateEnvApiKey(this.getCurrentEnvId() || '').subscribe({ 
+        next: (res: any) => {        
+           const key = res?.apiKey || '';
+          if (key) {
+            this.rotatedKeyValue = key;
+            this.rotatedKeyPrefix = res?.keyPrefix || '-';
+            this.keyModalTitle = 'Environment API Key Generated';
+            this.isEnvApiKeyGenerated = true;
+            this.rotatedKeyModalRef = this.modalService.open(this.rotatedKeyModal, {
+            backdrop: 'static',
+            keyboard: false,
+            centered: true
+          });
+          } else {
+            this.toastr.info('API key generated but not returned by API response.');
+          } 
+        },
+        error: (error: Error) => {
+          this.toastr.error(error.message, 'Error');
+        }
+      });
   }
 }

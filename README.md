@@ -1,9 +1,15 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.14
+1.0.15
 
 ## change log
+### 1.0.15
+implementation:
+Enviroinment level api-key for llm modals
+deployemnts bugfixes
+added UI-automation testcases 
+
 ### 1.0.14
 implementation:
 Action button implementation tools and deployments
