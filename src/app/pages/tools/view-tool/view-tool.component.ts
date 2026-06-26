@@ -48,7 +48,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   resources: any[] = [];
   selectedTabIndex: number = 0;
   deploymentId: string = '';
-
+  selectedSdkTab: 'curl' | 'python' | 'javascript' | 'go' | 'java' = 'curl';
 
   get hourlyInstanceRate(): number {
     const resource = Object.values(this.selectedResource).find(res => res?.instanceHourRate);
@@ -58,6 +58,566 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   get monthlyInstanceRate(): number {
     return this.hourlyInstanceRate * 730;
   }
+
+  setSdkTab(tab: 'curl' | 'python' | 'javascript' | 'go' | 'java'): void {
+    this.selectedSdkTab = tab;
+  }
+
+  private get portsList(): any[] {
+    const rawPorts = this.toolDetails?.data?.ports;
+    if (Array.isArray(rawPorts)) return rawPorts;
+    return rawPorts ? [rawPorts] : [];
+  }
+
+  private getPortValues(kind: 'publicPort' | 'privatePort'): Array<string | number> {
+    return this.portsList
+      .map((port: any) => port?.[kind])
+      .filter((value: any) => value !== undefined && value !== null);
+  }
+
+  get publicPortValues(): Array<string | number> {
+    return this.getPortValues('publicPort');
+  }
+
+  get privatePortValues(): Array<string | number> {
+    return this.getPortValues('privatePort');
+  }
+
+  get toolPortsDisplay(): string {
+    const pub = this.publicPortValues.join(', ');
+    const priv = this.privatePortValues.join(', ');
+    if (pub && priv) return `Priv: ${priv} / Pub: ${pub}`;
+    if (priv) return `Priv: ${priv}`;
+    if (pub) return `Pub: ${pub}`;
+    return '-';
+  }
+
+  get toolHost(): string {
+    const host = this.toolDetails?.data?.publicHost || this.toolDetails?.data?.privateHost || this.toolDetails?.data?.name || 'localhost';
+    return host.replace(/^https?:\/\//, '');
+  }
+
+  get toolPort(): number {
+    const publicPorts = this.publicPortValues || [];
+    if (publicPorts.length > 0) return Number(publicPorts[0]);
+    const privatePorts = this.privatePortValues || [];
+    if (privatePorts.length > 0) return Number(privatePorts[0]);
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 5432;
+    if (chart.includes('mysql')) return 3306;
+    if (chart.includes('mongo')) return 27017;
+    if (chart.includes('rabbit')) return 5672;
+    if (chart.includes('minio')) return 9000;
+    if (chart.includes('n8n')) return 5678;
+    return 80;
+  }
+
+  get toolUser(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const userKey = keys.find(k => k.toLowerCase().includes('user') || k.toLowerCase().includes('admin') && !k.toLowerCase().includes('pass'));
+    if (userKey && vals[userKey]) return vals[userKey];
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 'postgres';
+    if (chart.includes('mysql')) return 'root';
+    if (chart.includes('mongo')) return 'root';
+    if (chart.includes('minio')) return 'minioadmin';
+    return 'admin';
+  }
+
+  get toolPassword(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const passKey = keys.find(k => k.toLowerCase().includes('pass') || k.toLowerCase().includes('secret') || k.toLowerCase().includes('key'));
+    if (passKey && vals[passKey]) return vals[passKey];
+    return '<YOUR_PASSWORD>';
+  }
+
+  get toolDatabase(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const dbKey = keys.find(k => k.toLowerCase() === 'database' || k.toLowerCase() === 'dbname' || k.toLowerCase() === 'db');
+    if (dbKey && vals[dbKey]) return vals[dbKey];
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 'postgres';
+    if (chart.includes('mysql')) return 'mysql';
+    if (chart.includes('mongo')) return 'admin';
+    return 'mydb';
+  }
+
+  get toolChart(): string {
+    return String(this.toolDetails?.data?.chart || '').toLowerCase();
+  }
+
+  get integrationTitle(): string {
+    const chart = this.toolChart;
+    if (chart.includes('postgres')) return 'PostgreSQL Connection Guide';
+    if (chart.includes('mysql')) return 'MySQL Connection Guide';
+    if (chart.includes('mongo')) return 'MongoDB Connection Guide';
+    if (chart.includes('minio')) return 'MinIO Connection Guide';
+    if (chart.includes('rabbit')) return 'RabbitMQ Connection Guide';
+    if (chart.includes('cloudbeaver')) return 'CloudBeaver Connection Guide';
+    if (chart.includes('n8n')) return 'n8n Connection Guide';
+    return 'Service Connection Guide';
+  }
+
+  get integrationSubtitle(): string {
+    const chart = this.toolChart;
+    if (chart.includes('postgres')) return 'Connect using any standard PostgreSQL client or library.';
+    if (chart.includes('mysql')) return 'Connect using any standard MySQL client or library.';
+    if (chart.includes('mongo')) return 'Connect using MongoDB URI connection string.';
+    if (chart.includes('minio')) return 'Access S3-compatible object storage via API/SDK.';
+    if (chart.includes('rabbit')) return 'Connect using AMQP protocol or management HTTP API.';
+    return 'Access the running service endpoint.';
+  }
+
+  get curlSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `psql "postgresql://${user}:${pwd}@${host}:${port}/${db}"`;
+    }
+    if (chart.includes('mysql')) {
+      return `mysql -h ${host} -P ${port} -u ${user} -p${pwd}`;
+    }
+    if (chart.includes('mongo')) {
+      return `mongosh "mongodb://${user}:${pwd}@${host}:${port}/?authSource=admin"`;
+    }
+    if (chart.includes('minio')) {
+      return `# Configure MinIO Client (mc)
+mc alias set myminio https://${host} ${user} ${pwd}`;
+    }
+    if (chart.includes('rabbit')) {
+      return `# Fetch management overview (HTTP)
+curl -u ${user}:${pwd} https://${host}/api/overview`;
+    }
+    return `curl -X GET 'https://${host}'`;
+  }
+
+  get pythonSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `import psycopg
+
+conn = psycopg.connect(
+    host="${host}",
+    port=${port},
+    user="${user}",
+    password="${pwd}",
+    dbname="${db}"
+)
+with conn.cursor() as cur:
+    cur.execute("SELECT 1")
+    print(cur.fetchone())
+conn.close()`;
+    }
+    if (chart.includes('mysql')) {
+      return `import mysql.connector
+
+conn = mysql.connector.connect(
+    host="${host}",
+    port=${port},
+    user="${user}",
+    password="${pwd}",
+    database="${db}"
+)
+cursor = conn.cursor()
+cursor.execute("SELECT 1")
+print(cursor.fetchone())
+conn.close()`;
+    }
+    if (chart.includes('mongo')) {
+      return `from pymongo import MongoClient
+
+client = MongoClient("mongodb://${user}:${pwd}@${host}:${port}/?authSource=admin")
+db = client["${db}"]
+print(client.server_info())
+client.close()`;
+    }
+    if (chart.includes('minio')) {
+      return `from minio import Minio
+
+client = Minio(
+    "${host}",
+    access_key="${user}",
+    secret_key="${pwd}",
+    secure=True
+)
+buckets = client.list_buckets()
+for bucket in buckets:
+    print(bucket.name)`;
+    }
+    if (chart.includes('rabbit')) {
+      return `import pika
+
+parameters = pika.URLParameters("amqps://${user}:${pwd}@${host}:${port}/")
+connection = pika.BlockingConnection(parameters)
+channel = connection.channel()
+print("Connected to RabbitMQ")
+connection.close()`;
+    }
+    return `import requests
+
+response = requests.get("https://${host}")
+print(response.status_code)`;
+  }
+
+  get jsSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `import pg from 'pg';
+const { Client } = pg;
+
+const client = new Client({
+  host: '${host}',
+  port: ${port},
+  user: '${user}',
+  password: '${pwd}',
+  database: '${db}'
+});
+await client.connect();
+const res = await client.query('SELECT 1');
+console.log(res.rows[0]);
+await client.end();`;
+    }
+    if (chart.includes('mysql')) {
+      return `import mysql from 'mysql2/promise';
+
+const connection = await mysql.createConnection({
+  host: '${host}',
+  port: ${port},
+  user: '${user}',
+  password: '${pwd}',
+  database: '${db}'
+});
+const [rows] = await connection.query('SELECT 1');
+console.log(rows);
+await connection.end();`;
+    }
+    if (chart.includes('mongo')) {
+      return `import { MongoClient } from 'mongodb';
+
+const url = 'mongodb://${user}:${pwd}@${host}:${port}/?authSource=admin';
+const client = new MongoClient(url);
+await client.connect();
+const db = client.db('${db}');
+console.log("Connected to MongoDB");
+await client.close();`;
+    }
+    if (chart.includes('minio')) {
+      return `import * as Minio from 'minio';
+
+const client = new Minio.Client({
+  endPoint: '${host}',
+  useSSL: true,
+  accessKey: '${user}',
+  secretKey: '${pwd}'
+});
+const buckets = await client.listBuckets();
+console.log(buckets);`;
+    }
+    if (chart.includes('rabbit')) {
+      return `import amqp from 'amqplib';
+
+const conn = await amqp.connect('amqps://${user}:${pwd}@${host}:${port}/');
+const ch = await conn.createChannel();
+console.log("Connected to RabbitMQ");
+await conn.close();`;
+    }
+    return `const response = await fetch("https://${host}");
+console.log(response.status);`;
+  }
+
+  get goSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `package main
+
+import (
+  "database/sql"
+  "fmt"
+  _ "github.com/lib/pq"
+)
+
+func main() {
+  dsn := "postgresql://${user}:${pwd}@${host}:${port}/${db}?sslmode=disable"
+  db, err := sql.Open("postgres", dsn)
+  if err != nil {
+    panic(err)
+  }
+  defer db.Close()
+
+  var val int
+  err = db.QueryRow("SELECT 1").Scan(&val)
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(val)
+}`;
+    }
+    if (chart.includes('mysql')) {
+      return `package main
+
+import (
+  "database/sql"
+  "fmt"
+  _ "github.com/go-sql-driver/mysql"
+)
+
+func main() {
+  dsn := "${user}:${pwd}@tcp(${host}:${port})/${db}"
+  db, err := sql.Open("mysql", dsn)
+  if err != nil {
+    panic(err)
+  }
+  defer db.Close()
+
+  var val int
+  err = db.QueryRow("SELECT 1").Scan(&val)
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(val)
+}`;
+    }
+    if (chart.includes('mongo')) {
+      return `package main
+
+import (
+  "context"
+  "fmt"
+  "go.mongodb.org/mongo-driver/mongo"
+  "go.mongodb.org/mongo-driver/mongo/options"
+)
+
+func main() {
+  uri := "mongodb://${user}:${pwd}@${host}:${port}/?authSource=admin"
+  client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(uri))
+  if err != nil {
+    panic(err)
+  }
+  defer client.Disconnect(context.TODO())
+  fmt.Println("Connected to MongoDB")
+}`;
+    }
+    if (chart.includes('minio')) {
+      return `package main
+
+import (
+  "context"
+  "fmt"
+  "github.com/minio/minio-go/v7"
+  "github.com/minio/minio-go/v7/pkg/credentials"
+)
+
+func main() {
+  client, err := minio.New("${host}", &minio.Options{
+    Creds:  credentials.NewStaticV4("${user}", "${pwd}", ""),
+    Secure: true,
+  })
+  if err != nil {
+    panic(err)
+  }
+  buckets, err := client.ListBuckets(context.Background())
+  if err != nil {
+    panic(err)
+  }
+  fmt.Println(buckets)
+}`;
+    }
+    if (chart.includes('rabbit')) {
+      return `package main
+
+import (
+  "fmt"
+  amqp "github.com/rabbitmq/amqp091-go"
+)
+
+func main() {
+  conn, err := amqp.Dial("amqps://${user}:${pwd}@${host}:${port}/")
+  if err != nil {
+    panic(err)
+  }
+  defer conn.Close()
+  fmt.Println("Connected to RabbitMQ")
+}`;
+    }
+    return `package main
+
+import (
+  "fmt"
+  "net/http"
+)
+
+func main() {
+  resp, err := http.Get("https://${host}")
+  if err != nil {
+    panic(err)
+  }
+  defer resp.Body.Close()
+  fmt.Println(resp.Status)
+}`;
+  }
+
+  get javaSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class Example {
+  public static void main(String[] args) {
+    String url = "jdbc:postgresql://${host}:${port}/${db}";
+    try (Connection conn = DriverManager.getConnection(url, "${user}", "${pwd}");
+         Statement stmt = conn.createStatement();
+         ResultSet rs = stmt.executeQuery("SELECT 1")) {
+      if (rs.next()) {
+        System.out.println(rs.getInt(1));
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+}`;
+    }
+    if (chart.includes('mysql')) {
+      return `import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class Example {
+  public static void main(String[] args) {
+    String url = "jdbc:mysql://${host}:${port}/${db}";
+    try (Connection conn = DriverManager.getConnection(url, "${user}", "${pwd}");
+         Statement stmt = conn.createStatement();
+         ResultSet rs = stmt.executeQuery("SELECT 1")) {
+      if (rs.next()) {
+        System.out.println(rs.getInt(1));
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+}`;
+    }
+    if (chart.includes('mongo')) {
+      return `import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoDatabase;
+
+public class Example {
+  public static void main(String[] args) {
+    String uri = "mongodb://${user}:${pwd}@${host}:${port}/?authSource=admin";
+    try (MongoClient mongoClient = MongoClients.create(uri)) {
+      MongoDatabase database = mongoClient.getDatabase("${db}");
+      System.out.println("Connected to: " + database.getName());
+    }
+  }
+}`;
+    }
+    if (chart.includes('minio')) {
+      return `import io.minio.MinioClient;
+import io.minio.messages.Bucket;
+import java.util.List;
+
+public class Example {
+  public static void main(String[] args) {
+    try {
+      MinioClient client = MinioClient.builder()
+        .endpoint("https://${host}")
+        .credentials("${user}", "${pwd}")
+        .build();
+      List<Bucket> buckets = client.listBuckets();
+      for (Bucket bucket : buckets) {
+        System.out.println(bucket.name());
+      }
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
+  }
+}`;
+    }
+    if (chart.includes('rabbit')) {
+      return `import com.rabbitmq.client.ConnectionFactory;
+import com.rabbitmq.client.Connection;
+
+public class Example {
+  public static void main(String[] args) throws Exception {
+    ConnectionFactory factory = new ConnectionFactory();
+    factory.setUri("amqps://${user}:${pwd}@${host}:${port}/");
+    try (Connection conn = factory.newConnection()) {
+      System.out.println("Connected to RabbitMQ");
+    }
+  }
+}`;
+    }
+    return `import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class Example {
+  public static void main(String[] args) throws Exception {
+    HttpClient client = HttpClient.newHttpClient();
+    HttpRequest request = HttpRequest.newBuilder()
+      .uri(URI.create("https://${host}"))
+      .build();
+    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    System.out.println(response.statusCode());
+  }
+}`;
+  }
+
+  get currentSnippet(): string {
+    if (this.selectedSdkTab === 'python') return this.pythonSnippet;
+    if (this.selectedSdkTab === 'javascript') return this.jsSnippet;
+    if (this.selectedSdkTab === 'go') return this.goSnippet;
+    if (this.selectedSdkTab === 'java') return this.javaSnippet;
+    return this.curlSnippet;
+  }
+
+  copyCurrentSnippet(): void {
+    const code = this.currentSnippet;
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    this.toastr.success('Code copied to clipboard');
+  }
+
   private destroy$ = new Subject<void>();
   toolStatus: string = '';
   private statusPollInterval?: any;
@@ -93,9 +653,9 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       this.deploymentId = params['id'] ?? this.deploymentId;
     });
     // Listen for fragment and auto-select Networking tab if needed
-    this.ac.fragment.subscribe(fragment => {
+    this.ac.fragment?.subscribe(fragment => {
       if (fragment === 'network-section') {
-        this.selectedTabIndex = 1;
+        this.selectedTabIndex = 2;
       }
     });
   }

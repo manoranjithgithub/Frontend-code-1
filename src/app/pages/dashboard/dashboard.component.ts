@@ -383,4 +383,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       'pointer-events': 'auto'
     };
   }
+  getStatusCount(): void {
+    this.updateCumulativeStatus();
+  }
 }

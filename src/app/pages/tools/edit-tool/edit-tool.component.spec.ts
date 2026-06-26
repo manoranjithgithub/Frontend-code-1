@@ -90,7 +90,7 @@ describe('EditToolComponent', () => {
   }));
 
   it('should calculate hourly and monthly rates', () => {
-    component.selectedResource = { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 };
+    component.selectedResource = { key: { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 } } as any;
     expect(component.hourlyInstanceRate).toBe(10);
     expect(component.monthlyInstanceRate).toBe(7300);
   });
@@ -112,8 +112,8 @@ describe('EditToolComponent', () => {
 
   it('should handle field change for instance type', () => {
     component.resources = [{ instanceType: 't2.small', cpuVcpu: '1', memoryGb: '2', instanceHourRate: 5 } as any];
-    component.onFieldChange({ target: { value: 't2.small' } } as any, 'Instance Type');
-    expect(component.selectedResource.cpuVcpu).toBe('1');
+    component.onFieldChange({ target: { value: 't2.small' } } as any, 'resource', 'Instance Type');
+    expect(component.selectedResource['Instance Type']?.cpuVcpu).toBe('1');
   });
 
   it('should format currency correctly', () => {
@@ -170,10 +170,13 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource).toEqual({
-      cpuVcpu: '',
-      memoryGb: '',
-      instanceHourRate: 0
+    expect(component.selectedResource as any).toEqual({
+      key: { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 },
+      'Instance Type': {
+        cpuVcpu: '',
+        memoryGb: '',
+        instanceHourRate: 0
+      }
     });
   });
 
@@ -209,7 +212,7 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource.instanceHourRate).toBe(2);
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(2);
   });
   it('should apply regex validator from field validation', () => {
     const schema: any = {

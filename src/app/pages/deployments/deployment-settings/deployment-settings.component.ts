@@ -731,17 +731,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     this.closeModalEvent.emit();
   }
 
-  // getDeployments(): void {
-
-  //   this.deploymentService.getDeployments(this.getCurrentEnvId(), this.getCurrentProjectId()).subscribe((res: any) => {
-  //     if (res.status === "Success") {
-  //       this.serviceList = res.data;
-  //     }
-  //   },
-  //     err => {
-
-  //     });
-  // }
+  getDeployments(): void {
+    this.getDeploymentById();
+  }
 
   copyDomainValue(inputElement: HTMLInputElement): void {
     inputElement.select();

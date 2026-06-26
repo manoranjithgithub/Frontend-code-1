@@ -535,10 +535,10 @@ export class DeploymentNetworkingComponent implements OnInit {
       windowClass: 'dns-setup-modal-window'
     });
   }
-  // onEnableCustomDnsChange(event: any) {
-  //   this.networkSettingsForm.get('customDns')?.setValue(event.target.checked);
-  // }
-  // onEnableAuthChange(event: any) {
-  //   this.networkSettingsForm.get('showAuthentication')?.setValue(event.target.checked);
-  // }
+  get customDnsHost(): AbstractControl {
+    return this.networkSettingsForm.get('customDnsHost')!;
+  }
+  shouldEnableButtons(): boolean {
+    return !this.networkSettingsForm.pristine && this.networkSettingsForm.valid;
+  }
 }
