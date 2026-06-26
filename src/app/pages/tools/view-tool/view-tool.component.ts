@@ -49,6 +49,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   selectedTabIndex: number = 0;
   deploymentId: string = '';
   selectedSdkTab: 'curl' | 'python' | 'javascript' | 'go' | 'java' = 'curl';
+  selectedNetworkType: 'public' | 'private' = 'public';
 
   get hourlyInstanceRate(): number {
     const resource = Object.values(this.selectedResource).find(res => res?.instanceHourRate);
@@ -61,6 +62,10 @@ export class ViewToolComponent implements OnInit, OnDestroy {
 
   setSdkTab(tab: 'curl' | 'python' | 'javascript' | 'go' | 'java'): void {
     this.selectedSdkTab = tab;
+  }
+
+  selectNetworkType(type: 'public' | 'private'): void {
+    this.selectedNetworkType = type;
   }
 
   private get portsList(): any[] {
@@ -92,16 +97,32 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     return '-';
   }
 
+  get publicPortsDisplay(): string {
+    return this.publicPortValues.join(', ') || '-';
+  }
+
+  get privatePortsDisplay(): string {
+    return this.privatePortValues.join(', ') || '-';
+  }
+
   get toolHost(): string {
-    const host = this.toolDetails?.data?.publicHost || this.toolDetails?.data?.privateHost || this.toolDetails?.data?.name || 'localhost';
+    let host = 'localhost';
+    if (this.selectedNetworkType === 'public') {
+      host = this.toolDetails?.data?.publicHost || 'localhost';
+    } else {
+      host = this.toolDetails?.data?.privateHost || this.toolDetails?.data?.name || 'localhost';
+    }
     return host.replace(/^https?:\/\//, '');
   }
 
   get toolPort(): number {
-    const publicPorts = this.publicPortValues || [];
-    if (publicPorts.length > 0) return Number(publicPorts[0]);
-    const privatePorts = this.privatePortValues || [];
-    if (privatePorts.length > 0) return Number(privatePorts[0]);
+    if (this.selectedNetworkType === 'public') {
+      const publicPorts = this.publicPortValues || [];
+      if (publicPorts.length > 0) return Number(publicPorts[0]);
+    } else {
+      const privatePorts = this.privatePortValues || [];
+      if (privatePorts.length > 0) return Number(privatePorts[0]);
+    }
 
     const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
     if (chart.includes('postgres')) return 5432;
@@ -111,6 +132,12 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     if (chart.includes('minio')) return 9000;
     if (chart.includes('n8n')) return 5678;
     return 80;
+  }
+
+  copyValue(text?: string): void {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    this.toastr.success('Copied to clipboard');
   }
 
   get toolUser(): string {
@@ -830,6 +857,7 @@ public class Example {
   viewToolDetails() {
     this.http.getToolDetailsById(this.env, this.selectedView).subscribe((res: any) => {
       this.toolDetails = res;
+      this.selectedNetworkType = this.toolDetails?.data?.publicHost ? 'public' : 'private';
       this.toolViewName = this.toolDetails.data.name;
       const status = this.toolDetails?.data?.status || this.toolStatus || 'not available';
       this.toolStatus = status;

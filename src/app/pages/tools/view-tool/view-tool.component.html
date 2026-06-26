@@ -99,20 +99,17 @@
                     </div>
                 </div>
 
-                <!-- <div class="usage-meta mb-3">
-                    <div class="usage-meta-item">
-                        <small class="text-muted d-block">Public Endpoint</small>
-                        <code>{{ toolDetails?.data?.publicHost || 'Endpoint not available' }}</code>
+                <div class="mb-4">
+                    <span class="text-muted small d-block mb-2 font-bold">Connection Type</span>
+                    <div class="sdk-tabs">
+                        <button type="button" class="sdk-tab-btn" [class.active]="selectedNetworkType === 'public'" (click)="selectNetworkType('public')">
+                            Public Connection
+                        </button>
+                        <button type="button" class="sdk-tab-btn" [class.active]="selectedNetworkType === 'private'" (click)="selectNetworkType('private')">
+                            Private Connection
+                        </button>
                     </div>
-                    <div class="usage-meta-item">
-                        <small class="text-muted d-block">Private Endpoint</small>
-                        <code>{{ toolDetails?.data?.privateHost || toolDetails?.data?.name || '-' }}</code>
-                    </div>
-                    <div class="usage-meta-item">
-                        <small class="text-muted d-block">Port (Private / Public)</small>
-                        <code>{{ toolPortsDisplay || '-' }}</code>
-                    </div>
-                </div> -->
+                </div>
 
                 <div class="sdk-tabs">
                     <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'curl'"

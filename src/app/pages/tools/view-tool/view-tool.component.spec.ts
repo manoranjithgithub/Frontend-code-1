@@ -182,10 +182,15 @@ describe('ViewToolComponent', () => {
         ports: [{ publicPort: 5432, privatePort: 5432 }]
       }
     };
+    component.selectNetworkType('public');
     expect(component.toolHost).toBe('postgres.example.com');
     expect(component.toolPortsDisplay).toBe('Priv: 5432 / Pub: 5432');
     expect(component.toolPort).toBe(5432);
     expect(component.toolChart).toBe('postgresql');
+
+    component.selectNetworkType('private');
+    expect(component.toolHost).toBe('postgres-internal');
+    expect(component.toolPort).toBe(5432);
   });
 
   it('should return dynamic connection guide titles and subtitles based on chart', () => {
@@ -207,9 +212,11 @@ describe('ViewToolComponent', () => {
         name: 'my-pg',
         chart: 'postgresql',
         publicHost: 'pg.example.com',
-        ports: [{ publicPort: 5432 }]
+        privateHost: 'pg-private.internal',
+        ports: [{ publicPort: 5432, privatePort: 5433 }]
       }
     };
+    component.selectNetworkType('public');
     component.setSdkTab('curl');
     expect(component.curlSnippet).toContain('psql "postgresql://postgres:<YOUR_PASSWORD>@pg.example.com:5432/postgres"');
     
@@ -219,6 +226,10 @@ describe('ViewToolComponent', () => {
 
     component.setSdkTab('javascript');
     expect(component.jsSnippet).toContain("import pg from 'pg'");
+
+    component.selectNetworkType('private');
+    component.setSdkTab('curl');
+    expect(component.curlSnippet).toContain('psql "postgresql://postgres:<YOUR_PASSWORD>@pg-private.internal:5433/postgres"');
   });
 
   it('should copy current snippet and show success toast', () => {
@@ -235,6 +246,7 @@ describe('ViewToolComponent', () => {
         publicHost: 'nginx.example.com'
       }
     };
+    component.selectNetworkType('public');
     component.setSdkTab('curl');
     component.copyCurrentSnippet();
     
