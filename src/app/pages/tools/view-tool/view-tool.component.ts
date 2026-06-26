@@ -48,7 +48,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   resources: any[] = [];
   selectedTabIndex: number = 0;
   deploymentId: string = '';
-  selectedSdkTab: 'curl' | 'python' | 'javascript' | 'go' | 'java' = 'curl';
+  selectedSdkTab: 'curl' | 'python' | 'javascript' | 'go' | 'java' | 'php' = 'curl';
   selectedNetworkType: 'public' | 'private' = 'public';
 
   get hourlyInstanceRate(): number {
@@ -60,7 +60,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     return this.hourlyInstanceRate * 730;
   }
 
-  setSdkTab(tab: 'curl' | 'python' | 'javascript' | 'go' | 'java'): void {
+  setSdkTab(tab: 'curl' | 'python' | 'javascript' | 'go' | 'java' | 'php'): void {
     this.selectedSdkTab = tab;
   }
 
@@ -630,11 +630,112 @@ public class Example {
 }`;
   }
 
+  get phpSnippet(): string {
+    const chart = this.toolChart;
+    const host = this.toolHost;
+    const port = this.toolPort;
+    const user = this.toolUser;
+    const pwd = this.toolPassword;
+    const db = this.toolDatabase;
+
+    if (chart.includes('postgres')) {
+      return `<?php
+$host = '${host}';
+$port = ${port};
+$db = '${db}';
+$user = '${user}';
+$pwd = '${pwd}';
+
+try {
+    $dsn = "pgsql:host=$host;port=$port;dbname=$db;";
+    $pdo = new PDO($dsn, $user, $pwd, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $stmt = $pdo->query("SELECT 1");
+    var_dump($stmt->fetchColumn());
+} catch (PDOException $e) {
+    echo "Connection failed: " . $e->getMessage();
+}`;
+    }
+    if (chart.includes('mysql')) {
+      return `<?php
+$host = '${host}';
+$port = ${port};
+$db = '${db}';
+$user = '${user}';
+$pwd = '${pwd}';
+
+try {
+    $dsn = "mysql:host=$host;port=$port;dbname=$db;";
+    $pdo = new PDO($dsn, $user, $pwd, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $stmt = $pdo->query("SELECT 1");
+    var_dump($stmt->fetchColumn());
+} catch (PDOException $e) {
+    echo "Connection failed: " . $e->getMessage();
+}`;
+    }
+    if (chart.includes('mongo')) {
+      return `<?php
+$host = '${host}';
+$port = ${port};
+$user = '${user}';
+$pwd = '${pwd}';
+
+try {
+    $manager = new MongoDB\\Driver\\Manager("mongodb://$user:$pwd@$host:$port/?authSource=admin");
+    $command = new MongoDB\\Driver\\Command(['ping' => 1]);
+    $cursor = $manager->executeCommand('db', $command);
+    var_dump($cursor->toArray());
+} catch (Exception $e) {
+    echo "Connection failed: " . $e->getMessage();
+}`;
+    }
+    if (chart.includes('minio')) {
+      return `<?php
+require 'vendor/autoload.php';
+use Aws\\S3\\S3Client;
+
+$client = new S3Client([
+    'version' => 'latest',
+    'region'  => 'us-east-1',
+    'endpoint' => 'https://${host}',
+    'use_path_style_endpoint' => true,
+    'credentials' => [
+        'key'    => '${user}',
+        'secret' => '${pwd}',
+    ],
+]);
+$buckets = $client->listBuckets();
+var_dump($buckets);`;
+    }
+    if (chart.includes('rabbit')) {
+      return `<?php
+require_once __DIR__ . '/vendor/autoload.php';
+use PhpAmqpLib\\Connection\\AMQPStreamConnection;
+
+try {
+    $connection = new AMQPStreamConnection('${host}', ${port}, '${user}', '${pwd}', '/', ['ssl_context' => stream_context_create()]);
+    $channel = $connection->channel();
+    echo "Connected to RabbitMQ\\n";
+    $channel->close();
+    $connection->close();
+} catch (Exception $e) {
+    echo "Connection failed: " . $e->getMessage();
+}`;
+    }
+    return `<?php
+$ch = curl_init("https://${host}");
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$response = curl_exec($ch);
+$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+echo "HTTP Status: " . $http_code;
+curl_close($ch);`;
+  }
+
   get currentSnippet(): string {
     if (this.selectedSdkTab === 'python') return this.pythonSnippet;
     if (this.selectedSdkTab === 'javascript') return this.jsSnippet;
     if (this.selectedSdkTab === 'go') return this.goSnippet;
     if (this.selectedSdkTab === 'java') return this.javaSnippet;
+    if (this.selectedSdkTab === 'php') return this.phpSnippet;
     return this.curlSnippet;
   }
 

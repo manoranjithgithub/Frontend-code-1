@@ -227,9 +227,16 @@ describe('ViewToolComponent', () => {
     component.setSdkTab('javascript');
     expect(component.jsSnippet).toContain("import pg from 'pg'");
 
+    component.setSdkTab('php');
+    expect(component.phpSnippet).toContain('$dsn = "pgsql:host=$host;port=$port;dbname=$db;"');
+    expect(component.phpSnippet).toContain("$host = 'pg.example.com';");
+
     component.selectNetworkType('private');
     component.setSdkTab('curl');
     expect(component.curlSnippet).toContain('psql "postgresql://postgres:<YOUR_PASSWORD>@pg-private.internal:5433/postgres"');
+    
+    component.setSdkTab('php');
+    expect(component.phpSnippet).toContain("$host = 'pg-private.internal';");
   });
 
   it('should copy current snippet and show success toast', () => {

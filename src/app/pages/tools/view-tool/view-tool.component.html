@@ -131,6 +131,10 @@
                         (click)="setSdkTab('java')">
                         Java
                     </button>
+                    <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'php'"
+                        (click)="setSdkTab('php')">
+                        PHP
+                    </button>
                 </div>
 
                 <div class="sdk-pane mt-3">
@@ -146,6 +150,8 @@
                     <pre class="api-snippet mb-0" *ngIf="selectedSdkTab === 'go'"><code [textContent]="goSnippet"></code></pre>
                     <pre class="api-snippet mb-0"
                         *ngIf="selectedSdkTab === 'java'"><code [textContent]="javaSnippet"></code></pre>
+                    <pre class="api-snippet mb-0"
+                        *ngIf="selectedSdkTab === 'php'"><code [textContent]="phpSnippet"></code></pre>
                 </div>
             </div>
 
