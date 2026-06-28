@@ -97,6 +97,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   envData: any;
   secretData: any;
+  savedEnvData: any;
+  savedSecretData: any;
+  savedConfigData: any;
+  savedGeneralData: any;
 
   @ViewChild('envDetails') child!: EnvironmentVariablesComponent;
   @ViewChild('secretDetails') secretChild!: DeploymentSecretsComponent;
@@ -638,33 +642,71 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       this.submitChanges();
       return;
     }
-    if (this.fromReview) {
-      this.currentStep = 4;
-      return;
-    }
+    
+    
     switch (this.currentStep) {
       case 0:
-        let hasGeneralError = false;
-        if (this.stepOneForm.invalid) {
-          this.stepOneForm.markAllAsTouched();
-          hasGeneralError = true;
-        }
-        if (this.selectedVCS === 'zip') {
-          if (this.zipUploadForm.invalid || !this.zipFileSubmitted) {
-            if (this.zipUploadForm.invalid) {
-              this.showZipFileRequiredError();
-            } else {
-              this.showZipDropdownError = true;
-            }
-            this.fileError = 'Please choose a valid zip or tar file';
-            hasGeneralError = true;
-          }
-        }
-        if (hasGeneralError) return;
-        break;
+  let hasGeneralError = false;
+
+  if (this.stepOneForm.invalid) {
+    this.stepOneForm.markAllAsTouched();
+    hasGeneralError = true;
+  }
+
+  if (this.selectedVCS === 'zip') {
+    if (this.zipUploadForm.invalid || !this.zipFileSubmitted) {
+      if (this.zipUploadForm.invalid) {
+        this.showZipFileRequiredError();
+      } else {
+        this.showZipDropdownError = true;
+      }
+      this.fileError = 'Please choose a valid zip or tar file';
+      hasGeneralError = true;
+    }
+  }
+
+  if (hasGeneralError) {
+    return;
+  }
+
+  this.savedGeneralData = JSON.parse(
+    JSON.stringify(this.stepOneForm.value)
+  );
+
+  
+  if (this.fromReview) {
+    this.fromReview = false;
+    this.currentStep = 4;
+    return;
+  }
+
+  break;
+      
       case 1:
-        this.child.addVariable();
-        break;
+
+  if (this.child.showNewVariableForm) {
+
+    if (this.child.newVariableForm.invalid) {
+      this.child.newVariableForm.markAllAsTouched();
+      return;
+    }
+
+    this.child.addVariable();
+
+    if (this.child.showNewVariableForm) {
+      return;
+    }
+  }
+
+  this.savedEnvData = this.envData || { data: {} };
+
+  if (this.fromReview) {
+    this.fromReview = false;
+    this.currentStep = 4;
+    return;
+  }
+
+  break;
       case 2:
   if (
     this.secretChild.showSecretForm &&
@@ -680,12 +722,25 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     return;
   }
 
+  this.savedSecretData = JSON.parse(
+    JSON.stringify(this.secretData)
+  );
+
+  if (this.fromReview) {
+    this.fromReview = false;
+    this.currentStep = 4;
+    return;
+  }
+
   break;
       case 3:
         if (this.fileUploadForm.invalid) {
           this.fileUploadForm.markAllAsTouched();
           return;
         }
+        this.savedConfigData = JSON.parse(
+    JSON.stringify(this.fileUploadForm.value)
+  );
         break;
       case 4:
         this.submitChanges();
@@ -835,10 +890,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   }
 
   getenvironmentList(event: any) {
-    this.envData = event;
+    this.envData = JSON.parse(JSON.stringify(event));
+  
   }
   getSecretList(event: any) {
-    this.secretData = event;
+    this.secretData = JSON.parse(JSON.stringify(event));
+
   }
   isStepCompleted(index: number): boolean {
     switch (index) {
