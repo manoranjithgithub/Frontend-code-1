@@ -164,11 +164,29 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       installCommand: [null],
       ephemeralStorage: ['2', [Validators.pattern('^[0-9]*\.?[0-9]+$'), Validators.maxLength(5)]],
       storage: [null, Validators.pattern('^[0-9]+$')],
-      healthEndpoint: [null, [Validators.maxLength(50), Validators.pattern('^/.*')]],
+      healthEndpoint: [
+       null,
+       [
+       Validators.maxLength(256),
+       this.healthEndpointValidator()
+       ]
+],
       zipFilename: [{ value: null, disabled: true }],
       // dockerfilePath: [null],
-      folderPath: [null, Validators.maxLength(50)],
-      dockerFileName: [null, Validators.maxLength(40)],
+     folderPath: [
+  null,
+  [
+    Validators.maxLength(100),
+    this.folderPathValidator()
+  ]
+],
+      dockerFileName: [
+  null,
+  [
+    Validators.maxLength(40),
+    this.dockerFileNameValidator()
+  ]
+],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$'),
       Validators.min(1), Validators.max(65535)
       ]],
@@ -1192,6 +1210,74 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       return String(converted);
     }
   }
+  dockerFileNameValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    if (
+      value.includes('/') ||
+      value.includes('\\') ||
+      value.includes('../')
+    ) {
+      return { invalidDockerFileName: true };
+    }
+
+    return null;
+  };
+}
+folderPathValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    const path = value.trim();
+
+    // Reject leading/trailing spaces
+    if (value !== path) {
+      return { invalidFolderPath: true };
+    }
+
+    // Reject relative path using ..
+    if (path.includes('..')) {
+      return { invalidFolderPath: true };
+    }
+
+    // Reject absolute path
+    if (path.startsWith('/')) {
+      return { invalidFolderPath: true };
+    }
+
+    return null;
+  };
+}
+healthEndpointValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    // Must start with '/'
+    if (!value.startsWith('/')) {
+      return { invalidHealthEndpoint: true };
+    }
+
+    // Must not contain spaces
+    if (value.includes(' ')) {
+      return { invalidHealthEndpoint: true };
+    }
+
+    return null;
+  };
+}
   toggleAutoScale(value: boolean) {
     if (value) {
       this.stepOneForm.get('replicas')?.setValue('');
