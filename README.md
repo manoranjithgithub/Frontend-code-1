@@ -1,9 +1,14 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.15
+1.0.16
 
 ## change log
+### 1.0.16
+implementation:
+secret component navigation changes
+ui changes
+
 ### 1.0.15
 implementation:
 Enviroinment level api-key for llm modals
