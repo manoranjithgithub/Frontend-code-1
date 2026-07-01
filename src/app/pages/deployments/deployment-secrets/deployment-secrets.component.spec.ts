@@ -232,5 +232,5 @@ describe('DeploymentSecretsComponent', () => {
     component.createSecretVariable();
 
     expect(mockDeploymentsService.updateDeployment).not.toHaveBeenCalled();
-  }));
+  });
 });
