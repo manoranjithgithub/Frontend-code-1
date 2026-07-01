@@ -40,6 +40,7 @@ import { DEPLOY_OPTIONS, DEPLOYMENT_STEPS } from '../../../shared/constants/nimb
 import { VALIDATION_REGEX } from '../../../core/constants/validation-regex.constant';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { SharedService } from '../../../shared/services/shared.service';
+import * as yaml from 'js-yaml';
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
@@ -124,6 +125,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   selectedFileSize: number = 0;
   selectedFileTime: Date = new Date();
   isAutoScaleEnabled: boolean = false;
+  invalidFileType = false;
+  invalidYamlFormat = false;
+  invalidJsonFormat = false;
+  fileSizeExceeded = false;
 
   constructor(
     private _fb: FormBuilder,
@@ -179,7 +184,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     this.fileUploadForm = this._fb.group(
       {
         fileInput: [''],
-        filePath: ['', [Validators.maxLength(40)]],
+        filePath: ['', [Validators.maxLength(40), this.filePathFormatValidator()]],
       },
       { validators: this.configAsFilePairValidator() }
     );
@@ -734,7 +739,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   break;
       case 3:
-        if (this.fileUploadForm.invalid) {
+        if (this.fileUploadForm.invalid || this.hasConfigError()) {
           this.fileUploadForm.markAllAsTouched();
           return;
         }
@@ -870,8 +875,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   canNavigateToStep(index: number): boolean {
     if (index <= this.currentStep) return true;
     if (this.currentStep === 0 && this.stepOneForm.invalid) return false;
-    if (this.currentStep === 3 && this.fileUploadForm.invalid) return false;
-    if (index === 4 && this.currentStep === 3 && this.fileUploadForm.invalid) return false;
+    if (this.currentStep === 3 && (this.fileUploadForm.invalid || this.hasConfigError())) return false;
+    if (index === 4 && this.currentStep === 3 && (this.fileUploadForm.invalid || this.hasConfigError())) return false;
     return true;
   }
 
@@ -906,10 +911,21 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       case 2:
         return true;
       case 3:
-        return this.fileUploadForm.valid || (!this.fileUploadForm.get('fileInput')?.value && !this.fileUploadForm.get('filePath')?.value);
+        return (this.fileUploadForm.valid && !this.hasConfigError()) || (!this.fileUploadForm.get('fileInput')?.value && !this.fileUploadForm.get('filePath')?.value);
       default:
         return false;
     }
+  }
+
+  hasConfigError(): boolean {
+    return !!(this.invalidFileType || this.invalidYamlFormat || this.invalidJsonFormat || this.fileSizeExceeded);
+  }
+
+  resetConfigErrors(): void {
+    this.invalidFileType = false;
+    this.invalidYamlFormat = false;
+    this.invalidJsonFormat = false;
+    this.fileSizeExceeded = false;
   }
   checkAvailablity() {
     if (this.stepOneForm.get('name')?.invalid) {
@@ -1005,12 +1021,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   }
 
   clearFile() {
+    this.resetConfigErrors();
     this.selectedConfigFile = null;
     ['fileInput', 'filePath'].forEach((controlName) => {
       const control = this.fileUploadForm.get(controlName);
       if (control) {
         control.reset();
         control.clearValidators();
+        if (controlName === 'filePath') {
+          control.setValidators([Validators.maxLength(40), this.filePathFormatValidator()]);
+        }
         control.setErrors(null);
         control.updateValueAndValidity();
       }
@@ -1136,39 +1156,93 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   }
   onFileSelected(event: Event) {
+    this.resetConfigErrors();
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
 
     this.fileUploadForm.get('fileInput')?.markAsTouched();
     const file = input.files[0];
+    const fileName = file.name;
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    // Validate the uploaded file format.
+    const allowedExtensions = ['json', 'yml', 'yaml'];
+    if (!allowedExtensions.includes(extension || '')) {
+      this.invalidFileType = true;
+      this.fileUploadForm.markAllAsTouched();
+      this.selectedConfigFile = null;
+      this.selectedFileName = '';
+      this.parsedConfigData = null;
+      input.value = '';
+      return;
+    }
+
     this.selectedConfigFile = file;
     this.selectedFileName = file.name;
     this.selectedFileSize = file.size;
     this.selectedFileTime = new Date();
+
     const fileReader = new FileReader();
-
     fileReader.onload = () => {
-      const base64String = fileReader.result as string;
+      const content = fileReader.result as string;
 
-      const pureBase64 = base64String.split(',')[1];
-      this.base64Snippet = pureBase64.substring(0, 60) + '...';
-      const base64Length = pureBase64.length;
-      const padding = (pureBase64.match(/=+$/) || [''])[0].length;
-      const fileSizeInBytes = (base64Length * 3) / 4 - padding;
-      const MAX_FILE_SIZE = 100 * 1024; // 100KB
+      // Validate JSON or YAML content
+      if (extension === 'json') {
+        try {
+          JSON.parse(content);
+        } catch (e) {
+          this.invalidJsonFormat = true;
+          this.fileUploadForm.markAllAsTouched();
+          this.parsedConfigData = null;
+          return;
+        }
+      } else if (extension === 'yml' || extension === 'yaml') {
+        try {
+          yaml.load(content);
+        } catch (e) {
+          this.invalidYamlFormat = true;
+          this.fileUploadForm.markAllAsTouched();
+          this.parsedConfigData = null;
+          return;
+        }
+      }
 
-      if (fileSizeInBytes > MAX_FILE_SIZE) {
-        this.fileUploadForm.get('fileInput')?.setErrors({ fileSizeExceeded: true });
+      // Check size limit: 1MB (1 * 1024 * 1024 bytes)
+      const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1MB
+      if (file.size > MAX_FILE_SIZE) {
+        this.fileSizeExceeded = true;
         this.fileUploadForm.markAllAsTouched();
+        this.selectedConfigFile = null;
+        this.selectedFileName = '';
         this.parsedConfigData = null;
         return;
       }
-      this.parsedConfigData = pureBase64;
 
+      // Convert content to base64 for parsedConfigData
+      const base64String = btoa(unescape(encodeURIComponent(content)));
+      this.base64Snippet = base64String.substring(0, 60) + '...';
+      this.parsedConfigData = base64String;
+      
+      this.fileUploadForm.updateValueAndValidity({ emitEvent: false });
     };
-    this.fileUploadForm.updateValueAndValidity({ emitEvent: false });
 
-    fileReader.readAsDataURL(file);
+    fileReader.readAsText(file);
+  }
+
+  filePathFormatValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+      if (!value) {
+        return null;
+      }
+      
+      // Valid path must start with '/' and should NOT contain '..', '\', ':', or '//'.
+      const pathValue = String(value).trim();
+      if (!pathValue.startsWith('/') || pathValue.includes('..') || pathValue.includes('\\') || pathValue.includes(':') || pathValue.includes('//')) {
+        return { invalidFilePath: true };
+      }
+      return null;
+    };
   }
 
   onConfigFilePickerBlur(event: FocusEvent) {

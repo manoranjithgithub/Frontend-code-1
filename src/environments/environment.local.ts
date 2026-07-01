@@ -14,6 +14,11 @@ export const environment = {
     domain: 'dev.nimbuz.tech',
     wss: 'wss://api.dev.nimbuz.tech/job-executor',
 
+    github: {
+        clientId: 'Ov23lizhCMt2Ih4SgeyJ',
+        redirectUri: 'http://localhost:4200/vcs/callback',
+    },
+    metricsUrl: `${base}/metrics/v1`,
     baseUrl: `${base}`,
     projectsApiUrl: `${base}/project/v1/projects`,
     projectsBaseUrl: `${base}/project/v1`,

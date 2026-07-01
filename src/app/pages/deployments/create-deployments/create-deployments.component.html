@@ -350,14 +350,24 @@
                     class="form-control" accept=".json,.yml,.yaml" (change)="onFileSelected($event)"
                     (blur)="onConfigFilePickerBlur($event)" />
                   <div
-                    *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-                    class="text-danger my-2">
-                    Invalid file type. Only .yml, .json files are allowed.
+                    *ngIf="invalidFileType"
+                    class="text-danger my-2" data-testid="error-invalid-file-type">
+                    Only .yml, .yaml, or .json files are supported.
                   </div>
                   <div
-                    *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
-                    class="text-danger my-2">
-                    File size exceeds the limit of 100MB.
+                    *ngIf="invalidYamlFormat"
+                    class="text-danger my-2" data-testid="error-invalid-yaml">
+                    Invalid YAML format.
+                  </div>
+                  <div
+                    *ngIf="invalidJsonFormat"
+                    class="text-danger my-2" data-testid="error-invalid-json">
+                    Invalid JSON format.
+                  </div>
+                  <div
+                    *ngIf="fileSizeExceeded"
+                    class="text-danger my-2" data-testid="error-file-size-exceeded">
+                    File size exceeds the maximum allowed limit of 1 MB.
                   </div>
                   <div *ngIf="fileUploadForm.get('fileInput')?.hasError('pairRequired') && (fileUploadForm.get('fileInput')?.touched || fileUploadForm.get('fileInput')?.dirty)" class="text-danger my-2">
                     File is required.
@@ -370,7 +380,7 @@
                   <div class="file-info">
                     <div class="file-name">{{ selectedConfigFile.name }}</div>
                     <div class="file-meta">
-                      <span class="file-size">{{ formatFileSize(selectedConfigFile.size) }}</span>
+                       <span class="file-size">{{ formatFileSize(selectedConfigFile.size) }}</span>
                       <span class="file-date">{{ getFileTimeAgo(selectedFileTime) }}</span>
                     </div>
                   </div>
@@ -385,8 +395,11 @@
               <label class="form-label" data-testid="label-file-path">File Path</label>
               <input type="text" formControlName="filePath" name="filePath" data-testid="input-config-file-path"
                 class="form-control" (blur)="checkFileAvailble()" />
-              <div *ngIf="fileUploadForm.get('filePath')?.hasError('pairRequired') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2">
-                File path is required when a file is uploaded.
+              <div *ngIf="fileUploadForm.get('filePath')?.hasError('pairRequired') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-file-path-required">
+                File path is required.
+              </div>
+              <div *ngIf="fileUploadForm.get('filePath')?.hasError('invalidFilePath') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-invalid-file-path">
+                Invalid file path.
               </div>
               <div *ngIf="fileUploadForm.get('filePath')?.hasError('maxlength') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2">
                 File path cannot exceed 40 characters.
