@@ -101,8 +101,9 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   }
   ngOnChanges(changes: SimpleChanges): void {
   if (
-    changes['deploymentdetails'] &&
-    changes['deploymentdetails'].currentValue
+    (changes['deploymentdetails'] && this.canAddVariables) ||
+    (changes['secretDataFromParent'] && !this.canAddVariables)
+
   ) {
     this.handleSecretListLoading();
   }
@@ -211,6 +212,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
     }
 
     if (!this.canAddVariables) {
+      
       this.secretDetails.emit({ data: this.secretList });
     }
   }

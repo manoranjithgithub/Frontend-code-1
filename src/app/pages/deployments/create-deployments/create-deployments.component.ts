@@ -107,6 +107,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   fileName: string | null = null;
   selectedRepoName: string = '';
+  savedSelectedRepoName: string = '';
 
   ephemeralExhausted: boolean = false;
   currentProjectId: string = '';
@@ -211,9 +212,17 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     this.stepOneForm
       .get('selectedRepo')
       ?.valueChanges.subscribe((selectedValue) => {
+        if (!this.reposList || !selectedValue) {
+      return;
+    }
+
+
         const repoDetails = this.reposList.find(
           (item: any) => item.id == selectedValue
         );
+        if (!repoDetails) {
+      return;
+    }
         this.selectedRepoDetails = this.selectedRepoDetails || {
           gitRepoId: null,
           repoUrl: null,
@@ -633,7 +642,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   }
 
   goToStep(index: number) {
-    this.currentStep = index;
+       this.currentStep = index;
   }
 
   next(label: string) {
@@ -669,11 +678,12 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     return;
   }
 
-  this.savedGeneralData = JSON.parse(
-    JSON.stringify(this.stepOneForm.value)
-  );
+  this.savedGeneralData = {
+  ...JSON.parse(JSON.stringify(this.stepOneForm.value))
+};
 
-  
+
+this.savedSelectedRepoName = this.selectedRepoName;
   if (this.fromReview) {
     this.fromReview = false;
     this.currentStep = 4;
@@ -708,6 +718,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   break;
       case 2:
+        
   if (
     this.secretChild.showSecretForm &&
     this.secretChild.secretForm.invalid
@@ -721,7 +732,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   if (this.secretChild.showSecretForm) {
     return;
   }
-
   this.savedSecretData = JSON.parse(
     JSON.stringify(this.secretData)
   );
@@ -894,6 +904,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   
   }
   getSecretList(event: any) {
+    
+
     this.secretData = JSON.parse(JSON.stringify(event));
 
   }
@@ -967,7 +979,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
 
   editSelectedStep(event: { step: number, fromReview: boolean }) {
     this.fromReview = event.fromReview;
-    this.currentStep = event.step;
+     this.currentStep = event.step;
   }
 
   cleanPayload(obj: any): any {
