@@ -40,6 +40,7 @@ import { DEPLOY_OPTIONS, DEPLOYMENT_STEPS } from '../../../shared/constants/nimb
 import { VALIDATION_REGEX } from '../../../core/constants/validation-regex.constant';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { SharedService } from '../../../shared/services/shared.service';
+import * as yaml from 'js-yaml';
 @Component({
   selector: 'app-create-deployments',
   standalone: true,
@@ -125,6 +126,10 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   selectedFileSize: number = 0;
   selectedFileTime: Date = new Date();
   isAutoScaleEnabled: boolean = false;
+  invalidFileType = false;
+  invalidYamlFormat = false;
+  invalidJsonFormat = false;
+  fileSizeExceeded = false;
 
   constructor(
     private _fb: FormBuilder,
@@ -151,11 +156,11 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       ],
       vcsAutoDeploy: [false],
       replicas: ['1', [
-      Validators.required,
-     Validators.pattern('^[0-9]+$'),
-     Validators.min(1),
-     Validators.maxLength(5)
-     ]],
+        Validators.required,
+        Validators.pattern('^[0-9]+$'),
+        Validators.min(1),
+        Validators.maxLength(5)
+      ]],
       hpaEnabled: [false],
       hpaMinReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.maxLength(5)]],
       hpaMaxReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.maxLength(5)]],
@@ -165,11 +170,29 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       installCommand: [null],
       ephemeralStorage: ['2', [Validators.pattern('^[0-9]*\.?[0-9]+$'), Validators.maxLength(5)]],
       storage: [null, Validators.pattern('^[0-9]+$')],
-      healthEndpoint: [null, [Validators.maxLength(50), Validators.pattern('^/.*')]],
+      healthEndpoint: [
+       null,
+       [
+       Validators.maxLength(256),
+       this.healthEndpointValidator()
+       ]
+],
       zipFilename: [{ value: null, disabled: true }],
       // dockerfilePath: [null],
-      folderPath: [null, Validators.maxLength(50)],
-      dockerFileName: [null, Validators.maxLength(40)],
+     folderPath: [
+  null,
+  [
+    Validators.maxLength(100),
+    this.folderPathValidator()
+  ]
+],
+      dockerFileName: [
+  null,
+  [
+    Validators.maxLength(40),
+    this.dockerFileNameValidator()
+  ]
+],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$'),
       Validators.min(1), Validators.max(65535)
       ]],
@@ -180,7 +203,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     this.fileUploadForm = this._fb.group(
       {
         fileInput: [''],
-        filePath: ['', [Validators.maxLength(40)]],
+        filePath: ['', [Validators.maxLength(40), this.filePathFormatValidator()]],
       },
       { validators: this.configAsFilePairValidator() }
     );
@@ -651,32 +674,32 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       this.submitChanges();
       return;
     }
-    
-    
+
+
     switch (this.currentStep) {
       case 0:
-  let hasGeneralError = false;
+        let hasGeneralError = false;
 
-  if (this.stepOneForm.invalid) {
-    this.stepOneForm.markAllAsTouched();
-    hasGeneralError = true;
-  }
+        if (this.stepOneForm.invalid) {
+          this.stepOneForm.markAllAsTouched();
+          hasGeneralError = true;
+        }
 
-  if (this.selectedVCS === 'zip') {
-    if (this.zipUploadForm.invalid || !this.zipFileSubmitted) {
-      if (this.zipUploadForm.invalid) {
-        this.showZipFileRequiredError();
-      } else {
-        this.showZipDropdownError = true;
-      }
-      this.fileError = 'Please choose a valid zip or tar file';
-      hasGeneralError = true;
-    }
-  }
+        if (this.selectedVCS === 'zip') {
+          if (this.zipUploadForm.invalid || !this.zipFileSubmitted) {
+            if (this.zipUploadForm.invalid) {
+              this.showZipFileRequiredError();
+            } else {
+              this.showZipDropdownError = true;
+            }
+            this.fileError = 'Please choose a valid zip or tar file';
+            hasGeneralError = true;
+          }
+        }
 
-  if (hasGeneralError) {
-    return;
-  }
+        if (hasGeneralError) {
+          return;
+        }
 
   this.savedGeneralData = {
   ...JSON.parse(JSON.stringify(this.stepOneForm.value))
@@ -690,67 +713,67 @@ this.savedSelectedRepoName = this.selectedRepoName;
     return;
   }
 
-  break;
-      
+        break;
+
       case 1:
 
-  if (this.child.showNewVariableForm) {
+        if (this.child.showNewVariableForm) {
 
-    if (this.child.newVariableForm.invalid) {
-      this.child.newVariableForm.markAllAsTouched();
-      return;
-    }
+          if (this.child.newVariableForm.invalid) {
+            this.child.newVariableForm.markAllAsTouched();
+            return;
+          }
 
-    this.child.addVariable();
+          this.child.addVariable();
 
-    if (this.child.showNewVariableForm) {
-      return;
-    }
-  }
+          if (this.child.showNewVariableForm) {
+            return;
+          }
+        }
 
-  this.savedEnvData = this.envData || { data: {} };
+        this.savedEnvData = this.envData || { data: {} };
 
-  if (this.fromReview) {
-    this.fromReview = false;
-    this.currentStep = 4;
-    return;
-  }
+        if (this.fromReview) {
+          this.fromReview = false;
+          this.currentStep = 4;
+          return;
+        }
 
-  break;
+        break;
       case 2:
         
-  if (
-    this.secretChild.showSecretForm &&
-    this.secretChild.secretForm.invalid
-  ) {
-    this.secretChild.secretForm.markAllAsTouched();
-    return;
-  }
+        if (
+          this.secretChild.showSecretForm &&
+          this.secretChild.secretForm.invalid
+        ) {
+          this.secretChild.secretForm.markAllAsTouched();
+          return;
+        }
 
-  this.secretChild.addSecret();
+        this.secretChild.addSecret();
 
-  if (this.secretChild.showSecretForm) {
-    return;
-  }
-  this.savedSecretData = JSON.parse(
-    JSON.stringify(this.secretData)
-  );
+        if (this.secretChild.showSecretForm) {
+          return;
+        }
+        this.savedSecretData = JSON.parse(
+          JSON.stringify(this.secretData)
+        );
 
-  if (this.fromReview) {
-    this.fromReview = false;
-    this.currentStep = 4;
-    return;
-  }
+        if (this.fromReview) {
+          this.fromReview = false;
+          this.currentStep = 4;
+          return;
+        }
 
-  break;
+        break;
       case 3:
-        if (this.fileUploadForm.invalid) {
+        if (this.fileUploadForm.invalid || this.hasConfigError()) {
           this.fileUploadForm.markAllAsTouched();
           return;
         }
         this.savedConfigData = JSON.parse(
-    JSON.stringify(this.fileUploadForm.value)
-  );
+          JSON.stringify(this.fileUploadForm.value)
+        );
         break;
       case 4:
         this.submitChanges();
@@ -880,8 +903,8 @@ this.savedSelectedRepoName = this.selectedRepoName;
   canNavigateToStep(index: number): boolean {
     if (index <= this.currentStep) return true;
     if (this.currentStep === 0 && this.stepOneForm.invalid) return false;
-    if (this.currentStep === 3 && this.fileUploadForm.invalid) return false;
-    if (index === 4 && this.currentStep === 3 && this.fileUploadForm.invalid) return false;
+    if (this.currentStep === 3 && (this.fileUploadForm.invalid || this.hasConfigError())) return false;
+    if (index === 4 && this.currentStep === 3 && (this.fileUploadForm.invalid || this.hasConfigError())) return false;
     return true;
   }
 
@@ -901,7 +924,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
 
   getenvironmentList(event: any) {
     this.envData = JSON.parse(JSON.stringify(event));
-  
+
   }
   getSecretList(event: any) {
     
@@ -918,10 +941,21 @@ this.savedSelectedRepoName = this.selectedRepoName;
       case 2:
         return true;
       case 3:
-        return this.fileUploadForm.valid || (!this.fileUploadForm.get('fileInput')?.value && !this.fileUploadForm.get('filePath')?.value);
+        return (this.fileUploadForm.valid && !this.hasConfigError()) || (!this.fileUploadForm.get('fileInput')?.value && !this.fileUploadForm.get('filePath')?.value);
       default:
         return false;
     }
+  }
+
+  hasConfigError(): boolean {
+    return !!(this.invalidFileType || this.invalidYamlFormat || this.invalidJsonFormat || this.fileSizeExceeded);
+  }
+
+  resetConfigErrors(): void {
+    this.invalidFileType = false;
+    this.invalidYamlFormat = false;
+    this.invalidJsonFormat = false;
+    this.fileSizeExceeded = false;
   }
   checkAvailablity() {
     if (this.stepOneForm.get('name')?.invalid) {
@@ -1017,12 +1051,16 @@ this.savedSelectedRepoName = this.selectedRepoName;
   }
 
   clearFile() {
+    this.resetConfigErrors();
     this.selectedConfigFile = null;
     ['fileInput', 'filePath'].forEach((controlName) => {
       const control = this.fileUploadForm.get(controlName);
       if (control) {
         control.reset();
         control.clearValidators();
+        if (controlName === 'filePath') {
+          control.setValidators([Validators.maxLength(40), this.filePathFormatValidator()]);
+        }
         control.setErrors(null);
         control.updateValueAndValidity();
       }
@@ -1148,39 +1186,88 @@ this.savedSelectedRepoName = this.selectedRepoName;
 
   }
   onFileSelected(event: Event) {
+    this.resetConfigErrors();
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
 
     this.fileUploadForm.get('fileInput')?.markAsTouched();
     const file = input.files[0];
+    const fileName = file.name;
+    const extension = fileName.split('.').pop()?.toLowerCase();
+
+    const allowedExtensions = ['json', 'yml', 'yaml'];
+    if (!allowedExtensions.includes(extension || '')) {
+      this.invalidFileType = true;
+      this.fileUploadForm.markAllAsTouched();
+      this.selectedConfigFile = null;
+      this.selectedFileName = '';
+      this.parsedConfigData = null;
+      input.value = '';
+      return;
+    }
+
     this.selectedConfigFile = file;
     this.selectedFileName = file.name;
     this.selectedFileSize = file.size;
     this.selectedFileTime = new Date();
+
     const fileReader = new FileReader();
-
     fileReader.onload = () => {
-      const base64String = fileReader.result as string;
+      const content = fileReader.result as string;
 
-      const pureBase64 = base64String.split(',')[1];
-      this.base64Snippet = pureBase64.substring(0, 60) + '...';
-      const base64Length = pureBase64.length;
-      const padding = (pureBase64.match(/=+$/) || [''])[0].length;
-      const fileSizeInBytes = (base64Length * 3) / 4 - padding;
-      const MAX_FILE_SIZE = 100 * 1024; // 100KB
+      if (extension === 'json') {
+        try {
+          JSON.parse(content);
+        } catch (e) {
+          this.invalidJsonFormat = true;
+          this.fileUploadForm.markAllAsTouched();
+          this.parsedConfigData = null;
+          return;
+        }
+      } else if (extension === 'yml' || extension === 'yaml') {
+        try {
+          yaml.load(content);
+        } catch (e) {
+          this.invalidYamlFormat = true;
+          this.fileUploadForm.markAllAsTouched();
+          this.parsedConfigData = null;
+          return;
+        }
+      }
 
-      if (fileSizeInBytes > MAX_FILE_SIZE) {
-        this.fileUploadForm.get('fileInput')?.setErrors({ fileSizeExceeded: true });
+      const MAX_FILE_SIZE = 1 * 1024 * 1024;
+      if (file.size > MAX_FILE_SIZE) {
+        this.fileSizeExceeded = true;
         this.fileUploadForm.markAllAsTouched();
+        this.selectedConfigFile = null;
+        this.selectedFileName = '';
         this.parsedConfigData = null;
         return;
       }
-      this.parsedConfigData = pureBase64;
 
+      const base64String = btoa(unescape(encodeURIComponent(content)));
+      this.base64Snippet = base64String.substring(0, 60) + '...';
+      this.parsedConfigData = base64String;
+
+      this.fileUploadForm.updateValueAndValidity({ emitEvent: false });
     };
-    this.fileUploadForm.updateValueAndValidity({ emitEvent: false });
 
-    fileReader.readAsDataURL(file);
+    fileReader.readAsText(file);
+  }
+
+  filePathFormatValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const value = control.value;
+      if (!value) {
+        return null;
+      }
+
+      const pathValue = String(value).trim();
+      if (!pathValue.startsWith('/') || pathValue.includes('..') || pathValue.includes('\\') || pathValue.includes(':') || pathValue.includes('//')) {
+        return { invalidFilePath: true };
+      }
+      return null;
+    };
   }
 
   onConfigFilePickerBlur(event: FocusEvent) {
@@ -1204,6 +1291,74 @@ this.savedSelectedRepoName = this.selectedRepoName;
       return String(converted);
     }
   }
+  dockerFileNameValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    if (
+      value.includes('/') ||
+      value.includes('\\') ||
+      value.includes('../')
+    ) {
+      return { invalidDockerFileName: true };
+    }
+
+    return null;
+  };
+}
+folderPathValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    const path = value.trim();
+
+    // Reject leading/trailing spaces
+    if (value !== path) {
+      return { invalidFolderPath: true };
+    }
+
+    // Reject relative path using ..
+    if (path.includes('..')) {
+      return { invalidFolderPath: true };
+    }
+
+    // Reject absolute path
+    if (path.startsWith('/')) {
+      return { invalidFolderPath: true };
+    }
+
+    return null;
+  };
+}
+healthEndpointValidator(): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const value = control.value;
+
+    if (!value) {
+      return null;
+    }
+
+    // Must start with '/'
+    if (!value.startsWith('/')) {
+      return { invalidHealthEndpoint: true };
+    }
+
+    // Must not contain spaces
+    if (value.includes(' ')) {
+      return { invalidHealthEndpoint: true };
+    }
+
+    return null;
+  };
+}
   toggleAutoScale(value: boolean) {
     if (value) {
       this.stepOneForm.get('replicas')?.setValue('');
