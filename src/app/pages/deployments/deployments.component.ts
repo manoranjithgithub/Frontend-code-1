@@ -30,6 +30,14 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   private lastEnv: any = null;
   private gridApi: any;
 
+  private readonly handleStatusReasonMouseOver = (event: MouseEvent) => {
+    this.deploymentsService.handleStatusReasonMouseOver(event, '.status-reason-icon');
+  };
+
+  private readonly handleStatusReasonMouseOut = (event: MouseEvent) => {
+    this.deploymentsService.handleStatusReasonMouseOut(event, '.status-reason-icon');
+  };
+
   getRowId = (params: any) => params.data.id;
 
   columnDefs: ColDef[] = [
@@ -73,9 +81,13 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
       headerName: 'Application Status',
       field: 'status',
       flex: 1,
-      minWidth: 150,
+      minWidth: 200,
+      cellClass: 'application-status-cell',
       cellRenderer: (params: any) => this.statusCellRenderer(params),
-      onCellClicked: (event: CellClickedEvent) => this.gotoAction(event.data)
+      onCellClicked: (event: CellClickedEvent) => {
+        if ((event.event?.target as HTMLElement)?.closest?.('.status-reason-icon')) return;
+        this.gotoAction(event.data);
+      }
     },
     {
       headerName: 'Last Release Status',
@@ -139,6 +151,8 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     });
 
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    document.addEventListener('mouseover', this.handleStatusReasonMouseOver);
+    document.addEventListener('mouseout', this.handleStatusReasonMouseOut);
   }
 
   getDeployment(env: any): void {
@@ -245,9 +259,18 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
 
   statusCellRenderer(params: any): string {
     const meta = this.sharedService.getStatusMeta(params.value);
+    const isApplicationStatus = params.colDef?.field === 'status';
+    const reasonText = params.data?.statusReason || params.data?.reasonCode || 'No reason available';
+    const escapedReasonText = this.deploymentsService.escapeHtml(reasonText);
+    const reasonIcon = isApplicationStatus
+      ? ` <span class="status-reason-icon" data-status-reason="${escapedReasonText}" aria-label="${escapedReasonText}">
+            <i class="bi bi-info-circle"></i>
+          </span>`
+      : '';
+
     return `
-      <span class="${meta.statusClass} text-capitalize">
-        <i class="bi ${meta.icon}"></i> ${meta.label.toLowerCase()}
+      <span class="${meta.statusClass} status-with-reason text-capitalize">
+        <i class="bi ${meta.icon}"></i> ${meta.label.toLowerCase()}${reasonIcon}
       </span>
     `;
   }
@@ -275,6 +298,9 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
     this.tableData = [];
     this.lastEnv = null;
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    document.removeEventListener('mouseover', this.handleStatusReasonMouseOver);
+    document.removeEventListener('mouseout', this.handleStatusReasonMouseOut);
+    this.deploymentsService.hideStatusReasonTooltip();
   }
   getdeploymentsStatus(initial = false) {
   const finalizeInitial = () => {
@@ -295,17 +321,23 @@ export class DeploymentsComponent implements OnInit, OnDestroy {
   };
   this.statusSseSub = this.deploymentsService.getDeploymentStatus(req).subscribe({
     next: (res: any) => {
-      const statusMap = new Map<string, string>(
+      const statusMap = new Map<string, { status: string; reasonCode: string; statusReason: string }>(
         (res?.data || [])
           .filter((item: any) => item?.deploymentId)
           .map((item: any) => [
             item.deploymentId,
-            item.status === 'UNKNOWN' ? 'not available' : (item.status || 'not available')
+            {
+              status: item.status === 'UNKNOWN' ? 'not available' : (item.status || 'not available'),
+              reasonCode: item.reasonCode || '',
+              statusReason: item.statusReason || ''
+            }
           ])
       );
       this.tableData = this.tableData.map((deployment: any) => ({
         ...deployment,
-        status: statusMap.get(deployment.id) ?? 'not available'
+        status: statusMap.get(deployment.id)?.status ?? 'not available',
+        reasonCode: statusMap.get(deployment.id)?.reasonCode ?? '',
+        statusReason: statusMap.get(deployment.id)?.statusReason ?? ''
       }));
       this.gridApi?.refreshCells({ force: true });
       finalizeInitial();

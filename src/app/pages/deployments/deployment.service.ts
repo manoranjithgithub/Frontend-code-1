@@ -15,6 +15,7 @@ export class DeploymentsService {
   private logServiceUrl = environment.logServiceUrl;
   private projectsBaseUrl = environment.projectsBaseUrl;
   private metricsApiUrl = environment.metricsUrl;
+  private statusReasonTooltip?: HTMLElement;
 
   constructor(public http: HttpClient, private zone: NgZone) { }
 
@@ -224,6 +225,109 @@ export class DeploymentsService {
     });
     const url = `${environment.baseUrl}/statusengine/workloads?${queryParams.toString()}&interval=5`;
     return createSSEObservable(url, token, this.zone);
+  }
+
+  escapeHtml(value: string): string {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  showStatusReasonTooltip(reasonIcon: HTMLElement, tooltipClass = 'status-reason-floating-tooltip'): void {
+    const reasonText = reasonIcon.getAttribute('data-status-reason') || 'No reason available';
+    this.hideStatusReasonTooltip();
+
+    const tooltip = document.createElement('span');
+    const arrow = document.createElement('span');
+
+    tooltip.className = tooltipClass;
+    tooltip.appendChild(document.createTextNode(reasonText));
+    tooltip.appendChild(arrow);
+    tooltip.style.cssText = [
+      'position: fixed',
+      'z-index: 10000',
+      'display: block',
+      'width: max-content',
+      'max-width: 200px',
+      'padding: 6px 8px',
+      'border-radius: 4px',
+      'background: #212529',
+      'color: #fff',
+      'font-family: plusFont, sans-serif',
+      'font-size: 12px',
+      'font-style: normal',
+      'font-weight: 500',
+      'line-height: 1.35',
+      'text-transform: none',
+      'white-space: normal',
+      'pointer-events: none',
+      'box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22)'
+    ].join(';');
+
+    arrow.style.cssText = [
+      'position: absolute',
+      'left: 50%',
+      'border: 5px solid transparent',
+      'transform: translateX(-50%)'
+    ].join(';');
+
+    document.body.appendChild(tooltip);
+    this.statusReasonTooltip = tooltip;
+
+    const iconRect = reasonIcon.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const margin = 8;
+    const left = Math.min(
+      window.innerWidth - tooltipRect.width - margin,
+      Math.max(margin, iconRect.left + iconRect.width / 2 - tooltipRect.width / 2)
+    );
+    const showBelow = iconRect.top - tooltipRect.height - margin < 0;
+    const top = showBelow
+      ? iconRect.bottom + margin
+      : iconRect.top - tooltipRect.height - margin;
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+
+    if (showBelow) {
+      arrow.style.bottom = '100%';
+      arrow.style.borderBottomColor = '#212529';
+    } else {
+      arrow.style.top = '100%';
+      arrow.style.borderTopColor = '#212529';
+    }
+  }
+
+  hideStatusReasonTooltip(): void {
+    this.statusReasonTooltip?.remove();
+    this.statusReasonTooltip = undefined;
+  }
+
+  handleStatusReasonMouseOver(
+    event: MouseEvent,
+    iconSelector: string,
+    tooltipClass = 'status-reason-floating-tooltip'
+  ): void {
+    const target = event.target as HTMLElement | null;
+    const reasonIcon = target?.closest?.(iconSelector) as HTMLElement | null;
+
+    if (!reasonIcon) return;
+    this.showStatusReasonTooltip(reasonIcon, tooltipClass);
+  }
+
+  handleStatusReasonMouseOut(event: MouseEvent, iconSelector: string): void {
+    const target = event.target as HTMLElement | null;
+    const reasonIcon = target?.closest?.(iconSelector) as HTMLElement | null;
+
+    if (!reasonIcon) return;
+
+    const relatedTarget = event.relatedTarget as Node | null;
+    if (relatedTarget && reasonIcon.contains(relatedTarget)) return;
+
+    this.hideStatusReasonTooltip();
   }
 
 
