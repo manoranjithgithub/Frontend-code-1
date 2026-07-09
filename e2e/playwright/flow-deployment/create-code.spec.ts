@@ -58,7 +58,6 @@ async function gotoCreateApplicationCodeAsConfigStep(page: Page) {
   await page.waitForURL('**/create-application*', { timeout: 60000 });
   await page.waitForLoadState('networkidle').catch(() => null);
 
-  // Choose ZIP flow because it doesn't require VCS OAuth to reach the Secrets step.
   await page.getByTestId('select-type').click();
   await page.getByTestId('option-type-zip').click();
 
@@ -67,7 +66,7 @@ async function gotoCreateApplicationCodeAsConfigStep(page: Page) {
   await zipInput.setInputFiles({
     name: `e2e-app-${Date.now()}.zip`,
     mimeType: 'application/zip',
-    // @ts-ignore
+
     buffer: Buffer.from('not-a-real-zip-but-valid-for-extension-check'),
   });
 
@@ -86,8 +85,6 @@ async function gotoCreateApplicationCodeAsConfigStep(page: Page) {
     throw new Error('Instance types not loaded: expected at least one <option> in `select-instance-type`.');
   }
   await instanceSelect.selectOption({ label: firstInstanceLabel });
-
-  // General -> Environment variable -> Secrets
   await page.getByTestId('btn-next').click();
   await page.getByTestId('btn-next').click();
 
@@ -104,302 +101,272 @@ test.describe('6.1 - Positive Create Config', () => {
   });
 
   test('6.1.1 – Upload Code as Config Using Supported File Format', async ({ page }) => {
-// Already navigated to Code as Config step via beforeEach
-   await expect(page.getByTestId('input-config-file')).toBeVisible();
- 
-    
-    // Step 1: Upload supported file (YAML)
-    await page.getByTestId('input-config-file').setInputFiles(
-        configFixturePath('config.yaml')
-    );
+    await expect(page.getByTestId('input-config-file')).toBeVisible();
 
-    // Step 2: Validate file is selected (file preview appears)
-    await expect(page.locator('.file-preview-card')).toBeVisible();
+    await page.getByTestId('input-config-file').setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('app:\n  name: myapp\n  port: 3000\n')
+    });
 
-    // Step 3: Enter file path
+    await expect(page.locator('.file-name')).toHaveText('config.yaml');
+
     await page.getByTestId('input-config-file-path').fill('/app/config/config.yml');
-const reviewBtn = page.getByRole('button', { name: /review/i });
 
-await expect(reviewBtn).toBeEnabled({ timeout: 60000 });
-await reviewBtn.click();
+    const nextBtn = page.getByTestId('btn-next');
+    await expect(nextBtn).toBeEnabled({ timeout: 60000 });
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).toBeVisible({ timeout: 60000 });
+  });
+
+  test('6.1.2 – Set Valid File Path for Code as Config', async ({ page }) => {
+    await expect(page.getByTestId('input-config-file')).toBeVisible({ timeout: 60000 });
+
+    await page.getByTestId('input-config-file').setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('app:\n  name: myapp\n  port: 3000\n')
+    });
+
+    await expect(page.locator('.file-name')).toHaveText('config.yaml');
+
+    const filePathInput = page.getByTestId('input-config-file-path');
+    await expect(filePathInput).toBeVisible();
+    await filePathInput.fill('/app/config/application.yml');
+    await filePathInput.press('Tab');
+
+    await expect(page.getByTestId('error-file-path-required')).not.toBeVisible();
+    await expect(page.getByTestId('error-invalid-file-path')).not.toBeVisible();
+
+    const nextBtn = page.getByTestId('btn-next');
+    await expect(nextBtn).toBeEnabled({ timeout: 60000 });
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).toBeVisible({ timeout: 60000 });
+  });
+
+  test('6.1.3 – Upload Code as Config Using JSON Format', async ({ page }) => {
+    await expect(page.getByTestId('input-config-file')).toBeVisible({ timeout: 60000 });
+
+    await page.getByTestId('input-config-file').setInputFiles({
+      name: 'config.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{\n  "appName": "myapp",\n  "port": 3000\n}')
+    });
+
+    await expect(page.locator('.file-name')).toHaveText('config.json');
+
+    const filePathInput = page.getByTestId('input-config-file-path');
+    await filePathInput.fill('/app/config/config.json');
+    await filePathInput.press('Tab');
+
+    await expect(page.getByTestId('error-file-path-required')).not.toBeVisible();
+    await expect(page.getByTestId('error-invalid-file-path')).not.toBeVisible();
+
+    const nextBtn = page.getByTestId('btn-next');
+    await expect(nextBtn).toBeEnabled({ timeout: 60000 });
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).toBeVisible({ timeout: 60000 });
+  });
 });
-test('6.1.2 – Set Valid File Path for Code as Config', async ({ page }) => {
 
-  // Step 0: Ensure we are on Code as Config step
-  await expect(page.getByTestId('input-config-file'))
-    .toBeVisible({ timeout: 60000 });
-
-  // Step 1: Upload config file (required before path)
-  await page.getByTestId('input-config-file')
-    .setInputFiles(configFixturePath('config.yaml'));
-
-  // Step 2: Validate file uploaded
-  await expect(page.locator('.file-preview-card')).toBeVisible();
-
-  // Step 3: Enter valid file path
-  const filePathInput = page.getByTestId('input-config-file-path');
-
-  await expect(filePathInput).toBeVisible();
-  await filePathInput.fill('/app/config/config.yml');
-
-  // 🔥 Trigger validation (important because of blur event in your HTML)
-  await filePathInput.press('Tab');
-
-  // Step 4: Validate path is accepted (no error shown)
-  await expect(page.locator('text=File path is required')).not.toBeVisible();
-
-  // Step 5: Click Review (your UI uses Review instead of Save & Continue)
-  const reviewBtn = page.getByRole('button', { name: /review/i });
-
-  await expect(reviewBtn).toBeEnabled({ timeout: 60000 });
-  await reviewBtn.click();
-});
-test('6.1.3 – Upload Code as Config Using JSON Format', async ({ page }) => {
-
-  // Step 0: Ensure we are on Code as Config step
-  await expect(page.getByTestId('input-config-file'))
-    .toBeVisible({ timeout: 60000 });
-
-  // Step 1: Upload JSON file
-  await page.getByTestId('input-config-file')
-    .setInputFiles(configFixturePath('config.json'));
-
-  // Step 2: Validate file preview appears
-  await expect(page.locator('.file-preview-card')).toBeVisible();
-
-  // Step 3: Validate correct file name shown
-  await expect(page.locator('.file-name')).toContainText('config.json');
-
-  // Step 4: Enter valid file path
-  const filePathInput = page.getByTestId('input-config-file-path');
-
-  await filePathInput.fill('/app/config/config.json');
-
-  // 🔥 Trigger Angular validation (important)
-  await filePathInput.press('Tab');
-
-  // Step 5: Ensure no validation error is shown
-  await expect(page.locator('text=File path is required')).not.toBeVisible();
-
-  // Step 6: Click Review (your UI flow)
-  const reviewBtn = page.getByRole('button', { name: /review/i });
-
-  await expect(reviewBtn).toBeEnabled({ timeout: 60000 });
-  await reviewBtn.click();
-
-  
-});
-});
 test.describe('6.2 - Negative Create Config', () => {
   test.slow();
 
   test.beforeEach(async ({ page }) => {
     await gotoCreateApplicationCodeAsConfigStep(page);
   });
+
   test('6.2.1 – Upload Unsupported File Type', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
 
- 
+    await fileInput.setInputFiles({
+      name: 'config.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('some text content')
+    });
+    await expect(page.getByTestId('error-invalid-file-type')).toHaveText('Only .yml, .yaml, or .json files are supported.');
 
-  const fileInput = page.getByTestId('input-config-file');
+    await fileInput.setInputFiles({
+      name: 'config.xml',
+      mimeType: 'application/xml',
+      buffer: Buffer.from('<config></config>')
+    });
+    await expect(page.getByTestId('error-invalid-file-type')).toHaveText('Only .yml, .yaml, or .json files are supported.');
 
-  await expect(fileInput).toBeVisible({ timeout: 60000 });
+    await fileInput.setInputFiles({
+      name: 'config.js',
+      mimeType: 'application/javascript',
+      buffer: Buffer.from('console.log("config")')
+    });
+    await expect(page.getByTestId('error-invalid-file-type')).toHaveText('Only .yml, .yaml, or .json files are supported.');
 
-  // Step 1: Upload invalid file
-  await fileInput.setInputFiles(configFixturePath('config.txt'));
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
 
-  await expect(page.locator('.file-preview-card')).toBeVisible();
+  test('6.2.2 – Invalid YML File Content', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
 
-  // Step 3: Do NOT fill file path (important for this case)
+    const invalidYml = 'app:\n  name: myapp\n    port: 3000';
+    await fileInput.setInputFiles({
+      name: 'config.yml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from(invalidYml)
+    });
 
-  // Step 4: Validate Review button is disabled
-  const reviewBtn = page.getByRole('button', { name: /review/i });
+    await expect(page.getByTestId('error-invalid-yaml')).toHaveText('Invalid YAML format.');
 
-  await expect(reviewBtn).toBeDisabled();
+    await page.getByTestId('input-config-file-path').fill('/app/config/config.yaml');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.3 – Invalid YAML File Content', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    const invalidYaml = 'app:\n  name: myapp\n    port: 3000';
+    await fileInput.setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from(invalidYaml)
+    });
+
+    await expect(page.getByTestId('error-invalid-yaml')).toHaveText('Invalid YAML format.');
+    await page.getByTestId('input-config-file-path').fill('/app/config/config.yaml');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.4 – Invalid JSON File Content', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    const invalidJson = '{\n  "appName": "myapp",\n  "port": 3000,\n';
+    await fileInput.setInputFiles({
+      name: 'config.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(invalidJson)
+    });
+
+    await expect(page.getByTestId('error-invalid-json')).toHaveText('Invalid JSON format.');
+
+    await page.getByTestId('input-config-file-path').fill('/app/config/config.json');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.5 – File Path Empty', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    await fileInput.setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('app: myapp')
+    });
+
+    const filePathInput = page.getByTestId('input-config-file-path');
+    await filePathInput.click();
+    await filePathInput.blur();
+
+    await expect(page.getByTestId('error-file-path-required')).toHaveText('File path is required.');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.6 – Invalid File Path Format', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    await fileInput.setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('app: myapp')
+    });
+
+    const filePathInput = page.getByTestId('input-config-file-path');
+
+    await filePathInput.fill('../config.yml');
+    await filePathInput.blur();
+    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
+    await filePathInput.fill('C:\\config.yml');
+    await filePathInput.blur();
+    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
+
+    await filePathInput.fill('//config.yml');
+    await filePathInput.blur();
+    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.7 – Navigation Blocked When Validation Fails', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+    await fileInput.setInputFiles({
+      name: 'config.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{invalid')
+    });
+
+    await page.getByTestId('input-config-file-path').fill('/app/config/config.json');
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+
+    await expect(page.getByTestId('error-invalid-json')).toHaveText('Invalid JSON format.');
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.8 – Navigation Blocked with Missing Details', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    await fileInput.setInputFiles({
+      name: 'config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from('app: myapp')
+    });
+
+    const nextBtn = page.getByTestId('btn-next');
+    await nextBtn.click();
+
+    await expect(page.getByTestId('error-file-path-required')).toHaveText('File path is required.');
+    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
+  });
+
+  test('6.2.9 – File Size Exceeds Maximum Limit', async ({ page }) => {
+    const fileInput = page.getByTestId('input-config-file');
+    await expect(fileInput).toBeVisible({ timeout: 60000 });
+
+    const largeContent = 'a'.repeat(1.1 * 1024 * 1024);
+    await fileInput.setInputFiles({
+      name: 'large-config.yaml',
+      mimeType: 'text/yaml',
+      buffer: Buffer.from(largeContent)
+    });
+
+    await expect(page.getByTestId('error-file-size-exceeded')).toHaveText('File size exceeds the maximum allowed limit of 1 MB.');
+    await expect(page.locator('.file-preview-card')).not.toBeVisible();
+  });
 });
-  
-// test('6.2.2 – Invalid YAML File Content', async ({ page }) => {
-
-//   await expect(page.locator('text=Config as file'))
-//   .toBeVisible({ timeout: 60000 });
-
-//   const fileInput = page.getByTestId('input-config-file');
-//   await expect(fileInput).toBeVisible({ timeout: 60000 });
-
-//   // Step 1: Upload invalid YAML file
-//   await fileInput.setInputFiles('e2e/playwright/tests/invalid-config.yaml');
-
-//   // Step 2: File preview appears (UI allows upload)
-//   await expect(page.locator('.file-preview-card')).toBeVisible();
-
-//   // Step 3: Enter valid file path
-//   const filePath = page.getByTestId('input-config-file-path');
-//   await filePath.fill('/app/config/config.yaml');
-
-//   // Trigger Angular validation
-//   await filePath.press('Tab');
-
-//   // Step 4: Click Review
-//   const reviewBtn = page.getByRole('button', { name: /review/i });
-//   await expect(reviewBtn).toBeEnabled();
-//   await reviewBtn.click();
-
-//   // Step 5: Validate system blocks navigation OR shows error
-//   // (based on your UI behavior)
-  
-//   // Option A: stays on same page
-//   await expect(page).not.toHaveURL(/review/);
-
-//   // Option B (if error message exists)
-//   await expect(
-//     page.locator('text=Invalid YAML format')
-//   ).toBeVisible({ timeout: 5000 }).catch(() => {
-//     // ignore if UI does not show message
-//   });
-
-// });
-// test('6.2.3 – Invalid JSON File Content', async ({ page }) => {
-
-//   // Already navigated to Code as Config step via beforeEach
-//   await expect(page.getByTestId('input-config-file')).toBeVisible();
-
-//   // Step 1: Upload invalid JSON file
-//   await page.getByTestId('input-config-file').setInputFiles(
-//     'e2e/playwright/tests/invalid-config.json'
-//   );
-
-//   // Step 2: Validate file is selected (preview appears)
-//   await expect(page.locator('.file-preview-card')).toBeVisible();
-
-//   // Step 3: Enter file path
-//   await page.getByTestId('input-config-file-path')
-//     .fill('/app/config/config.json');
-
-//   const reviewBtn = page.getByRole('button', { name: /review/i });
-
-//   // Step 4: Click Review (button will be enabled in your UI)
-//   await expect(reviewBtn).toBeEnabled({ timeout: 60000 });
-//   await reviewBtn.click();
-
-//   // Step 5: Validation → should NOT navigate to review page
-//   await expect(page).not.toHaveURL(/review/);
-
-//   // Optional: check error message if UI supports it
-//   await expect(
-//     page.locator('text=Invalid JSON format')
-//   ).toBeVisible({ timeout: 3000 }).catch(() => {});
-
-// });
-test('6.2.4 – File Path Empty', async ({ page }) => {
-
-  // Already navigated to Code as Config step
-  await expect(page.getByTestId('input-config-file')).toBeVisible();
-
-  // Step 1: Upload valid file
-  await page.getByTestId('input-config-file').setInputFiles(
-    configFixturePath('config.yaml')
-  );
-
-  // Step 2: File preview appears
-  await expect(page.locator('.file-preview-card')).toBeVisible();
-
-  // Step 3: DO NOT enter file path
-
-  const reviewBtn = page.getByRole('button', { name: /review/i });
-
-  // ✅ Step 4: Button should be DISABLED (correct behavior)
-  await expect(reviewBtn).toBeDisabled();
-
-  // Step 5: Validate error message appears after interaction
-  const filePath = page.getByTestId('input-config-file-path');
-  await filePath.click();
-  await filePath.blur();
-
-  await expect(
-    page.locator('text=File path is required')
-  ).toBeVisible();
-
-});
-test('6.2.5 – Invalid File Path Format', async ({ page }) => {
-
-  // Already navigated to Code as Config step
-  await expect(page.getByTestId('input-config-file')).toBeVisible();
-
-  // Step 1: Upload valid file
-  await page.getByTestId('input-config-file').setInputFiles(
-    configFixturePath('config.yaml')
-  );
-
-  // Step 2: File preview appears
-  await expect(page.locator('.file-preview-card')).toBeVisible();
-
-  // Step 3: Enter INVALID file path (format-wise)
-  await page.getByTestId('input-config-file-path')
-    .fill('invalid_path_without_slash');
-
-  const reviewBtn = page.getByRole('button', { name: /review/i });
-
-  // ✅ Step 4: Button becomes ENABLED (because UI doesn't validate format)
-  await expect(reviewBtn).toBeEnabled();
-
-  await reviewBtn.click();
-
-  
-});
-test('6.2.6 – Navigate Blocked When Validation Fails', async ({ page }) => {
-
-  const reviewBtn = page.getByRole('button', { name: /review/i });
-
-  // Step 1: Button is enabled
-  await expect(reviewBtn).toBeEnabled();
-
-  // Step 2: Click Review WITHOUT file + path
-  await reviewBtn.click();
-
-  
-});
-// test('6.2.7 – File Size Exceeds Maximum Limit', async ({ page }) => {
-
-  
-//   const fileInput = page.getByTestId('input-config-file');
-
-//   await expect(fileInput).toBeVisible({ timeout: 60000 });
-
-//   // Step 1: Upload a large file (>100MB simulated)
-//   await fileInput.setInputFiles({
-//     name: 'large-config.yaml',
-//     mimeType: 'application/x-yaml',
-//     buffer: Buffer.alloc(101 * 1024 * 1024) // 101 MB
-//   });
-
-//   // Step 2: Expect validation error message
-//   await expect(
-//     page.locator('text=File size exceeds the limit of 100MB')
-//   ).toBeVisible();
-
-//   // Step 3: File preview should NOT be shown
-//   await expect(
-//     page.locator('.file-preview-card')
-//   ).not.toBeVisible();
-
-//   // Step 4: Try clicking Review
-//   const reviewBtn = page.getByRole('button', { name: /review/i });
-//   await reviewBtn.click();
-
-  
-// });
-});
-
-
-
-
-
-
-
-  
-
-
-
-
-    
-
-

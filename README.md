@@ -1,9 +1,19 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.15
+1.0.17
 
 ## change log
+### 1.0.17
+implementation:
+File Upload and Format Validation, UI Warning Alerts
+UI Automation with Playwright Test Cases
+
+### 1.0.16
+implementation:
+secret component navigation changes
+ui changes
+
 ### 1.0.15
 implementation:
 Enviroinment level api-key for llm modals
