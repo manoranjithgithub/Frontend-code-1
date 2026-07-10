@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.17
+1.0.18
 
 ## change log
+### 1.0.18
+implementation:
+Dashboard status api implementation
+
 ### 1.0.17
 implementation:
 File Upload and Format Validation, UI Warning Alerts

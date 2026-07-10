@@ -701,17 +701,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
           return;
         }
 
-  this.savedGeneralData = {
-  ...JSON.parse(JSON.stringify(this.stepOneForm.value))
-};
+        this.savedGeneralData = JSON.parse(
+          JSON.stringify(this.stepOneForm.value)
+        );
 
 
-this.savedSelectedRepoName = this.selectedRepoName;
-  if (this.fromReview) {
-    this.fromReview = false;
-    this.currentStep = 4;
-    return;
-  }
+        if (this.fromReview) {
+          this.fromReview = false;
+          this.currentStep = 4;
+          return;
+        }
 
         break;
 
@@ -741,7 +740,6 @@ this.savedSelectedRepoName = this.selectedRepoName;
 
         break;
       case 2:
-        
         if (
           this.secretChild.showSecretForm &&
           this.secretChild.secretForm.invalid
@@ -752,13 +750,14 @@ this.savedSelectedRepoName = this.selectedRepoName;
 
         this.secretChild.addSecret();
 
-        if (this.secretChild.showSecretForm) {
-          return;
-        }
         this.savedSecretData = JSON.parse(
           JSON.stringify(this.secretData)
         );
 
+        this.savedSecretData = JSON.parse(
+          JSON.stringify(this.secretData)
+        );
+        
         if (this.fromReview) {
           this.fromReview = false;
           this.currentStep = 4;
@@ -927,8 +926,6 @@ this.savedSelectedRepoName = this.selectedRepoName;
 
   }
   getSecretList(event: any) {
-    
-
     this.secretData = JSON.parse(JSON.stringify(event));
 
   }
