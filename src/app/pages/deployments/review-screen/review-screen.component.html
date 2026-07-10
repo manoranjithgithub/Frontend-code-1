@@ -61,24 +61,18 @@
         </div>
 
         <div class="col-md-6">
-            <label class="mb-1">Docker File Name</label>
-            <span class="d-block">{{generalDetails?.dockerFileName ? generalDetails?.dockerFileName : ' - '}}</span>
+            <label>Port Number</label>
+            <span class="d-block">{{ generalDetails?.port }}</span>
         </div>
     </div>
+
     <div class="row mb-4">
-        <!-- <div class="col-md-6">
-            <label class="mb-1">Install command</label>
-            <span class="d-block">{{generalDetails?.installCommand ? generalDetails?.installCommand : ' - '}}</span>
-        </div> -->
+
         <div class="col-md-6">
-            <label class="mb-1">Health endpoint</label>
-            <span class="d-block">{{generalDetails?.healthEndpoint ? generalDetails?.healthEndpoint : ' -
-                '}}</span>
-        </div>
-         <div class="col-md-6">
-            <label class="mb-1">Ephemeral storage</label>
-            <span class="d-block">{{generalDetails?.ephemeralStorage ? generalDetails?.ephemeralStorage : ' -
-                '}}</span>
+            <label>Instance Type</label>
+            <span class="d-block">
+                {{ generalDetails?.instanceType?.instanceType }}
+            </span>
         </div>
 
         <div class="col-md-6" *ngIf="!generalDetails?.hpaEnabled">
