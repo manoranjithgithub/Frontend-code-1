@@ -41,6 +41,7 @@ export interface FormField {
   placeholder?: string;
   update?: boolean;
   ui:boolean,
+  disabled?: boolean;
   function?: string;
   append?: string;
 }
