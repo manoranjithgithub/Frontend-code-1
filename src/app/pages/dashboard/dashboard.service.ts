@@ -89,4 +89,15 @@ export class DashboardsService {
 
     return throwError('Something bad happened; please try again later.');
   }
+   getDashboardStatus(environmentId: string) {
+    const projectId = JSON.parse(localStorage.getItem('project') || '{}').id;
+    const params = new HttpParams()
+      .set('environmentId', environmentId)
+      .set('projectId', projectId);
+
+    return this.http.get(`${this.deploymentManagement}/dashboard/status`, { params })
+      .pipe(
+        catchError(this.handleError.bind(this))
+      );
+  }
 }
