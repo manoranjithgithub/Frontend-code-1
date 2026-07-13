@@ -16,6 +16,15 @@ import { Subscription } from 'rxjs';
 import { CARDS_DATA, UTILIZATION_DATA } from '../../shared/constants/nimbuz.constant';
 import { LLMService } from '../llm/llm.service';
 
+interface DashboardStatusCounts {
+  running: number;
+  degrading: number;
+  updating: number;
+  stopped: number;
+  notAvailable: number;
+  total: number;
+}
+
 @Component({
   templateUrl: 'dashboard.component.html',
   styleUrls: ['dashboard.component.scss'],
@@ -34,6 +43,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   utilizationData = UTILIZATION_DATA;
   endpoints: any = [];
   currentEnvId: string = '';
+  deploymentStatusCounts: DashboardStatusCounts = this.getEmptyDashboardStatusCounts();
   private subscriptions: Subscription[] = [];
   statusDeploymentsSub?: Subscription;
   statusToolsSub?: Subscription;
@@ -47,7 +57,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isDropdownOpen: boolean = false;
   lastButtonRef: HTMLElement | null = null;
 
-
+  get topSummaryCards() {
+    return [this.cards[0], this.cards[1], this.cards[4]];
+  }
 
   constructor(
     private http: DashboardsService,
@@ -128,7 +140,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       if (this.lastCostResponse) this.applyCostsToCards(this.lastCostResponse);
     });
     this.initializeDashboard();
-    this.updateLlmModelStatusCard();
   }
 
   updateLlmModelStatusCard() {
@@ -169,9 +180,46 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
     this.currentEnvId = env?.id;
     this.getEndpointsList(env?.id);
+    this.loadDashboardStatus(env?.id);
+    this.updateLlmModelStatusCard();
     this.startStatusStreams();
     this.startCpuStream();
     this.startMemoryStream();
+  }
+
+  private getEmptyDashboardStatusCounts(): DashboardStatusCounts {
+    return {
+      running: 0,
+      degrading: 0,
+      updating: 0,
+      stopped: 0,
+      notAvailable: 0,
+      total: 0
+    };
+  }
+
+  loadDashboardStatus(environmentId: string) {
+    if (!environmentId) {
+      this.deploymentStatusCounts = this.getEmptyDashboardStatusCounts();
+      return;
+    }
+
+    this.http.getDashboardStatus(environmentId).subscribe({
+      next: (res: any) => {
+        const data = res?.data || {};
+        this.deploymentStatusCounts = {
+          running: Number(data.running) || 0,
+          degrading: Number(data.degrading) || 0,
+          updating: Number(data.updating) || 0,
+          stopped: Number(data.stopped) || 0,
+          notAvailable: Number(data.notavailable) || 0,
+          total: Number(data.total) || 0
+        };
+      },
+      error: () => {
+        this.deploymentStatusCounts = this.getEmptyDashboardStatusCounts();
+      }
+    });
   }
 
   private applyCostsToCards(data: any) {
@@ -314,6 +362,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscriptions.forEach(sub => sub.unsubscribe());
     this.envValueSubscription?.unsubscribe();
+    this.currencySubscription?.unsubscribe();
     if (this.statusDeploymentsSub) this.statusDeploymentsSub.unsubscribe();
     if (this.statusToolsSub) this.statusToolsSub.unsubscribe();
     //  document.removeEventListener('click', this.handleDocClick);

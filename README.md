@@ -1,9 +1,38 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.12
+1.0.18
 
 ## change log
+### 1.0.18
+implementation:
+Dashboard status api implementation
+
+### 1.0.17
+implementation:
+File Upload and Format Validation, UI Warning Alerts
+UI Automation with Playwright Test Cases
+
+### 1.0.16
+implementation:
+secret component navigation changes
+ui changes
+
+### 1.0.15
+implementation:
+Enviroinment level api-key for llm modals
+deployemnts bugfixes
+added UI-automation testcases 
+
+### 1.0.14
+implementation:
+Action button implementation tools and deployments
+
+### 1.0.13
+implementation:
+Deployment : Type-VCS:  Allow users to change the branch
+credit balance api key changes
+
 ### 1.0.12
 implementation:
 deployment error messages changes as per qb

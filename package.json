@@ -1,6 +1,10 @@
 {
   "name": "nimbuz",
-  "version": "1.0.12",
+
+ 
+
+  "version": "1.0.18",
+
   "copyright": "Copyright 2024 creativeLabs Łukasz Holeczek",
   "license": "MIT",
   "author": "The CoreUI Team (https://github.com/orgs/coreui/people) and contributors",

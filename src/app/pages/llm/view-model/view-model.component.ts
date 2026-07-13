@@ -90,6 +90,11 @@ export class ViewModelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.route.queryParams
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(params => {
+      this.selectedTabIndex = Number(params['tabIndex'] || 0);
+    });
     const stateRow = history.state?.row;
     if (stateRow) {
       this.modelData = this.normalizeRow(stateRow);
@@ -127,6 +132,12 @@ export class ViewModelComponent implements OnInit, OnDestroy {
 
   onTabChange(index: number): void {
     this.selectedTabIndex = index;
+    this.router.navigate([], {
+    relativeTo: this.route,
+    queryParams: { tabIndex: index },
+    queryParamsHandling: 'merge',
+    replaceUrl: true
+  });
     this.pollSubscription?.unsubscribe();
 
     if (index === 2) {

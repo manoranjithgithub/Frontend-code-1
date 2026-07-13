@@ -11,6 +11,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ToastrService } from 'ngx-toastr';
 import { SHARED_IMPORTS } from '../../shared/shared-imports';
 import { PermissionService } from '../../shared/services/permission.service';
+import { DeploymentsService } from '../deployments/deployment.service';
 @Component({
   selector: 'app-tools',
   standalone: true,
@@ -39,11 +40,24 @@ export class ToolsComponent implements OnInit, OnDestroy {
   private lastEnvId: string | null = null;
   private gridApi: any;
 
+  private readonly handleToolStatusMouseOver = (event: MouseEvent) => {
+    this.deploymentsService.handleStatusReasonMouseOver(
+      event,
+      '.tool-status-reason-icon',
+      'tool-status-floating-tooltip'
+    );
+  };
+
+  private readonly handleToolStatusMouseOut = (event: MouseEvent) => {
+    this.deploymentsService.handleStatusReasonMouseOut(event, '.tool-status-reason-icon');
+  };
+
   getRowId = (params: any) => params.data._id;
 
   constructor(private http: ToolsService,
     private router: Router, private sharedService: SharedService, private modalService: NgbModal,
     private toaster: ToastrService, public permissionService: PermissionService,
+    private deploymentsService: DeploymentsService,
   ) {
     const storedValue = localStorage.getItem('environment');
     if (storedValue && storedValue !== "undefined") {
@@ -106,6 +120,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     //   this.getAvailableTools(JSON.parse(localStorage.getItem('environment') || '{}').id);
     // }, 30000);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    document.addEventListener('mouseover', this.handleToolStatusMouseOver);
+    document.addEventListener('mouseout', this.handleToolStatusMouseOut);
   }
 
   columnDefs: (ColDef | ColGroupDef)[] = [
@@ -131,16 +147,22 @@ export class ToolsComponent implements OnInit, OnDestroy {
       field: 'status',
       sortable: true,
       filter: true,
-      width: 150,
+      width: 200,
+      minWidth: 200,
       tooltipValueGetter: (params: any) => this.getToolHoverMessage(params.data),
       // flex: 1,
       cellRenderer: (params: any) => {
         const status = params.value;
         const meta = this.sharedService.getStatusMeta(status);
+        const reasonText = params.data?.statusReason || params.data?.reasonCode || 'No reason available';
+        const escapedReasonText = this.deploymentsService.escapeHtml(reasonText);
         return `
-            <span style="display: flex; align-items: center; gap: 5px;" class="${meta.statusClass}">
+            <span class="${meta.statusClass} tool-status-with-reason">
               <i class="bi ${meta.icon}"></i>
               <span class="text-capitalize">${meta.label}</span>
+              <span class="tool-status-reason-icon" data-status-reason="${escapedReasonText}" aria-label="${escapedReasonText}">
+                <i class="bi bi-info-circle"></i>
+              </span>
             </span>
           `;
       }
@@ -283,6 +305,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       cellRenderer: ActionCellRendererComponent,
       cellRendererParams: {
         additionalParam: 'tools',
+        isToolInstalling: (data: any) => this.isToolInstalling(data),
       },
     }
   ];
@@ -493,17 +516,23 @@ export class ToolsComponent implements OnInit, OnDestroy {
   };
   this.statusSseSub = this.http.getDeploymentStatus(req).subscribe({
     next: (res: any) => {
-      const statusMap = new Map<string, string>(
+      const statusMap = new Map<string, { status: string; reasonCode: string; statusReason: string }>(
         (res?.data || [])
           .filter((item: any) => item?.deploymentId)
           .map((item: any) => [
             item.deploymentId,
-            item.status === 'UNKNOWN' ? 'not available' : (item.status || 'not available')
+            {
+              status: item.status === 'UNKNOWN' ? 'not available' : (item.status || 'not available'),
+              reasonCode: item.reasonCode || '',
+              statusReason: item.statusReason || ''
+            }
           ])
       );
       this.rowData = this.rowData.map((tool: any) => ({
         ...tool,
-        status: statusMap.get(tool.id) ?? 'not available'
+        status: statusMap.get(tool.id)?.status ?? 'not available',
+        reasonCode: statusMap.get(tool.id)?.reasonCode ?? '',
+        statusReason: statusMap.get(tool.id)?.statusReason ?? ''
       }));
       this.gridApi?.refreshCells({ force: true });
       finalizeInitial();
@@ -523,5 +552,8 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.statusSseSub?.unsubscribe();
     this.statusSseSub = null;
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+    document.removeEventListener('mouseover', this.handleToolStatusMouseOver);
+    document.removeEventListener('mouseout', this.handleToolStatusMouseOut);
+    this.deploymentsService.hideStatusReasonTooltip();
   }
 }

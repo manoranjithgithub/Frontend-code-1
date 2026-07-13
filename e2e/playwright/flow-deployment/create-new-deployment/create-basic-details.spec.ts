@@ -454,7 +454,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
             await storageInput.blur();
             await expect(page.getByTestId('error-ephemeral-pattern')).toBeVisible({ timeout: 15000 });
         });
-        test('3.2.11 – Invalid Folder Name (Handled in Build Logs)', async ({ page }) => {
+        test('3.2.10 – Invalid Folder Name (Handled in Build Logs)', async ({ page }) => {
 
     await uploadZipDirect(page);
     const folderInput = page.locator('input[formcontrolname="folderPath"]');
@@ -464,7 +464,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
         .not.toBeVisible();
 
 });
-    test('3.2.12 – Invalid Docker File Name (Handled in Build Logs)', async ({ page }) => {
+    test('3.2.11 – Invalid Docker File Name (Handled in Build Logs)', async ({ page }) => {
 
     await uploadZipDirect(page);
     const dockerInput = page.locator('input[formcontrolname="dockerFileName"]');
@@ -473,7 +473,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-docker-file-name-maxlength'))
         .not.toBeVisible();
 });
-   test('3.2.13 – Auto Scaling Enabled Without Min/Max Values', async ({ page }) => {
+   test('3.2.12 – Auto Scaling Enabled Without Min/Max Values', async ({ page }) => {
 
     await uploadZipDirect(page);
     await page.locator('span.slider').click();
@@ -484,7 +484,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
         .toBeVisible({ timeout: 15000 });
 
 });
-    test('3.2.14 – Min Replicas Less Than 1', async ({ page }) => {
+    test('3.2.13 – Min Replicas Less Than 1', async ({ page }) => {
 
     await uploadZipDirect(page);
     await page.locator('span.slider').click();
@@ -500,7 +500,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-hpamin-min'))
         .toBeVisible({ timeout: 15000 });
 });
-    test('3.2.15 – Max Replicas Less Than Min Replicas', async ({ page }) => {
+    test('3.2.14 – Max Replicas Less Than Min Replicas', async ({ page }) => {
     await uploadZipDirect(page);
     await page.locator('span.slider').click();
     await page.getByTestId('input-hpa-min').fill('5');
@@ -509,7 +509,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-hpamax-maxlessthanmin'))
         .toBeVisible({ timeout: 15000 });
 });
-    test('3.2.16 – Save & Continue Without Required Fields', async ({ page }) => {
+    test('3.2.15 – Save & Continue Without Required Fields', async ({ page }) => {
     await page.getByTestId('btn-next').click();
     await expect(page.getByTestId('error-type-required'))
         .toBeVisible({ timeout: 15000 });
@@ -518,7 +518,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('step-label-general'))
         .toBeVisible();
 });
-    test('3.2.17 – Invalid Folder Path', async ({ page }) => {
+    test('3.2.16 – Invalid Folder Path', async ({ page }) => {
     await uploadZipDirect(page);
     const folderInput = page.locator('input[formcontrolname="folderPath"]');
     await folderInput.fill('/invalid-folder');
@@ -526,7 +526,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-folder-path-maxlength'))
         .not.toBeVisible();
 });
-    test('3.2.18 – Invalid Docker File Name', async ({ page }) => {
+    test('3.2.17 – Invalid Docker File Name', async ({ page }) => {
 
     await uploadZipDirect(page);
     const dockerInput = page.locator('input[formcontrolname="dockerFileName"]');
@@ -535,7 +535,7 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-docker-file-name-maxlength'))
         .not.toBeVisible();
 });
-    test('3.2.19 – Docker File Not Present in Specified Folder', async ({ page }) => {
+    test('3.2.18 – Docker File Not Present in Specified Folder', async ({ page }) => {
     await uploadZipDirect(page);
     const folderInput = page.locator('input[formcontrolname="folderPath"]');
     await folderInput.fill('/backend');
@@ -545,6 +545,21 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
     await expect(page.getByTestId('error-docker-file-name-maxlength'))
         .not.toBeVisible();
 
+});
+test('3.2.19 – Instance Type Required', async ({ page }) => {
+
+    await uploadZipDirect(page);
+
+    const instanceTypeDropdown =
+        page.locator('select[formcontrolname="instanceType"]');
+
+    await expect(instanceTypeDropdown).not.toHaveValue('');
+
+    await page.getByTestId('btn-next').click();
+
+    await expect(
+        page.locator('.active').filter({ hasText: 'Environment variable' })
+    ).toBeVisible({ timeout: 30000 });
 });
      })
 

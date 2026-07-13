@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, OnChanges,
+  SimpleChanges} from '@angular/core';
 import { FormGroup, Validators, FormBuilder, FormArray, AbstractControl, ValidationErrors } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
@@ -19,7 +20,7 @@ import { PermissionService } from '../../../shared/services/permission.service';
   templateUrl: './environment-variables.component.html',
   styleUrl: './environment-variables.component.scss'
 })
-export class EnvironmentVariablesComponent implements OnInit {
+export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   newVariableForm!: FormGroup;
   showNewVariableForm: boolean = false;
   storedEnvironment: any;
@@ -88,12 +89,15 @@ export class EnvironmentVariablesComponent implements OnInit {
         }
       }
     });
-
-
-
-
-
   }
+  ngOnChanges(changes: SimpleChanges): void {
+  if (
+    (changes['deploymentdetails'] && this.canAddVariables) ||
+    (changes['envDataFromParent'] && !this.canAddVariables)
+  ) {
+    this.loadEnvironmentVariables();
+  }
+}
 
   get rulesFormArray(): FormArray {
     return this.newVariableForm.get('rules') as FormArray;
@@ -253,22 +257,25 @@ export class EnvironmentVariablesComponent implements OnInit {
   }
 
   private loadEnvironmentVariables(): void {
-    this.envList = [];
-    
-    if (this.storedEnvironment && this.canAddVariables && this.deploymentdetails) {
-      // this.deploymentsService
-      //   .getConfigList(this.storedEnvironment.id, this.deploymentdetails.name)
-      //   .subscribe((res: any) => {
-      const envVariables = this.mapEnvVariables(this.deploymentdetails.environment || {});
-      this.envList = envVariables;
-      //   });
-    }
+  this.envList = [];
 
-    if (!this.canAddVariables && this.envDataFromParent?.data) {
-      const envVariables = this.mapEnvVariables(this.envDataFromParent.data);
-      this.envList = envVariables;
+  if (this.canAddVariables && this.deploymentdetails) {
+    this.envList = this.mapEnvVariables(
+      this.deploymentdetails.environment || {}
+    );
+    return;
+  }
+
+  if (!this.canAddVariables) {
+    if (this.envDataFromParent?.data) {
+      this.envList = this.mapEnvVariables(
+        this.envDataFromParent.data
+      );
+    } else {
+      this.envList = [];
     }
   }
+}
   savePendingFormData(): void {
     if (this.showNewVariableForm && this.newVariableForm.valid) {
       this.addVariable();

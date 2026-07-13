@@ -261,8 +261,15 @@
                 </label>
                 <input type="text" class="form-control" formControlName="folderPath" data-testid="input-folder-path">
                   <div class="text-danger my-1" data-testid="error-folder-path-maxlength" *ngIf="isError('folderPath', 'maxlength')">
-                  Maximum 50 characters only.
+                  Maximum 100 characters only.
                 </div>
+                <div
+                class="text-danger my-1"
+                data-testid="error-folder-path-invalid"
+                *ngIf="!isError('folderPath', 'maxlength') &&
+                isError('folderPath', 'invalidFolderPath')">
+                Folder path is invalid.
+              </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label" data-testid="label-docker-file-name">Docker File Name
@@ -276,6 +283,12 @@
                 <div class="text-danger my-1" data-testid="error-docker-file-name-maxlength" *ngIf="isError('dockerFileName', 'maxlength')">
                   Maximum 40 characters only.
                 </div>
+               <div class="text-danger my-1"
+               data-testid="error-docker-file-name-invalid"
+               *ngIf="!isError('dockerFileName', 'maxlength') &&
+                isError('dockerFileName', 'invalidDockerFileName')">
+                 Dockerfile name is invalid.
+              </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label" data-testid="label-health-endpoint">Health Endpoint</label>
@@ -283,12 +296,15 @@
                   data-testid="input-health-endpoint" placeholder="/health">
                 <div *ngIf="isError('healthEndpoint','maxlength')" data-testid="error-health-maxlength"
                   class="text-danger my-1">
-                  Maximum 50 characters only.
+                  Maximum 256 characters only.
                 </div>
-                <div *ngIf="isError('healthEndpoint','pattern')" data-testid="error-health-pattern"
+                <div
+                  *ngIf="!isError('healthEndpoint','maxlength') &&
+                  isError('healthEndpoint','invalidHealthEndpoint')"
+                  data-testid="error-health-invalid"
                   class="text-danger my-1">
-                  Health endpoint must start with /.
-                </div>
+                  Health endpoint is invalid. Must start with /.
+              </div>
               </div>
               <div class="col-md-4">
                 <label class="form-label w-100" data-testid="label-ephemeral-storage">
@@ -350,14 +366,24 @@
                     class="form-control" accept=".json,.yml,.yaml" (change)="onFileSelected($event)"
                     (blur)="onConfigFilePickerBlur($event)" />
                   <div
-                    *ngIf="fileUploadForm.get('fileInput')?.hasError('invalidFileType') && fileUploadForm.get('fileInput')?.touched"
-                    class="text-danger my-2">
-                    Invalid file type. Only .yml, .json files are allowed.
+                    *ngIf="invalidFileType"
+                    class="text-danger my-2" data-testid="error-invalid-file-type">
+                    Only .yml, .yaml, or .json files are supported.
                   </div>
                   <div
-                    *ngIf="fileUploadForm.get('fileInput')?.hasError('fileSizeExceeded') && fileUploadForm.get('fileInput')?.touched"
-                    class="text-danger my-2">
-                    File size exceeds the limit of 100MB.
+                    *ngIf="invalidYamlFormat"
+                    class="text-danger my-2" data-testid="error-invalid-yaml">
+                    Invalid YAML format.
+                  </div>
+                  <div
+                    *ngIf="invalidJsonFormat"
+                    class="text-danger my-2" data-testid="error-invalid-json">
+                    Invalid JSON format.
+                  </div>
+                  <div
+                    *ngIf="fileSizeExceeded"
+                    class="text-danger my-2" data-testid="error-file-size-exceeded">
+                    File size exceeds the maximum allowed limit of 1 MB.
                   </div>
                   <div *ngIf="fileUploadForm.get('fileInput')?.hasError('pairRequired') && (fileUploadForm.get('fileInput')?.touched || fileUploadForm.get('fileInput')?.dirty)" class="text-danger my-2">
                     File is required.
@@ -370,7 +396,7 @@
                   <div class="file-info">
                     <div class="file-name">{{ selectedConfigFile.name }}</div>
                     <div class="file-meta">
-                      <span class="file-size">{{ formatFileSize(selectedConfigFile.size) }}</span>
+                       <span class="file-size">{{ formatFileSize(selectedConfigFile.size) }}</span>
                       <span class="file-date">{{ getFileTimeAgo(selectedFileTime) }}</span>
                     </div>
                   </div>
@@ -385,8 +411,11 @@
               <label class="form-label" data-testid="label-file-path">File Path</label>
               <input type="text" formControlName="filePath" name="filePath" data-testid="input-config-file-path"
                 class="form-control" (blur)="checkFileAvailble()" />
-              <div *ngIf="fileUploadForm.get('filePath')?.hasError('pairRequired') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2">
-                File path is required when a file is uploaded.
+              <div *ngIf="fileUploadForm.get('filePath')?.hasError('pairRequired') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-file-path-required">
+                File path is required.
+              </div>
+              <div *ngIf="fileUploadForm.get('filePath')?.hasError('invalidFilePath') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-invalid-file-path">
+                Invalid file path.
               </div>
               <div *ngIf="fileUploadForm.get('filePath')?.hasError('maxlength') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2">
                 File path cannot exceed 40 characters.
@@ -397,9 +426,9 @@
       </div>
     </ng-container>
     <ng-container *ngIf="steps[currentStep].label === 'Review'">
-      <app-review-screen [generalDetails]="stepOneForm.value" [envData]="envData" [secretData]="secretData"
-        (editSelectedStep)="editSelectedStep($event)" [configFileData]="fileUploadForm.value"
-        [selectedRepoName]="selectedRepoName" [isAutoScaleEnabled]="isAutoScaleEnabled"></app-review-screen>
+      <app-review-screen [generalDetails]="savedGeneralData" [envData]="savedEnvData" [secretData]="savedSecretData"
+        (editSelectedStep)="editSelectedStep($event)" [configFileData]="savedConfigData"
+        [selectedRepoName]="savedSelectedRepoName" ></app-review-screen>
     </ng-container>
   </div>
 </div>

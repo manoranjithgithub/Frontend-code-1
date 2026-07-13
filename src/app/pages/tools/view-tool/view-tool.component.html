@@ -1,9 +1,4 @@
 <div class="container">
-    <!-- <div class="d-flex justify-content-end align-items-center mb-3" style="position: absolute;right:20px;">
-        <button class="btn button-format-solid px-4 btn-align me-2" (click)="editTool()" >
-            <i class="bi bi-pencil"></i> Edit
-        </button>
-    </div> -->
     <c-nav variant="underline-border">
         <c-nav-item>
             <a [cTabContent]="tabContent1" (click)="onTabChange(0)" [tabPaneIdx]="0" cNavLink class="px-4 py-2">
@@ -24,11 +19,6 @@
             <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
                 Metrics
             </a>
-        </c-nav-item>
-        <c-nav-item class="ms-auto" *ngIf="selectedTabIndex !== 1">
-            <button class="btn button-format-solid px-4 btn-align" (click)="editTool()" [disabled]="isToolStopped">
-                <i class="bi bi-pencil"></i> Edit
-            </button>
         </c-nav-item>
     </c-nav>
 

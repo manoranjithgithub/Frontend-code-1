@@ -383,6 +383,16 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
     return this.permissionService.canWriteForCurrentUser(this.getCurrentProjectId(), this.getCurrentEnvId());
   }
 
+  canPerformToolEdit(): boolean {
+    return this.canPerformToolStartStop() && !this.isCurrentToolStopped();
+  }
+
+  getToolEditDisabledTitle(): string {
+    return this.isCurrentToolStopped()
+      ? 'Stopped tools cannot be edited.'
+      : 'You are not authorized to perform this action.';
+  }
+
   canPerformApplicationAction(): boolean {
     return this.permissionService.canWriteForCurrentUser(this.getCurrentProjectId(), this.getCurrentEnvId());
   }
@@ -398,6 +408,11 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getToolStartStopLabel(): string {
     const status = this.getItemStatus().toLowerCase();
     return ['stopped', 'stop', 'paused'].includes(status) ? 'Start' : 'Stop';
+  }
+
+  private isCurrentToolStopped(): boolean {
+    const status = this.getItemStatus().toLowerCase();
+    return ['stopped', 'stop', 'paused'].includes(status);
   }
 
   getApplicationPauseResumeLabel(): string {
@@ -450,7 +465,9 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
         }
 
         this.billingToastData = {
-          availableCredit: this.getAmount(response?.data?.availableCredit ?? response?.data?.total_available_credit)
+         
+          
+          availableCredit: this.getAmount(response?.data?.credits?.availableCredit ?? response?.data?.total_available_credit)
         };
         this.billingCardLoaded = true;
         this.billingCardRequestStarted = false;

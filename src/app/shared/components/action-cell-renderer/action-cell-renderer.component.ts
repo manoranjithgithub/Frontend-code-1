@@ -176,6 +176,10 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
   private isToolInstalling(): boolean {
+    if (typeof this.params?.isToolInstalling === 'function') {
+      return this.params.isToolInstalling(this.params?.data);
+    }
+
     const status = String(this.params?.data?.status || '').toLowerCase();
     return status === 'deploying' || status === 'not available';
   }
