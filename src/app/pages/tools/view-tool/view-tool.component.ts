@@ -147,7 +147,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       if (fields.hasOwnProperty(key)) {
         if (fields[key].ui) {
           const field = fields[key];
-          const controlKey = field.key ?? key;
+          field.key = field.key ?? key;
 
           if (field.type === 'password') {
             this.hide[field.key] = true;
@@ -155,7 +155,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
 
           const initialValue = field.value || field.default_value || '';
           const control = new FormControl({ value: initialValue, disabled: true });
-          group[controlKey] = control;
+          group[field.key] = control;
           if (field.function === 'resource') {
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === initialValue) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }

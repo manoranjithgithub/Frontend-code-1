@@ -131,6 +131,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
       if (fields.hasOwnProperty(key)) {
         if (fields[key].ui) {
           const field = fields[key];
+          field.key = field.key ?? key;
           const validators = [Validators.required];
           if (
             field.key === 'name'
@@ -154,7 +155,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
           if (field.function === 'resource') {
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === initialValue) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }
-          const control = new FormControl(initialValue, validators);
+          const control = new FormControl({ value: initialValue, disabled: !!field.disabled }, validators);
           group[field.key] = control;
           this.formStructure.push(field);
         }
@@ -327,7 +328,14 @@ export class EditToolComponent implements OnInit, OnDestroy {
       this.form.disable({ emitEvent: false });
     } else {
       this.form.enable({ emitEvent: false });
+      this.disableSchemaDisabledFields();
     }
+  }
+
+  private disableSchemaDisabledFields(): void {
+    this.formStructure
+      .filter(field => field.disabled)
+      .forEach(field => this.form.get(field.key)?.disable({ emitEvent: false }));
   }
 
   showToolsTable() {
