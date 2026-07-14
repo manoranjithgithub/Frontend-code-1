@@ -1,0 +1,111 @@
+{
+    "status": "Success",
+    "message": "Get Tool Values",
+    "data": {
+        "name": "fans-sql",
+        "version": "11.1.17",
+        "chart": "mysql",
+        "howToUse": "{\n  \"title\": \"How to Connect\",\n  \"description\": \"Use the following examples to connect to your MySQL database.\",\n  \"languages\": {\n    \"go\": {\n      \"title\": \"Go\",\n      \"code\": \"package main\\n\\nimport (\\n    \\\"database/sql\\\"\\n    _ \\\"github.com/go-sql-driver/mysql\\\"\\n)\\n\\nfunc main() {\\n    db, err := sql.Open(\\\"mysql\\\", \\\"${DB_USER}:${DB_PASSWORD}@tcp(${DB_HOST}:${DB_PORT})/${DB_NAME}\\\")\\n    if err != nil {\\n        panic(err)\\n    }\\n    defer db.Close()\\n\\n    db.Ping()\\n}\"\n    },\n    \"nodejs\": {\n      \"title\": \"Node.js\",\n      \"code\": \"const mysql = require('mysql2/promise');\\n\\nconst pool = mysql.createPool({\\n  host: process.env.DB_HOST,\\n  port: process.env.DB_PORT,\\n  user: process.env.DB_USER,\\n  password: process.env.DB_PASSWORD,\\n  database: process.env.DB_NAME\\n});\\n\\nmodule.exports = pool;\"\n    },\n    \"python\": {\n      \"title\": \"Python\",\n      \"code\": \"import psycopg2\\nimport os\\n\\nconn = psycopg2.connect(\\n    host=os.environ['DB_HOST'],\\n    database=os.environ['DB_NAME'],\\n    user=os.environ['DB_USER'],\\n    password=os.environ['DB_PASSWORD'],\\n    port=os.environ.get('DB_PORT', 3306)\\n)\\n\\nprint('Connected!')\"\n    }\n  }\n}",
+        "schema": {
+            "mysql.auth.rootPassword": {
+                "key": "mysql.auth.rootPassword",
+                "help": "mysql root password",
+                "type": "password",
+                "label": "Root password",
+                "children": {},
+                "depends_on": null,
+                "default_value": "",
+                "update": false,
+                "ui": true,
+                "validation": {
+                    "regex": "^(?=.*[a-z])(?=.*[A-Z]).{8,}$",
+                    "error_message": "Password must be at least 8 characters long and include both uppercase and lowercase letters."
+                },
+                "value": "Asfrhfnhmgkh232356"
+            },
+            "mysql.primary.persistence.size": {
+                "key": "mysql.primary.persistence.size",
+                "help": "primary persistence size",
+                "type": "text",
+                "append": "Gi",
+                "label": "Primary persistence size",
+                "children": {},
+                "depends_on": null,
+                "default_value": 1,
+                "update": false,
+                "ui": true,
+                "validation": {
+                    "regex": "^([1-9]|[1-9][0-9]|100)$",
+                    "error_message": "Persistence size must be a numeric value between 1 and 100."
+                },
+                "value": "1Gi"
+            },
+            "mysql.primary.resources": {
+                "key": "mysql.primary.resources",
+                "help": "Choose instance type to run the DB",
+                "type": "select",
+                "options": [
+                    "medium.m",
+                    "large.m",
+                    "small.c",
+                    "medium.c",
+                    "large.c",
+                    "small.r",
+                    "medium.r",
+                    "large.r"
+                ],
+                "label": "Instance Type",
+                "children": {},
+                "depends_on": null,
+                "default_value": "",
+                "update": true,
+                "ui": true,
+                "function": "resource",
+                "value": "medium.m"
+            },
+            "mysql.primary.podLabels": {
+                "key": "mysql.primary.podLabels",
+                "type": "json",
+                "function": "pod-labels",
+                "children": {},
+                "depends_on": null,
+                "update": false,
+                "ui": false
+            },
+            "mysql.primary.persistentVolumeClaimRetentionPolicy": {
+                "key": "mysql.primary.persistentVolumeClaimRetentionPolicy",
+                "help": "Persistent Volume Claim Retention Policy",
+                "type": "json",
+                "default_value": "{\"enabled\": true, \"whenDeleted\": \"Delete\"}",
+                "label": "Persistent Volume Claim Retention Policy",
+                "children": {},
+                "depends_on": null,
+                "update": false,
+                "ui": false,
+                "validation": null,
+                "function": "persistentVolumeClaimRetentionPolicy"
+            },
+            "mysql.primary.replicas": {
+                "key": "mysql.primary.replicas",
+                "type": "number",
+                "default_value": 1,
+                "update": true,
+                "function": "replica",
+                "ui": false,
+                "validation": {
+                    "regex": "^[1-9][0-9]*$",
+                    "error_message": "Must be >= 1"
+                }
+            }
+        },
+        "privateHost": "fans-sql-mysql.env-077hh4e963",
+        "publicHost": null,
+        "ports": [
+            {
+                "privatePort": 3306,
+                "name": "default"
+            }
+        ],
+        "status": "STARTING"
+    }
+}
