@@ -90,7 +90,7 @@
         </c-tab-pane>
 
         <c-tab-pane class="p-3 preview" role="tabpanel">
-            <div class="usage-card" *ngIf="toolDetails; else noHowToData">
+            <div class="usage-card" *ngIf="toolDetails && howToUseObj; else noHowToData">
                 <div class="usage-headline">
                     <div>
                         <h5 class="usage-title mb-1">{{ integrationTitle }}</h5>
@@ -101,30 +101,11 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-                    <div class="sdk-tabs">
-                        <!-- <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'curl'"
-                            (click)="setSdkTab('curl')">
-                            cURL
-                        </button> -->
-                        <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'python'"
-                            (click)="setSdkTab('python')">
-                            Python
-                        </button>
-                        <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'javascript'"
-                            (click)="setSdkTab('javascript')">
-                            JavaScript
-                        </button>
-                        <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'go'"
-                            (click)="setSdkTab('go')">
-                            Go
-                        </button>
-                        <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'java'"
-                            (click)="setSdkTab('java')">
-                            Java
-                        </button>
-                        <button type="button" class="sdk-tab-btn" [class.active]="selectedSdkTab === 'php'"
-                            (click)="setSdkTab('php')">
-                            PHP
+                    <div class="sdk-tabs" *ngIf="supportedLanguages && supportedLanguages.length > 0">
+                        <button type="button" *ngFor="let langKey of supportedLanguages"
+                            class="sdk-tab-btn" [class.active]="selectedSdkTab === langKey"
+                            (click)="setSdkTab(langKey)">
+                            {{ howToUseObj?.languages?.[langKey]?.title || langKey }}
                         </button>
                     </div>
 
@@ -143,22 +124,11 @@
                     </div>
                 </div>
 
-                <div class="sdk-pane mt-3">
+                <div class="sdk-pane mt-3" *ngIf="selectedSdkTab && howToUseObj?.languages?.[selectedSdkTab]">
                     <button type="button" class="snippet-copy-btn" (click)="copyCurrentSnippet()" title="Copy code">
                         <i class="bi bi-clipboard"></i>
                     </button>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'curl'"><code [textContent]="curlSnippet"></code></pre>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'python'"><code [textContent]="pythonSnippet"></code></pre>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'javascript'"><code [textContent]="jsSnippet"></code></pre>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'go'"><code [textContent]="goSnippet"></code></pre>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'java'"><code [textContent]="javaSnippet"></code></pre>
-                    <pre class="api-snippet mb-0"
-                        *ngIf="selectedSdkTab === 'php'"><code [textContent]="phpSnippet"></code></pre>
+                    <pre class="api-snippet mb-0"><code [textContent]="currentSnippet"></code></pre>
                 </div>
             </div>
 

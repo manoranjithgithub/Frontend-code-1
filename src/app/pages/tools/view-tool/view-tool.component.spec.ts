@@ -30,7 +30,19 @@ describe('ViewToolComponent', () => {
       { instanceType: 't2.micro', cpuVcpu: '1', memoryGb: '1', instanceHourRate: 1 }
     ]));
     toolsService.getToolDetailsById.and.returnValue(of({
-      data: { name: 'tool1', schema: { field1: { ui: true, key: 'field1', type: 'text', help: '', children: [], depends_on: null, value: '' } } }
+      data: {
+        name: 'tool1',
+        howToUse: JSON.stringify({
+          title: 'How to Connect',
+          description: 'Use connection examples.',
+          languages: {
+            curl: { title: 'cURL', code: 'curl -X GET https://${DB_HOST}' },
+            python: { title: 'Python', code: 'import os' },
+            javascript: { title: 'JavaScript', code: 'console.log()' }
+          }
+        }),
+        schema: { field1: { ui: true, key: 'field1', type: 'text', help: '', children: [], depends_on: null, value: '' } }
+      }
     }));
 
     router = jasmine.createSpyObj('Router', ['navigate']);
@@ -193,20 +205,20 @@ describe('ViewToolComponent', () => {
     expect(component.toolPort).toBe(5432);
   });
 
-  it('should return dynamic connection guide titles and subtitles based on chart', () => {
-    component.toolDetails = { data: { chart: 'postgresql' } };
-    expect(component.integrationTitle).toBe('PostgreSQL Connection Guide');
-    expect(component.integrationSubtitle).toContain('PostgreSQL');
+  it('should return connection guide titles and subtitles from howToUseObj', () => {
+    component.howToUseObj = {
+      title: 'Custom Title Guide',
+      description: 'Custom Description Guide'
+    };
+    expect(component.integrationTitle).toBe('Custom Title Guide');
+    expect(component.integrationSubtitle).toBe('Custom Description Guide');
 
-    component.toolDetails = { data: { chart: 'mysql' } };
-    expect(component.integrationTitle).toBe('MySQL Connection Guide');
-    expect(component.integrationSubtitle).toContain('MySQL');
-
-    component.toolDetails = { data: { chart: 'mongodb' } };
-    expect(component.integrationTitle).toBe('MongoDB Connection Guide');
+    component.howToUseObj = null;
+    expect(component.integrationTitle).toBe('Service Connection Guide');
+    expect(component.integrationSubtitle).toBe('Access the running service endpoint.');
   });
 
-  it('should generate correct connection snippets for PostgreSQL', () => {
+  it('should format connection snippets replacing template variables', () => {
     component.toolDetails = {
       data: {
         name: 'my-pg',
@@ -217,26 +229,9 @@ describe('ViewToolComponent', () => {
       }
     };
     component.selectNetworkType('public');
-    component.setSdkTab('curl');
-    expect(component.curlSnippet).toContain('psql "postgresql://postgres:<YOUR_PASSWORD>@pg.example.com:5432/postgres"');
     
-    component.setSdkTab('python');
-    expect(component.pythonSnippet).toContain('import psycopg');
-    expect(component.pythonSnippet).toContain('host="pg.example.com"');
-
-    component.setSdkTab('javascript');
-    expect(component.jsSnippet).toContain("import pg from 'pg'");
-
-    component.setSdkTab('php');
-    expect(component.phpSnippet).toContain('$dsn = "pgsql:host=$host;port=$port;dbname=$db;"');
-    expect(component.phpSnippet).toContain("$host = 'pg.example.com';");
-
-    component.selectNetworkType('private');
-    component.setSdkTab('curl');
-    expect(component.curlSnippet).toContain('psql "postgresql://postgres:<YOUR_PASSWORD>@pg-private.internal:5433/postgres"');
-    
-    component.setSdkTab('php');
-    expect(component.phpSnippet).toContain("$host = 'pg-private.internal';");
+    const formatted = component.formatCodeSnippet('psql "postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"');
+    expect(formatted).toContain('postgres:<YOUR_PASSWORD>@pg.example.com:5432/postgres');
   });
 
   it('should copy current snippet and show success toast', () => {
@@ -251,6 +246,11 @@ describe('ViewToolComponent', () => {
         name: 'generic-tool',
         chart: 'nginx',
         publicHost: 'nginx.example.com'
+      }
+    };
+    component.howToUseObj = {
+      languages: {
+        curl: { title: 'cURL', code: "curl -X GET 'https://${DB_HOST}'" }
       }
     };
     component.selectNetworkType('public');
