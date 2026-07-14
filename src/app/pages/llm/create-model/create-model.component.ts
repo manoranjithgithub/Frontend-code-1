@@ -22,6 +22,38 @@ export class CreateModelComponent implements OnInit {
   selectedModelDetails: any = null;
   searchTerm = '';
   private modelDetailsModalRef: NgbModalRef | null = null;
+  private readonly providerAliases: Record<string, string> = {
+    'aion labs': 'aionlabs',
+    'aion-labs': 'aionlabs',
+    anthropic: 'anthropic',
+    deepseek: 'deepseek',
+    google: 'google',
+    ibm: 'ibm',
+    minimax: 'minimax',
+    'mini-max': 'minimax',
+    mistral: 'mistral',
+    mistralai: 'mistralai',
+    moonshot: 'moonshotai',
+    moonshotai: 'moonshotai',
+    nvidia: 'nvidia',
+    'nex agi': 'nex-agi',
+    'nexagi': 'nex-agi',
+    'nex-agi': 'nex-agi',
+    openai: 'openai',
+    qwen: 'qwen',
+    sakana: 'sakana',
+    stepfun: 'stepfun',
+    'step-fun': 'stepfun',
+    tencent: 'tencent',
+    xiaomi: 'xiaomi',
+    'z.ai': 'z-ai',
+    zai: 'z-ai',
+    'z-ai': 'z-ai',
+    inclusionai: 'inclusionai',
+    'inclusion-ai': 'inclusionai',
+    xai: 'xai',
+    'x-ai': 'xai'
+  };
   private readonly modelLogoMap: Record<string, string> = {
     'google/gemini-3.1-pro-preview': 'assets/images/logos/llm/googlegemini.svg',
     'google/gemini-3-flash-preview': 'assets/images/logos/llm/googlegemini.svg',
@@ -94,6 +126,7 @@ export class CreateModelComponent implements OnInit {
 
     const providerKey = this.getModelProviderKey(model);
     const providerLogos: Record<string, string> = {
+      aionlabs: 'assets/images/logos/llm/aionlabs.png',
       openai: 'assets/images/logos/llm/openai.svg',
       anthropic: 'assets/images/logos/llm/anthropic.svg',
       qwen: 'assets/images/logos/llm/alibabacloud.svg',
@@ -102,6 +135,17 @@ export class CreateModelComponent implements OnInit {
       deepseek: 'assets/images/logos/llm/deepseek.com-favicon.png',
       amazon: 'assets/images/logos/llm/amazon.svg',
       nvidia: 'assets/images/logos/llm/nvidia.svg',
+      ibm: 'assets/images/logos/llm/ibm.png',
+      minimax: 'assets/images/logos/llm/minimax.png',
+      moonshotai: 'assets/images/logos/llm/moonshotai.png',
+      'nex-agi': 'assets/images/logos/llm/nex-agi.png',
+      sakana: 'assets/images/logos/llm/sakana.png',
+      stepfun: 'assets/images/logos/llm/stepfun.png',
+      tencent: 'assets/images/logos/llm/tencent.png',
+      xiaomi: 'assets/images/logos/llm/xiaomi.png',
+      'z-ai': 'assets/images/logos/llm/z-ai.png',
+      inclusionai: 'assets/images/logos/llm/inclusionai.png',
+      xai: 'assets/images/logos/llm/xai.png',
       meta: 'assets/images/logos/llm/google.svg',
       llama: 'assets/images/logos/llm/google.svg',
       gemini: 'assets/images/logos/llm/googlegemini.svg',
@@ -171,15 +215,29 @@ export class CreateModelComponent implements OnInit {
       model?.providerId ||
       model?.parent ||
       ''
-    ).trim().toLowerCase();
-    if (directProvider) return directProvider;
+    )
+      .trim()
+      .toLowerCase();
+    if (directProvider) return this.normalizeProviderKey(directProvider);
 
     const providerModel = String(model?.provider_model || model?.providerModel || '').trim().toLowerCase();
     if (providerModel.includes('/')) {
-      return providerModel.split('/')[0] || '';
+      const providerFromModel = providerModel.split('/')[0] || '';
+      return this.normalizeProviderKey(providerFromModel);
     }
 
     return '';
+  }
+
+  private normalizeProviderKey(provider: string): string {
+    const normalized = provider
+      .trim()
+      .toLowerCase()
+      .replace(/[_.]+/g, '-')
+      .replace(/\s+/g, '-')
+      .replace(/-+/g, '-');
+
+    return this.providerAliases[provider.trim().toLowerCase()] || this.providerAliases[normalized] || normalized;
   }
 
   private getProviderModelKey(model: any): string {
