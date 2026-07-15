@@ -29,8 +29,13 @@ describe('ViewEnvironmentComponent', () => {
     projectSpy = jasmine.createSpyObj('ProjectsService', [
       'getEnvironmentById',
       'updateEnvironment',
-      'deleteEnvironment'
+      'deleteEnvironment',
+      'getResourceUsage'
     ]);
+
+    projectSpy.getResourceUsage.and.returnValue(
+      of({ status: true, data: [] })
+    );
 
     sharedSpy = jasmine.createSpyObj(
       'SharedService',
@@ -278,5 +283,73 @@ describe('ViewEnvironmentComponent', () => {
 
     expect(component.showAddUserForm).toBeFalse();
     expect(component.userForm.value).toEqual({ name: null, email: null, role: null });
+  });
+
+  it('should calculate minimum allowed limits correctly based on resource usage', () => {
+    component.resourceQuotas = [
+      { resource_type: 'RAM', current_usage: 10, unit: 'GB' },
+      { resource_type: 'CPU', current_usage: 2, unit: 'cores' },
+      { resource_type: 'ephemeral_storage', current_usage: 5, unit: 'GB' },
+      { resource_type: 'pvc_storage', current_usage: 20, unit: 'GB' }
+    ];
+
+    component.calculateMinAllowedQuotas();
+
+    expect(component.minRAMAllowed).toBe(22); // 10 * 2.2 = 22
+    expect(component.minCPUAllowed).toBe(4.4); // 2 * 2.2 = 4.4
+    expect(component.minTempStorageAllowed).toBe(11); // 5 * 2.2 = 11
+    expect(component.minPVCStorageAllowed).toBe(44); // 20 * 2.2 = 44
+  });
+
+  it('should convert RAM from MB to GB if unit is MB/MiB or value > 100', () => {
+    component.resourceQuotas = [
+      { resource_type: 'RAM', current_usage: 10240, unit: 'MB' }
+    ];
+
+    component.calculateMinAllowedQuotas();
+
+    expect(component.currentRAMUsage).toBe(10); // 10240 / 1024
+    expect(component.minRAMAllowed).toBe(22); // 10 * 2.2 = 22
+  });
+
+  it('should validate form and show error message if limit is below minimum', () => {
+    component.resourceQuotaForm = new FormBuilder().group({
+      memoryMaxUserLimit: ['18'],
+      cpuMaxUserLimit: ['5'],
+      ephemeralStorageMaxUserLimit: ['15'],
+      pvcStorageMaxUserLimit: ['50']
+    });
+
+    component.minRAMAllowed = 22;
+    component.minCPUAllowed = 4;
+    component.minTempStorageAllowed = 10;
+    component.minPVCStorageAllowed = 40;
+
+    component.updateValidators();
+
+    const ramControl = component.resourceQuotaForm.get('memoryMaxUserLimit');
+    expect(ramControl?.invalid).toBeTrue();
+    expect(ramControl?.errors?.['minQuota']?.message).toContain('The quota cannot be reduced below the minimum required value (22 GB)');
+
+    const cpuControl = component.resourceQuotaForm.get('cpuMaxUserLimit');
+    expect(cpuControl?.valid).toBeTrue();
+  });
+
+  it('should prevent save when form is invalid', () => {
+    projectSpy.updateEnvironment.calls.reset();
+
+    component.resourceQuotaForm = new FormBuilder().group({
+      memoryMaxUserLimit: ['15'], // invalid: min is 22
+      cpuMaxUserLimit: ['5'],
+      ephemeralStorageMaxUserLimit: ['15'],
+      pvcStorageMaxUserLimit: ['50']
+    });
+
+    component.minRAMAllowed = 22;
+    component.updateValidators();
+
+    component.saveResourceChanges();
+
+    expect(projectSpy.updateEnvironment).not.toHaveBeenCalled();
   });
 });

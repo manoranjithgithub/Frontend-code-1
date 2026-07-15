@@ -393,3 +393,9 @@ label {
   pointer-events: none;
   opacity: 0.6;
 }
+.is-invalid-label {
+  border-color: #dc3545 !important;
+}
+.validation-error-text {
+  white-space: normal !important;
+}

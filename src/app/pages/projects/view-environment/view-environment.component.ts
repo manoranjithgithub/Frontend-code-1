@@ -9,7 +9,7 @@ import {
   TooltipDirective
 } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
-import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
@@ -55,6 +55,16 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   isResourceEditMode = false;
   showAddUserForm = false;
   activeEnv: any = null;
+
+  minRAMAllowed = 0;
+  minCPUAllowed = 0;
+  minTempStorageAllowed = 0;
+  minPVCStorageAllowed = 0;
+
+  currentRAMUsage = 0;
+  currentCPUUsage = 0;
+  currentTempStorageUsage = 0;
+  currentPVCStorageUsage = 0;
 
   currentUsageFields = currentUsageFields;
   estimatedUsageFields = estimatedUsageFields;
@@ -202,6 +212,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         this.resourceQuotaForm.patchValue(res.data);
         this.resourceQuotaForm.disable();
         // this.getPlanLimits(res.data);
+        this.loadResourceUsage();
       }
     });
 
@@ -245,6 +256,10 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
   }
 
   saveResourceChanges() {
+    this.resourceQuotaForm.markAllAsTouched();
+    if (this.resourceQuotaForm.invalid) {
+      return;
+    }
     const reqBody = {
       name: this.envName,
       id: this.envId,
@@ -328,7 +343,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
     modalRef.componentInstance.requireConfirmation = true;
     modalRef.componentInstance.confirmationWord = this.envName || '';
-    
+
     modalRef.result.then(
       (result) => {
         if (result) {
@@ -376,7 +391,115 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
   }
-  cancelGeneralEdit(){
+  getCurrentUsage(resourceType: string): number {
+    const quota = this.resourceQuotas?.find(
+      (r: any) => r.resource_type.toLowerCase() === resourceType.toLowerCase() ||
+        (resourceType === 'ephemeral_storage' && r.resource_type === 'ephemeral storage') ||
+        (resourceType === 'pvc_storage' && (r.resource_type === 'pvc' || r.resource_type === 'pvc_storage' || r.resource_type === 'persistent_storage'))
+    );
+    if (!quota) return 0;
+    const value = quota.current_usage !== undefined ? quota.current_usage : (quota.used !== undefined ? quota.used : 0);
+    // If the resource is RAM and the unit is MB or mb or MiB, divide by 1024 to convert to GB
+    if (resourceType === 'ram' && (value > 100 || (quota.unit && (quota.unit.toLowerCase() === 'mb' || quota.unit.toLowerCase() === 'mib')))) {
+      return value / 1024;
+    }
+    return value;
+  }
+
+  onSliderInput(controlName: string, event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    const value = parseFloat(inputElement.value);
+    const control = this.resourceQuotaForm.get(controlName);
+    if (control) {
+      control.setValue(value);
+      control.markAsDirty();
+      control.markAsTouched();
+    }
+  }
+
+  getResourceUnit(resourceName: string): string {
+    if (resourceName === 'CPU') return 'vCPU';
+    return 'GB';
+  }
+
+  loadResourceUsage(): void {
+    if (!this.envId) return;
+    this.project.getResourceUsage(this.envId).subscribe({
+      next: (res: any) => {
+        if (res && res.data) {
+          this.resourceQuotas = res.data;
+          localStorage.setItem('resourceUsage', JSON.stringify(res.data));
+        } else {
+          this.resourceQuotas = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
+        }
+        this.calculateMinAllowedQuotas();
+      },
+      error: () => {
+        this.resourceQuotas = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
+        this.calculateMinAllowedQuotas();
+      }
+    });
+  }
+
+  minQuotaValidator(minLimitGetter: () => number, resourceName: string): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value === null || control.value === undefined || control.value === '') {
+        return null;
+      }
+      const val = parseFloat(control.value);
+      const minVal = minLimitGetter();
+      if (val < minVal) {
+        return {
+          minQuota: {
+            required: minVal,
+            actual: val,
+            message: `The quota cannot be reduced below the minimum required value (${minVal} ${this.getResourceUnit(resourceName)}) to ensure sufficient capacity for rolling upgrades.`
+          }
+        };
+      }
+      return null;
+    };
+  }
+
+  calculateMinAllowedQuotas(): void {
+    this.currentRAMUsage = this.getCurrentUsage('RAM');
+    this.currentCPUUsage = this.getCurrentUsage('CPU');
+    this.currentTempStorageUsage = this.getCurrentUsage('ephemeral_storage');
+    this.currentPVCStorageUsage = this.getCurrentUsage('pvc_storage');
+
+    this.minRAMAllowed = parseFloat((this.currentRAMUsage * 1.1).toFixed(2));
+    this.minCPUAllowed = parseFloat((this.currentCPUUsage * 1.1).toFixed(2));
+    this.minTempStorageAllowed = parseFloat((this.currentTempStorageUsage * 1.1).toFixed(2));
+    this.minPVCStorageAllowed = parseFloat((this.currentPVCStorageUsage * 1.1).toFixed(2));
+
+    this.updateValidators();
+  }
+
+  updateValidators(): void {
+    const memoryControl = this.resourceQuotaForm.get('memoryMaxUserLimit');
+    const cpuControl = this.resourceQuotaForm.get('cpuMaxUserLimit');
+    const ephemeralControl = this.resourceQuotaForm.get('ephemeralStorageMaxUserLimit');
+    const pvcControl = this.resourceQuotaForm.get('pvcStorageMaxUserLimit');
+
+    if (memoryControl) {
+      memoryControl.setValidators([this.minQuotaValidator(() => this.minRAMAllowed, 'RAM')]);
+      memoryControl.updateValueAndValidity({ emitEvent: false });
+    }
+    if (cpuControl) {
+      cpuControl.setValidators([this.minQuotaValidator(() => this.minCPUAllowed, 'CPU')]);
+      cpuControl.updateValueAndValidity({ emitEvent: false });
+    }
+    if (ephemeralControl) {
+      ephemeralControl.setValidators([this.minQuotaValidator(() => this.minTempStorageAllowed, 'Temporary Storage')]);
+      ephemeralControl.updateValueAndValidity({ emitEvent: false });
+    }
+    if (pvcControl) {
+      pvcControl.setValidators([this.minQuotaValidator(() => this.minPVCStorageAllowed, 'Persistent Storage')]);
+      pvcControl.updateValueAndValidity({ emitEvent: false });
+    }
+  }
+
+  cancelGeneralEdit() {
     this.isGeneralEditMode = false;
     this.environmentForm.patchValue({
       name: this.envName,
@@ -384,13 +507,14 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     });
   }
 
-  cancelResourceEdit(){
+  cancelResourceEdit() {
     this.isResourceEditMode = false;
     this.resourceQuotaForm.disable();
     // Reset form to original values
     this.project.getEnvironmentById(this.projectId, this.envId).subscribe((res: any) => {
       if (res.status === 'Success') {
         this.resourceQuotaForm.patchValue(res.data);
+        this.loadResourceUsage();
       }
     });
   }
