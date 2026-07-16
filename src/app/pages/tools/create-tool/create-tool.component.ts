@@ -104,6 +104,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       if (fields.hasOwnProperty(key)) {
         if (fields[key].ui) {
           const field = fields[key];
+          field.key = field.key ?? key;
 
           const validators = [Validators.required];
           if (field.key === 'name') {
@@ -140,7 +141,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
             field.default_value = field.options[0];
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === field.options[0]) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }
-          const control = new FormControl(field.default_value || '', validators);
+          const control = new FormControl({ value: field.default_value || '', disabled: !!field.disabled }, validators);
 
           group[field.key] = control;
           this.formStructure.push(field);
