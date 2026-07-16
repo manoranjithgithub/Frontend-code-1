@@ -40,6 +40,7 @@ export interface BillServiceRow {
   instanceHourRate?: number;
   cpuCost?: number;
   memoryCost?: number;
+  storageCost?: number;
   instanceType?: string;
   cpu?: string | number;
   memory?: string | number;
