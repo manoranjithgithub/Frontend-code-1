@@ -69,11 +69,18 @@
 
   <!-- Bills Section -->
   <div *ngIf="activeTopSection === 'bill'">
-    <app-bills [invoiceList]="tableData"></app-bills>
+    <app-bills
+      [invoiceList]="tableData"
+      [availableCreditsData]="availableCreditsData"
+      [availableCredit]="availableCredit">
+    </app-bills>
   </div>
 
   <!-- Payments Section -->
   <div *ngIf="activeTopSection === 'payments'">
-    <app-payments></app-payments>
+    <app-payments
+      [availableCredit]="availableCredit"
+      (billingDataRefresh)="refreshPaymentsData()">
+    </app-payments>
   </div>
 </section>

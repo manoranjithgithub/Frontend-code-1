@@ -707,6 +707,10 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = 'Deployment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
+    modalRef.componentInstance.requireConfirmation = true;
+    modalRef.componentInstance.confirmationWord = this.deploymentdetails?.name
+      || this.sourceSettingsForm.get('name')?.value
+      || 'the deployment';
 
     modalRef.result.then(
       (result) => {

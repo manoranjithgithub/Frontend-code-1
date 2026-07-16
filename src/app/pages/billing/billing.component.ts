@@ -22,11 +22,14 @@ export class BillingComponent implements OnInit {
 
   activeTopSection: TopSection = 'bill';
   tableData: InvoiceRow[] = [];
+  availableCreditsData: any = null;
+  availableCredit = 0;
 
   constructor(private sharedService: SharedService, private http: PricingsService) {}
 
   ngOnInit(): void {
     this.getInvoiceList();
+    this.getAvailableCredits();
   }
 
   get duePayments(): InvoiceRow[] {
@@ -138,9 +141,15 @@ export class BillingComponent implements OnInit {
   refresh(): void {
     if (this.activeTopSection === 'bill') {
       this.billsComponent?.refreshBills();
+      this.getAvailableCredits();
     } else if (this.activeTopSection === 'payments') {
-      this.getInvoiceList();
+      this.refreshPaymentsData();
     }
+  }
+
+  refreshPaymentsData(): void {
+    this.getInvoiceList();
+    this.getAvailableCredits();
   }
   formatMoney(amount: number | undefined | null, currencyFrom?: string): string {
     return this.sharedService.formatMoney(amount, currencyFrom);
@@ -161,6 +170,29 @@ export class BillingComponent implements OnInit {
         }
       });
     }
+  }
+
+  getAvailableCredits(): void {
+    const accountId = localStorage.getItem('accountId');
+    if (!accountId) {
+      this.availableCreditsData = null;
+      this.availableCredit = 0;
+      return;
+    }
+
+    this.http.getAvailableCredits(accountId).subscribe({
+      next: (response: any) => {
+        this.availableCreditsData = response?.data || null;
+        this.availableCredit = this.getAmount(
+          response?.data?.credits?.availableCredit ?? response?.data?.total_available_credit
+        );
+      },
+      error: (error) => {
+        console.error('Error fetching available credit:', error);
+        this.availableCreditsData = null;
+        this.availableCredit = 0;
+      }
+    });
   }
 
   private isDuePayment(invoice: InvoiceRow): boolean {

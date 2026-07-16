@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { PricingsService } from '../pricing.service';
 import { ToastrService } from 'ngx-toastr';
@@ -27,7 +27,8 @@ export class PaymentsComponent implements OnInit {
   transactionsFilter = '';
   transactionStatusFilter: StatusFilterOption = 'all';
   selectedTimeRange: TimeRangeOption = '3m';
-  availableCredit = 0;
+  @Input() availableCredit = 0;
+  @Output() billingDataRefresh = new EventEmitter<void>();
 
   readonly timeRangeOptions: Array<{ value: TimeRangeOption; label: string }> = [
     { value: '3m', label: 'Last 3 months' },
@@ -231,7 +232,6 @@ export class PaymentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.getInvoiceList();
-    this.getAvailableCredits();
     this.loadBillingDetails();
     this.sharedService.currencyChange$.subscribe(() => {
       this.tableData = Array.isArray(this.tableData) ? [...this.tableData] : this.tableData;
@@ -373,6 +373,7 @@ export class PaymentsComponent implements OnInit {
           const message = res?.paymentDetails?.paymentMessage;
           if (message === 'Payment finished. Check status.') {
             this.getInvoiceList();
+            this.billingDataRefresh.emit();
           }
         }, (error: any) => {
           this.toastr.error('Payment Dismissed');
@@ -406,7 +407,7 @@ export class PaymentsComponent implements OnInit {
 
   refreshInvoices(): void {
     this.getInvoiceList();
-    this.getAvailableCredits();
+    this.billingDataRefresh.emit();
   }
 
   getInvoiceList(): void {
@@ -429,24 +430,6 @@ export class PaymentsComponent implements OnInit {
   private isDuePayment(invoice: InvoiceRow): boolean {
     const status = (invoice.status || '').toLowerCase();
     return (status === 'draft' || status === 'unpaid') && this.getAmount(invoice.total || invoice.subtotal) > 0;
-  }
-
-  getAvailableCredits(): void {
-    const accountId = localStorage.getItem('accountId');
-    if (!accountId) {
-      this.availableCredit = 0;
-      return;
-    }
-
-    this.http.getAvailableCredits(accountId).subscribe({
-      next: (response: any) => {
-        this.availableCredit = this.getAmount(response?.data?.credits?.availableCredit);
-      },
-      error: (error) => {
-        console.error('Error fetching available credit:', error);
-        this.availableCredit = 0;
-      }
-    });
   }
 
   private filterRecords(records: InvoiceRow[], query: string): InvoiceRow[] {
