@@ -412,16 +412,5 @@ describe('ViewEnvironmentComponent', () => {
       result = validator(control);
       expect(result).toBeNull();
     });
-
-    it('should propagate form control changes to slider/numeric views on change', () => {
-      component.ngOnInit();
-      const control = component.resourceQuotaForm.get('memoryMaxUserLimit');
-      spyOn(control!, 'setValue').and.callThrough();
-      
-      control!.setValue(15);
-      
-      expect(control!.setValue).toHaveBeenCalledWith(15, { emitEvent: false });
-      expect(control!.value).toBe(15);
-    });
   });
 });

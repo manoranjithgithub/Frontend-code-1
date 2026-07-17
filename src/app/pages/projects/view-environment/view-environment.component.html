@@ -100,11 +100,7 @@
                     {{ getMemoryDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-ram-label align-items-center">
-                  <input type="number" class="border-0 p-0 text-dark bg-transparent"
-                    style="width: 32px; font-size: 80%; height: 18px; line-height: 1.2; font-weight: inherit; font-family: inherit;"
-                    formControlName="memoryMaxUserLimit"
-                    [readonly]="!isResourceEditMode" [tabIndex]="isResourceEditMode ? 0 : -1" />
-                  <span><small>{{ getMemoryDisplayUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('memoryMaxUserLimit')?.value }} {{ getMemoryDisplayUnit() }}</small></span>
                 </div>
                 <div *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.hasError('minQuota')">
@@ -120,11 +116,7 @@
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} {{ getCPUUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-cpu-label align-items-center">
-                  <input type="number" step="0.5" class="border-0 p-0 text-dark bg-transparent"
-                    style="width: 32px; font-size: 80%; height: 18px; line-height: 1.2; font-weight: inherit; font-family: inherit;"
-                    formControlName="cpuMaxUserLimit"
-                    [readonly]="!isResourceEditMode" [tabIndex]="isResourceEditMode ? 0 : -1" />
-                  <span><small>{{ getCPUUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('cpuMaxUserLimit')?.value }} {{ getCPUUnit() }}</small></span>
                 </div>
                 <div *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.hasError('minQuota')">
@@ -149,11 +141,7 @@
                     }} {{ getEphemeralStorageDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
-                  <input type="number" class="border-0 p-0 text-dark bg-transparent"
-                    style="width: 32px; font-size: 80%; height: 18px; line-height: 1.2; font-weight: inherit; font-family: inherit;"
-                    formControlName="ephemeralStorageMaxUserLimit"
-                    [readonly]="!isResourceEditMode" [tabIndex]="isResourceEditMode ? 0 : -1" />
-                  <span><small>{{ getEphemeralStorageDisplayUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.value }} {{ getEphemeralStorageDisplayUnit() }}</small></span>
                 </div>
                 <div *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.hasError('minQuota')">
@@ -178,11 +166,7 @@
                     {{ getPersistentStorageDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
-                  <input type="number" class="border-0 p-0 text-dark bg-transparent"
-                    style="width: 32px; font-size: 80%; height: 18px; line-height: 1.2; font-weight: inherit; font-family: inherit;"
-                    formControlName="pvcStorageMaxUserLimit"
-                    [readonly]="!isResourceEditMode" [tabIndex]="isResourceEditMode ? 0 : -1" />
-                  <span><small>{{ getPersistentStorageDisplayUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{ getPersistentStorageDisplayUnit() }}</small></span>
                 </div>
                 <div *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.hasError('minQuota')">

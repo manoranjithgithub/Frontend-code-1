@@ -164,13 +164,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       pvcStorageMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('pvcStorage')]],
     });
 
-    const syncControls = ['cpuMaxUserLimit', 'memoryMaxUserLimit', 'ephemeralStorageMaxUserLimit', 'pvcStorageMaxUserLimit'];
-    syncControls.forEach(controlName => {
-      const control = this.resourceQuotaForm.get(controlName);
-      control?.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-        control.setValue(val, { emitEvent: false });
-      });
-    });
+
 
     const now = new Date();
     const sevenDaysAgo = new Date();
