@@ -351,6 +351,30 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getPersistentStorageUnit()).toBe('Mi');
     });
 
+    it('should convert units to display units correctly', () => {
+      expect(component.toDisplayUnit('Gi')).toBe('GB');
+      expect(component.toDisplayUnit('G')).toBe('GB');
+      expect(component.toDisplayUnit('Mi')).toBe('MB');
+      expect(component.toDisplayUnit('M')).toBe('MB');
+      expect(component.toDisplayUnit('Ki')).toBe('KB');
+      expect(component.toDisplayUnit('vCPU')).toBe('vCPU');
+      expect(component.toDisplayUnit(null)).toBe('');
+    });
+
+    it('should return display units for resources', () => {
+      component.apiResourceQuotas = {
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          'ephemeral-storage': '50Mi',
+          storage: '100Gi'
+        }
+      };
+      expect(component.getMemoryDisplayUnit()).toBe('GB');
+      expect(component.getEphemeralStorageDisplayUnit()).toBe('MB');
+      expect(component.getPersistentStorageDisplayUnit()).toBe('GB');
+    });
+
     it('should validate minimum CPU quota limit', () => {
       component.apiResourceQuotas = {
         usedResources: { cpu: '625m' },
@@ -378,11 +402,11 @@ describe('ViewEnvironmentComponent', () => {
       const control = { value: 10 } as any; // 10 Gi
       const validator = component.minResourceQuotaValidator('memory');
 
-      // Minimum allowed = 5 + (5 * 1.1) = 10.5 Gi
+      // Minimum allowed = 5 + (5 * 1.1) = 10.5 Gi -> display unit is GB
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(10.5);
-      expect(result!['minQuota'].unit).toBe('Gi');
+      expect(result!['minQuota'].unit).toBe('GB');
 
       control.value = 11;
       result = validator(control);

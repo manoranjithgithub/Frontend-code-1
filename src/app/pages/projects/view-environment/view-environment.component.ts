@@ -448,6 +448,27 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return 'Gi';
   }
 
+  toDisplayUnit(unit: string | null | undefined): string {
+    if (!unit) return '';
+    const u = String(unit).trim();
+    if (u === 'Gi' || u === 'G') return 'GB';
+    if (u === 'Mi' || u === 'M') return 'MB';
+    if (u === 'Ki' || u === 'K') return 'KB';
+    return u;
+  }
+
+  getMemoryDisplayUnit(): string {
+    return this.toDisplayUnit(this.getMemoryUnit());
+  }
+
+  getEphemeralStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getEphemeralStorageUnit());
+  }
+
+  getPersistentStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getPersistentStorageUnit());
+  }
+
   minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' | 'ephemeralStorage' | 'pvcStorage'): ValidatorFn => {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!this.apiResourceQuotas || control.value == null || control.value === '') {
@@ -501,7 +522,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
         if (controlValInGi < minAllowed) {
           const requiredInUIUnit = uiUnit === 'Mi' ? minAllowed * 1024 : minAllowed;
-          return { minQuota: { required: requiredInUIUnit, unit: uiUnit } };
+          return { minQuota: { required: requiredInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
         }
       }
 
