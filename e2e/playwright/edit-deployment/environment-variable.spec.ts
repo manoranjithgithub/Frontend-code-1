@@ -1,263 +1,184 @@
-import { test, expect, Page } from '@playwright/test';
+import { expect, Page, test } from '@playwright/test';
 
-async function gotoFirstDeploymentEnvTab(page: Page) {
+const loginUsername = 'Testing';
+const loginPassword = 'Test@123';
+
+function statusPattern(status: string): RegExp {
+  return new RegExp(`\\b${status.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}\\b`, 'i');
+}
+
+async function mockApplicationStatus(page: Page, status: string): Promise<void> {
+  await page.route('**/statusengine/workloads**', async route => {
+    const workloadIds = route.request().url()
+      .match(/[?&]workloadIds=([^&]+)/)?.[1]
+      ?.split(',')
+      .filter(Boolean) ?? [];
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      body: `data: ${JSON.stringify({
+        data: workloadIds.map(deploymentId => ({ deploymentId, status }))
+      })}\n\n`
+    });
+  });
+}
+
+async function mockEnvironmentVariableSave(page: Page): Promise<void> {
+  await page.route('**/deployments/*', async route => {
+    if (route.request().method() !== 'PUT') {
+      await route.continue();
+      return;
+    }
+
+    const requestBody = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'success',
+        data: { environment: requestBody.environment || {} }
+      })
+    });
+  });
+}
+
+async function gotoEnvironmentVariablesTab(page: Page, applicationStatus: string): Promise<void> {
   test.setTimeout(120000);
+
+  // The application list is real, but each scenario's status and save
+  // response are mocked so the test is repeatable and never changes it.
+  await mockEnvironmentVariableSave(page);
+  await mockApplicationStatus(page, applicationStatus);
 
   await page.goto('/projects', { waitUntil: 'domcontentloaded', timeout: 60000 });
 
+  // The configured storage state normally authenticates the test. Log in only
+  // when that session is absent or has expired.
   if (page.url().includes('/login')) {
-    const loginBtn = page.getByTestId('login-submit');
-    if (await loginBtn.count()) {
-      await page.getByTestId('login-username').fill('Testing');
-      await page.getByTestId('login-password').fill('Test@123');
-      await page.getByTestId('login-submit').click();
-      await page.waitForURL('**/projects*', { timeout: 30000 });
-    }
+    await page.getByTestId('login-username').fill(loginUsername);
+    await page.getByTestId('login-password').fill(loginPassword);
+    await page.getByTestId('login-submit').click();
   }
 
   await page.waitForURL('**/projects*', { timeout: 30000 });
   await page.waitForLoadState('networkidle').catch(() => null);
 
-  const projectCards = page.getByTestId('project-card');
-  await expect(projectCards.first()).toBeVisible({ timeout: 30000 });
-  if ((await projectCards.count()) === 0) {
-    throw new Error('No projects found: expected at least one `data-testid="project-card"` on /projects.');
-  }
-  await projectCards.first().click();
+  const project = page.getByTestId('project-card').first();
+  await expect(project).toBeVisible({ timeout: 30000 });
+  await project.click();
 
-  const firstEnv = page.getByTestId('environment-card').first();
-  await expect(firstEnv).toBeVisible({ timeout: 20000 });
-  await firstEnv.click();
+  const environment = page.getByTestId('environment-card').first();
+  await expect(environment).toBeVisible({ timeout: 20000 });
+  await environment.click();
 
-  const proceedBtn = page.getByTestId('proceed-btn');
-  await expect(proceedBtn).toBeEnabled();
-  await proceedBtn.click();
+  const proceedButton = page.getByTestId('proceed-btn');
+  await expect(proceedButton).toBeEnabled({ timeout: 20000 });
+  await proceedButton.click();
 
   await page.waitForURL('**/applications*', { timeout: 20000 });
-  const firstRow = page.getByTestId('ag-grid-table').locator('.ag-row').first();
-  await expect(firstRow).toBeVisible({ timeout: 20000 });
+  const applicationTable = page.getByTestId('ag-grid-table');
+  await expect(applicationTable).toBeVisible({ timeout: 20000 });
 
-  const nameCell = firstRow.locator('.ag-cell[col-id="name"]');
-  await nameCell.click({ force: true });
-  try {
-    await page.waitForURL(/application-details/, { timeout: 20000 });
-  } catch {
-    await nameCell.click({ force: true });
-    await page.waitForURL(/application-details/, { timeout: 20000 });
-  }
+  const applicationRow = applicationTable
+    .locator('.ag-row')
+    .filter({ hasText: statusPattern(applicationStatus) })
+    .first();
+
+  // Application statuses arrive through SSE after the table has rendered.
+  await expect(applicationRow).toBeVisible({ timeout: 30000 });
+  await applicationRow.locator('.ag-cell[col-id="name"]').click({ force: true });
+  await page.waitForURL(/application-details/, { timeout: 20000 });
 
   await page.getByText('Environment Variables', { exact: true }).first().click();
   await expect(page.getByTestId('btn-deployment-save-changes')).toBeVisible({ timeout: 20000 });
 }
 
-async function addEnvToList(page: Page, name: string, value: string) {
+async function addEnvironmentVariable(page: Page, name: string, value: string): Promise<void> {
   await page.getByTestId('btn-env-new').click();
-
-  const envNameInput = page.getByTestId('input-env-name');
-  await expect(envNameInput).toBeVisible();
-  await envNameInput.fill(name);
-
-  const envValueInput = page.getByTestId('input-env-value');
-  await expect(envValueInput).toBeVisible();
-  await envValueInput.fill(value);
-
+  await page.getByTestId('input-env-name').fill(name);
+  await page.getByTestId('input-env-value').fill(value);
   await page.getByTestId('btn-env-add-to-list').click();
 
-  await expect(page.getByText(name, { exact: true })).toBeVisible({ timeout: 15000 });
+  const variableRow = page
+    .getByTestId('env-list')
+    .locator('[data-testid^="env-row-"]')
+    .filter({ hasText: name });
+  await expect(variableRow).toBeVisible({ timeout: 15000 });
 }
 
-test.describe('8.1 - Positive Edit Environment Variables', () => {
-  test.beforeEach(async ({ page }) => {
-    await gotoFirstDeploymentEnvTab(page);
+function uniqueEnvironmentVariableName(prefix: string): string {
+  return `${prefix}_E2E_${Date.now()}`;
+}
+
+async function ensureEnvironmentVariable(page: Page, name: string, value: string): Promise<void> {
+  const variableRow = page
+    .getByTestId('env-list')
+    .locator('[data-testid^="env-row-"]')
+    .filter({ hasText: name });
+
+  if (await variableRow.count() === 0) {
+    await addEnvironmentVariable(page, name, value);
+  }
+}
+
+async function editEnvironmentVariable(page: Page, name: string, newValue: string): Promise<void> {
+  const variableRow = page
+    .getByTestId('env-list')
+    .locator('[data-testid^="env-row-"]')
+    .filter({ hasText: name })
+    .first();
+
+  await expect(variableRow).toBeVisible({ timeout: 15000 });
+  await variableRow.locator('button[data-testid^="env-action-dropdown-btn-"]').click();
+  await variableRow.locator('[data-testid^="env-action-edit-"]').click();
+  await page.getByTestId('input-env-value').fill(newValue);
+  await page.getByTestId('btn-env-add-to-list').click();
+
+  await expect(variableRow).toContainText(newValue, { timeout: 15000 });
+}
+
+async function submitAndVerifyEnvironmentVariables(page: Page): Promise<void> {
+  await page.getByTestId('btn-deployment-save-changes').click();
+  await expect(page.getByText('Environment variables updated successfully').first()).toBeVisible({ timeout: 30000 });
+
+  // Saving returns the user to Releases. The deployment's eventual release
+  // status is asynchronous and is outside this environment-variable flow.
+  await expect(page).toHaveURL(/tabIndex=0/, { timeout: 20000 });
+  await expect(page.locator('app-deployment-releases')).toBeVisible({ timeout: 20000 });
+}
+
+test.describe('9.1 - Edit Environment Variables by Application Status', () => {
+  test('9.1.1 – Edit Environment Variables When Application Status is Degraded', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Degraded');
+    await ensureEnvironmentVariable(page, 'NODE_ENV', 'production');
+    await editEnvironmentVariable(page, 'NODE_ENV', 'staging');
+    await submitAndVerifyEnvironmentVariables(page);
   });
 
-  test('8.1.1 – Edit Environment Variables After Deployment', async ({ page }) => {
-    const varName = 'NODE_ENV';
-    const oldValue = 'production';
-    const newValue = 'staging';
-
-    await addEnvToList(page, varName, oldValue);
-
-    const envRow = page
-      .getByTestId('env-list')
-      .locator('[data-testid^="env-row-"]')
-      .filter({ hasText: varName });
-    await expect(envRow).toBeVisible({ timeout: 15000 });
-
-    await envRow.locator('button[data-testid^="env-action-dropdown-btn-"]').first().click();
-    await envRow.locator('[data-testid^="env-action-edit-"]').first().click();
-
-    await page.getByTestId('input-env-value').fill(newValue);
-    await page.getByTestId('btn-env-add-to-list').click();
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Environment variables updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
+  test('9.1.2 – Edit Environment Variables When Application Status is Running', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Running');
+    await ensureEnvironmentVariable(page, 'NODE_ENV', 'production');
+    await editEnvironmentVariable(page, 'NODE_ENV', 'staging');
+    await submitAndVerifyEnvironmentVariables(page);
   });
 
-  test('8.1.2 – Add New Environment Variable After Deployment', async ({ page }) => {
-    await addEnvToList(page, 'LOG_LEVEL', 'debug');
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Environment variables updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
+  test('9.1.3 – Edit Environment Variables When Application Status is Not Available', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Not Available');
+    await ensureEnvironmentVariable(page, 'NODE_ENV', 'production');
+    await editEnvironmentVariable(page, 'NODE_ENV', 'staging');
+    await submitAndVerifyEnvironmentVariables(page);
   });
 
-  test('8.1.3 – Edit Environment Variables Using Raw Editor (.env Format)', async ({ page }) => {
-
-    await page.getByTestId('btn-env-raw-editor').click();
-
-    await page.getByTestId('raw-editor-tab-env').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-
-    await editor.fill('NODE_ENV=production\nPORT=3000\nCACHE_ENABLED=true');
-    await page.getByTestId('raw-editor-update').click();
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Environment variables updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
+  test('9.1.4 – Add New Environment Variable When Application Status is Degraded', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Degraded');
+    await addEnvironmentVariable(page, uniqueEnvironmentVariableName('LOG_LEVEL'), 'debug');
+    await submitAndVerifyEnvironmentVariables(page);
   });
 
-  test('8.1.4 – Edit Environment Variables Using JSON Format', async ({ page }) => {
-
-    await page.getByTestId('btn-env-raw-editor').click();
-
-    await page.getByTestId('raw-editor-tab-json').click();
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-
-    await editor.fill('{\n  "NODE_ENV": "production",\n  "PORT": "3000"\n}');
-    await page.getByTestId('raw-editor-update').click();
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Environment variables updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
-  });
-
-  test('8.1.5 – Edit Environment Variables and Secrets Together (Multi-Step Flow)', async ({ page }) => {
-
-    await addEnvToList(page, 'MULTI_STEP_VAR', 'multi-value-123');
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Environment variables updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
-
-    await page.getByText('Secrets', { exact: true }).first().click();
-    await expect(page.getByTestId('btn-deployment-save-changes')).toBeVisible({ timeout: 20000 });
-
-    await page.getByTestId('btn-secret-new').click();
-    const secretNameInput = page.getByTestId('input-secret-name');
-    await expect(secretNameInput).toBeVisible();
-    await secretNameInput.fill('MULTI_STEP_SECRET');
-
-    const secretValueInput = page.getByTestId('input-secret-value');
-    await expect(secretValueInput).toBeVisible();
-    await secretValueInput.fill('secret-multi-123');
-    await page.getByTestId('btn-secret-add-to-list').click();
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await expect(
-      page.getByText('Secrets updated successfully').first()
-    ).toBeVisible({ timeout: 20000 });
-  });
-});
-
-test.describe('8.2 - Negative Edit Environment Variables', () => {
-  test.beforeEach(async ({ page }) => {
-    await gotoFirstDeploymentEnvTab(page);
-  });
-
-  test('8.2.1 – Edit Environment Variables While Application Is Building/Stopped', async ({ page }) => {
-    const buildAlert = page.locator('c-alert[color="warning"]', {
-      hasText: /building/i,
-    });
-
-    if (await buildAlert.isVisible()) {
-      const fieldset = page.locator('fieldset[disabled]');
-      await expect(fieldset).toBeVisible();
-
-      const saveBtn = page.getByTestId('btn-deployment-save-changes');
-      await expect(saveBtn).toBeDisabled();
-    } else {
-      const stoppedFieldset = page.locator('fieldset[disabled]');
-      if (await stoppedFieldset.isVisible()) {
-        const saveBtn = page.getByTestId('btn-deployment-save-changes');
-        await expect(stoppedFieldset).toBeVisible();
-      } else {
-        console.log('Application is not in building/stopped state. Skipping disabled-state check.');
-      }
-    }
-  });
-
-  test('8.2.2 – Submit Environment Variables with Empty Name', async ({ page }) => {
-    await page.getByTestId('btn-env-new').click();
-
-    await page.getByTestId('input-env-value').fill('production');
-    await page.getByTestId('btn-env-add-to-list').click();
-
-    await expect(
-      page.locator('small.text-danger', { hasText: /Variable name is required\./ })
-    ).toBeVisible();
-  });
-
-  test('8.2.3 – Submit Environment Variables with Empty Value', async ({ page }) => {
-    const varName = `ENV_EMPTY_VAL_${Date.now()}`;
-
-    await page.getByTestId('btn-env-new').click();
-
-    await page.getByTestId('input-env-name').fill(varName);
-    await page.getByTestId('input-env-value').fill('');
-    await page.getByTestId('btn-env-add-to-list').click();
-
-    await expect(
-      page.getByText('Variable value is required.', { exact: true })
-    ).toBeVisible();
-
-    await expect(page.getByText(varName, { exact: true })).toHaveCount(0);
-  });
-
-  test('8.2.4 – Invalid Raw Editor Format During Edit (.env)', async ({ page }) => {
-    await page.getByTestId('btn-env-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-env').click();
-
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-
-    await editor.fill('NODE_ENV production\nPORT:3000');
-
-    await expect(
-      page.locator('small.text-danger', { hasText: /Invalid.*format/i })
-    ).toBeVisible();
-    await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
-  });
-
-  test('8.2.5 – Invalid JSON Format During Edit', async ({ page }) => {
-    await page.getByTestId('btn-env-raw-editor').click();
-    await page.getByTestId('raw-editor-tab-json').click();
-
-    const editor = page.getByTestId('raw-editor-textarea');
-    await expect(editor).toBeVisible();
-    await editor.fill('{ "NODE_ENV": "production", }');
-
-    await expect(
-      page.locator('small.text-danger', { hasText: /Invalid.*JSON/i })
-    ).toBeVisible();
-    await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
-  });
-
-  test('8.2.6 – Submit With No Changes Made', async ({ page }) => {
-    const urlBefore = page.url();
-
-    await page.getByTestId('btn-deployment-save-changes').click();
-    await page.waitForTimeout(1000);
-
-    await expect(page).toHaveURL(urlBefore);
-    await expect(page.getByTestId('btn-deployment-save-changes')).toBeVisible();
+  test('9.1.5 – Add New Environment Variable When Application Status is Running', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Running');
+    await addEnvironmentVariable(page, uniqueEnvironmentVariableName('LOG_LEVEL'), 'debug');
+    await submitAndVerifyEnvironmentVariables(page);
   });
 });

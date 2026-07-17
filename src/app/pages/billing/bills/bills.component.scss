@@ -188,6 +188,249 @@
   }
 }
 
+.bill-cost-detail-row {
+  background: #fafbfc;
+
+  td {
+    border-bottom: 1px solid #e3e8ef !important;
+    padding: 12px 16px 16px;
+  }
+}
+
+.bill-cost-details {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 auto;
+  overflow: hidden;
+  padding: 10px;
+  width: 100%;
+}
+
+.bill-cost-detail-item {
+  align-items: flex-start;
+  background: #f7f9fb;
+  border: 1px solid #edf1f5;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  justify-content: center;
+  min-height: 86px;
+  padding: 14px;
+
+  &:last-child {
+    border-right: 0;
+  }
+
+  span {
+    color: #6b7a90;
+    font-size: 12px;
+    text-transform: none;
+
+    .instance-cost-info-btn {
+      align-items: center;
+      background: #edf1f5;
+      border: 0;
+      border-radius: 50%;
+      color: #6b7a90;
+      cursor: pointer;
+      display: inline-flex;
+      height: 17px;
+      justify-content: center;
+      margin-left: 4px;
+      padding: 0;
+      position: relative;
+      top: -1px;
+      vertical-align: middle;
+      width: 17px;
+
+      &:hover {
+        background: #ffe9dc;
+        color: #ff6600;
+      }
+    }
+  }
+
+  strong {
+    color: #2f3e52;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+}
+
+.coming-soon-info-btn {
+  background: transparent;
+  border: 0;
+  color: #8a9aad;
+  cursor: help;
+  font-size: 12px;
+  line-height: 1;
+  margin-left: 3px;
+  padding: 0;
+  position: relative;
+  vertical-align: middle;
+
+  &::after {
+    background: #1f2937;
+    border-radius: 4px;
+    color: #fff;
+    content: attr(data-tooltip);
+    font-size: 11px;
+    font-weight: 400;
+    left: 50%;
+    opacity: 0;
+    padding: 6px 8px;
+    pointer-events: none;
+    position: absolute;
+    top: calc(100% + 7px);
+    transform: translateX(-50%);
+    transition: opacity 0.15s ease;
+    visibility: hidden;
+    white-space: nowrap;
+    z-index: 2;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.bill-type-cell {
+  text-align: center !important;
+
+  .bill-type-cell-content {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+.bill-type-header {
+  text-align: center !important;
+}
+
+.instance-cost-modal-backdrop {
+  align-items: center;
+  background: rgba(20, 31, 45, 0.35);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 1100;
+}
+
+.instance-cost-modal {
+  background: #fff;
+  border: 1px solid #f0d7c4;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(20, 31, 45, 0.2);
+  max-width: 560px;
+  overflow: hidden;
+  width: 100%;
+
+  header {
+    align-items: flex-start;
+    background: #fff8f2;
+    border-bottom: 1px solid #f0d7c4;
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 14px;
+
+    h3 {
+      color: #344054;
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    p {
+      color: #dc6b2f;
+      font-size: 10px;
+      margin: 2px 0 0;
+    }
+
+    button {
+      align-items: center;
+      background: #fff;
+      border: 1px solid #f0d7c4;
+      border-radius: 4px;
+      color: #e08a5a;
+      cursor: pointer;
+      display: grid;
+      font-size: 18px;
+      height: 22px;
+      justify-content: center;
+      line-height: 1;
+      place-items: center;
+      padding: 0;
+      width: 22px;
+
+      span {
+        display: grid;
+        height: 100%;
+        line-height: 1;
+        place-items: center;
+        transform: translateY(-2px);
+        width: 100%;
+      }
+    }
+  }
+
+  footer {
+    align-items: center;
+    background: #fff8f2;
+    border-top: 1px solid #f0d7c4;
+    color: #d65d27;
+    display: flex;
+    font-size: 12px;
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+}
+
+.instance-cost-modal-table {
+  font-size: 12px;
+}
+
+.instance-cost-modal-head,
+.instance-cost-modal-row {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(5, 1fr);
+  padding: 9px 14px;
+
+  span:nth-child(2),
+  span:nth-child(3),
+  span:nth-child(4),
+  span:nth-child(5) {
+    text-align: center;
+  }
+
+  span:last-child {
+    text-align: right;
+  }
+}
+
+.instance-cost-modal-head {
+  background: #f6f8fa;
+  color: #8190a5;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.instance-cost-modal-row {
+  border-top: 1px solid #edf0f4;
+  color: #415166;
+  font-weight: 400;
+}
+
 .table-footer {
   align-items: center;
   display: flex;
