@@ -91,3 +91,6 @@ export const RegionOptions = [
     //   value: 'us-central-1'
     // }
 ]
+
+export const BUFFER_PERCENT = 110;
+
