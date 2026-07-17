@@ -300,6 +300,10 @@ label {
     -moz-appearance: textfield;
     text-align: left;
   }
+  input[type=number]:focus {
+    outline: none;
+    box-shadow: none;
+  }
 }
 
 .accordion-body {
