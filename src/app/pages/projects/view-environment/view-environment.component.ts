@@ -20,7 +20,7 @@ import { LayoutActionService } from '../../../shared/services/layout-action.serv
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PermissionService } from '../../../shared/services/permission.service';
-import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields, RegionOptions, userList, ROLLING_UPGRADE_BUFFER_PERCENT } from '../../../core/constants/app.constants';
+import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields, RegionOptions, userList, BUFFER_PERCENT } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-view-environment',
@@ -34,7 +34,7 @@ import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields
   encapsulation: ViewEncapsulation.None
 })
 export class ViewEnvironmentComponent implements OnInit, OnDestroy {
-  ROLLING_UPGRADE_BUFFER_PERCENT = ROLLING_UPGRADE_BUFFER_PERCENT;
+  BUFFER_PERCENT = BUFFER_PERCENT;
   apiResourceQuotas: any = null;
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
@@ -479,7 +479,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         return null;
       }
 
-      const bufferFactor = this.ROLLING_UPGRADE_BUFFER_PERCENT / 100;
+      const bufferFactor = this.BUFFER_PERCENT / 100;
 
       if (resourceType === 'cpu') {
         const usedVal = usedResources.cpu;

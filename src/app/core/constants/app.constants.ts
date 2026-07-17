@@ -92,5 +92,5 @@ export const RegionOptions = [
     // }
 ]
 
-export const ROLLING_UPGRADE_BUFFER_PERCENT = 110;
+export const BUFFER_PERCENT = 110;
 
