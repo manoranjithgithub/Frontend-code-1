@@ -11,8 +11,7 @@
           <label>Bill Summary</label>
           <div class="breakdown-row">
             <span>Total Charges</span>
-            <strong>{{  formatMoney(deploymentServiceCostTotal + toolServiceCostTotal + llmServiceCostTotal) }}</strong>
-            <!-- <strong>{{ formatMoney(billChargesTotal) }}</strong> -->
+            <strong>{{ formatMoney(billChargesTotal) }}</strong>
           </div>
           <div class="breakdown-row">
             <span>Taxes</span>
@@ -20,7 +19,7 @@
           </div>
           <div class="breakdown-row">
             <span>Credits applied</span>
-            <strong>-{{ formatMoney(billCreditsApplied) }}</strong>
+            <strong>{{ formatMoney(billCreditsApplied) }}</strong>
           </div>
           <div class="breakdown-row total-due-row" *ngIf="!isCurrentMonthSelected && billOutstandingAmount > 0">
             <span>Outstanding Amount</span>
@@ -111,12 +110,9 @@
               <tr>
                 <th>S.No</th>
                 <th>Service</th>
-                <th>Instance Type</th>
-                <th>Instance Cost</th>
-                <th>CPU (Cores)</th>
-                <th>Memory (GiB)</th>
-                <th>Uptime Hours</th>
-                <th>Charge</th>
+                <th class="bill-type-header">Type</th>
+                <th>Total Uptime Hour</th>
+                <th>Total Cost</th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +124,7 @@
                   </td>
                   <td>
                     <div class="service-cell">
-                      <button type="button" class="bill-row-toggle" *ngIf="canExpandBillGroup(group)"
+                      <button type="button" class="bill-row-toggle"
                         (click)="toggleBillGroup(group.key)"
                         [attr.aria-expanded]="isBillGroupExpanded(group.key)"
                         title="{{ isBillGroupExpanded(group.key) ? 'Hide billing entries' : 'Show billing entries' }}">
@@ -136,37 +132,66 @@
                         <i class="bi bi-chevron-right" *ngIf="!isBillGroupExpanded(group.key)"></i>
                       </button>
                       <span>{{ group.displayRow.name || group.displayRow.description }}</span>
+                    </div>
+                  </td>
+                  <td class="bill-type-cell">
+                    <div class="bill-type-cell-content">
                       <span class="service-type-badge" [class.tool]="group.displayRow.source !== 'application'">
                         {{ group.displayRow.source === 'application' ? 'Application' : 'Tool' }}
                       </span>
                     </div>
                   </td>
-                  <td>{{ group.displayRow.instanceType || '-' }}</td>
-                  <td>{{ formatMoney(getMonthlyInstanceCost(group.displayRow), group.displayRow.currency)}} /mo</td>
-                  <td>{{ group.displayRow.cpu }}</td>
-                  <td>{{ group.displayRow.memory }}</td>
-                  <td>{{ group.displayRow.uptimeHours }}</td>
-                  <td>{{ formatMoney(group.displayRow.amount, group.displayRow.currency) }}</td>
+                  <td>{{ getBillGroupUptimeHours(group) }}</td>
+                  <td>{{ formatMoney(getBillGroupTotalCost(group), group.displayRow.currency) }}</td>
                 </tr>
-                <!-- Child/Detail Rows (hidden when not expanded) -->
-                <tr class="bill-detail-row" *ngFor="let row of getBillGroupDetailRows(group)" [hidden]="!isBillGroupExpanded(group.key)">
-                  <td class="bill-serial-cell" aria-hidden="true"></td>
-                  <td aria-hidden="true"></td>
-                  <td>{{ row.instanceType || '-' }}</td>
-                  <td>{{ formatMoney(getMonthlyInstanceCost(row), row.currency)}} /mo</td>
-                  <td>{{ row.cpu }}</td>
-                  <td>{{ row.memory }}</td>
-                  <td>{{ row.uptimeHours }}</td>
-                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                <tr class="bill-cost-detail-row" [hidden]="!isBillGroupExpanded(group.key)">
+                  <td colspan="5">
+                    <div class="bill-cost-details">
+                      <div class="bill-cost-detail-item">
+                        <span>
+                          Instance Cost
+                          <button
+                            type="button"
+                            class="instance-cost-info-btn"
+                            (click)="openInstanceCostModal(group)"
+                            title="View instance cost details"
+                            aria-label="View instance cost details"
+                          >
+                            <i class="bi bi-box-arrow-up-right"></i>
+                          </button>
+                        </span>
+                        <strong>{{ formatMoney(getBillGroupInstanceCost(group), group.displayRow.currency) }}</strong>
+                      </div>
+                      <div class="bill-cost-detail-item">
+                        <span>Storage Cost</span>
+                        <strong>{{ formatMoney(getBillGroupStorageCost(group), group.displayRow.currency) }}</strong>
+                      </div>
+                      <div class="bill-cost-detail-item">
+                        <span>Network Used
+                          <button type="button" class="coming-soon-info-btn" data-tooltip="The calculation will be reflected starting next month"
+                            aria-label="The calculation will be reflected starting next month">
+                            <i class="bi bi-info-circle"></i>
+                          </button>
+                        </span>
+                        <strong>-</strong>
+                      </div>
+                      <div class="bill-cost-detail-item">
+                        <span>Network Cost
+                          <button type="button" class="coming-soon-info-btn" data-tooltip="The calculation will be reflected starting next month"
+                            aria-label="The calculation will be reflected starting next month">
+                            <i class="bi bi-info-circle"></i>
+                          </button>
+                        </span>
+                        <strong>-</strong>
+                      </div>
+                    </div>
+                  </td>
                 </tr>
               </ng-container>
             </tbody>
             <tfoot *ngIf="filteredBillRows.length">
               <tr class="subtotal-row">
-                <td colspan="6"><strong>Subtotal</strong></td>
-                <!-- <td><strong>{{ formatMoney(filteredBillCpuSubtotal) }}</strong></td> -->
-                <!-- <td><strong>{{ formatMoney(filteredBillMemorySubtotal) }}</strong></td> -->
-                <td>-</td>
+                <td colspan="4"><strong>Subtotal</strong></td>
                 <td><strong>{{ formatMoney(filteredBillChargeSubtotal) }}</strong></td>
               </tr>
             </tfoot>
@@ -199,6 +224,40 @@
           <p class="title">No billable entries found</p>
           <p>There are no deployment or tool charges for the selected environment.</p>
         </div>
+      </div>
+
+      <div class="instance-cost-modal-backdrop" *ngIf="instanceCostModalGroup as group" (click)="closeInstanceCostModal()">
+        <section class="instance-cost-modal" role="dialog" aria-modal="true" aria-label="Instance cost details" (click)="$event.stopPropagation()">
+          <header>
+            <div>
+              <h3>Instance Cost</h3>
+              <p>Instance cost by type</p>
+            </div>
+            <button type="button" (click)="closeInstanceCostModal()" aria-label="Close instance cost details"><span>&times;</span></button>
+          </header>
+          <div class="instance-cost-modal-table">
+            <div class="instance-cost-modal-head">
+              <span>Instance</span>
+              <span>CPU (Cores)</span>
+              <span>Memory (GiB)</span>
+              <span>Hourly Rate</span>
+              <span>Uptime Hours</span>
+              <span>Total cost</span>
+            </div>
+            <div class="instance-cost-modal-row" *ngFor="let row of group.rows">
+              <span>{{ row.instanceType || '-' }}</span>
+              <span>{{ row.cpu ?? '-' }}</span>
+              <span>{{ row.memory ?? '-' }}</span>
+              <span>{{ formatMoney(row.instanceHourRate, row.currency) }}</span>
+              <span>{{ row.uptimeHours || '-' }}</span>
+              <span>{{ formatMoney(getMonthlyInstanceCost(row), row.currency) }}</span>
+            </div>
+          </div>
+          <footer>
+            <span>Subtotal</span>
+            <strong>{{ formatMoney(getBillGroupInstanceCost(group), group.displayRow.currency) }}</strong>
+          </footer>
+        </section>
       </div>
       <div *ngIf="activeBillTab === 'llm'">
         <div class="search-status-row transaction-filter-row bill-service-row">
@@ -236,7 +295,6 @@
               <tr>
                 <th>S.no</th>
                 <th>Model</th>
-                <th>Instance Type</th>
                 <th>Total Requests</th>
                 <th>Total Tokens</th>
                 <th>Cost</th>
@@ -251,17 +309,16 @@
                     
                   </div>
                 </td>
-                <td>{{ row.instanceType || '-' }}</td>
                 <td>{{ row.totalRequests}}</td>
                 <td>{{ row.totalTokens }}</td>
-                <td>{{ row.cost }}</td>
+                <td>{{ formatMoney(row.cost || row.amount, row.currency) }}</td>
               </tr>
             </tbody>
-            <tfoot *ngIf="llmIntegrationRows.length">
+            <tfoot *ngIf="filteredLlmCostRows.length">
               <tr class="subtotal-row">
-                <td colspan="4"><strong>Subtotal</strong></td>
+                <td colspan="3"><strong>Subtotal</strong></td>
                 <td>-</td>
-                <td><strong>{{ formatMoney(filteredBillChargeSubtotal) }}</strong></td>
+                <td><strong>{{ formatMoney(filteredLlmChargeSubtotal) }}</strong></td>
               </tr>
             </tfoot>
           </table>
@@ -289,7 +346,7 @@
           <p class="title">Preparing billing view</p>
           <p>Collecting deployment and tool usage from live sources...</p>
         </div>
-        <div class="table-empty" *ngIf="!billLoading && !llmIntegrationRows.length">
+        <div class="table-empty" *ngIf="!billLoading && !filteredLlmCostRows.length">
           <p class="title">No billable entries found</p>
           <p>There are no LLM integration charges for the selected environment.</p>
         </div>

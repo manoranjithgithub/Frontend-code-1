@@ -50,6 +50,8 @@ export class BillsComponent implements OnInit, OnChanges {
   billServiceTypeFilter = 'All services';
 
   @Input() invoiceList: InvoiceRow[] = [];
+  @Input() availableCreditsData: any = null;
+  @Input() availableCredit = 0;
 
   projectOptions: ScopeOption[] = [{ id: 'all', name: 'All projects' }];
   environmentOptions: ScopeOption[] = [{ id: 'all', name: 'All environments' }];
@@ -85,6 +87,7 @@ export class BillsComponent implements OnInit, OnChanges {
   readonly pageSizeOptions = [10, 20, 50, 100];
   llmIntegrationRows: BillServiceRow[] = [];
   expandedBillGroups = new Set<string>();
+  instanceCostModalGroup: BillServiceGroup | null = null;
 
   // Get all LLM-related billing rows
   get llmCostRows(): BillServiceRow[] {
@@ -94,9 +97,10 @@ export class BillsComponent implements OnInit, OnChanges {
   // Get filtered LLM billing rows by search query
   get filteredLlmCostRows(): BillServiceRow[] {
     const query = (this.billServiceFilter || '').trim().toLowerCase();
-    return this.llmCostRows.filter(row =>
+    const rows = this.llmCostRows.filter(row =>
       `${row.description} ${row.usage}`.toLowerCase().includes(query)
     );
+    return this.sortBillRowsByCharge(rows);
   }
 
   // Paginate filtered LLM cost rows
@@ -162,23 +166,38 @@ export class BillsComponent implements OnInit, OnChanges {
 
   get billChargesTotal(): number {
     if (this.isCurrentMonthSelected) {
-      return this.monthScopedBillRows.reduce((sum, row) => sum + this.getAmount(row.amount), 0);
+      return this.deploymentServiceCostTotal
+        + this.toolServiceCostTotal
+        + this.llmServiceCostTotal;
     }
     return this.getAmount(this.monthlyInvoiceData?.subtotal || 0);
   }
 
   get billTaxesTotal(): number {
     if (this.isCurrentMonthSelected) {
-      return 0;
+      const currentMonthTotalCharges = this.deploymentServiceCostTotal + this.toolServiceCostTotal + this.llmServiceCostTotal;
+      return currentMonthTotalCharges * 0.18;
     }
     return this.getAmount(this.monthlyInvoiceData?.tax_amount || 0);
   }
 
   get billCreditsApplied(): number {
-    if (this.isCurrentMonthSelected) {
-      return 0;
+    if (!this.isCurrentMonthSelected) {
+      return this.getAmount(this.monthlyInvoiceData?.credit_applied || 0);
     }
-    return this.getAmount(this.monthlyInvoiceData?.credit_applied || 0);
+
+    const totalCharges = this.deploymentServiceCostTotal
+      + this.toolServiceCostTotal
+      + this.llmServiceCostTotal;
+    const totalWithTaxes = totalCharges + this.billTaxesTotal;
+    const totalCredit = this.getAmount(
+      this.availableCreditsData?.credits?.totalCredit ?? this.availableCreditsData?.totalCredit
+    );
+
+    // A credit can only offset the bill amount; do not show an amount greater
+    // than either total credit from the API or the bill itself.
+    
+    return Math.min(totalCredit, totalWithTaxes);
   }
 
   get billOutstandingAmount(): number {
@@ -318,11 +337,13 @@ export class BillsComponent implements OnInit, OnChanges {
       groups.set(key, rows);
     });
 
-    return Array.from(groups.entries()).map(([key, rows]) => ({
-      key,
-      rows,
-      displayRow: this.buildBillGroupDisplayRow(rows),
-    }));
+    return Array.from(groups.entries())
+      .map(([key, rows]) => ({
+        key,
+        rows,
+        displayRow: this.buildBillGroupDisplayRow(rows),
+      }))
+      .sort((a, b) => this.getBillGroupTotalCost(b) - this.getBillGroupTotalCost(a));
   }
 
   get paginatedBillGroups(): BillServiceGroup[] {
@@ -364,7 +385,17 @@ export class BillsComponent implements OnInit, OnChanges {
   }
 
   get filteredBillChargeSubtotal(): number {
+    if (!this.isCurrentMonthSelected) {
+      return this.getAmount(this.monthlyInvoiceData?.subtotal || 0);
+    }
     return this.filteredBillRows.reduce((sum, row) => sum + this.getAmount(row.amount), 0);
+  }
+
+  get filteredLlmChargeSubtotal(): number {
+    if (!this.isCurrentMonthSelected) {
+      return this.getAmount(this.monthlyInvoiceData?.subtotal || 0);
+    }
+    return this.filteredLlmCostRows.reduce((sum, row) => sum + this.getAmount(row.amount), 0);
   }
 
   get yearOptions(): number[] {
@@ -444,6 +475,8 @@ export class BillsComponent implements OnInit, OnChanges {
       this.expandedBillGroups.delete(key);
       return;
     }
+
+    this.expandedBillGroups.clear();
     this.expandedBillGroups.add(key);
   }
 
@@ -452,11 +485,42 @@ export class BillsComponent implements OnInit, OnChanges {
   }
 
   canExpandBillGroup(group: BillServiceGroup): boolean {
-    return group.rows.length > 1;
+    return true;
   }
 
   getBillGroupDetailRows(group: BillServiceGroup): BillServiceRow[] {
     return group.rows.slice(1);
+  }
+
+  getBillGroupTotalCost(group: BillServiceGroup): number {
+    return group.rows.reduce((total, row) => total + this.getBillRowTotalCost(row), 0);
+  }
+
+  getBillGroupInstanceCost(group: BillServiceGroup): number {
+    return group.rows.reduce(
+      (total, row) => total + this.getRoundedMoneyAmount(this.getMonthlyInstanceCost(row)),
+      0
+    );
+  }
+
+  getBillGroupStorageCost(group: BillServiceGroup): number {
+    return group.rows.reduce(
+      (total, row) => total + this.getRoundedMoneyAmount(this.getAmount(row.storageCost)),
+      0
+    );
+  }
+
+  getBillGroupUptimeHours(group: BillServiceGroup): string {
+    const totalHours = group.rows.reduce((total, row) => total + this.getBillRowUptimeHours(row), 0);
+    return `${totalHours.toFixed(2)}h`;
+  }
+
+  openInstanceCostModal(group: BillServiceGroup): void {
+    this.instanceCostModalGroup = group;
+  }
+
+  closeInstanceCostModal(): void {
+    this.instanceCostModalGroup = null;
   }
 
   getVisibleBillGroupRows(group: BillServiceGroup): BillServiceRow[] {
@@ -626,11 +690,23 @@ export class BillsComponent implements OnInit, OnChanges {
   }
 
   getMonthlyInstanceCost(row: BillServiceRow): number {
-    const hourlyRate = this.getAmount(row?.instanceHourRate);
-    if (hourlyRate > 0) {
-      return hourlyRate * 730;
-    }
     return this.getAmount(row?.instanceCost);
+  }
+
+  private getBillRowTotalCost(row: BillServiceRow): number {
+    const instanceCost = this.getRoundedMoneyAmount(this.getMonthlyInstanceCost(row));
+    const storageCost = this.getRoundedMoneyAmount(this.getAmount(row.storageCost));
+
+    // Component pricing is shown in the expanded card, so use the same values
+    // in the table total. Rows without component prices retain the API cost.
+    if (instanceCost > 0 || storageCost > 0) {
+      return instanceCost + storageCost;
+    }
+    return this.getRoundedMoneyAmount(this.getAmount(row.amount));
+  }
+
+  private getRoundedMoneyAmount(amount: number): number {
+    return Math.round(amount * 100) / 100;
   }
 
   private initializeScopeFilters(): void {
@@ -812,6 +888,16 @@ export class BillsComponent implements OnInit, OnChanges {
               source: tool?.source || 'tool'
             });
           });
+
+          const llms = Array.isArray(environment?.llms) ? environment.llms : [];
+          llms.forEach((llm: any) => {
+            flattened.push({
+              ...llm,
+              projectId: project?.projectId || llm?.projectId,
+              environmentId: environment?.environmentId || llm?.environmentId,
+              source: 'llm'
+            });
+          });
         });
       });
       return flattened;
@@ -846,8 +932,9 @@ export class BillsComponent implements OnInit, OnChanges {
     // const deploymentDisplayName = item?.deployment?.name;
     // const toolDisplayName = item?.tool?.name;
     // const defaultName = 'Unnamed service';
-    const source = item?.deploymentType === 'tool' ? 'tool' : 'application';
-    const name = item.name ? String(item.name) : item?.deploymentId;
+    const isLlm = item?.source === 'llm' || item?.deploymentType === 'llm' || !!item?.llmEndpointId;
+    const source = isLlm ? 'llm' : item?.deploymentType === 'tool' ? 'tool' : 'application';
+    const name = item.name ? String(item.name) : item?.deploymentId || item?.llmEndpointId;
     const instanceType = item?.instanceType;
     const usageValue = item?.usage ?? item?.usageQuantity ?? item?.quantity;
     const uptimeHours = this.getAmount(item?.uptimeHours ?? item?.uptime_hours);
@@ -870,13 +957,15 @@ export class BillsComponent implements OnInit, OnChanges {
     const cpuCost = this.getAmount(item?.costCpu);
     const memoryCost = this.getAmount(item?.costMem);
     const instanceCost = this.getAmount(item?.costInstance);
+    const storageCost = this.getAmount(item?.costStorage ?? item?.storageCost ?? item?.cost_storage);
     const instanceHourRate = this.getAmount(item?.instanceHourRate);
     const cpu = item?.cpu;
     const memory = item?.memory;
+    const sourceLabel = source === 'llm' ? 'LLM' : source === 'tool' ? 'Tool' : 'Application';
     return {
       deploymentId: item?.deploymentId,
       name,
-      description: `${source === 'tool' ? 'Tool' : 'Application'}: ${name}`,
+      description: `${sourceLabel}: ${name}`,
       usage: usageParts.join(' | '),
       amount: this.getAmount(
         item?.cost ??
@@ -888,12 +977,16 @@ export class BillsComponent implements OnInit, OnChanges {
       currency: item?.currency || 'USD',
       uptimeHours: `${uptimeHours.toFixed(2)}h`,
       instanceCost,
+      storageCost,
       instanceHourRate,
       instanceType,
       cpuCost,
       memoryCost,
       cpu,
-      memory
+      memory,
+      totalRequests: this.getAmount(item?.totalRequests),
+      totalTokens: this.getAmount(item?.totalTokens),
+      cost: this.getAmount(item?.cost)
     };
   }
 
