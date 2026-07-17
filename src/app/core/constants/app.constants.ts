@@ -91,3 +91,6 @@ export const RegionOptions = [
     //   value: 'us-central-1'
     // }
 ]
+
+export const ROLLING_UPGRADE_BUFFER_PERCENT = 110;
+

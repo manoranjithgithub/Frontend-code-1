@@ -52,7 +52,34 @@ describe('ViewEnvironmentComponent', () => {
     modalSpy = jasmine.createSpyObj('NgbModal', ['open']);
 
     projectSpy.getEnvironmentById.and.returnValue(
-      of({ status: 'Success', data: { name: 'Env-1' } })
+      of({
+        status: 'Success',
+        data: {
+          name: 'Env-1',
+          cpuMaxPlatformLimit: '10',
+          cpuMaxUserLimit: '5',
+          memoryMaxPlatformLimit: '20Gi',
+          memoryMaxUserLimit: '10Gi',
+          ephemeralStorageMaxPlatformLimit: '50Gi',
+          ephemeralStorageMaxUserLimit: '25Gi',
+          pvcStorageMaxPlatformLimit: '100Gi',
+          pvcStorageMaxUserLimit: '50Gi',
+          resourceQuotas: {
+            allocatedLimits: {
+              cpu: "10",
+              "ephemeral-storage": "50Gi",
+              memory: "20Gi",
+              storage: "100Gi"
+            },
+            usedResources: {
+              cpu: "625m",
+              "ephemeral-storage": "4Gi",
+              memory: "5Gi",
+              storage: "2Gi"
+            }
+          }
+        }
+      })
     );
     TestBed.overrideProvider(ProjectsService, { useValue: projectSpy });
 
@@ -151,7 +178,7 @@ describe('ViewEnvironmentComponent', () => {
   });
 
   it('should save environment changes', () => {
-    projectSpy.updateEnvironment.and.returnValue(of({ success: true }));
+    projectSpy.updateEnvironment.and.returnValue(of({ status: 'Success', message: 'Updated Successfully' }));
 
     component.envId = 'e1';
     component.projectId = 'p1';
@@ -278,5 +305,123 @@ describe('ViewEnvironmentComponent', () => {
 
     expect(component.showAddUserForm).toBeFalse();
     expect(component.userForm.value).toEqual({ name: null, email: null, role: null });
+  });
+
+  describe('Resource Quota validation and parser helpers', () => {
+    it('should parse to millicores correctly', () => {
+      expect(component.parseToMillicores('625m')).toBe(625);
+      expect(component.parseToMillicores('1.5')).toBe(1500);
+      expect(component.parseToMillicores(2)).toBe(2000);
+      expect(component.parseToMillicores(null)).toBe(0);
+    });
+
+    it('should parse to Gi correctly', () => {
+      expect(component.parseToGi('10Gi')).toBe(10);
+      expect(component.parseToGi('512Mi')).toBe(0.5);
+      expect(component.parseToGi('1048576Ki')).toBe(1);
+      expect(component.parseToGi(10)).toBe(10);
+      expect(component.parseToGi(null)).toBe(0);
+    });
+
+    it('should extract correct UI units', () => {
+      component.apiResourceQuotas = {
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          'ephemeral-storage': '50Gi',
+          storage: '100Gi'
+        }
+      };
+      expect(component.getCPUUnit()).toBe('vCPU');
+      expect(component.getMemoryUnit()).toBe('Gi');
+      expect(component.getEphemeralStorageUnit()).toBe('Gi');
+      expect(component.getPersistentStorageUnit()).toBe('Gi');
+
+      component.apiResourceQuotas = {
+        allocatedLimits: {
+          cpu: '1000m',
+          memory: '2048Mi',
+          'ephemeral-storage': '1024Mi',
+          storage: '4096Mi'
+        }
+      };
+      expect(component.getCPUUnit()).toBe('m');
+      expect(component.getMemoryUnit()).toBe('Mi');
+      expect(component.getEphemeralStorageUnit()).toBe('Mi');
+      expect(component.getPersistentStorageUnit()).toBe('Mi');
+    });
+
+    it('should convert units to display units correctly', () => {
+      expect(component.toDisplayUnit('Gi')).toBe('GB');
+      expect(component.toDisplayUnit('G')).toBe('GB');
+      expect(component.toDisplayUnit('Mi')).toBe('MB');
+      expect(component.toDisplayUnit('M')).toBe('MB');
+      expect(component.toDisplayUnit('Ki')).toBe('KB');
+      expect(component.toDisplayUnit('vCPU')).toBe('vCPU');
+      expect(component.toDisplayUnit(null)).toBe('');
+    });
+
+    it('should return display units for resources', () => {
+      component.apiResourceQuotas = {
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          'ephemeral-storage': '50Mi',
+          storage: '100Gi'
+        }
+      };
+      expect(component.getMemoryDisplayUnit()).toBe('GB');
+      expect(component.getEphemeralStorageDisplayUnit()).toBe('MB');
+      expect(component.getPersistentStorageDisplayUnit()).toBe('GB');
+    });
+
+    it('should validate minimum CPU quota limit', () => {
+      component.apiResourceQuotas = {
+        usedResources: { cpu: '625m' },
+        allocatedLimits: { cpu: '10' } // vCPU
+      };
+      const control = { value: 1.0 } as any; // 1 vCPU
+      const validator = component.minResourceQuotaValidator('cpu');
+      
+      // Minimum allowed = 625m + (625m * 1.1) = 1312.5m = 1.3125 vCPU
+      let result = validator(control);
+      expect(result).not.toBeNull();
+      expect(result!['minQuota'].required).toBe(1.3125);
+      expect(result!['minQuota'].unit).toBe('vCPU');
+
+      control.value = 1.5;
+      result = validator(control);
+      expect(result).toBeNull();
+    });
+
+    it('should validate minimum memory quota limit', () => {
+      component.apiResourceQuotas = {
+        usedResources: { memory: '5Gi' },
+        allocatedLimits: { memory: '20Gi' } // Gi
+      };
+      const control = { value: 10 } as any; // 10 Gi
+      const validator = component.minResourceQuotaValidator('memory');
+
+      // Minimum allowed = 5 + (5 * 1.1) = 10.5 Gi -> display unit is GB
+      let result = validator(control);
+      expect(result).not.toBeNull();
+      expect(result!['minQuota'].required).toBe(10.5);
+      expect(result!['minQuota'].unit).toBe('GB');
+
+      control.value = 11;
+      result = validator(control);
+      expect(result).toBeNull();
+    });
+
+    it('should propagate form control changes to slider/numeric views on change', () => {
+      component.ngOnInit();
+      const control = component.resourceQuotaForm.get('memoryMaxUserLimit');
+      spyOn(control!, 'setValue').and.callThrough();
+      
+      control!.setValue(15);
+      
+      expect(control!.setValue).toHaveBeenCalledWith(15, { emitEvent: false });
+      expect(control!.value).toBe(15);
+    });
   });
 });
