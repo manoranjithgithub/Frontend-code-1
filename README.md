@@ -6,6 +6,10 @@
 ## change log
 ### 1.0.18
 implementation:
+Billing Section enhancement and ui automation
+
+### 1.0.18
+implementation:
 Dashboard status api implementation
 
 ### 1.0.17
