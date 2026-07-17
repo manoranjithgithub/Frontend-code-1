@@ -112,7 +112,7 @@
                 <div *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched)" class="text-danger mt-2" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.hasError('minQuota')">
                     Minimum allowed quota is {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}.
-                    This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources.
+                    <!-- This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources. -->
                   </span>
                 </div>
               </div>
@@ -136,7 +136,7 @@
                 <div *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched)" class="text-danger mt-2" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.hasError('minQuota')">
                     Minimum allowed quota is {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.unit }}.
-                    This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources.
+                    <!-- This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources. -->
                   </span>
                 </div>
               </div>
@@ -169,7 +169,7 @@
                 <div *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.touched)" class="text-danger mt-2" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.hasError('minQuota')">
                     Minimum allowed quota is {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.unit }}.
-                    This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources.
+                    <!-- This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources. -->
                   </span>
                 </div>
               </div>
@@ -202,7 +202,7 @@
                 <div *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched)" class="text-danger mt-2" style="font-size: 0.8rem; white-space: normal;">
                   <span *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.hasError('minQuota')">
                     Minimum allowed quota is {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.unit }}.
-                    This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources.
+                    <!-- This value includes a {{ ROLLING_UPGRADE_BUFFER_PERCENT }}% rolling upgrade buffer based on the usedResources. -->
                   </span>
                 </div>
               </div>
