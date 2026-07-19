@@ -1,9 +1,37 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.14
+1.0.19
 
 ## change log
+### 1.0.19
+implementation:
+Environment Resource Quota Validation
+
+### 1.0.18
+implementation:
+Billing Section enhancement and ui automation
+
+### 1.0.18
+implementation:
+Dashboard status api implementation
+
+### 1.0.17
+implementation:
+File Upload and Format Validation, UI Warning Alerts
+UI Automation with Playwright Test Cases
+
+### 1.0.16
+implementation:
+secret component navigation changes
+ui changes
+
+### 1.0.15
+implementation:
+Enviroinment level api-key for llm modals
+deployemnts bugfixes
+added UI-automation testcases 
+
 ### 1.0.14
 implementation:
 Action button implementation tools and deployments

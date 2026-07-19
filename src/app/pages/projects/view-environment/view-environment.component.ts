@@ -9,7 +9,7 @@ import {
   TooltipDirective
 } from '@coreui/angular';
 import { CommonModule } from '@angular/common';
-import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
@@ -20,7 +20,7 @@ import { LayoutActionService } from '../../../shared/services/layout-action.serv
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PermissionService } from '../../../shared/services/permission.service';
-import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields, RegionOptions, userList } from '../../../core/constants/app.constants';
+import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields, RegionOptions, userList, BUFFER_PERCENT } from '../../../core/constants/app.constants';
 
 @Component({
   selector: 'app-view-environment',
@@ -34,6 +34,8 @@ import { currentUsageFields, ENVIRONMENT_RESOURCE_TOOLTIPS, estimatedUsageFields
   encapsulation: ViewEncapsulation.None
 })
 export class ViewEnvironmentComponent implements OnInit, OnDestroy {
+  BUFFER_PERCENT = BUFFER_PERCENT;
+  apiResourceQuotas: any = null;
   environmentForm!: FormGroup;
   tableTheme = 'ag-theme-alpine';
   isOpen: boolean = false;
@@ -153,14 +155,16 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
     this.resourceQuotaForm = this.fb.group({
       cpuMaxPlatformLimit: [''],
-      cpuMaxUserLimit: [''],
+      cpuMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('cpu')]],
       ephemeralStorageMaxPlatformLimit: [''],
-      ephemeralStorageMaxUserLimit: [''],
+      ephemeralStorageMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('ephemeralStorage')]],
       memoryMaxPlatformLimit: [''],
-      memoryMaxUserLimit: [''],
+      memoryMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('memory')]],
       pvcStorageMaxPlatformLimit: [''],
-      pvcStorageMaxUserLimit: [''],
+      pvcStorageMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('pvcStorage')]],
     });
+
+
 
     const now = new Date();
     const sevenDaysAgo = new Date();
@@ -199,8 +203,13 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       if (res.status === 'Success') {
         // this.envName = res.data.name;
         this.layoutActionService.setExtraTitle(res.data.name);
+        this.apiResourceQuotas = res.data?.resourceQuotas || res.resourceQuotas;
         this.resourceQuotaForm.patchValue(res.data);
         this.resourceQuotaForm.disable();
+        this.resourceQuotaForm.get('cpuMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('memoryMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('pvcStorageMaxUserLimit')?.updateValueAndValidity();
         // this.getPlanLimits(res.data);
       }
     });
@@ -234,17 +243,22 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       pvcStorageMaxUserLimit: this.resourceQuotaForm.value.pvcStorageMaxUserLimit
     };
     this.project.updateEnvironment(reqBody).subscribe((res: any) => {
-      if (res.status.toLowerCase() === 'success') {
+      if (res && res.status && res.status.toLowerCase() === 'success') {
         this.toaster.success(res.message);
       } else {
-        this.toaster.success(res.message);
-        this.layoutActionService.setExtraTitle(res.data.name);
+        this.toaster.success(res?.message);
+        if (res && res.data && res.data.name) {
+          this.layoutActionService.setExtraTitle(res.data.name);
+        }
       }
     });
     this.isGeneralEditMode = false;
   }
 
   saveResourceChanges() {
+    if (this.resourceQuotaForm.invalid) {
+      return;
+    }
     const reqBody = {
       name: this.envName,
       id: this.envId,
@@ -376,7 +390,146 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
     this.layoutActionService.clearExtraTitle();
   }
-  cancelGeneralEdit(){
+  parseToMillicores(val: string | number | null | undefined): number {
+    if (val == null || val === '') return 0;
+    const str = String(val).trim();
+    if (str.endsWith('m')) {
+      return parseFloat(str.slice(0, -1));
+    }
+    const numericStr = str.replace(/vCPU/i, '').trim();
+    return parseFloat(numericStr) * 1000;
+  }
+
+  parseToGi(val: string | number | null | undefined): number {
+    if (val == null || val === '') return 0;
+    const str = String(val).trim();
+    if (str.endsWith('Gi') || str.endsWith('G')) {
+      return parseFloat(str.replace(/Gi|G/gi, ''));
+    }
+    if (str.endsWith('Mi') || str.endsWith('M')) {
+      return parseFloat(str.replace(/Mi|M/gi, '')) / 1024;
+    }
+    if (str.endsWith('Ki') || str.endsWith('K')) {
+      return parseFloat(str.replace(/Ki|K/gi, '')) / (1024 * 1024);
+    }
+    return parseFloat(str);
+  }
+
+  getCPUUnit(): 'vCPU' | 'm' {
+    const allocatedCpu = this.apiResourceQuotas?.allocatedLimits?.cpu;
+    if (allocatedCpu && String(allocatedCpu).trim().endsWith('m')) {
+      return 'm';
+    }
+    return 'vCPU';
+  }
+
+  getMemoryUnit(): 'Gi' | 'Mi' {
+    const allocatedMemory = this.apiResourceQuotas?.allocatedLimits?.memory;
+    if (allocatedMemory && String(allocatedMemory).trim().endsWith('Mi')) {
+      return 'Mi';
+    }
+    return 'Gi';
+  }
+
+  getEphemeralStorageUnit(): 'Gi' | 'Mi' {
+    const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.['ephemeral-storage'];
+    if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
+      return 'Mi';
+    }
+    return 'Gi';
+  }
+
+  getPersistentStorageUnit(): 'Gi' | 'Mi' {
+    const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.storage;
+    if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
+      return 'Mi';
+    }
+    return 'Gi';
+  }
+
+  toDisplayUnit(unit: string | null | undefined): string {
+    if (!unit) return '';
+    const u = String(unit).trim();
+    if (u === 'Gi' || u === 'G') return 'GB';
+    if (u === 'Mi' || u === 'M') return 'MB';
+    if (u === 'Ki' || u === 'K') return 'KB';
+    return u;
+  }
+
+  getMemoryDisplayUnit(): string {
+    return this.toDisplayUnit(this.getMemoryUnit());
+  }
+
+  getEphemeralStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getEphemeralStorageUnit());
+  }
+
+  getPersistentStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getPersistentStorageUnit());
+  }
+
+  minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' | 'ephemeralStorage' | 'pvcStorage'): ValidatorFn => {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!this.apiResourceQuotas || control.value == null || control.value === '') {
+        return null;
+      }
+
+      const usedResources = this.apiResourceQuotas.usedResources;
+      if (!usedResources) {
+        return null;
+      }
+
+      const bufferFactor = this.BUFFER_PERCENT / 100;
+
+      if (resourceType === 'cpu') {
+        const usedVal = usedResources.cpu;
+        const usedInMillicores = this.parseToMillicores(usedVal);
+        const buffer = usedInMillicores * bufferFactor;
+        const minAllowed = usedInMillicores + buffer;
+
+        const uiUnit = this.getCPUUnit();
+        const controlValInMillicores = uiUnit === 'm'
+          ? parseFloat(control.value)
+          : parseFloat(control.value) * 1000;
+
+        if (controlValInMillicores < minAllowed) {
+          const requiredInUIUnit = uiUnit === 'm' ? minAllowed : minAllowed / 1000;
+          return { minQuota: { required: requiredInUIUnit, unit: uiUnit } };
+        }
+      } else {
+        let usedVal = '';
+        let uiUnit: 'Gi' | 'Mi' = 'Gi';
+
+        if (resourceType === 'memory') {
+          usedVal = usedResources.memory;
+          uiUnit = this.getMemoryUnit();
+        } else if (resourceType === 'ephemeralStorage') {
+          usedVal = usedResources['ephemeral-storage'];
+          uiUnit = this.getEphemeralStorageUnit();
+        } else if (resourceType === 'pvcStorage') {
+          usedVal = usedResources.storage;
+          uiUnit = this.getPersistentStorageUnit();
+        }
+
+        const usedInGi = this.parseToGi(usedVal);
+        const buffer = usedInGi * bufferFactor;
+        const minAllowed = usedInGi + buffer;
+
+        const controlValInGi = uiUnit === 'Mi'
+          ? parseFloat(control.value) / 1024
+          : parseFloat(control.value);
+
+        if (controlValInGi < minAllowed) {
+          const requiredInUIUnit = uiUnit === 'Mi' ? minAllowed * 1024 : minAllowed;
+          return { minQuota: { required: requiredInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
+        }
+      }
+
+      return null;
+    };
+  }
+
+  cancelGeneralEdit() {
     this.isGeneralEditMode = false;
     this.environmentForm.patchValue({
       name: this.envName,
@@ -390,7 +543,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     // Reset form to original values
     this.project.getEnvironmentById(this.projectId, this.envId).subscribe((res: any) => {
       if (res.status === 'Success') {
+        this.apiResourceQuotas = res.data?.resourceQuotas || res.resourceQuotas;
         this.resourceQuotaForm.patchValue(res.data);
+        this.resourceQuotaForm.get('cpuMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('memoryMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.updateValueAndValidity();
+        this.resourceQuotaForm.get('pvcStorageMaxUserLimit')?.updateValueAndValidity();
       }
     });
   }

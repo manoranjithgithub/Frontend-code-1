@@ -21,6 +21,28 @@
     color: #94a3b8;
 }
 
+:host ::ng-deep .tool-status-with-reason {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+:host ::ng-deep .tool-status-reason-icon {
+    display: inline-flex;
+    align-items: center;
+    color: #000 !important;
+    cursor: help;
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+:host ::ng-deep .tool-status-reason-icon .bi {
+    color: #000 !important;
+}
+
 :host ::ng-deep .host-row-entry {
     display: flex;
     align-items: center;

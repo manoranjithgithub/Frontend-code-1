@@ -1,8 +1,60 @@
 <div class="container">
     <div class="row d-flex justify-content-between align-items-stretch">
-        <div class="col-12 col-sm-6 col-md-4 col-lg-2 d-flex align-items-stretch mb-4 flex-fill" *ngFor="let card of cards">
+        <div class="col-12 col-md-4 d-flex align-items-stretch mb-4" *ngFor="let card of topSummaryCards">
             <app-summary-card class="w-100" [value]="card.value" [label]="card.label" [description]="card.description">
             </app-summary-card>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card deployment-status-card h-100 shadow-sm border">
+                <div class="card-body">
+                    <div class="deployment-status-header">
+                        <div>
+                            <h6 class="card-subtitle mb-1 fw-bold">Workloads status</h6>
+                            <small class="card-text text-secondary mb-0 text-muted">Applications and tools by current state</small>
+                        </div>
+                    </div>
+                    <div class="deployment-status-grid">
+                        <div class="deployment-status-item status-running">
+                            <div>
+                                <small class="card-text text-secondary mb-1 text-muted">Running</small>
+                                <h5 class="card-title fw-bold mb-0">{{ deploymentStatusCounts.running }}</h5>
+                                <span class="deployment-status-desc">Ready and active</span>
+                            </div>
+                        </div>
+                        <div class="deployment-status-item status-degrading">
+                            <div>
+                                <small class="card-text text-secondary mb-1 text-muted">Degraded</small>
+                                <h5 class="card-title fw-bold mb-0">{{ deploymentStatusCounts.degrading }}</h5>
+                                <span class="deployment-status-desc">Needs attention</span>
+                            </div>
+                        </div>
+                        <div class="deployment-status-item status-updating">
+                            <div>
+                                <small class="card-text text-secondary mb-1 text-muted">Updating</small>
+                                <h5 class="card-title fw-bold mb-0">{{ deploymentStatusCounts.updating }}</h5>
+                                <span class="deployment-status-desc">Waiting to complete</span>
+                            </div>
+                        </div>
+                        <div class="deployment-status-item status-stopped">
+                            <div>
+                                <small class="card-text text-secondary mb-1 text-muted">Stopped</small>
+                                <h5 class="card-title fw-bold mb-0">{{ deploymentStatusCounts.stopped }}</h5>
+                                <span class="deployment-status-desc">Manually paused or stopped</span>
+                            </div>
+                        </div>
+                        <div class="deployment-status-item status-not-available">
+                            <div>
+                                <small class="card-text text-secondary mb-1 text-muted">Not available</small>
+                                <h5 class="card-title fw-bold mb-0">{{ deploymentStatusCounts.notAvailable }}</h5>
+                                <span class="deployment-status-desc">Status not reported</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -13,7 +65,7 @@
             </app-utilization-chart>
         </div>
     </div> -->
-        <div class="endpoint-list my-4 py-4" [class.overflow-hidden]="!isDropdownOpen" [class.dropdown-open]="isDropdownOpen">
+    <div class="endpoint-list" [class.overflow-hidden]="!isDropdownOpen" [class.dropdown-open]="isDropdownOpen">
         <div class="row">
             <div class="col-md-12">
                 <h3 class="">Endpoint list</h3>
@@ -53,7 +105,7 @@
                             </tr>
                             <tr *ngIf="!endpoints || endpoints.length === 0">
                                 <td colspan="4">
-                                    <p class="text-center">No data found.</p>
+                                    <p class="text-center endpoint-empty-message">No data found.</p>
                                 </td>
                             </tr>
                         </tbody>
