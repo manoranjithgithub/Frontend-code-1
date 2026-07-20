@@ -261,4 +261,38 @@ describe('ViewToolComponent', () => {
     const toastrSpy = TestBed.inject(ToastrService) as jasmine.SpyObj<ToastrService>;
     expect(toastrSpy.success).toHaveBeenCalledWith('Code copied to clipboard');
   });
+
+  it('should parse howToUse when provided as an object or string', fakeAsync(() => {
+    toolsService.getToolDetailsById.and.returnValue(of({
+      data: {
+        name: 'test-tool',
+        howToUse: {
+          title: 'Object Guide',
+          description: 'Direct Object',
+          languages: { go: { title: 'Go', code: 'go run main.go' } }
+        },
+        schema: {}
+      }
+    }));
+    component.viewToolDetails();
+    tick();
+    expect(component.howToUseObj?.title).toBe('Object Guide');
+    expect(component.supportedLanguages).toEqual(['go']);
+    expect(component.selectedSdkTab).toBe('go');
+  }));
+
+  it('should handle missing or malformed howToUse gracefully', fakeAsync(() => {
+    toolsService.getToolDetailsById.and.returnValue(of({
+      data: {
+        name: 'test-tool-malformed',
+        howToUse: '{ invalid json }',
+        schema: {}
+      }
+    }));
+    component.viewToolDetails();
+    tick();
+    expect(component.howToUseObj).toBeNull();
+    expect(component.supportedLanguages).toEqual([]);
+    expect(component.selectedSdkTab).toBe('');
+  }));
 });

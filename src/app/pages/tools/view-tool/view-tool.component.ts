@@ -441,8 +441,9 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       // Parse howToUse
       if (this.toolDetails?.data?.howToUse) {
         try {
-          this.howToUseObj = JSON.parse(this.toolDetails.data.howToUse);
-          if (this.howToUseObj?.languages) {
+          const rawHowTo = this.toolDetails.data.howToUse;
+          this.howToUseObj = typeof rawHowTo === 'string' ? JSON.parse(rawHowTo) : rawHowTo;
+          if (this.howToUseObj?.languages && typeof this.howToUseObj.languages === 'object') {
             this.supportedLanguages = Object.keys(this.howToUseObj.languages);
             if (this.supportedLanguages.length > 0) {
               this.selectedSdkTab = this.supportedLanguages[0];

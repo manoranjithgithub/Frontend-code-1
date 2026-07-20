@@ -45,9 +45,16 @@ export class ToolsService {
     }
 
     getToolDetailsById(env: string, id: any) {
-        return this.http.get('/assets/api.json')
+        const projectId = JSON.parse(localStorage.getItem('project') || '{}').id;
+        let params = new HttpParams()
+            .set('environmentId', env)
+            .set('name', id);
+        if (projectId) {
+            params = params.set('projectId', projectId);
+        }
+        return this.http.get(`${this.deploymentUrl}/tools/values`, { params })
             .pipe(
-                catchError(this.handleError)
+                catchError(this.handleError.bind(this))
             );
     }
 
