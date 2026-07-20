@@ -82,7 +82,7 @@
         [class.disabled]="typeofDeployment === 'file'" [attr.aria-disabled]="typeofDeployment === 'file'"
         data-testid="deployment-action-redeploy">Redeploy</a>
     </li>
-    <li>
+    <li *ngIf="!shouldHidePauseOption()">
       <a class="custom-dropdown-item" [class.disabled]="isPauseResumeDisabled"
         [attr.aria-disabled]="isPauseResumeDisabled"
         [attr.data-testid]="'deployment-action-' + (pauseResumeLabel | lowercase)"

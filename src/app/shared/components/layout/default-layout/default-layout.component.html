@@ -111,7 +111,7 @@
                   Redeploy
                 </a>
               </li>
-              <li *ngIf="isApplicationDetailsPage()"
+              <li *ngIf="isApplicationDetailsPage() && !pageActionState?.hidePauseResume"
                 [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
                 <a class="dropdown-item" role="button"
                   (click)="canPerformApplicationPauseResume() && onPageActionClick('pauseResume')"

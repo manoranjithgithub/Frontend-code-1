@@ -133,6 +133,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.lastReleaseData = status ?? [];
+        this.updateLayoutActionState();
       });
 
     this.layoutActionService.actionClick$
@@ -315,10 +316,19 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  get shouldHidePauseResume(): boolean {
+    const appStatus = (this.deploymentdetails?.status || '').toLowerCase();
+    const releaseStatus = (this.lastReleaseData?.[0]?.status || '').toLowerCase();
+    const isCancelled = releaseStatus === 'cancelled';
+    const isFailed = ['failed', 'build failed', 'build timeout', 'deploy failed', 'deploy timeout', 'create job failed'].includes(releaseStatus);
+    return appStatus === 'not available' || isCancelled || isFailed;
+  }
+
   private updateLayoutActionState(): void {
     this.layoutActionService.setActionState({
       sourceType: this.deploymentdetails?.sourceCode?.type || '',
-      pauseResumeDisabled: this.isPauseResumeDisabled
+      pauseResumeDisabled: this.isPauseResumeDisabled,
+      hidePauseResume: this.shouldHidePauseResume
     });
   }
 

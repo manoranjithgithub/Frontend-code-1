@@ -314,6 +314,17 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     return rawStatus.includes('revoked');
   }
 
+  shouldHidePauseOption(): boolean {
+    if (this.additionalParam !== 'deployment' && this.additionalParam !== 'llm') {
+      return false;
+    }
+    const appStatus = String(this.params?.data?.status || '').toLowerCase();
+    const releaseStatus = String(this.params?.data?.releaseStatus || '').toLowerCase();
+    const isCancelled = releaseStatus === 'cancelled';
+    const isFailed = ['failed', 'build failed', 'build timeout', 'deploy failed', 'deploy timeout', 'create job failed'].includes(releaseStatus);
+    return appStatus === 'not available' || isCancelled || isFailed;
+  }
+
   viewLogs() {
     //  this.showDeploymentView(this.params.data)
     const data = this.params.data;
