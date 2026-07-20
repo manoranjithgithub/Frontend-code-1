@@ -986,7 +986,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
         ? null
         : {
           nameValidation:
-            'Name must contain only letters, numbers and hyphens',
+            'Name is already taken',
         };
     };
   }
