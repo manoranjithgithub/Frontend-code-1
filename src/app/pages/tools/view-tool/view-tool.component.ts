@@ -50,6 +50,9 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   deploymentId: string = '';
 
 
+  selectedSdkTab: string = '';
+  selectedNetworkType: 'public' | 'private' = 'public';
+
   get hourlyInstanceRate(): number {
     const resource = Object.values(this.selectedResource).find(res => res?.instanceHourRate);
     return resource ? Number(resource.instanceHourRate) : 0;
@@ -57,6 +60,160 @@ export class ViewToolComponent implements OnInit, OnDestroy {
 
   get monthlyInstanceRate(): number {
     return this.hourlyInstanceRate * 730;
+  }
+
+  setSdkTab(tab: string): void {
+    this.selectedSdkTab = tab;
+  }
+
+  selectNetworkType(type: 'public' | 'private'): void {
+    this.selectedNetworkType = type;
+  }
+
+  private get portsList(): any[] {
+    const rawPorts = this.toolDetails?.data?.ports;
+    if (Array.isArray(rawPorts)) return rawPorts;
+    return rawPorts ? [rawPorts] : [];
+  }
+
+  private getPortValues(kind: 'publicPort' | 'privatePort'): Array<string | number> {
+    return this.portsList
+      .map((port: any) => port?.[kind])
+      .filter((value: any) => value !== undefined && value !== null);
+  }
+
+  get publicPortValues(): Array<string | number> {
+    return this.getPortValues('publicPort');
+  }
+
+  get privatePortValues(): Array<string | number> {
+    return this.getPortValues('privatePort');
+  }
+
+  get toolPortsDisplay(): string {
+    const pub = this.publicPortValues.join(', ');
+    const priv = this.privatePortValues.join(', ');
+    if (pub && priv) return `Priv: ${priv} / Pub: ${pub}`;
+    if (priv) return `Priv: ${priv}`;
+    if (pub) return `Pub: ${pub}`;
+    return '-';
+  }
+
+  get publicPortsDisplay(): string {
+    return this.publicPortValues.join(', ') || '-';
+  }
+
+  get privatePortsDisplay(): string {
+    return this.privatePortValues.join(', ') || '-';
+  }
+
+  get toolHost(): string {
+    let host = 'localhost';
+    if (this.selectedNetworkType === 'public') {
+      host = this.toolDetails?.data?.publicHost || 'localhost';
+    } else {
+      host = this.toolDetails?.data?.privateHost || this.toolDetails?.data?.name || 'localhost';
+    }
+    return host.replace(/^https?:\/\//, '');
+  }
+
+  get toolPort(): number {
+    if (this.selectedNetworkType === 'public') {
+      const publicPorts = this.publicPortValues || [];
+      if (publicPorts.length > 0) return Number(publicPorts[0]);
+    } else {
+      const privatePorts = this.privatePortValues || [];
+      if (privatePorts.length > 0) return Number(privatePorts[0]);
+    }
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 5432;
+    if (chart.includes('mysql')) return 3306;
+    if (chart.includes('mongo')) return 27017;
+    if (chart.includes('rabbit')) return 5672;
+    if (chart.includes('minio')) return 9000;
+    if (chart.includes('n8n')) return 5678;
+    return 80;
+  }
+
+  copyValue(text?: string): void {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    this.toastr.success('Copied to clipboard');
+  }
+
+  get toolUser(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const userKey = keys.find(k => k.toLowerCase().includes('user') || k.toLowerCase().includes('admin') && !k.toLowerCase().includes('pass'));
+    if (userKey && vals[userKey]) return vals[userKey];
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 'postgres';
+    if (chart.includes('mysql')) return 'root';
+    if (chart.includes('mongo')) return 'root';
+    if (chart.includes('minio')) return 'minioadmin';
+    return 'admin';
+  }
+
+  get toolPassword(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const passKey = keys.find(k => k.toLowerCase().includes('pass') || k.toLowerCase().includes('secret') || k.toLowerCase().includes('key'));
+    if (passKey && vals[passKey]) return vals[passKey];
+    return '<YOUR_PASSWORD>';
+  }
+
+  get toolDatabase(): string {
+    const vals = this.form ? this.form.getRawValue() : {};
+    const keys = Object.keys(vals);
+    const dbKey = keys.find(k => k.toLowerCase() === 'database' || k.toLowerCase() === 'dbname' || k.toLowerCase() === 'db');
+    if (dbKey && vals[dbKey]) return vals[dbKey];
+
+    const chart = String(this.toolDetails?.data?.chart || '').toLowerCase();
+    if (chart.includes('postgres')) return 'postgres';
+    if (chart.includes('mysql')) return 'mysql';
+    if (chart.includes('mongo')) return 'admin';
+    return 'mydb';
+  }
+
+  get toolChart(): string {
+    return String(this.toolDetails?.data?.chart || '').toLowerCase();
+  }
+
+  howToUseObj: any = null;
+  supportedLanguages: string[] = [];
+
+  get integrationTitle(): string {
+    return this.howToUseObj?.title || 'Service Connection Guide';
+  }
+
+  get integrationSubtitle(): string {
+    return this.howToUseObj?.description || 'Access the running service endpoint.';
+  }
+
+  formatCodeSnippet(code: string): string {
+    if (!code) return '';
+    return code
+      .replace(/\${DB_HOST}/g, this.toolHost)
+      .replace(/\${DB_PORT}/g, String(this.toolPort))
+      .replace(/\${DB_USER}/g, this.toolUser)
+      .replace(/\${DB_PASSWORD}/g, this.toolPassword)
+      .replace(/\${DB_NAME}/g, this.toolDatabase);
+  }
+
+  get currentSnippet(): string {
+    if (this.howToUseObj?.languages?.[this.selectedSdkTab]) {
+      return this.formatCodeSnippet(this.howToUseObj.languages[this.selectedSdkTab].code);
+    }
+    return '';
+  }
+
+  copyCurrentSnippet(): void {
+    const code = this.currentSnippet;
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    this.toastr.success('Code copied to clipboard');
   }
   private destroy$ = new Subject<void>();
   toolStatus: string = '';
@@ -270,6 +427,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   viewToolDetails() {
     this.http.getToolDetailsById(this.env, this.selectedView).subscribe((res: any) => {
       this.toolDetails = res;
+      this.selectedNetworkType = this.toolDetails?.data?.publicHost ? 'public' : 'private';
       this.toolViewName = this.toolDetails.data.name;
       const status = this.toolDetails?.data?.status || this.toolStatus || 'not available';
       this.toolStatus = status;
@@ -280,6 +438,35 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       const modifiedSchema = this.addNameViewField(this.viewdata);
       this.createForm(modifiedSchema);
       this.startStatusPolling();
+
+      // Parse howToUse
+      if (this.toolDetails?.data?.howToUse) {
+        try {
+          const rawHowTo = this.toolDetails.data.howToUse;
+          this.howToUseObj = typeof rawHowTo === 'string' ? JSON.parse(rawHowTo) : rawHowTo;
+          if (this.howToUseObj?.languages && typeof this.howToUseObj.languages === 'object') {
+            this.supportedLanguages = Object.keys(this.howToUseObj.languages);
+            if (this.supportedLanguages.length > 0) {
+              this.selectedSdkTab = this.supportedLanguages[0];
+            } else {
+              this.selectedSdkTab = '';
+            }
+          } else {
+            this.howToUseObj = null;
+            this.supportedLanguages = [];
+            this.selectedSdkTab = '';
+          }
+        } catch (e) {
+          console.error('Error parsing howToUse JSON', e);
+          this.howToUseObj = null;
+          this.supportedLanguages = [];
+          this.selectedSdkTab = '';
+        }
+      } else {
+        this.howToUseObj = null;
+        this.supportedLanguages = [];
+        this.selectedSdkTab = '';
+      }
     });
   }
 

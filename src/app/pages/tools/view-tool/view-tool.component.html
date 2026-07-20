@@ -7,16 +7,21 @@
         </c-nav-item>
         <c-nav-item>
             <a [cTabContent]="tabContent1" (click)="onTabChange(1)" [tabPaneIdx]="1" cNavLink class="px-4 py-2">
+                How to Use
+            </a>
+        </c-nav-item>
+        <c-nav-item>
+            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
                 Networking
             </a>
         </c-nav-item>
         <!-- <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
                 Monitoring
             </a>
         </c-nav-item> -->
         <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink class="px-4 py-2">
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
                 Metrics
             </a>
         </c-nav-item>
@@ -84,6 +89,40 @@
         </c-tab-pane>
 
         <c-tab-pane class="p-3 preview" role="tabpanel">
+            <div class="usage-card" *ngIf="toolDetails && howToUseObj; else noHowToData">
+                <div class="usage-headline">
+                    <div>
+                        <h5 class="usage-title mb-1">{{ integrationTitle }}</h5>
+                        <p class="usage-subtitle mb-0">
+                            {{ integrationSubtitle }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                    <div class="sdk-tabs" *ngIf="supportedLanguages && supportedLanguages.length > 0">
+                        <button type="button" *ngFor="let langKey of supportedLanguages"
+                            class="sdk-tab-btn" [class.active]="selectedSdkTab === langKey"
+                            (click)="setSdkTab(langKey)">
+                            {{ howToUseObj?.languages?.[langKey]?.title || langKey }}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sdk-pane mt-3" *ngIf="selectedSdkTab && howToUseObj?.languages?.[selectedSdkTab]">
+                    <button type="button" class="snippet-copy-btn" (click)="copyCurrentSnippet()" title="Copy code">
+                        <i class="bi bi-clipboard"></i>
+                    </button>
+                    <pre class="api-snippet mb-0"><code [textContent]="currentSnippet"></code></pre>
+                </div>
+            </div>
+
+            <ng-template #noHowToData>
+                <p class="text-muted mb-0">No usage details found.</p>
+            </ng-template>
+        </c-tab-pane>
+
+        <c-tab-pane class="p-3 preview" role="tabpanel">
             <ng-container *ngIf="viewdata">
                 <!-- <p class="text-center m-4">We're enhancing this page to serve you better. Stay tuned!</p> -->
                 <app-tool-networking-view [viewdata]="toolDetails" [allowGenerate]="true" [readOnlyMode]="isToolStopped"
@@ -97,7 +136,7 @@
             </ng-container>
         </c-tab-pane> -->
         <c-tab-pane class="p-3 preview" role="tabpanel">
-            <ng-container *ngIf="selectedTabIndex === 2">
+            <ng-container *ngIf="selectedTabIndex === 3">
                 <app-tool-metrics [toolName]="toolViewName" [toolDetails]="toolDetails" [deploymentId]="deploymentId">
                 </app-tool-metrics>
             </ng-container>

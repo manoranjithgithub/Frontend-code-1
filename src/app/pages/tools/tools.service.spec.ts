@@ -116,7 +116,11 @@ describe('ToolsService', () => {
     service.getToolDetailsById('env-1', 'mysql').subscribe();
 
     const req = httpMock.expectOne(
-      `${deploymentUrl}/tools/values?environmentId=env-1&name=mysql&projectId=proj-1`
+      r =>
+        r.url === `${deploymentUrl}/tools/values` &&
+        r.params.get('environmentId') === 'env-1' &&
+        r.params.get('name') === 'mysql' &&
+        r.params.get('projectId') === 'proj-1'
     );
     expect(req.request.method).toBe('GET');
     req.flush({});
@@ -269,7 +273,11 @@ describe('ToolsService', () => {
     service.getToolDetailsById('env-1', 'mysql').subscribe();
 
     const req = httpMock.expectOne(
-      `${deploymentUrl}/tools/values?environmentId=env-1&name=mysql&projectId=undefined`
+      r =>
+        r.url === `${deploymentUrl}/tools/values` &&
+        r.params.get('environmentId') === 'env-1' &&
+        r.params.get('name') === 'mysql' &&
+        !r.params.has('projectId')
     );
 
     expect(req.request.method).toBe('GET');
