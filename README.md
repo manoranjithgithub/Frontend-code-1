@@ -1,9 +1,15 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.19
+1.0.20
 
 ## change log
+### 1.0.20
+implementation:
+Application creation test cases
+integrate real API for How to Use tab 
+
+
 ### 1.0.19
 implementation:
 Environment Resource Quota Validation
