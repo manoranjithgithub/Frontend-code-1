@@ -81,7 +81,7 @@
               <i class="bi bi-pencil-square edit-icon"></i> edit
             </button>
             <button *ngIf="isResourceEditMode" class="btn btn-edit p-0"
-              (click)="saveResourceChanges()" [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId)">
+              (click)="saveResourceChanges()" [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId) || resourceQuotaForm.invalid">
               Save
             </button>
             <button *ngIf="isResourceEditMode" class="btn btn-edit p-0 mx-2" (click)="cancelResourceEdit()">
@@ -97,10 +97,15 @@
                     [max]="resourceQuotaForm.get('memoryMaxPlatformLimit')?.value"
                     formControlName="memoryMaxUserLimit" />
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('memoryMaxPlatformLimit')?.value }}
-                    GB</span>
+                    {{ getMemoryDisplayUnit() }}</span>
                 </div>
-                <div class="d-flex justify-content-between my-4 custom-ram-label">
-                  <span><small>{{ resourceQuotaForm.get('memoryMaxUserLimit')?.value }} GB</small></span>
+                <div class="d-flex justify-content-between mt-4 mb-2 custom-ram-label align-items-center">
+                  <span><small>{{ resourceQuotaForm.get('memoryMaxUserLimit')?.value }} {{ getMemoryDisplayUnit() }}</small></span>
+                </div>
+                <div *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.hasError('minQuota')">
+                    Limit must be at least {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
+                  </span>
                 </div>
               </div>
               <div class="resource-card outline-green text-format">
@@ -108,10 +113,15 @@
                 <div class="input-slider-container slider-row">
                   <input id="cpuMaxUserLimit" type="range" step="0.5" class="custom-range-green" [min]="0"
                     [max]="resourceQuotaForm.get('cpuMaxPlatformLimit')?.value" formControlName="cpuMaxUserLimit" />
-                  <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} vCPU</span>
+                  <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} {{ getCPUUnit() }}</span>
                 </div>
-                <div class="d-flex justify-content-between my-4 custom-cpu-label">
-                  <span><small>{{ resourceQuotaForm.get('cpuMaxUserLimit')?.value }} vCPU</small></span>
+                <div class="d-flex justify-content-between mt-4 mb-2 custom-cpu-label align-items-center">
+                  <span><small>{{ resourceQuotaForm.get('cpuMaxUserLimit')?.value }} {{ getCPUUnit() }}</small></span>
+                </div>
+                <div *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.hasError('minQuota')">
+                    Limit must be at least {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom  buffer for updates.
+                  </span>
                 </div>
               </div>
               <div class="resource-card outline-orange text-format">
@@ -128,10 +138,15 @@
                     [max]="resourceQuotaForm.get('ephemeralStorageMaxPlatformLimit')?.value"
                     formControlName="ephemeralStorageMaxUserLimit" />
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('ephemeralStorageMaxPlatformLimit')?.value
-                    }} GB</span>
+                    }} {{ getEphemeralStorageDisplayUnit() }}</span>
                 </div>
-                <div class="d-flex justify-content-between my-4 custom-storage-label">
-                  <span><small>{{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.value }} GB</small></span>
+                <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
+                  <span><small>{{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.value }} {{ getEphemeralStorageDisplayUnit() }}</small></span>
+                </div>
+                <div *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.hasError('minQuota')">
+                    Limit must be at least {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
+                  </span>
                 </div>
               </div>
               <div class="resource-card outline-orange text-format">
@@ -148,10 +163,15 @@
                     [max]="resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value"
                     formControlName="pvcStorageMaxUserLimit" />
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value }}
-                    GB</span>
+                    {{ getPersistentStorageDisplayUnit() }}</span>
                 </div>
-                <div class="d-flex justify-content-between my-4 custom-storage-label">
-                  <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} GB</small></span>
+                <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
+                  <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{ getPersistentStorageDisplayUnit() }}</small></span>
+                </div>
+                <div *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.hasError('minQuota')">
+                    Limit must be at least {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
+                  </span>
                 </div>
               </div>
             </div>
