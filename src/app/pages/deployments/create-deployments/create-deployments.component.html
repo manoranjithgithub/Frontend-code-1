@@ -125,7 +125,7 @@
                 </div>
                 <div class="text-danger my-1" data-testid="error-name-validation"
                   *ngIf="!isError('name', 'required') && !isError('name', 'maxlength') && !isError('name', 'pattern') && isError('name','nameValidation')">
-                  Application already exists with the same name
+                  Name is already taken
                 </div>
               </div>
               <div class="col-md-4 auto-scale-toggle">
