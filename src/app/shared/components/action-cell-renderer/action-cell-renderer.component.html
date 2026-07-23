@@ -78,9 +78,15 @@
       <a class="custom-dropdown-item" (click)="viewLogs()">View Logs</a>
     </li>
     <li>
-      <a class="custom-dropdown-item" (click)="onOptionSelected('redeploy')"
-        [class.disabled]="typeofDeployment === 'file'" [attr.aria-disabled]="typeofDeployment === 'file'"
+      <a class="custom-dropdown-item" (click)="!redeployDisabledReason && !isApplicationActionPending && onOptionSelected('redeploy')"
+        [class.disabled]="!!redeployDisabledReason || isApplicationActionPending" [attr.aria-disabled]="!!redeployDisabledReason || isApplicationActionPending"
+        [attr.title]="redeployDisabledReason"
         data-testid="deployment-action-redeploy">Redeploy</a>
+    </li>
+    <li *ngIf="shouldShowRestart">
+      <a class="custom-dropdown-item" (click)="!restartDisabledReason && !isApplicationActionPending && onOptionSelected('restart')"
+        [class.disabled]="!!restartDisabledReason || isApplicationActionPending" [attr.aria-disabled]="!!restartDisabledReason || isApplicationActionPending"
+        [attr.title]="restartDisabledReason" data-testid="deployment-action-restart">Restart</a>
     </li>
     <li>
       <a class="custom-dropdown-item" [class.disabled]="isPauseResumeDisabled"

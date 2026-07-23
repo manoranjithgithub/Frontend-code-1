@@ -32,6 +32,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
+import { canShowRestart, getApplicationActionDisabledReason } from '../../../shared/utils/application-action.utils';
 
 @Component({
   selector: 'app-deployment-details',
@@ -141,6 +142,9 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         switch (String(action || '').toLowerCase()) {
           case 'redeploy':
             this.redeployApplication();
+            return;
+          case 'restart':
+            this.restartApplication();
             return;
           case 'pauseresume':
             this.pauseResumeApplication();
@@ -316,15 +320,19 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   private updateLayoutActionState(): void {
+    const latestReleaseStatus = this.lastReleaseData?.[0]?.status || this.deploymentdetails?.releaseStatus;
     this.layoutActionService.setActionState({
       sourceType: this.deploymentdetails?.sourceCode?.type || '',
-      pauseResumeDisabled: this.isPauseResumeDisabled
+      pauseResumeDisabled: this.isPauseResumeDisabled,
+      redeployDisabledReason: getApplicationActionDisabledReason('redeploy', this.deploymentdetails, latestReleaseStatus),
+      restartDisabledReason: getApplicationActionDisabledReason('restart', this.deploymentdetails, latestReleaseStatus),
+      showRestart: canShowRestart(this.deploymentdetails, latestReleaseStatus)
     });
   }
 
   redeployApplication(): void {
     if (!this.deploymentdetails?.id) return;
-    if (this.deploymentdetails?.sourceCode?.type === 'file') {
+    if (getApplicationActionDisabledReason('redeploy', this.deploymentdetails, this.lastReleaseData?.[0]?.status)) {
       return;
     }
 
@@ -339,13 +347,38 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (res: any) => {
             if (res.status?.toLowerCase() === 'success') {
-              this.toastr.success('Redeploy initiated');
+              this.toastr.success('Re-deploy initiated successfully.');
+              this.onTabChange(0);
             }
           },
-          error: () => {
-            this.toastr.error('Error redeploying application');
+          error: (err: any) => {
+            this.toastr.error(err?.message || 'Error redeploying application');
           }
         });
+    });
+  }
+
+  restartApplication(): void {
+    if (!this.deploymentdetails?.id || getApplicationActionDisabledReason('restart', this.deploymentdetails, this.lastReleaseData?.[0]?.status)) {
+      return;
+    }
+
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to restart this application?';
+    modalRef.result.then(result => {
+      if (!result) return;
+
+      this.sharedDeploymentService.updateDeployment(this.deploymentdetails.id, { action: 'restart' }).subscribe({
+        next: (res: any) => {
+          if (res.status?.toLowerCase() === 'success') {
+            this.toastr.success('Restart initiated successfully.');
+            this.onTabChange(0);
+          }
+        },
+        error: (err: any) => {
+          this.toastr.error(err?.message || 'Error restarting application');
+        }
+      });
     });
   }
 

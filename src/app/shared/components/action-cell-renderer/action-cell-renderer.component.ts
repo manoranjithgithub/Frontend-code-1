@@ -25,6 +25,7 @@ import {
   TabsModule
 } from '@coreui/angular';
 import { DeployConfirmationComponent } from '../deploy-confirmation/deploy-confirmation.component';
+import { canShowRestart, getApplicationActionDisabledReason } from '../../utils/application-action.utils';
 
 
 @Component({
@@ -75,6 +76,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   isDropdownOpen = false;
   typeofDeployment: string = '';
   isPauseResumeDisabled = false;
+  isApplicationActionPending = false;
 
   @ViewChild('scaleDeploymentsModel') private scaleDeploymentsModel!: ModalComponent;
   @ViewChild('logsModal') private logsModal!: ModalComponent;
@@ -258,6 +260,9 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         this.toggleToolState(this.params.data, action);
         break;
       case 'redeploy':
+        this.redeploy(this.params.data);
+        break;
+      case 'restart':
         this.restart(this.params.data);
         break;
       case 'Pause':
@@ -267,6 +272,18 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         this.pause(this.params.data, 'Resume');
         break;
     }
+  }
+
+  get redeployDisabledReason(): string | null {
+    return getApplicationActionDisabledReason('redeploy', this.params?.data);
+  }
+
+  get restartDisabledReason(): string | null {
+    return getApplicationActionDisabledReason('restart', this.params?.data);
+  }
+
+  get shouldShowRestart(): boolean {
+    return canShowRestart(this.params?.data);
   }
 
   toggleToolState(data: any, action: 'startTool' | 'stopTool'): void {
@@ -400,7 +417,8 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   }
 
 
-  restart(data: any) {
+  redeploy(data: any) {
+    if (this.redeployDisabledReason || this.isApplicationActionPending) return;
     if (this.additionalParam === "deployment" || this.additionalParam === "llm") {
       const req = this.params.data;
       const modalRef = this.modalService.open(DeployConfirmationComponent);
@@ -409,19 +427,47 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
       modalRef.result.then(
         (result) => {
           if (result) {
+            this.isApplicationActionPending = true;
             this.http.updateDeployment(req.id, { sourceCode: req?.sourceCode }).subscribe((res: any) => {
               if (res.status.toLowerCase() === "success") {
-                this.toaster.success('Redeploy initiated');
-                this.route.navigate(['/applications/application-details'], { queryParams: { id: req.id} });
+                this.toaster.success('Re-deploy initiated successfully.');
+                this.route.navigate(['/applications/application-details'], { queryParams: { id: req.id, tabIndex: 0} });
 
               }
+              this.isApplicationActionPending = false;
             },
               err => {
-                this.toaster.error('Error redeploying application');
+                this.toaster.error(err?.message || 'Error redeploying application');
+                this.isApplicationActionPending = false;
               });
           }
         });
-    }
+  }
+
+  restart(data: any) {
+    if (this.restartDisabledReason || this.isApplicationActionPending) return;
+    if (this.additionalParam !== 'deployment' && this.additionalParam !== 'llm') return;
+
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = 'Are you sure you want to restart this application?';
+    modalRef.result.then(result => {
+      if (!result) return;
+      this.isApplicationActionPending = true;
+      this.http.updateDeployment(data.id, { action: 'restart' }).subscribe({
+        next: (res: any) => {
+          if (res.status?.toLowerCase() === 'success') {
+            this.toaster.success('Restart initiated successfully.');
+            this.route.navigate(['/applications/application-details'], { queryParams: { id: data.id, tabIndex: 0 } });
+          }
+          this.isApplicationActionPending = false;
+        },
+        error: (err: any) => {
+          this.toaster.error(err?.message || 'Error restarting application');
+          this.isApplicationActionPending = false;
+        }
+      });
+    });
+  }
   }
 
   openConfirmationDialog() {

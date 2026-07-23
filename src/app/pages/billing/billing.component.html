@@ -8,6 +8,9 @@
         <button type="button" [class.active]="activeTopSection === 'payments'" (click)="switchTopSection('payments')">
           Payments
         </button>
+        <button type="button" [class.active]="activeTopSection === 'usage-limits'" (click)="switchTopSection('usage-limits')">
+          Usage Limits
+        </button>
       </div>
     </div>
     <div class="header-actions">
@@ -67,6 +70,21 @@
     </button>
   </div>
 
+  <div class="overdue-alert" *ngIf="usageLimitExceeded">
+    <div class="overdue-alert-content">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <p class="overdue-alert-title">Usage Limit Exceeded</p>
+        <p class="overdue-alert-text">
+          Your {{ monthlyUsageExceeded ? 'monthly' : 'daily' }} usage ({{ formatMoney(monthlyUsageExceeded ? currentMonthlyUsage : currentDailyUsage) }}) has exceeded the configured limit ({{ formatMoney(monthlyUsageExceeded ? monthlyUsageLimit : dailyUsageLimit) }}).
+        </p>
+      </div>
+    </div>
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()">
+      Review Billing
+    </button>
+  </div>
+
   <!-- Bills Section -->
   <div *ngIf="activeTopSection === 'bill'">
     <app-bills
@@ -82,5 +100,12 @@
       [availableCredit]="availableCredit"
       (billingDataRefresh)="refreshPaymentsData()">
     </app-payments>
+  </div>
+
+  <!-- Usage Limits Section -->
+  <div *ngIf="activeTopSection === 'usage-limits'">
+    <app-usage-limits
+      (limitsSaved)="getAccountUsageLimits()">
+    </app-usage-limits>
   </div>
 </section>

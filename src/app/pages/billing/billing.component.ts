@@ -6,30 +6,38 @@ import { SharedService } from '../../shared/services/shared.service';
 import { PricingsService } from './pricing.service';
 import { InvoiceRow } from '../../core/models/company-billing-info.model';
 import { PaymentsComponent } from './payments/payments.component';
+import { UsageLimitsComponent } from './usage-limits/usage-limits.component';
 
-type TopSection = 'bill' | 'payments';
+type TopSection = 'bill' | 'payments' | 'usage-limits';
 
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, BillsComponent, PaymentsComponent],
+  imports: [CommonModule, FormsModule, BillsComponent, PaymentsComponent, UsageLimitsComponent],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
   providers: [PricingsService]
 })
 export class BillingComponent implements OnInit {
   @ViewChild(BillsComponent) billsComponent!: BillsComponent;
+  @ViewChild(UsageLimitsComponent) usageLimitsComponent!: UsageLimitsComponent;
 
   activeTopSection: TopSection = 'bill';
   tableData: InvoiceRow[] = [];
   availableCreditsData: any = null;
   availableCredit = 0;
 
+  dailyUsageLimit = 0;
+  monthlyUsageLimit = 0;
+  currentDailyUsage = 0;
+  currentMonthlyUsage = 0;
+
   constructor(private sharedService: SharedService, private http: PricingsService) {}
 
   ngOnInit(): void {
     this.getInvoiceList();
     this.getAvailableCredits();
+    this.getAccountUsageLimits();
   }
 
   get duePayments(): InvoiceRow[] {
@@ -144,6 +152,9 @@ export class BillingComponent implements OnInit {
       this.getAvailableCredits();
     } else if (this.activeTopSection === 'payments') {
       this.refreshPaymentsData();
+    } else if (this.activeTopSection === 'usage-limits') {
+      this.usageLimitsComponent?.refresh();
+      this.getAccountUsageLimits();
     }
   }
 
@@ -212,5 +223,38 @@ export class BillingComponent implements OnInit {
     }
     const date = new Date(value);
     return isNaN(date.getTime()) ? null : date;
+  }
+
+  getAccountUsageLimits(): void {
+    const accountId = localStorage.getItem('accountId');
+    if (accountId) {
+      this.http.getAccountUsageLimits(accountId).subscribe({
+        next: (res: any) => {
+          if (res.success && res.data) {
+            this.dailyUsageLimit = res.data.dailyUsageLimit;
+            this.monthlyUsageLimit = res.data.monthlyUsageLimit;
+            this.currentDailyUsage = res.data.currentDailyUsage;
+            this.currentMonthlyUsage = res.data.currentMonthlyUsage;
+          }
+        },
+        error: (err) => console.error('Error fetching usage limits:', err)
+      });
+    }
+  }
+
+  switchToUsageLimits(): void {
+    this.activeTopSection = 'usage-limits';
+  }
+
+  get usageLimitExceeded(): boolean {
+    return this.monthlyUsageExceeded || this.dailyUsageExceeded;
+  }
+
+  get monthlyUsageExceeded(): boolean {
+    return this.currentMonthlyUsage > this.monthlyUsageLimit;
+  }
+
+  get dailyUsageExceeded(): boolean {
+    return this.currentDailyUsage > this.dailyUsageLimit;
   }
 }

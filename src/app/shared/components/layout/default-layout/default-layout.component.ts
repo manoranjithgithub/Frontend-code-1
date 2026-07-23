@@ -398,7 +398,11 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   }
 
   canPerformApplicationRedeploy(): boolean {
-    return this.canPerformApplicationAction() && this.pageActionState?.sourceType !== 'file';
+    return this.canPerformApplicationAction() && !this.pageActionState?.redeployDisabledReason;
+  }
+
+  canPerformApplicationRestart(): boolean {
+    return this.canPerformApplicationAction() && !this.pageActionState?.restartDisabledReason;
   }
 
   canPerformApplicationPauseResume(): boolean {
