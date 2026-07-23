@@ -124,32 +124,7 @@
                   </span>
                 </div>
               </div>
-              <div class="resource-card outline-orange text-format">
-                <label for="ephemeralStorageMaxUserLimit">
-                  Max <b>Temporary Storage</b>
-                  <span
-                    [cTooltip]="environmentResourceTooltips.temporaryStorage"
-                    cTooltipPlacement="top" class="text-warning cursor mx-1">
-                    <i class="bi bi-info-circle"></i>
-                  </span>
-                </label>
-                <div class="input-slider-container slider-row">
-                  <input id="ephemeralStorageMaxUserLimit" type="range" class="custom-range-orange" [min]="0"
-                    [max]="resourceQuotaForm.get('ephemeralStorageMaxPlatformLimit')?.value"
-                    formControlName="ephemeralStorageMaxUserLimit" />
-                  <span class="mx-2 value-display">{{ resourceQuotaForm.get('ephemeralStorageMaxPlatformLimit')?.value
-                    }} {{ getEphemeralStorageDisplayUnit() }}</span>
-                </div>
-                <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
-                  <span><small>{{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.value }} {{ getEphemeralStorageDisplayUnit() }}</small></span>
-                </div>
-                <div *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.hasError('minQuota')">
-                    Limit must be at least {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
-                  </span>
-                </div>
-              </div>
-              <div class="resource-card outline-orange text-format">
+               <div class="resource-card outline-orange text-format">
                 <label for="pvcStorageMaxUserLimit">
                   Max <b>Persistent Storage</b>
                   <span

@@ -197,8 +197,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       hpaEnabled: [false],
       hpaMinReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.max(5), Validators.maxLength(5)]],
       hpaMaxReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.maxLength(5)]],
-      ephemeralStorage: [null, [Validators.pattern("^[0-9]*\\.?[0-9]+$"), Validators.maxLength(5)]],
-      storage: [null, Validators.pattern("^[0-9]+$")],
+      
       healthEndpoint: ['', [Validators.maxLength(50), Validators.pattern('^/.*')]],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$'), Validators.min(1),
       Validators.max(65535)]],
@@ -337,7 +336,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
           hpaMaxReplicas: res.data.hpa?.hpaMaxReplicas,
           hpaEnabled: res.data.hpa?.hpaEnabled,
-          ephemeralStorage: res.data.application?.ephemeralStorage ? res.data.application?.ephemeralStorage.replace(/Gi$/, '') : null,
           storage: res.data.application?.storage,
           healthEndpoint: res.data.network?.healthEndpoint,
           port: res.data.network?.port,
@@ -552,7 +550,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,
-      ephemeralStorage: formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null,
       storage: formValue.storage,
     }, originalApp);
     const network = this.getChangedFields({
@@ -617,7 +614,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
           hpaMaxReplicas: res.data.hpa?.hpaMaxReplicas,
           hpaEnabled: res.data.hpa?.hpaEnabled,
-          ephemeralStorage: res.data.application?.ephemeralStorage ? res.data.application?.ephemeralStorage.replace(/Gi$/, '') : null,
           storage: res.data.application?.storage,
           healthEndpoint: res.data.network?.healthEndpoint,
           port: res.data.network?.port,
@@ -753,20 +749,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     inputElement.setSelectionRange(0, 0);
   }
 
-  onEphemeralMouseOut() {
-    const value = this.generalSettingsForm.get('ephemeralStorage')?.value;
-    const ephemeralStorage = parseFloat(value.replace(/[^\d.]/g, ''));
-    if (ephemeralStorage > this.ephemeralQuota?.remaining) {
-      this.ephemeralExhausted = true;
-      this.generalSettingsForm.setErrors({ invalid: true });
-    }
-    else {
-      this.ephemeralExhausted = false;
-      this.generalSettingsForm.setErrors(null);
-    }
-  }
-
-  hpaMaxReplicasValidator(): ValidatorFn {
+hpaMaxReplicasValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) {
         return null;
