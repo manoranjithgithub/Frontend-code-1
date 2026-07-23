@@ -32,6 +32,11 @@ export class UsageLimitsComponent implements OnInit {
   savingLimits = false;
   addingRecipient = false;
   isBusiness = false;
+  activeSubTab: 'limits' | 'recipients' = 'limits';
+
+  switchSubTab(tab: 'limits' | 'recipients'): void {
+    this.activeSubTab = tab;
+  }
 
   constructor(
     private fb: FormBuilder,
