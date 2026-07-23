@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, throwError, of } from 'rxjs';
+import { catchError, delay } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
@@ -100,6 +100,100 @@ export class PricingsService {
       .pipe(
         catchError(this.handleError.bind(this))
       );
+  }
+
+  getAccountUsageLimits(accountId: string): Observable<any> {
+    const defaultLimits = {
+      dailyUsageLimit: 500,
+      monthlyUsageLimit: 10000,
+      currentDailyUsage: 320,
+      currentMonthlyUsage: 10520
+    };
+    try {
+      const key = `nimbuz_limits_${accountId}`;
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        return of({ success: true, data: JSON.parse(stored) }).pipe(delay(150));
+      } else {
+        localStorage.setItem(key, JSON.stringify(defaultLimits));
+        return of({ success: true, data: defaultLimits }).pipe(delay(150));
+      }
+    } catch (e) {
+      return of({ success: true, data: defaultLimits }).pipe(delay(150));
+    }
+  }
+
+  updateAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number): Observable<any> {
+    try {
+      const key = `nimbuz_limits_${accountId}`;
+      const stored = localStorage.getItem(key);
+      const data = stored ? JSON.parse(stored) : { currentDailyUsage: 320, currentMonthlyUsage: 10520 };
+      data.dailyUsageLimit = dailyLimit;
+      data.monthlyUsageLimit = monthlyLimit;
+      localStorage.setItem(key, JSON.stringify(data));
+      return of({ success: true, message: 'Usage limits updated successfully', data }).pipe(delay(150));
+    } catch (e) {
+      return throwError(() => new Error('Failed to update usage limits'));
+    }
+  }
+
+  getNotificationRecipients(accountId: string): Observable<any> {
+    const defaultRecipients = [
+      { id: '1', email: 'alerts@company.com' },
+      { id: '2', email: 'finance@company.com' },
+      { id: '3', email: 'devops@company.com' }
+    ];
+    try {
+      const key = `nimbuz_recipients_${accountId}`;
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        return of({ success: true, data: JSON.parse(stored) }).pipe(delay(150));
+      } else {
+        localStorage.setItem(key, JSON.stringify(defaultRecipients));
+        return of({ success: true, data: defaultRecipients }).pipe(delay(150));
+      }
+    } catch (e) {
+      return of({ success: true, data: defaultRecipients }).pipe(delay(150));
+    }
+  }
+
+  addNotificationRecipient(accountId: string, email: string): Observable<any> {
+    try {
+      const key = `nimbuz_recipients_${accountId}`;
+      const stored = localStorage.getItem(key);
+      const list = stored ? JSON.parse(stored) : [
+        { id: '1', email: 'alerts@company.com' },
+        { id: '2', email: 'finance@company.com' },
+        { id: '3', email: 'devops@company.com' }
+      ];
+      
+      const exists = list.some((item: any) => item.email.toLowerCase() === email.toLowerCase());
+      if (exists) {
+        return throwError(() => new Error('Email already exists in the recipient list'));
+      }
+
+      const newRecipient = { id: String(Date.now()), email };
+      list.push(newRecipient);
+      localStorage.setItem(key, JSON.stringify(list));
+      return of({ success: true, data: newRecipient }).pipe(delay(150));
+    } catch (e: any) {
+      return throwError(() => new Error(e.message || 'Failed to add recipient'));
+    }
+  }
+
+  deleteNotificationRecipient(accountId: string, email: string): Observable<any> {
+    try {
+      const key = `nimbuz_recipients_${accountId}`;
+      const stored = localStorage.getItem(key);
+      if (stored) {
+        let list = JSON.parse(stored);
+        list = list.filter((item: any) => item.email.toLowerCase() !== email.toLowerCase());
+        localStorage.setItem(key, JSON.stringify(list));
+      }
+      return of({ success: true }).pipe(delay(150));
+    } catch (e) {
+      return throwError(() => new Error('Failed to delete recipient'));
+    }
   }
 
   private handleError(error: HttpErrorResponse) {
