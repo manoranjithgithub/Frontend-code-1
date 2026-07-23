@@ -156,8 +156,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     this.resourceQuotaForm = this.fb.group({
       cpuMaxPlatformLimit: [''],
       cpuMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('cpu')]],
-      ephemeralStorageMaxPlatformLimit: [''],
-      ephemeralStorageMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('ephemeralStorage')]],
       memoryMaxPlatformLimit: [''],
       memoryMaxUserLimit: ['', [Validators.required, this.minResourceQuotaValidator('memory')]],
       pvcStorageMaxPlatformLimit: [''],
@@ -208,7 +206,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         this.resourceQuotaForm.disable();
         this.resourceQuotaForm.get('cpuMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('memoryMaxUserLimit')?.updateValueAndValidity();
-        this.resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('pvcStorageMaxUserLimit')?.updateValueAndValidity();
         // this.getPlanLimits(res.data);
       }
@@ -239,7 +236,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       projectId: this.projectId,
       cpuMaxUserLimit: this.resourceQuotaForm.value.cpuMaxUserLimit,
       memoryMaxUserLimit: this.resourceQuotaForm.value.memoryMaxUserLimit,
-      ephemeralStorageMaxUserLimit: this.resourceQuotaForm.value.ephemeralStorageMaxUserLimit,
       pvcStorageMaxUserLimit: this.resourceQuotaForm.value.pvcStorageMaxUserLimit
     };
     this.project.updateEnvironment(reqBody).subscribe((res: any) => {
@@ -265,7 +261,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
       projectId: this.projectId,
       cpuMaxUserLimit: this.resourceQuotaForm.value.cpuMaxUserLimit,
       memoryMaxUserLimit: this.resourceQuotaForm.value.memoryMaxUserLimit,
-      ephemeralStorageMaxUserLimit: this.resourceQuotaForm.value.ephemeralStorageMaxUserLimit,
       pvcStorageMaxUserLimit: this.resourceQuotaForm.value.pvcStorageMaxUserLimit
     };
     this.project.updateEnvironment(reqBody).subscribe((res: any) => {
@@ -431,14 +426,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return 'Gi';
   }
 
-  getEphemeralStorageUnit(): 'Gi' | 'Mi' {
-    const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.['ephemeral-storage'];
-    if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
-      return 'Mi';
-    }
-    return 'Gi';
-  }
-
   getPersistentStorageUnit(): 'Gi' | 'Mi' {
     const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.storage;
     if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
@@ -460,15 +447,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return this.toDisplayUnit(this.getMemoryUnit());
   }
 
-  getEphemeralStorageDisplayUnit(): string {
-    return this.toDisplayUnit(this.getEphemeralStorageUnit());
-  }
-
+ 
   getPersistentStorageDisplayUnit(): string {
     return this.toDisplayUnit(this.getPersistentStorageUnit());
   }
 
-  minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' | 'ephemeralStorage' | 'pvcStorage'): ValidatorFn => {
+  minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' |  'pvcStorage'): ValidatorFn => {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!this.apiResourceQuotas || control.value == null || control.value === '') {
         return null;
@@ -503,10 +487,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         if (resourceType === 'memory') {
           usedVal = usedResources.memory;
           uiUnit = this.getMemoryUnit();
-        } else if (resourceType === 'ephemeralStorage') {
-          usedVal = usedResources['ephemeral-storage'];
-          uiUnit = this.getEphemeralStorageUnit();
-        } else if (resourceType === 'pvcStorage') {
+        } 
+         else if (resourceType === 'pvcStorage') {
           usedVal = usedResources.storage;
           uiUnit = this.getPersistentStorageUnit();
         }
@@ -547,7 +529,6 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         this.resourceQuotaForm.patchValue(res.data);
         this.resourceQuotaForm.get('cpuMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('memoryMaxUserLimit')?.updateValueAndValidity();
-        this.resourceQuotaForm.get('ephemeralStorageMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('pvcStorageMaxUserLimit')?.updateValueAndValidity();
       }
     });
