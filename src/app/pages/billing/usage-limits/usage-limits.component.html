@@ -16,7 +16,8 @@
         <div class="header-text">
           <h3>Account Usage Limits</h3>
           <p class="desc-text">
-            Configure account-level spending thresholds. You'll receive email notifications when usage exceeds the configured limits.
+            Configure account-level spending thresholds. You'll receive email notifications when usage exceeds the
+            configured limits.
           </p>
         </div>
       </header>
@@ -27,15 +28,10 @@
           <label for="dailyLimit" class="field-label">Daily Usage Limit ($)</label>
           <div class="input-wrapper">
             <span class="currency-prefix">$</span>
-            <input
-              id="dailyLimit"
-              type="number"
-              formControlName="dailyLimit"
-              class="form-control-custom"
-              placeholder="500"
-            />
+            <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
+              placeholder="500" />
           </div>
-          
+
           <!-- Progress bar for Daily Usage -->
           <div class="progress-section">
             <div class="progress-info">
@@ -45,11 +41,8 @@
               </span>
             </div>
             <div class="progress-bar-track">
-              <div
-                class="progress-bar-fill"
-                [style.width.%]="dailyProgressPercent"
-                [class.exceeded]="isDailyExceeded"
-              ></div>
+              <div class="progress-bar-fill" [style.width.%]="dailyProgressPercent" [class.exceeded]="isDailyExceeded">
+              </div>
             </div>
           </div>
         </div>
@@ -59,13 +52,8 @@
           <label for="monthlyLimit" class="field-label">Monthly Usage Limit ($)</label>
           <div class="input-wrapper">
             <span class="currency-prefix">$</span>
-            <input
-              id="monthlyLimit"
-              type="number"
-              formControlName="monthlyLimit"
-              class="form-control-custom"
-              placeholder="10000"
-            />
+            <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
+              placeholder="10000" />
           </div>
 
           <!-- Progress bar for Monthly Usage -->
@@ -77,11 +65,8 @@
               </span>
             </div>
             <div class="progress-bar-track">
-              <div
-                class="progress-bar-fill"
-                [style.width.%]="monthlyProgressPercent"
-                [class.exceeded]="isMonthlyExceeded"
-              ></div>
+              <div class="progress-bar-fill" [style.width.%]="monthlyProgressPercent"
+                [class.exceeded]="isMonthlyExceeded"></div>
             </div>
           </div>
         </div>
@@ -112,22 +97,18 @@
 
       <div class="recipients-content">
         <div class="recipients-list-section">
-          <h4 class="section-title">Active Recipients</h4>
-          
+          <h4>Active Recipients</h4>
+
           <div class="recipients-list" *ngIf="recipients.length > 0; else noRecipients">
             <div class="recipient-row" *ngFor="let recipient of recipients">
               <span class="recipient-email">{{ recipient.email }}</span>
-              <button
-                type="button"
-                class="delete-btn"
-                (click)="onDeleteRecipient(recipient.email)"
-                title="Remove recipient"
-              >
+              <button type="button" class="delete-btn" (click)="onDeleteRecipient(recipient.email)"
+                title="Remove recipient">
                 <i class="bi bi-trash"></i>
               </button>
             </div>
           </div>
-          
+
           <ng-template #noRecipients>
             <div class="empty-recipients-box">
               <i class="bi bi-envelope-open text-muted"></i>
@@ -140,17 +121,14 @@
         <form [formGroup]="recipientForm" (ngSubmit)="onAddRecipient()" class="add-recipient-form mt-4">
           <div class="form-group">
             <label for="newEmail" class="field-label">Email Address</label>
-            <input
-              id="newEmail"
-              type="email"
-              formControlName="newEmail"
-              class="form-control-custom"
-              placeholder="alerts@example.com"
-            />
-            <div *ngIf="recipientForm.get('newEmail')?.touched && recipientForm.get('newEmail')?.invalid" class="error-feedback">
+            <input id="newEmail" type="email" formControlName="newEmail" class="form-control-custom"
+              placeholder="alerts@example.com" />
+            <div *ngIf="recipientForm.get('newEmail')?.touched && recipientForm.get('newEmail')?.invalid"
+              class="error-feedback">
               <span *ngIf="recipientForm.get('newEmail')?.errors?.['required']">Email is required.</span>
               <span *ngIf="recipientForm.get('newEmail')?.errors?.['email']">Invalid email format.</span>
-              <span *ngIf="recipientForm.get('newEmail')?.errors?.['duplicate']">This email is already a recipient.</span>
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['duplicate']">This email is already a
+                recipient.</span>
             </div>
           </div>
 
