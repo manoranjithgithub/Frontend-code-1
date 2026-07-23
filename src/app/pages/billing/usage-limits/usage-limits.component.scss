@@ -1,0 +1,433 @@
+// Colors matching Nimbuz design system
+$brand-primary: #ff6600;
+$brand-dark: #e05500;
+$brand-soft: #fff3e8;
+$text-dark: #232323;
+$text-muted: #6c757d;
+$border-light: #e9ecef;
+$border-orange: #ffd8bc;
+$bg-light-orange: #fff7f0;
+
+.usage-limits-container {
+  position: relative;
+  min-height: 250px;
+  animation: fadeIn 0.4s ease-out;
+
+  &.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.loading-overlay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+  width: 100%;
+}
+
+.usage-limits-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 16px;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.limits-card,
+.recipients-card {
+  background: #ffffff;
+  border: 1px solid $border-orange;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(255, 102, 0, 0.04);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 8px 24px rgba(255, 102, 0, 0.08);
+    transform: translateY(-2px);
+  }
+}
+
+.card-header-section {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  .icon-circle {
+    width: 44px;
+    height: 44px;
+    background: $brand-soft;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    i {
+      color: $brand-primary;
+      font-size: 22px;
+    }
+  }
+
+  .header-text {
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: $text-dark;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .desc-text {
+      font-size: 12px;
+      color: $text-muted;
+      margin: 4px 0 0 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+.badge-business {
+  background: $brand-soft;
+  color: $brand-primary;
+  border: 1px solid $border-orange;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .currency-prefix {
+    position: absolute;
+    left: 12px;
+    color: $brand-primary;
+    font-weight: 700;
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  .form-control-custom {
+    padding-left: 26px;
+  }
+}
+
+.form-control-custom {
+  width: 100%;
+  height: 40px;
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
+  border-radius: 8px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+  outline: none;
+  transition: all 0.2s ease;
+
+  &:focus {
+    border-color: $brand-primary;
+    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.12);
+  }
+
+  &::placeholder {
+    color: #a0aec0;
+    font-weight: 400;
+  }
+}
+
+.error-feedback {
+  color: #dc2626;
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+// Progress bars styling
+.progress-section {
+  margin-top: 10px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 5px;
+
+  .info-label {
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  .info-value {
+    font-weight: 700;
+    color: #2f200f;
+
+    &.exceeded {
+      color: #dc2626;
+    }
+  }
+}
+
+.progress-bar-track {
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.exceeded {
+    background: linear-gradient(90deg, #ef4444, #dc2626);
+    animation: pulseGlow 2s infinite alternate;
+  }
+}
+
+// Buttons
+.primary-btn {
+  background: linear-gradient(135deg, #ff9d4d, $brand-primary);
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 0 24px;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(255, 102, 0, 0.15);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(255, 102, 0, 0.25);
+    background: linear-gradient(135deg, #ffa85c, $brand-dark);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+.secondary-btn {
+  background: #ffffff;
+  border: 1px solid $brand-primary;
+  border-radius: 999px;
+  color: $brand-primary;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: $brand-soft;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    border-color: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+}
+
+// Notification Recipients Card Specifics
+.recipients-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.recipients-list-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $text-muted;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.recipients-list {
+  border: 1px solid #ebf1f6;
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.recipient-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.2s ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #fff9f5;
+  }
+
+  .recipient-email {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #fee2e2;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+.empty-recipients-box {
+  border: 1px dashed $border-orange;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 24px;
+  }
+}
+
+// Individual placeholder view
+.individual-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  flex: 1;
+
+  .placeholder-icon {
+    width: 60px;
+    height: 60px;
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+
+    i {
+      font-size: 28px;
+    }
+  }
+
+  h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-dark;
+    margin-bottom: 6px;
+  }
+
+  p {
+    max-width: 260px;
+    line-height: 1.4;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  from {
+    box-shadow: 0 0 2px rgba(239, 68, 68, 0.4);
+  }
+  to {
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+  }
+}

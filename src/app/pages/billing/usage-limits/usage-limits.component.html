@@ -1,0 +1,187 @@
+<div class="usage-limits-container" [class.loading]="loading">
+  <!-- Loading Spinner -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <div class="usage-limits-grid" *ngIf="!loading">
+    <!-- Card 1: Account Usage Limits Configuration -->
+    <section class="limits-card">
+      <header class="card-header-section">
+        <div class="icon-circle">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <div class="header-text">
+          <h3>Account Usage Limits</h3>
+          <p class="desc-text">
+            Configure account-level spending thresholds. You'll receive email notifications when usage exceeds the configured limits.
+          </p>
+        </div>
+      </header>
+
+      <form [formGroup]="limitsForm" (ngSubmit)="onSaveLimits()" class="limits-form">
+        <!-- Daily Limit field -->
+        <div class="form-group">
+          <label for="dailyLimit" class="field-label">Daily Usage Limit ($)</label>
+          <div class="input-wrapper">
+            <span class="currency-prefix">$</span>
+            <input
+              id="dailyLimit"
+              type="number"
+              formControlName="dailyLimit"
+              class="form-control-custom"
+              placeholder="500"
+            />
+          </div>
+          
+          <!-- Progress bar for Daily Usage -->
+          <div class="progress-section">
+            <div class="progress-info">
+              <span class="info-label">Current Daily Usage</span>
+              <span class="info-value" [class.exceeded]="isDailyExceeded">
+                {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(limitsForm.get('dailyLimit')?.value || 0) }}
+              </span>
+            </div>
+            <div class="progress-bar-track">
+              <div
+                class="progress-bar-fill"
+                [style.width.%]="dailyProgressPercent"
+                [class.exceeded]="isDailyExceeded"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Limit field -->
+        <div class="form-group mt-4">
+          <label for="monthlyLimit" class="field-label">Monthly Usage Limit ($)</label>
+          <div class="input-wrapper">
+            <span class="currency-prefix">$</span>
+            <input
+              id="monthlyLimit"
+              type="number"
+              formControlName="monthlyLimit"
+              class="form-control-custom"
+              placeholder="10000"
+            />
+          </div>
+
+          <!-- Progress bar for Monthly Usage -->
+          <div class="progress-section">
+            <div class="progress-info">
+              <span class="info-label">Current Monthly Usage</span>
+              <span class="info-value" [class.exceeded]="isMonthlyExceeded">
+                {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(limitsForm.get('monthlyLimit')?.value || 0) }}
+              </span>
+            </div>
+            <div class="progress-bar-track">
+              <div
+                class="progress-bar-fill"
+                [style.width.%]="monthlyProgressPercent"
+                [class.exceeded]="isMonthlyExceeded"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn mt-4" [disabled]="limitsForm.invalid || savingLimits">
+          <span *ngIf="savingLimits">
+            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+            Saving...
+          </span>
+          <span *ngIf="!savingLimits">Save Changes</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- Card 2: Notification Recipients -->
+    <section class="recipients-card">
+      <header class="card-header-section">
+        <div class="icon-circle">
+          <i class="bi bi-envelope-at"></i>
+        </div>
+        <div class="header-text">
+          <h3>
+            Notification Recipients
+            <span class="badge-business" *ngIf="isBusiness">Business</span>
+          </h3>
+          <p class="desc-text">
+            Email addresses that will receive alerts when spending limits are exceeded.
+          </p>
+        </div>
+      </header>
+
+      <!-- Business Account View -->
+      <div class="recipients-content" *ngIf="isBusiness; else individualPlaceholder">
+        <div class="recipients-list-section">
+          <h4 class="section-title">Notification Recipients</h4>
+          
+          <div class="recipients-list" *ngIf="recipients.length > 0; else noRecipients">
+            <div class="recipient-row" *ngFor="let recipient of recipients">
+              <span class="recipient-email">{{ recipient.email }}</span>
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="onDeleteRecipient(recipient.email)"
+                title="Remove recipient"
+              >
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
+          </div>
+          
+          <ng-template #noRecipients>
+            <div class="empty-recipients-box">
+              <i class="bi bi-envelope-open text-muted"></i>
+              <p class="mt-2 text-muted small">No custom notification recipients added.</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Add Recipient Form -->
+        <form [formGroup]="recipientForm" (ngSubmit)="onAddRecipient()" class="add-recipient-form mt-4">
+          <div class="form-group">
+            <label for="newEmail" class="field-label">Email Address</label>
+            <input
+              id="newEmail"
+              type="email"
+              formControlName="newEmail"
+              class="form-control-custom"
+              placeholder="alerts@example.com"
+            />
+            <div *ngIf="recipientForm.get('newEmail')?.touched && recipientForm.get('newEmail')?.invalid" class="error-feedback">
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['required']">Email is required.</span>
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['email']">Invalid email format.</span>
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['duplicate']">This email is already a recipient.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="secondary-btn mt-3" [disabled]="recipientForm.invalid || addingRecipient">
+            <span *ngIf="addingRecipient">
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Adding...
+            </span>
+            <span *ngIf="!addingRecipient">
+              <i class="bi bi-plus-lg me-1"></i> Add Recipient
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Individual Account View Placeholder -->
+      <ng-template #individualPlaceholder>
+        <div class="individual-placeholder">
+          <div class="placeholder-icon">
+            <i class="bi bi-building-lock"></i>
+          </div>
+          <h4>Business Feature Only</h4>
+          <p class="text-muted small">
+            Managing multiple notification recipients is exclusive to Business accounts. Upgrade your account in settings to unlock.
+          </p>
+        </div>
+      </ng-template>
+    </section>
+  </div>
+</div>
