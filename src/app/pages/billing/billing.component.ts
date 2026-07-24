@@ -245,11 +245,7 @@ export class BillingComponent implements OnInit {
   switchToUsageLimits(): void {
     this.activeTopSection = 'bill';
     if (this.billsComponent) {
-      this.billsComponent.activeBillTab = 'llm';
-      setTimeout(() => {
-        const element = document.getElementById('billing-usage-limits-section');
-        element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
+      this.billsComponent.activeBillTab = 'limits';
     }
   }
 

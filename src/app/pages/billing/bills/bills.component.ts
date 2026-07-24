@@ -9,7 +9,7 @@ import { catchError } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
 import { UsageLimitsComponent } from '../usage-limits/usage-limits.component';
 
-type BillTab = 'service' | 'llm';
+type BillTab = 'service' | 'llm' | 'limits';
 
 interface MonthOption {
   value: number;

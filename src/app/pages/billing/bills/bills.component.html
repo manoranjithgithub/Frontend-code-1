@@ -73,6 +73,7 @@
           service</button>
         <button type="button" [class.active]="activeBillTab === 'llm'" (click)="switchBillTab('llm')">Charges by
           LLM</button>
+        <button type="button" [class.active]="activeBillTab === 'limits'" (click)="switchBillTab('limits')">Usage Limits</button>
       </nav>
       <div *ngIf="activeBillTab === 'service'">
         <div class="search-status-row transaction-filter-row bill-service-row">
@@ -350,11 +351,10 @@
           <p class="title">No billable entries found</p>
           <p>There are no LLM integration charges for the selected environment.</p>
         </div>
+      </div>
 
-        <!-- Inline Usage Limits Section beneath Charges by LLM -->
-        <div id="billing-usage-limits-section" class="mt-5">
-          <app-usage-limits (limitsSaved)="limitsSaved.emit()"></app-usage-limits>
-        </div>
+      <div *ngIf="activeBillTab === 'limits'" class="mt-4">
+        <app-usage-limits (limitsSaved)="limitsSaved.emit()"></app-usage-limits>
       </div>
     </article>
   </section>
