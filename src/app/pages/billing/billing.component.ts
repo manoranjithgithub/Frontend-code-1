@@ -8,19 +8,18 @@ import { InvoiceRow } from '../../core/models/company-billing-info.model';
 import { PaymentsComponent } from './payments/payments.component';
 import { UsageLimitsComponent } from './usage-limits/usage-limits.component';
 
-type TopSection = 'bill' | 'payments' | 'usage-limits';
+type TopSection = 'bill' | 'payments';
 
 @Component({
   selector: 'app-billing',
   standalone: true,
-  imports: [CommonModule, FormsModule, BillsComponent, PaymentsComponent, UsageLimitsComponent],
+  imports: [CommonModule, FormsModule, BillsComponent, PaymentsComponent],
   templateUrl: './billing.component.html',
   styleUrl: './billing.component.scss',
   providers: [PricingsService]
 })
 export class BillingComponent implements OnInit {
   @ViewChild(BillsComponent) billsComponent!: BillsComponent;
-  @ViewChild(UsageLimitsComponent) usageLimitsComponent!: UsageLimitsComponent;
 
   activeTopSection: TopSection = 'bill';
   tableData: InvoiceRow[] = [];
@@ -150,11 +149,12 @@ export class BillingComponent implements OnInit {
     if (this.activeTopSection === 'bill') {
       this.billsComponent?.refreshBills();
       this.getAvailableCredits();
+      if (this.billsComponent?.usageLimitsComponent) {
+        this.billsComponent.usageLimitsComponent.refresh();
+      }
+      this.getAccountUsageLimits();
     } else if (this.activeTopSection === 'payments') {
       this.refreshPaymentsData();
-    } else if (this.activeTopSection === 'usage-limits') {
-      this.usageLimitsComponent?.refresh();
-      this.getAccountUsageLimits();
     }
   }
 
@@ -243,7 +243,14 @@ export class BillingComponent implements OnInit {
   }
 
   switchToUsageLimits(): void {
-    this.activeTopSection = 'usage-limits';
+    this.activeTopSection = 'bill';
+    if (this.billsComponent) {
+      this.billsComponent.activeBillTab = 'llm';
+      setTimeout(() => {
+        const element = document.getElementById('billing-usage-limits-section');
+        element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
   }
 
   get usageLimitExceeded(): boolean {

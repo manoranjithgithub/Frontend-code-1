@@ -350,6 +350,11 @@
           <p class="title">No billable entries found</p>
           <p>There are no LLM integration charges for the selected environment.</p>
         </div>
+
+        <!-- Inline Usage Limits Section beneath Charges by LLM -->
+        <div id="billing-usage-limits-section" class="mt-5">
+          <app-usage-limits (limitsSaved)="limitsSaved.emit()"></app-usage-limits>
+        </div>
       </div>
     </article>
   </section>

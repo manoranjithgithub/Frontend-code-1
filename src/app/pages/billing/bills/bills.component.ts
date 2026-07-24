@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, HostListener, Input, OnInit, OnChanges, SimpleChanges, ViewChild, Output, EventEmitter } from '@angular/core';
 import { PricingsService } from '../pricing.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ProjectsService } from '../../projects/projects.service';
@@ -7,6 +7,7 @@ import { BillServiceRow, ScopeOption, InvoiceRow } from '../../../core/models/co
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { FormsModule } from '@angular/forms';
+import { UsageLimitsComponent } from '../usage-limits/usage-limits.component';
 
 type BillTab = 'service' | 'llm';
 
@@ -24,12 +25,14 @@ interface BillServiceGroup {
 @Component({
   selector: 'app-bills',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, UsageLimitsComponent],
   templateUrl: './bills.component.html',
   styleUrl: './bills.component.scss',
   providers: [PricingsService]
 })
 export class BillsComponent implements OnInit, OnChanges {
+  @ViewChild(UsageLimitsComponent) usageLimitsComponent!: UsageLimitsComponent;
+  @Output() limitsSaved = new EventEmitter<void>();
   billRows: BillServiceRow[] = [];
   billLoading = false;
   activeBillTab: BillTab = 'service';

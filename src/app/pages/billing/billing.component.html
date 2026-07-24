@@ -8,9 +8,6 @@
         <button type="button" [class.active]="activeTopSection === 'payments'" (click)="switchTopSection('payments')">
           Payments
         </button>
-        <button type="button" [class.active]="activeTopSection === 'usage-limits'" (click)="switchTopSection('usage-limits')">
-          Usage Limits
-        </button>
       </div>
     </div>
     <div class="header-actions">
@@ -90,7 +87,8 @@
     <app-bills
       [invoiceList]="tableData"
       [availableCreditsData]="availableCreditsData"
-      [availableCredit]="availableCredit">
+      [availableCredit]="availableCredit"
+      (limitsSaved)="getAccountUsageLimits()">
     </app-bills>
   </div>
 
@@ -100,12 +98,5 @@
       [availableCredit]="availableCredit"
       (billingDataRefresh)="refreshPaymentsData()">
     </app-payments>
-  </div>
-
-  <!-- Usage Limits Section -->
-  <div *ngIf="activeTopSection === 'usage-limits'">
-    <app-usage-limits
-      (limitsSaved)="getAccountUsageLimits()">
-    </app-usage-limits>
   </div>
 </section>
