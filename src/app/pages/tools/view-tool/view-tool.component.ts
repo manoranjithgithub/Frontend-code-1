@@ -24,7 +24,7 @@ import { DeploymentsService } from '../../../shared/services/deployments.service
 @Component({
   selector: 'app-view-tool',
   standalone: true,
-  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent, 
+  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent,
     ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent, SHARED_IMPORTS],
   templateUrl: './view-tool.component.html',
   styleUrl: './view-tool.component.scss',
@@ -48,7 +48,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   resources: any[] = [];
   selectedTabIndex: number = 0;
   deploymentId: string = '';
-
+  selectedSdkTab: string = '';
 
   get hourlyInstanceRate(): number {
     const resource = Object.values(this.selectedResource).find(res => res?.instanceHourRate);
@@ -57,6 +57,41 @@ export class ViewToolComponent implements OnInit, OnDestroy {
 
   get monthlyInstanceRate(): number {
     return this.hourlyInstanceRate * 730;
+  }
+
+  setSdkTab(tab: string): void {
+    this.selectedSdkTab = tab;
+  }
+
+  copyValue(text?: string): void {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    this.toastr.success('Copied to clipboard');
+  }
+
+  howToUseObj: any = null;
+  supportedLanguages: string[] = [];
+
+  get integrationTitle(): string {
+    return this.howToUseObj?.title || '';
+  }
+
+  get integrationSubtitle(): string {
+    return this.howToUseObj?.description || '';
+  }
+
+  get currentSnippet(): string {
+    if (this.howToUseObj?.languages?.[this.selectedSdkTab]) {
+      return this.howToUseObj.languages[this.selectedSdkTab].code || '';
+    }
+    return '';
+  }
+
+  copyCurrentSnippet(): void {
+    const code = this.currentSnippet;
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    this.toastr.success('Code copied to clipboard');
   }
   private destroy$ = new Subject<void>();
   toolStatus: string = '';
@@ -101,10 +136,10 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   }
   ngOnInit(): void {
     this.ac.queryParams.subscribe(params => {
-    this.selectedTabIndex = Number(params['tabIndex'] || 0);
-  });
+      this.selectedTabIndex = Number(params['tabIndex'] || 0);
+    });
     this.subscription = this.sharedService.envValueChange$.subscribe(value => {
-    this.route.navigate(['/tools']);
+      this.route.navigate(['/tools']);
 
     });
     this.viewToolDetails();
@@ -129,15 +164,15 @@ export class ViewToolComponent implements OnInit, OnDestroy {
   }
 
   onTabChange(index: number) {
-  this.selectedTabIndex = index;
+    this.selectedTabIndex = index;
 
-  this.route.navigate([], {
-    relativeTo: this.ac,
-    queryParams: { tabIndex: index },
-    queryParamsHandling: 'merge',
-    replaceUrl: true
-  });
-}
+    this.route.navigate([], {
+      relativeTo: this.ac,
+      queryParams: { tabIndex: index },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
 
 
   createForm(fields: { [key: string]: FormField }): void {
@@ -280,6 +315,34 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       const modifiedSchema = this.addNameViewField(this.viewdata);
       this.createForm(modifiedSchema);
       this.startStatusPolling();
+
+      if (this.toolDetails?.data?.howToUse) {
+        try {
+          const rawHowTo = this.toolDetails.data.howToUse;
+          this.howToUseObj = typeof rawHowTo === 'string' ? JSON.parse(rawHowTo) : rawHowTo;
+          if (this.howToUseObj?.languages && typeof this.howToUseObj.languages === 'object') {
+            this.supportedLanguages = Object.keys(this.howToUseObj.languages);
+            if (this.supportedLanguages.length > 0) {
+              this.selectedSdkTab = this.supportedLanguages[0];
+            } else {
+              this.selectedSdkTab = '';
+            }
+          } else {
+            this.howToUseObj = null;
+            this.supportedLanguages = [];
+            this.selectedSdkTab = '';
+          }
+        } catch (e) {
+          console.error('Error parsing howToUse JSON', e);
+          this.howToUseObj = null;
+          this.supportedLanguages = [];
+          this.selectedSdkTab = '';
+        }
+      } else {
+        this.howToUseObj = null;
+        this.supportedLanguages = [];
+        this.selectedSdkTab = '';
+      }
     });
   }
 

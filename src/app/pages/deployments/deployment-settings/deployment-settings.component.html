@@ -261,35 +261,7 @@
                     Port Number must be between 1 and 65535.
                   </div>
                 </div>
-
-                <div class="flex-grow-1 mb-3" style="min-width: 0;">
-                  <label class="custom-label d-flex justify-content-between align-items-center text-nowrap">
-                    <span>
-                      Ephemeral Storage
-                      <span [cTooltip]="storageValidation" cTooltipPlacement="top" class="text-warning cursor mx-1">
-                        <i class="bi bi-exclamation-circle"></i>
-                      </span>
-                    </span>
-                    <!-- <span class="text-gray ml-auto text-nowrap custom-label">
-                      ( <span class="mx-1"> <b>Current:</b> {{ ephemeralQuota?.current_usage }}Gi </span>
-                      <span class="mx-1"><b>Max:</b> {{ ephemeralQuota?.max_limit }}Gi</span>
-                      <span class="mx-1"><b>Unused:</b> {{ ephemeralQuota?.remaining }}Gi</span> )
-                    </span> -->
-                  </label>
-                  <input type="text" class="form-control custom-values" formControlName="ephemeralStorage"
-                    (blur)="onEphemeralMouseOut()">
-                  <div class="text-danger my-1" *ngIf="ephemeralExhausted">
-                    Ephemeral storage usage exceeded.
-                  </div>
-                  <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'pattern') && !isError('ephemeralStorage', 'maxlength')">
-                    Only numbers are allowed.The value will be considered in 'Gi'.
-                  </div>
-                  <div class="text-danger my-1" *ngIf="isError('ephemeralStorage', 'maxlength')">
-                    Ephemeral storage must be at most 5 characters.
-                  </div>
-                </div>
-              </div>
-
+                </div>   
               <!-- <div class="d-flex gap-2">
                 <div class="flex-fill mb-3">
                   <label for="buildCommand" class="custom-label">Build command</label>

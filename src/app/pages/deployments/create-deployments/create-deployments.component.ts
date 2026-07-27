@@ -168,7 +168,6 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       buildCommand: [null, Validators.maxLength(60)],
       startCommand: [null, Validators.maxLength(60)],
       installCommand: [null],
-      ephemeralStorage: ['2', [Validators.pattern('^[0-9]*\.?[0-9]+$'), Validators.maxLength(5)]],
       storage: [null, Validators.pattern('^[0-9]+$')],
       healthEndpoint: [
        null,
@@ -1136,9 +1135,9 @@ this.savedSelectedRepoName = this.selectedRepoName;
       return acc;
     }, {});
 
-    const ephemeralStorage = this.stepOneForm.value.ephemeralStorage
-      ? `${this.stepOneForm.value.ephemeralStorage}Gi`
-      : null;
+    // const ephemeralStorage = this.stepOneForm.value.ephemeralStorage
+    //   ? `${this.stepOneForm.value.ephemeralStorage}Gi`
+    //   : null;
     return {
       environmentId: JSON.parse(localStorage.getItem('environment') || '{}').id,
       name: this.stepOneForm.getRawValue().name,
@@ -1158,7 +1157,6 @@ this.savedSelectedRepoName = this.selectedRepoName;
         installCommand: this.stepOneForm.value.installCommand,
         buildCommand: this.stepOneForm.value.buildCommand,
         startCommand: this.stepOneForm.value.startCommand,
-        ephemeralStorage,
         storage: this.stepOneForm.value.storage
           ? `${this.stepOneForm.value.storage}Gi`
           : null,

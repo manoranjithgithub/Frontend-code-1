@@ -109,14 +109,14 @@ describe('ViewToolComponent', () => {
   });
 
   it('should calculate monthlyInstanceRate from hourlyInstanceRate', () => {
-    component.selectedResource = { instanceHourRate: 2 } as any;
+    component.selectedResource = { 'Instance Type': { instanceHourRate: 2 } } as any;
     expect(component.monthlyInstanceRate).toBe(1460);
   });
 
   it('should build form with disabled controls from schema', fakeAsync(() => {
     const schema = {
       fieldA: { ui: true, key: 'fieldA', type: 'text', label: 'A', value: 'valA', help: '', children: [], depends_on: null },
-      instanceType: { ui: true, key: 'instanceType', type: 'text', label: 'Instance Type', value: 't2.micro', help: '', children: [], depends_on: null }
+      instanceType: { ui: true, key: 'instanceType', type: 'text', label: 'Instance Type', value: 't2.micro', function: 'resource', help: '', children: [], depends_on: null }
     } as any;
 
     component.resources = [{ instanceType: 't2.micro', cpuVcpu: '1', memoryGb: '1', instanceHourRate: 3 }];
@@ -125,7 +125,7 @@ describe('ViewToolComponent', () => {
     tick();
     expect(component.form.controls['fieldA']).toBeDefined();
     expect(component.form.controls['fieldA'].disabled).toBeTrue();
-    expect(component.selectedResource.instanceHourRate).toBe(3);
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(3);
   }));
 
   it('should populate toolDetails and create form on viewToolDetails', fakeAsync(() => {
@@ -151,5 +151,39 @@ describe('ViewToolComponent', () => {
       component.viewToolDetails();
       tick();
     }).toThrowError('service-fail');
+  }));
+
+  it('should parse howToUse when provided as an object or string', fakeAsync(() => {
+    toolsService.getToolDetailsById.and.returnValue(of({
+      data: {
+        name: 'test-tool',
+        howToUse: JSON.stringify({
+          title: 'How to Connect',
+          description: 'Connection Guide',
+          languages: { go: { title: 'Go', code: 'go run main.go' } }
+        }),
+        schema: {}
+      }
+    }));
+    component.viewToolDetails();
+    tick();
+    expect(component.howToUseObj?.title).toBe('How to Connect');
+    expect(component.supportedLanguages).toEqual(['go']);
+    expect(component.selectedSdkTab).toBe('go');
+  }));
+
+  it('should handle missing or malformed howToUse gracefully', fakeAsync(() => {
+    toolsService.getToolDetailsById.and.returnValue(of({
+      data: {
+        name: 'test-tool-malformed',
+        howToUse: '{ invalid json }',
+        schema: {}
+      }
+    }));
+    component.viewToolDetails();
+    tick();
+    expect(component.howToUseObj).toBeNull();
+    expect(component.supportedLanguages).toEqual([]);
+    expect(component.selectedSdkTab).toBe('');
   }));
 });

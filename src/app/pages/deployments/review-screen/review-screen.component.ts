@@ -44,14 +44,12 @@ export class ReviewScreenComponent implements OnInit {
 
     const {
       buildCommand,
-      ephemeralStorage,
       healthEndpoint,
       instanceType,
       name,
       replicas,
       startCommand,
       installCommand,
-      storage,
       type,
       port,
       zipFilename,
@@ -69,8 +67,6 @@ export class ReviewScreenComponent implements OnInit {
       startCommand: startCommand ?? null,
       installCommand: installCommand ?? null,
       healthEndpoint: healthEndpoint ?? null,
-      storage,
-      ephemeralStorage: ephemeralStorage ?? null,
       port,
       zipFileName: this.review.stepOne.zipFilename ?? null,
     };
