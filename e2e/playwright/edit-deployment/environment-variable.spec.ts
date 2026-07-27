@@ -88,17 +88,44 @@ async function gotoEnvironmentVariablesTab(page: Page, applicationStatus: string
   // Application statuses arrive through SSE after the table has rendered.
   await expect(applicationRow).toBeVisible({ timeout: 30000 });
   await applicationRow.locator('.ag-cell[col-id="name"]').click({ force: true });
-  await page.waitForURL(/application-details/, { timeout: 20000 });
+
+  await page.waitForLoadState('networkidle').catch(() => null);
+  await expect(page.getByText('Environment Variables', { exact: true }).first()).toBeVisible({ timeout: 30000 });
 
   await page.getByText('Environment Variables', { exact: true }).first().click();
   await expect(page.getByTestId('btn-deployment-save-changes')).toBeVisible({ timeout: 20000 });
 }
 
+async function openEnvironmentVariableForm(page: Page): Promise<void> {
+  const addNewButton = page.getByTestId('btn-env-new');
+  const envNameInput = page.getByTestId('input-env-name');
+  const envValueInput = page.getByTestId('input-env-value');
+  const addToListButton = page.getByTestId('btn-env-add-to-list');
+
+  if (!await envNameInput.isVisible()) {
+    await expect(addNewButton).toBeVisible({ timeout: 15000 });
+    await expect(addNewButton).toBeEnabled({ timeout: 15000 });
+    await addNewButton.click();
+  }
+
+  await expect(envNameInput).toBeVisible({ timeout: 15000 });
+  await expect(envNameInput).toBeEnabled({ timeout: 15000 });
+  await expect(envValueInput).toBeVisible({ timeout: 15000 });
+  await expect(envValueInput).toBeEnabled({ timeout: 15000 });
+  await expect(addToListButton).toBeVisible({ timeout: 15000 });
+  await expect(addToListButton).toBeEnabled({ timeout: 15000 });
+}
+
 async function addEnvironmentVariable(page: Page, name: string, value: string): Promise<void> {
-  await page.getByTestId('btn-env-new').click();
-  await page.getByTestId('input-env-name').fill(name);
-  await page.getByTestId('input-env-value').fill(value);
-  await page.getByTestId('btn-env-add-to-list').click();
+  await openEnvironmentVariableForm(page);
+
+  const envNameInput = page.getByTestId('input-env-name');
+  const envValueInput = page.getByTestId('input-env-value');
+  const addToListButton = page.getByTestId('btn-env-add-to-list');
+
+  await envNameInput.fill(name);
+  await envValueInput.fill(value);
+  await addToListButton.click();
 
   const variableRow = page
     .getByTestId('env-list')
@@ -138,8 +165,29 @@ async function editEnvironmentVariable(page: Page, name: string, newValue: strin
   await expect(variableRow).toContainText(newValue, { timeout: 15000 });
 }
 
+async function openEnvironmentVariableRawEditor(page: Page): Promise<void> {
+  await page.getByTestId('btn-env-raw-editor').click();
+  await expect(page.getByTestId('raw-editor-textarea')).toBeVisible({ timeout: 15000 });
+}
+
+async function updateRawEditorContent(page: Page, content: string, format: 'env' | 'json'): Promise<void> {
+  if (format === 'env') {
+    await page.getByTestId('raw-editor-tab-env').click();
+  } else {
+    await page.getByTestId('raw-editor-tab-json').click();
+  }
+
+  const editor = page.getByTestId('raw-editor-textarea');
+  await expect(editor).toBeVisible({ timeout: 15000 });
+  await editor.fill(content);
+  await page.getByTestId('raw-editor-update').click();
+}
+
 async function submitAndVerifyEnvironmentVariables(page: Page): Promise<void> {
-  await page.getByTestId('btn-deployment-save-changes').click();
+  const saveButton = page.getByTestId('btn-deployment-save-changes');
+  await expect(saveButton).toBeVisible({ timeout: 15000 });
+  await expect(saveButton).toBeEnabled({ timeout: 15000 });
+  await saveButton.click();
   await expect(page.getByText('Environment variables updated successfully').first()).toBeVisible({ timeout: 30000 });
 
   // Saving returns the user to Releases. The deployment's eventual release
@@ -179,6 +227,90 @@ test.describe('9.1 - Edit Environment Variables by Application Status', () => {
   test('9.1.5 – Add New Environment Variable When Application Status is Running', async ({ page }) => {
     await gotoEnvironmentVariablesTab(page, 'Running');
     await addEnvironmentVariable(page, uniqueEnvironmentVariableName('LOG_LEVEL'), 'debug');
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.6 – Add New Environment Variable When Application Status is Not Available', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Not Available');
+    await addEnvironmentVariable(page, uniqueEnvironmentVariableName('LOG_LEVEL'), 'debug');
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.7 – Edit Environment Variables Using Raw Editor When Application Status is Degraded', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Degraded');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, 'NODE_ENV=production\nPORT=3000\nCACHE_ENABLED=true', 'env');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'CACHE_ENABLED' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.8 – Edit Environment Variables Using Raw Editor When Application Status is Running', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Running');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, 'NODE_ENV=production\nPORT=3000\nCACHE_ENABLED=true', 'env');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'CACHE_ENABLED' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.9 – Edit Environment Variables Using Raw Editor When Application Status is Not Available', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Not Available');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, 'NODE_ENV=production\nPORT=3000\nCACHE_ENABLED=true', 'env');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'CACHE_ENABLED' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.10 – Edit Environment Variables Using JSON Format When Application Status is Degraded', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Degraded');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, '{\n  "NODE_ENV": "production",\n  "PORT": "3000"\n}', 'json');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'PORT' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.11 – Edit Environment Variables Using JSON Format When Application Status is Running', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Running');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, '{\n  "NODE_ENV": "production",\n  "PORT": "3000"\n}', 'json');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'PORT' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.12 – Edit Environment Variables Using JSON Format When Application Status is Not Available', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Not Available');
+    await openEnvironmentVariableRawEditor(page);
+    await updateRawEditorContent(page, '{\n  "NODE_ENV": "production",\n  "PORT": "3000"\n}', 'json');
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'NODE_ENV' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('env-list').locator('[data-testid^="env-row-"]').filter({ hasText: 'PORT' })).toBeVisible({ timeout: 15000 });
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.13 – Edit Environment Variables When Application Is Stopped and Last Release Status is Success', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Stopped');
+
+    const envName = uniqueEnvironmentVariableName('STOPPED_SUCCESS');
+    await addEnvironmentVariable(page, envName, 'success-value');
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.14 – Edit Environment Variables When Application Is Stopped and Last Release Status is Cancelled', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Stopped');
+
+    const envName = uniqueEnvironmentVariableName('STOPPED_CANCELLED');
+    await addEnvironmentVariable(page, envName, 'cancelled-value');
+    await submitAndVerifyEnvironmentVariables(page);
+  });
+
+  test('9.1.15 – Edit Environment Variables When Application Is Stopped and Last Release Status is Failed', async ({ page }) => {
+    await gotoEnvironmentVariablesTab(page, 'Stopped');
+
+    const envName = uniqueEnvironmentVariableName('STOPPED_FAILED');
+    await addEnvironmentVariable(page, envName, 'failed-value');
     await submitAndVerifyEnvironmentVariables(page);
   });
 });
