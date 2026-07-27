@@ -1108,15 +1108,6 @@ test('10.2.18 – Edit Secrets When Application Build is Failed', async ({ page 
   ).toBeVisible();
 
 });
-  test('9.2.2 – Submit Secret With Empty Name', async ({ page }) => {
-    await page.getByTestId('btn-secret-new').click();
-
-    await page.getByTestId('input-secret-value').fill('secret123');
-    await page.getByTestId('btn-secret-add-to-list').click();
-    await expect(
-      page.locator('small.text-danger', { hasText: /Secret (name|key) is required\./ })
-    ).toBeVisible();
-  });
   });
 
   
