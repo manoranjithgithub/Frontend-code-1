@@ -386,9 +386,6 @@
               <div *ngIf="fileUploadForm.get('filePath')?.hasError('pairRequired') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-file-path-required">
                 File path is required.
               </div>
-              <div *ngIf="fileUploadForm.get('filePath')?.hasError('invalidFilePath') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2" data-testid="error-invalid-file-path">
-                Invalid file path.
-              </div>
               <div *ngIf="fileUploadForm.get('filePath')?.hasError('maxlength') && (fileUploadForm.get('filePath')?.touched || fileUploadForm.get('filePath')?.dirty)" class="text-danger my-2">
                 File path cannot exceed 40 characters.
               </div>

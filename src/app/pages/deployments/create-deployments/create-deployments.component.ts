@@ -202,7 +202,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
     this.fileUploadForm = this._fb.group(
       {
         fileInput: [''],
-        filePath: ['', [Validators.maxLength(40), this.filePathFormatValidator()]],
+        filePath: ['', [Validators.maxLength(40)]],
       },
       { validators: this.configAsFilePairValidator() }
     );
@@ -1058,7 +1058,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
         control.reset();
         control.clearValidators();
         if (controlName === 'filePath') {
-          control.setValidators([Validators.maxLength(40), this.filePathFormatValidator()]);
+          control.setValidators([Validators.maxLength(40)]);
         }
         control.setErrors(null);
         control.updateValueAndValidity();
@@ -1251,21 +1251,6 @@ this.savedSelectedRepoName = this.selectedRepoName;
     };
 
     fileReader.readAsText(file);
-  }
-
-  filePathFormatValidator(): ValidatorFn {
-    return (control: AbstractControl): ValidationErrors | null => {
-      const value = control.value;
-      if (!value) {
-        return null;
-      }
-
-      const pathValue = String(value).trim();
-      if (!pathValue.startsWith('/') || pathValue.includes('..') || pathValue.includes('\\') || pathValue.includes(':') || pathValue.includes('//')) {
-        return { invalidFilePath: true };
-      }
-      return null;
-    };
   }
 
   onConfigFilePickerBlur(event: FocusEvent) {
