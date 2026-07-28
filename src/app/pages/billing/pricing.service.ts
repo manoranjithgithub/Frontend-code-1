@@ -196,6 +196,24 @@ export class PricingsService {
     }
   }
 
+  updateNotificationRecipient(accountId: string, oldEmail: string, newEmail: string): Observable<any> {
+    try {
+      const key = `nimbuz_recipients_${accountId}`;
+      const stored = localStorage.getItem(key);
+      const list = stored ? JSON.parse(stored) : [];
+      const recipient = list.find((item: any) => item.email.toLowerCase() === oldEmail.toLowerCase());
+      if (recipient) {
+        recipient.email = newEmail;
+        localStorage.setItem(key, JSON.stringify(list));
+        return of({ success: true, data: recipient }).pipe(delay(150));
+      } else {
+        return throwError(() => new Error('Recipient not found'));
+      }
+    } catch (e: any) {
+      return throwError(() => new Error(e.message || 'Failed to update recipient'));
+    }
+  }
+
   private handleError(error: HttpErrorResponse) {
     let errorMessage = 'Something went wrong. Please try again later.';
 

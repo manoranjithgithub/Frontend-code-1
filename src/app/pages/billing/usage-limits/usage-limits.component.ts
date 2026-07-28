@@ -27,10 +27,12 @@ export class UsageLimitsComponent implements OnInit {
   currentDailyUsage = 0;
   currentMonthlyUsage = 0;
   recipients: Recipient[] = [];
+  editingRecipient: Recipient | null = null;
 
   loading = false;
   savingLimits = false;
   addingRecipient = false;
+  savingRecipient = false;
   isBusiness = false;
 
   constructor(
@@ -117,31 +119,70 @@ export class UsageLimitsComponent implements OnInit {
     });
   }
 
-  onAddRecipient(): void {
+  onStartEdit(recipient: Recipient): void {
+    this.editingRecipient = recipient;
+    this.recipientForm.patchValue({
+      newEmail: recipient.email
+    });
+    this.updateRecipientFormValidators();
+  }
+
+  onCancelEdit(): void {
+    this.editingRecipient = null;
+    this.recipientForm.reset();
+    this.updateRecipientFormValidators();
+  }
+
+  onSaveRecipient(): void {
     if (this.recipientForm.invalid) return;
 
     const accountId = localStorage.getItem('accountId') || '';
     if (!accountId) return;
 
-    this.addingRecipient = true;
     const email = this.recipientForm.value.newEmail.trim();
 
-    this.http.addNotificationRecipient(accountId, email).subscribe({
-      next: (res) => {
-        if (res.success && res.data) {
-          this.recipients.push(res.data);
-          this.recipientForm.reset();
-          this.updateRecipientFormValidators();
-          this.toastr.success('Recipient added successfully');
+    if (this.editingRecipient) {
+      this.savingRecipient = true;
+      const oldEmail = this.editingRecipient.email;
+      this.http.updateNotificationRecipient(accountId, oldEmail, email).subscribe({
+        next: (res) => {
+          if (res.success && res.data) {
+            const idx = this.recipients.findIndex((r) => r.id === this.editingRecipient?.id);
+            if (idx !== -1) {
+              this.recipients[idx] = res.data;
+            }
+            this.editingRecipient = null;
+            this.recipientForm.reset();
+            this.updateRecipientFormValidators();
+            this.toastr.success('Recipient updated successfully');
+          }
+          this.savingRecipient = false;
+        },
+        error: (err) => {
+          console.error('Error updating recipient:', err);
+          this.toastr.error(err.message || 'Failed to update recipient');
+          this.savingRecipient = false;
         }
-        this.addingRecipient = false;
-      },
-      error: (err) => {
-        console.error('Error adding recipient:', err);
-        this.toastr.error(err.message || 'Failed to add recipient');
-        this.addingRecipient = false;
-      }
-    });
+      });
+    } else {
+      this.addingRecipient = true;
+      this.http.addNotificationRecipient(accountId, email).subscribe({
+        next: (res) => {
+          if (res.success && res.data) {
+            this.recipients.push(res.data);
+            this.recipientForm.reset();
+            this.updateRecipientFormValidators();
+            this.toastr.success('Recipient added successfully');
+          }
+          this.addingRecipient = false;
+        },
+        error: (err) => {
+          console.error('Error adding recipient:', err);
+          this.toastr.error(err.message || 'Failed to add recipient');
+          this.addingRecipient = false;
+        }
+      });
+    }
   }
 
   onDeleteRecipient(email: string): void {
@@ -151,6 +192,9 @@ export class UsageLimitsComponent implements OnInit {
     this.http.deleteNotificationRecipient(accountId, email).subscribe({
       next: (res) => {
         if (res.success) {
+          if (this.editingRecipient && this.editingRecipient.email.toLowerCase() === email.toLowerCase()) {
+            this.onCancelEdit();
+          }
           this.recipients = this.recipients.filter((r) => r.email.toLowerCase() !== email.toLowerCase());
           this.updateRecipientFormValidators();
           this.toastr.success('Recipient removed successfully');
@@ -167,7 +211,9 @@ export class UsageLimitsComponent implements OnInit {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) return null;
       const isDuplicate = this.recipients.some(
-        (r) => r.email.toLowerCase() === control.value.toLowerCase()
+        (r) =>
+          r.email.toLowerCase() === control.value.toLowerCase() &&
+          (!this.editingRecipient || r.id !== this.editingRecipient.id)
       );
       return isDuplicate ? { duplicate: true } : null;
     };

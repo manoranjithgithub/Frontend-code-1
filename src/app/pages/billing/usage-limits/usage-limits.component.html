@@ -102,10 +102,16 @@
           <div class="recipients-list" *ngIf="recipients.length > 0; else noRecipients">
             <div class="recipient-row" *ngFor="let recipient of recipients">
               <span class="recipient-email">{{ recipient.email }}</span>
-              <button type="button" class="delete-btn" (click)="onDeleteRecipient(recipient.email)"
-                title="Remove recipient">
-                <i class="bi bi-trash"></i>
-              </button>
+              <div class="action-buttons">
+                <button type="button" class="edit-btn" (click)="onStartEdit(recipient)"
+                  title="Edit recipient">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="delete-btn" (click)="onDeleteRecipient(recipient.email)"
+                  title="Remove recipient">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -117,10 +123,12 @@
           </ng-template>
         </div>
 
-        <!-- Add Recipient Form -->
-        <form [formGroup]="recipientForm" (ngSubmit)="onAddRecipient()" class="add-recipient-form mt-4">
+        <!-- Add/Edit Recipient Form -->
+        <form [formGroup]="recipientForm" (ngSubmit)="onSaveRecipient()" class="add-recipient-form mt-4">
           <div class="form-group">
-            <label for="newEmail" class="field-label">Email Address</label>
+            <label for="newEmail" class="field-label">
+              {{ editingRecipient ? 'Edit Email Address' : 'Email Address' }}
+            </label>
             <input id="newEmail" type="email" formControlName="newEmail" class="form-control-custom"
               placeholder="alerts@example.com" />
             <div *ngIf="recipientForm.get('newEmail')?.touched && recipientForm.get('newEmail')?.invalid"
@@ -132,15 +140,22 @@
             </div>
           </div>
 
-          <button type="submit" class="secondary-btn mt-3" [disabled]="recipientForm.invalid || addingRecipient">
-            <span *ngIf="addingRecipient">
-              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-              Adding...
-            </span>
-            <span *ngIf="!addingRecipient">
-              <i class="bi bi-plus-lg me-1"></i> Add Recipient
-            </span>
-          </button>
+          <div class="form-actions mt-3">
+            <button type="submit" class="secondary-btn" [disabled]="recipientForm.invalid || addingRecipient || savingRecipient">
+              <span *ngIf="addingRecipient || savingRecipient">
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                {{ editingRecipient ? 'Saving...' : 'Adding...' }}
+              </span>
+              <span *ngIf="!addingRecipient && !savingRecipient">
+                <i [class]="editingRecipient ? 'bi bi-check-lg me-1' : 'bi bi-plus-lg me-1'"></i>
+                {{ editingRecipient ? 'Save Changes' : 'Add Recipient' }}
+              </span>
+            </button>
+
+            <button *ngIf="editingRecipient" type="button" class="cancel-btn ms-2" (click)="onCancelEdit()">
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
     </section>
