@@ -238,8 +238,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       const depolyementId = params['id'];
       // Use deploymentdetails passed from parent
       if (this.deploymentdetails) {
-        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData = this.forceDisable || isStopped || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
@@ -509,11 +508,11 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
               s3Data.contentType
             ).pipe(
               tap(() => this.s3FileKey = s3Data.s3Key),
-              concatMap(() =>
-                this.deploymentService.updateDeployment(this.deploymentdetails?.id, {
-                  sourceCode: { s3FileKey: this.s3FileKey, type: 'file' }
-                })
-              )
+              concatMap(() => {
+                const req: any = { sourceCode: { s3FileKey: this.s3FileKey, type: 'file' } };
+                this.appendPauseActionIfStopped(req);
+                return this.deploymentService.updateDeployment(this.deploymentdetails?.id, req);
+              })
             );
           })
         ).subscribe({
@@ -600,6 +599,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       // delete req.hpa.hpaMinReplicas;
       // delete req.hpa.hpaMaxReplicas;
     }
+    this.appendPauseActionIfStopped(req);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
         this.toaster.success('Updated successfully');
@@ -670,6 +670,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
+    this.appendPauseActionIfStopped(req);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status === "Success") {
         this.toaster.success(res.message);
@@ -725,6 +726,12 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         }
 
       });
+  }
+
+  private appendPauseActionIfStopped(req: any): void {
+    if (String(this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+      req.action = 'pause';
+    }
   }
 
   onCloseClicked() {
