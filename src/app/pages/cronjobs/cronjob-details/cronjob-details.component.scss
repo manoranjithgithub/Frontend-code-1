@@ -1,0 +1,155 @@
+.cronjob-details-wrap {
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .detail-card,
+    .runs-card {
+        border: 1px solid #ebf1f6;
+        border-radius: 8px;
+        padding: 14px;
+        background: #fff;
+    }
+
+    .detail-label {
+        font-size: 12px;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 4px;
+    }
+
+    .detail-value {
+        font-size: 14px;
+        color: #1d2530;
+        font-weight: 500;
+    }
+
+    .mono {
+        font-family: Menlo, Monaco, Consolas, 'Courier New', monospace;
+    }
+
+    .state-pill {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .state-pill.is-enabled {
+        background: #eefcf3;
+        border-color: #b8f0ca;
+        color: #0f7a42;
+    }
+
+    .state-pill.is-disabled {
+        background: #fff2f3;
+        border-color: #ffd0d5;
+        color: #b33a47;
+    }
+
+    .runs-header {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1d2530;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .runs-table-wrap {
+        overflow-x: auto;
+    }
+
+    .runs-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 620px;
+
+        th,
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 13px;
+            color: #2d3642;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #6c757d;
+            font-weight: 600;
+        }
+    }
+
+    .run-status-pill {
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid;
+        display: inline-flex;
+        align-items: center;
+        line-height: 1.2;
+    }
+
+    .run-status-pill.is-success {
+        background: #eefcf3;
+        border-color: #b8f0ca;
+        color: #0f7a42;
+    }
+
+    .run-status-pill.is-failed {
+        background: #fff2f3;
+        border-color: #ffd0d5;
+        color: #b33a47;
+    }
+
+    .run-status-pill.is-running {
+        background: #edf6ff;
+        border-color: #cbe5ff;
+        color: #0b5db3;
+    }
+
+    .run-status-pill.is-scheduled {
+        background: #fff8ea;
+        border-color: #ffe2a8;
+        color: #9a6900;
+    }
+
+    .run-status-pill.is-disabled,
+    .run-status-pill.is-unknown {
+        background: #f4f6f8;
+        border-color: #dfe6ee;
+        color: #687385;
+    }
+
+    .logs-link {
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .logs-link:hover {
+        text-decoration: underline;
+    }
+}
+
+@media (max-width: 900px) {
+    .cronjob-details-wrap {
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .runs-table {
+            min-width: 560px;
+        }
+    }
+}

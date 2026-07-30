@@ -132,6 +132,30 @@ export class AuthGuard implements CanActivate {
         return false;
       }
     }
+    if (url.includes('/create-cronjob')) {
+      const projectStr = localStorage.getItem('project');
+      let projectId: string | null = null;
+      try {
+        const parsed = projectStr ? JSON.parse(projectStr) : null;
+        projectId = parsed?.id || null;
+      } catch {
+        projectId = projectStr || null;
+      }
+      const envStr = localStorage.getItem('environment');
+      let envId: string | null = null;
+      try {
+        const parsedE = envStr ? JSON.parse(envStr) : null;
+        envId = parsedE?.id || null;
+      } catch {
+        envId = envStr || null;
+      }
+      const canCreateCronjob = this.permissionService.canAdminGlobal() || this.permissionService.canWriteForCurrentUser(projectId, envId);
+      if (!canCreateCronjob) {
+        this.toastr.warning('You are not authorized to create cronjobs.');
+        this.router.navigateByUrl('/cronjobs', { replaceUrl: true });
+        return false;
+      }
+    }
     if (environment.production && url.startsWith('/llm') && !url.startsWith('/llm-models')) {
       this.toastr.warning('LLM Deployments are not available in production.');
       this.router.navigateByUrl('/projects', { replaceUrl: true });

@@ -1,0 +1,144 @@
+:host {
+    display: block;
+}
+
+:host ::ng-deep .cronjob-state-pill {
+    align-items: center;
+    border: 1px solid;
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 6px;
+    line-height: 1;
+    padding: 5px 10px;
+}
+
+:host ::ng-deep .cronjob-state-pill .state-dot {
+    border-radius: 50%;
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+}
+
+:host ::ng-deep .cronjob-state-pill.is-enabled {
+    background: #eefcf3;
+    border-color: #b8f0ca;
+    color: #0f7a42;
+}
+
+:host ::ng-deep .cronjob-state-pill.is-enabled .state-dot {
+    background: #15a85a;
+    box-shadow: 0 0 0 3px rgba(21, 168, 90, 0.15);
+}
+
+:host ::ng-deep .cronjob-state-pill.is-disabled {
+    background: #fff2f3;
+    border-color: #ffd0d5;
+    color: #b33a47;
+}
+
+:host ::ng-deep .cronjob-state-pill.is-disabled .state-dot {
+    background: #e04f61;
+    box-shadow: 0 0 0 3px rgba(224, 79, 97, 0.15);
+}
+
+:host ::ng-deep .cronjob-action-btn {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 6px;
+    justify-content: center;
+    min-width: 86px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    padding: 4px 12px;
+}
+
+:host ::ng-deep .cronjob-action-btn i {
+    font-size: 11px;
+}
+
+:host ::ng-deep .cronjob-action-btn.is-start {
+    background: #effaf3;
+    border: 1px solid #a8e1ba;
+    color: #0d7a40;
+}
+
+:host ::ng-deep .cronjob-action-btn.is-start:hover {
+    background: #e0f6e9;
+    border-color: #8fd4a5;
+    color: #0b6e3a;
+}
+
+:host ::ng-deep .cronjob-action-btn.is-stop {
+    background: #fff3f4;
+    border: 1px solid #ffc3cb;
+    color: #b63f50;
+}
+
+:host ::ng-deep .cronjob-action-btn.is-stop:hover {
+    background: #ffe8eb;
+    border-color: #ffadb9;
+    color: #a83848;
+}
+
+:host ::ng-deep .cronjob-action-btn.is-busy i {
+    animation: cronjob-spin 0.8s linear infinite;
+}
+
+:host ::ng-deep .cronjob-action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+:host ::ng-deep .cronjob-schedule-cell,
+:host ::ng-deep .cronjob-run-time {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    line-height: 1.2;
+    min-height: 42px;
+}
+
+:host ::ng-deep .cronjob-cell-primary {
+    align-items: center;
+    color: #1d2530;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 6px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:host ::ng-deep .cronjob-cell-primary i {
+    color: #667085;
+    font-size: 12px;
+}
+
+:host ::ng-deep .cronjob-cell-secondary {
+    color: #667085;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:host ::ng-deep .cronjob-time-unavailable {
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+@keyframes cronjob-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -19,6 +19,15 @@ export const navItems: INavData[] = [
     icon: 'bi bi-cloud-upload'
   },
   {
+    name: 'Cronjobs',
+    url: '/cronjobs',
+    icon: 'bi bi-clock-history',
+    badge: {
+      text: 'Beta',
+      color: 'warning'
+    }
+  },
+  {
     name: 'Tools',
     url: '/tools',
     icon: 'bi bi-tools'
