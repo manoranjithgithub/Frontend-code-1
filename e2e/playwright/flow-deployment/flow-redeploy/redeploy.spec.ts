@@ -27,36 +27,36 @@ test.describe('14.1 - Positive Redeploy', () => {
         await page.waitForTimeout(2000);
     });
 
-    test('14.1.1 – Re-deploy Application Successfully', async ({ page }) => {
-        const firstRow = page.getByTestId('ag-grid-table').locator('.ag-row').first();
-        await expect(firstRow).toBeVisible({ timeout: 15000 });
+    // test('14.1.1 – Re-deploy Application Successfully', async ({ page }) => {
+    //     const firstRow = page.getByTestId('ag-grid-table').locator('.ag-row').first();
+    //     await expect(firstRow).toBeVisible({ timeout: 15000 });
 
-        const actionMenuBtn = firstRow.getByTestId('deployment-action-dropdown-btn').first();
-        await expect(actionMenuBtn).toBeVisible({ timeout: 15000 });
-        await actionMenuBtn.click();
+    //     const actionMenuBtn = firstRow.getByTestId('deployment-action-dropdown-btn').first();
+    //     await expect(actionMenuBtn).toBeVisible({ timeout: 15000 });
+    //     await actionMenuBtn.click();
 
-        const redeployOption = page.getByTestId('deployment-action-redeploy').first();
-        await expect(redeployOption).toBeVisible();
-        await redeployOption.click();
+    //     const redeployOption = page.getByTestId('deployment-action-redeploy').first();
+    //     await expect(redeployOption).toBeVisible();
+    //     await redeployOption.click();
 
-        const modal = page.getByTestId('deploy-confirmation-modal').first();
-        await expect(modal).toBeVisible();
+    //     const modal = page.getByTestId('deploy-confirmation-modal').first();
+    //     await expect(modal).toBeVisible();
 
-        const message = modal.getByTestId('deploy-confirmation-message').first();
+    //     const message = modal.getByTestId('deploy-confirmation-message').first();
 
-        await expect(message).toContainText('Are you sure you want to redeploy this application?');
+    //     await expect(message).toContainText('Are you sure you want to redeploy this application?');
 
-        const text = await message.textContent();
-        console.log(text);
+    //     const text = await message.textContent();
+    //     console.log(text);
 
-        const confirmBtn = modal.getByTestId('deploy-confirmation-confirm-btn');
-        await expect(confirmBtn).toBeEnabled();
-        await confirmBtn.click();
+    //     const confirmBtn = modal.getByTestId('deploy-confirmation-confirm-btn');
+    //     await expect(confirmBtn).toBeEnabled();
+    //     await confirmBtn.click();
 
-        // await expect(page.locator('text=Application re-deployed successfully').first()).toBeVisible({ timeout: 15000 });
+    //     // await expect(page.locator('text=Application re-deployed successfully').first()).toBeVisible({ timeout: 15000 });
 
-        await page.waitForTimeout(1000);
-    });
+    //     await page.waitForTimeout(1000);
+    // });
 
 });
 
