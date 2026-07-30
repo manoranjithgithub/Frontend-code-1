@@ -83,9 +83,12 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
       if (deploymentId) {
         this.isEditSecret = true;
         // Use deploymentdetails passed from parent
-        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
+        const freezeAddNewData =
+  this.forceDisable ||
+  this.currentStatus?.toLowerCase() === 'building';
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = shouldDisable;
+        this.freezeAddNewData = isStopped ? false : shouldDisable;
         this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
         this.handleSecretListLoading();
       } else {
@@ -106,6 +109,17 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   ) {
     this.handleSecretListLoading();
   }
+  const isStopped =
+  this.deploymentdetails?.status?.toLowerCase() === 'stopped';
+
+const shouldDisable =
+  this.forceDisable ||
+  this.currentStatus?.toLowerCase() === 'building';
+
+this.freezeAddNewData = isStopped ? false : shouldDisable;
+
+  this.isBuilding =
+    this.currentStatus?.toLowerCase() === 'building';
 }
 
   get rulesFormArray(): FormArray {
@@ -289,8 +303,10 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
 
   createSecretVariable(): void {
     if (!this.updatedReq) {
-      return;
-    }
+    this.toaster.error('No changes detected.');
+    return;
+  }
+  
 
     const req: any = {
       secret: this.updatedReq?.data || {},
@@ -300,6 +316,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
     }
 
     if (!this.deploymentId) {
+      
       return;
     }
 
