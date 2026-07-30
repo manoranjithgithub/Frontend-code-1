@@ -144,7 +144,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
             allowedRoutes.push('/projects/create-environment');
           }
 
-          const environment = localStorage.getItem('environment');
+          const environment = localStorage.getItem('environment'); 
           const project = localStorage.getItem('project');
 
           const isProjectMissing = !project || project === 'undefined';
@@ -272,7 +272,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
     this.savedTheme = localStorage.getItem('theme-default') || 'light';
     this.colorMode.set(this.savedTheme);
     this.showBillingCard = this.shouldShowBillingBalanceCard();
-
+    
     this.sidebarService.sidebarToggle$.subscribe((visible) => {
       const sidebarEl = this.sidebarRef.nativeElement;
 
@@ -286,14 +286,13 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
         }
       }
     });
-    console.log('environment.production:', environment.production);
-    let baseItems = [...navItems];
-    if (environment.production) {
-      baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
-    }
     this.sharedService.user$.subscribe((userData: any) => {
       const user = userData;
       this.currentUser = user?.owner
+      let baseItems = [...navItems];
+      if (environment.production) {
+        baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
+      }
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
       }
@@ -478,8 +477,8 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
         }
 
         this.billingToastData = {
-
-
+         
+          
           availableCredit: this.getAmount(response?.data?.credits?.availableCredit ?? response?.data?.total_available_credit)
         };
         this.billingCardLoaded = true;
