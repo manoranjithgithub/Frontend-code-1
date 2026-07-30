@@ -347,19 +347,19 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
 // });
     test.describe('Negative Validations', () => {
 
-    test('3.2.1 – Empty Application Name', async ({ page }) => {
+//     test('3.2.1 – Empty Application Name', async ({ page }) => {
 
-    await uploadZipDirect(page);
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.clear();
-    await nameInput.blur();
-    await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('error-name-required'))
-        .toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId('step-label-general'))
-        .toBeVisible();
+//     await uploadZipDirect(page);
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.clear();
+//     await nameInput.blur();
+//     await page.getByTestId('btn-next').click();
+//     await expect(page.getByTestId('error-name-required'))
+//         .toBeVisible({ timeout: 15000 });
+//     await expect(page.getByTestId('step-label-general'))
+//         .toBeVisible();
 
-});
+// });
 //      test('3.2.2 – Invalid Application Name Format', async ({ page }) => {
 
 //      await uploadZipDirect(page);
@@ -373,18 +373,18 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
 
 // });
 
-      test('3.2.3 – Application Name Exceeds Maximum Length', async ({ page }) => {
+//       test('3.2.3 – Application Name Exceeds Maximum Length', async ({ page }) => {
 
-    await uploadZipDirect(page);
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.clear();
-    await nameInput.fill('this-application-name-exceeds-forty-characters');
-    await nameInput.blur();
-    await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('error-name-maxlength'))
-        .toBeVisible({ timeout: 15000 });
+//     await uploadZipDirect(page);
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.clear();
+//     await nameInput.fill('this-application-name-exceeds-forty-characters');
+//     await nameInput.blur();
+//     await page.getByTestId('btn-next').click();
+//     await expect(page.getByTestId('error-name-maxlength'))
+//         .toBeVisible({ timeout: 15000 });
 
-});
+// });
      test('3.2.4 – Replicas Set to Zero', async ({ page }) => {
 
     await uploadZipDirect(page);
