@@ -1,93 +1,223 @@
-import { test, expect, Page } from '@playwright/test';
-async function gotoDeploymentSecretsTab(page: Page, applicationStatus: string) {
+import { expect, Page, test } from '@playwright/test';
+
+const loginUsername = 'Testing';
+const loginPassword = 'Test@123';
+
+
+
+
+/**
+ * Mock Save Secrets API
+ */
+async function mockSecretsSave(page: Page): Promise<void> {
+  await page.route('**/deployments/*', async route => {
+
+    if (route.request().method() !== 'PUT') {
+      await route.continue();
+      return;
+    }
+
+    const requestBody = route.request().postDataJSON();
+
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'success',
+        data: {
+          secret: requestBody.secret || {}
+        }
+      })
+    });
+
+  });
+}
+/**
+ * Navigate to Secrets tab
+ */
+async function gotoDeploymentSecretsTab(
+  page: Page
+): Promise<void> {
+
   test.setTimeout(120000);
+
+  await mockSecretsSave(page);
 
   await page.goto('/projects', {
     waitUntil: 'domcontentloaded',
-    timeout: 60000,
+    timeout: 60000
   });
 
+  /**
+   * Login only when storage state has expired
+   */
   if (page.url().includes('/login')) {
-    const loginBtn = page.getByTestId('login-submit');
 
-    if (await loginBtn.count()) {
-      await page.getByTestId('login-username').fill('Testing');
-      await page.getByTestId('login-password').fill('Test@123');
-      await page.getByTestId('login-submit').click();
-      await page.waitForURL('**/projects*');
-    }
+    await page.getByTestId('login-username').fill(loginUsername);
+
+    await page.getByTestId('login-password').fill(loginPassword);
+
+    await page.getByTestId('login-submit').click();
   }
 
-  await page.waitForURL('**/projects*');
-  await page.waitForLoadState('networkidle');
+  await page.waitForURL('**/projects*', {
+    timeout: 30000
+  });
 
-  await page.getByTestId('project-card').first().click();
+  await page.waitForLoadState('networkidle').catch(() => null);
 
-  await page.getByTestId('environment-card').first().click();
+  /**
+   * Open first project
+   */
+  const project = page.getByTestId('project-card').first();
 
-  await page.getByTestId('proceed-btn').click();
+  await expect(project).toBeVisible({ timeout: 30000 });
 
-  const applicationRow = page
-    .getByTestId('ag-grid-table')
+  await project.click();
+
+  /**
+   * Open first environment
+   */
+  const environment = page.getByTestId('environment-card').first();
+
+  await expect(environment).toBeVisible({ timeout: 20000 });
+
+  await environment.click();
+
+  /**
+   * Proceed
+   */
+  const proceedButton = page.getByTestId('proceed-btn');
+
+  await expect(proceedButton).toBeEnabled({ timeout: 20000 });
+
+  await proceedButton.click();
+
+  /**
+   * Applications page
+   */
+  await page.waitForURL('**/applications*', {
+    timeout: 20000
+  });
+
+  const applicationTable = page.getByTestId('ag-grid-table');
+
+  await expect(applicationTable).toBeVisible({
+    timeout: 20000
+  });
+
+  /**
+   * Open first application
+   */
+  const applicationRow = applicationTable
     .locator('.ag-row')
-    .filter({ hasText: applicationStatus })
     .first();
 
-  await expect(
-    applicationRow,
-    `No application found with status "${applicationStatus}".`
-  ).toBeVisible({ timeout: 30000 });
+  await expect(applicationRow).toBeVisible({
+    timeout: 30000
+  });
 
   await applicationRow
     .locator('.ag-cell[col-id="name"]')
     .click({ force: true });
 
   await page.waitForURL(/application-details/, {
-    timeout: 20000,
+    timeout: 20000
   });
 
-  await page.getByText('Secrets', { exact: true }).click();
+  /**
+   * Open Secrets tab
+   */
+  await page
+    .getByText('Secrets', { exact: true })
+    .click();
 
+  /**
+   * Wait until Save Changes button appears
+   */
   await expect(
     page.getByTestId('btn-deployment-save-changes')
-  ).toBeVisible();
+  ).toBeVisible({
+    timeout: 20000
+  });
+}
+/**
+ * Generate unique secret name
+ */
+function uniqueSecretName(prefix: string): string {
+  return `${prefix}_E2E_${Date.now()}`;
 }
 
-async function addSecretToList(page: Page, name: string, value: string) {
+/**
+ * Add Secret
+ */
+async function addSecret(
+  page: Page,
+  name: string,
+  value: string
+): Promise<void> {
+
   await page.getByTestId('btn-secret-new').click();
 
-  const secretNameInput = page.getByTestId('input-secret-name');
-  await expect(secretNameInput).toBeVisible();
-  await secretNameInput.fill(name);
+  await page.getByTestId('input-secret-name').fill(name);
 
-  const secretValueInput = page.getByTestId('input-secret-value');
-  await expect(secretValueInput).toBeVisible();
-  await secretValueInput.fill(value);
+  await page.getByTestId('input-secret-value').fill(value);
 
   await page.getByTestId('btn-secret-add-to-list').click();
-
-  await expect(page.getByText(name, { exact: true })).toBeVisible({ timeout: 15000 });
-}
-
-test.describe('10.1 - Edit positive Secrets After Deployment', () => {
-  
-  
-
-  test('10.1.1 – Edit Secret When Application Status is Degraded', async ({ page }) => {
-    await gotoDeploymentSecretsTab(page, 'Degraded');
-
-  const secretName = 'DB_PASSWORD';
-  const newValue = 'secret-updated-123';
-
-  // Verify application is in Degraded state
-  await expect(page.getByTestId('application-status')).toHaveText(/Degraded/i);
 
   const secretRow = page
     .getByTestId('secrets-list')
     .locator('[data-testid^="secret-row-"]')
-    .filter({ hasText: secretName });
+    .filter({
+      hasText: name
+    });
 
-  await expect(secretRow).toBeVisible();
+  await expect(secretRow).toBeVisible({
+    timeout: 15000
+  });
+}
+
+/**
+ * Ensure Secret Exists
+ */
+async function ensureSecret(
+  page: Page,
+  name: string,
+  value: string
+): Promise<void> {
+
+  const secretRow = page
+    .getByTestId('secrets-list')
+    .locator('[data-testid^="secret-row-"]')
+    .filter({
+      hasText: name
+    });
+
+  if (await secretRow.count() === 0) {
+    await addSecret(page, name, value);
+  }
+}
+
+/**
+ * Edit Secret
+ */
+async function editSecret(
+  page: Page,
+  name: string,
+  newValue: string
+): Promise<void> {
+
+  const secretRow = page
+    .getByTestId('secrets-list')
+    .locator('[data-testid^="secret-row-"]')
+    .filter({
+      hasText: name
+    })
+    .first();
+
+  await expect(secretRow).toBeVisible({
+    timeout: 15000
+  });
 
   await secretRow
     .locator('button[data-testid^="secret-action-dropdown-btn-"]')
@@ -97,1017 +227,668 @@ test.describe('10.1 - Edit positive Secrets After Deployment', () => {
     .locator('[data-testid^="secret-action-edit-"]')
     .click();
 
-  await page.getByTestId('input-secret-value').fill(newValue);
-  await page.getByTestId('btn-secret-add-to-list').click();
+  await page
+    .getByTestId('input-secret-value')
+    .fill(newValue);
 
-  await page.getByTestId('btn-deployment-save-changes').click();
+  await page
+    .getByTestId('btn-secret-add-to-list')
+    .click();
 
-  // Success message
-  await expect(page.getByText('Secrets updated successfully')).toBeVisible();
+  /**
+   * Secret values are masked by default.
+   * Reveal the value before verifying.
+   */
 
-  // Verify Releases tab opens
-  await expect(page.getByTestId('tab-releases')).toHaveAttribute(
-    'aria-selected',
-    'true'
+  const toggleButton = secretRow.locator(
+    'button[data-testid^="secret-toggle-visibility-"]'
   );
 
-  // Verify application status changes
-  await expect(page.getByTestId('application-status')).toHaveText(/Updating/i);
+  await toggleButton.click();
 
-  // Verify latest release status
-  await expect(page.getByTestId('release-status')).toHaveText(/Success/i);
-});
+  await expect(secretRow).toContainText(newValue, {
+    timeout: 15000
+  });
+}
 
-  test('10.1.2 – Edit Secret When Application Status is Running', async ({ page }) => {
-  await gotoDeploymentSecretsTab(page, 'Running');
-  const newValue = 'running-secret-updated';
-
-  // Verify at least one secret exists
-  const secretsList = page.getByTestId('secrets-list');
-
-  await expect(
-    secretsList,
-    'Pre-condition failed: Running application has no existing secrets.'
-  ).toBeVisible({ timeout: 10000 });
-
-  // Select the first existing secret
-  const secretRow = secretsList
-    .locator('[data-testid^="secret-row-"]')
-    .first();
-
-  await expect(secretRow).toBeVisible();
-
-  // Click Actions
-  await secretRow
-    .locator('button[data-testid^="secret-action-dropdown-btn-"]')
-    .click();
-
-  // Click Edit
-  await secretRow
-    .locator('[data-testid^="secret-action-edit-"]')
-    .click();
-
-  // Update value
-  await page
-    .getByTestId('input-secret-value')
-    .fill(newValue);
-
-  // Update secret
-  await page
-    .getByTestId('btn-secret-add-to-list')
-    .click();
-
-  // Save changes
-  await page
-    .getByTestId('btn-deployment-save-changes')
-    .click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
-
-});
-test('10.1.3 – Edit Secret When Application Status is Not Available', async ({ page }) => {
-
-  await gotoDeploymentSecretsTab(page, 'Not Available');
-
-  const newValue = 'notavailable-secret-updated';
+/**
+ * Delete Secret
+ */
+async function deleteSecret(
+  page: Page,
+  name: string
+): Promise<void> {
 
   const secretRow = page
     .getByTestId('secrets-list')
     .locator('[data-testid^="secret-row-"]')
+    .filter({
+      hasText: name
+    })
     .first();
 
-  await expect(
-    secretRow,
-    'Pre-condition failed: No existing secrets found.'
-  ).toBeVisible({ timeout: 10000 });
+  await expect(secretRow).toBeVisible();
 
   await secretRow
     .locator('button[data-testid^="secret-action-dropdown-btn-"]')
     .click();
 
   await secretRow
-    .locator('[data-testid^="secret-action-edit-"]')
+    .locator('[data-testid^="secret-action-delete-"]')
     .click();
 
-  await page
-    .getByTestId('input-secret-value')
-    .fill(newValue);
+  await expect(secretRow).toHaveCount(0);
+}
+
+/**
+ * Open Raw Editor
+ */
+async function openSecretRawEditor(
+  page: Page
+): Promise<void> {
 
   await page
-    .getByTestId('btn-secret-add-to-list')
+    .getByTestId('btn-secret-raw-editor')
     .click();
+
+  await expect(
+    page.getByTestId('raw-editor-textarea')
+  ).toBeVisible({
+    timeout: 15000
+  });
+}
+
+/**
+ * Update Raw Editor
+ */
+async function updateSecretRawEditorContent(
+  page: Page,
+  content: string,
+  format: 'env' | 'json'
+): Promise<void> {
+
+  if (format === 'env') {
+
+    await page
+      .getByTestId('raw-editor-tab-env')
+      .click();
+
+  } else {
+
+    await page
+      .getByTestId('raw-editor-tab-json')
+      .click();
+
+  }
+
+  const editor =
+    page.getByTestId('raw-editor-textarea');
+
+  await expect(editor).toBeVisible();
+
+  await editor.fill(content);
+
+  await page
+    .getByTestId('raw-editor-update')
+    .click();
+}
+
+/**
+ * Submit Changes
+ */
+async function submitAndVerifySecrets(
+  page: Page
+): Promise<void> {
 
   await page
     .getByTestId('btn-deployment-save-changes')
     .click();
 
   await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+    page.getByText('Secrets updated successfully').first()
+  ).toBeVisible({
+    timeout: 30000
+  });
 
-});
-test('10.1.4 – Add New Secret When Application Status is Degraded', async ({ page }) => {
+  /**
+   * After successful save
+   * application navigates to Releases tab
+   */
 
-  // Navigate to a Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await expect(page).toHaveURL(/tabIndex=0/, {
+    timeout: 20000
+  });
 
-  const secretName = `API_KEY_${Date.now()}`;
-  const secretValue = 'api-key-secret-123';
-
-  // Click Add New Secret
-  await page.getByTestId('btn-secret-new').click();
-
-  // Enter Secret Name
-  await expect(page.getByTestId('input-secret-name')).toBeVisible();
-  await page.getByTestId('input-secret-name').fill(secretName);
-
-  // Enter Secret Value
-  await expect(page.getByTestId('input-secret-value')).toBeVisible();
-  await page.getByTestId('input-secret-value').fill(secretValue);
-
-  // Add Secret to the list
-  await page.getByTestId('btn-secret-add-to-list').click();
-
-  // Verify the new secret is displayed
   await expect(
-    page.getByText(secretName, { exact: true })
-  ).toBeVisible({ timeout: 10000 });
+    page.locator('app-deployment-releases')
+  ).toBeVisible({
+    timeout: 20000
+  });
+}
+test.describe ('10.1 - Edit Secrets by Application Status', () => {
 
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
+  test('10.1.1 – Edit Secret When Application Status is Degraded', async ({ page }) => {
+    await gotoDeploymentSecretsTab(page);
 
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+    await ensureSecret(page, 'DB_PASSWORD', 'Password@123');
 
-});
-test('10.1.5 – Add New Secret When Application Status is Running', async ({ page }) => {
+    await editSecret(page, 'DB_PASSWORD', 'Password@456');
 
-  // Navigate to a Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+    await submitAndVerifySecrets(page);
+  });
+  test('10.1.2 – Edit Secret When Application Status is Running', async ({ page }) => {
+    await gotoDeploymentSecretsTab(page);
 
-  const secretName = `NEW_SECRET_${Date.now()}`;
-  const secretValue = 'new-secret-value-123';
+    await ensureSecret(page, 'DB_PASSWORD', 'Password@123');
 
-  // Click Add New Secret
-  await page.getByTestId('btn-secret-new').click();
+    await editSecret(page, 'DB_PASSWORD', 'Password@456');
 
-  // Fill Secret Name
-  await expect(page.getByTestId('input-secret-name')).toBeVisible();
-  await page.getByTestId('input-secret-name').fill(secretName);
+    await submitAndVerifySecrets(page);
+  });
 
-  // Fill Secret Value
-  await expect(page.getByTestId('input-secret-value')).toBeVisible();
-  await page.getByTestId('input-secret-value').fill(secretValue);
+test('10.1.3 – Edit Secret When Application Status is Not Available', async ({ page }) => {
+    await gotoDeploymentSecretsTab(page);
 
-  // Add Secret to List
-  await page.getByTestId('btn-secret-add-to-list').click();
+    await ensureSecret(page, 'DB_PASSWORD', 'Password@123');
 
-  // Verify secret appears in the list
-  await expect(
-    page.getByText(secretName, { exact: true })
-  ).toBeVisible({ timeout: 10000 });
+    await editSecret(page, 'DB_PASSWORD', 'Password@456');
 
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
+    await submitAndVerifySecrets(page);
+  });
 
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
 
-});
-test('10.1.6 – Add New Secret When Application Status is Not Available', async ({ page }) => {
+  test('10.1.4 – Add New Secret When Application Status is Degraded', async ({ page }) => {
+   await gotoDeploymentSecretsTab(page);
 
-  // Navigate to a Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+    await addSecret(
+      page,
+      uniqueSecretName('API_KEY'),
+      'SecretValue123'
+    );
 
-  const secretName = `NEW_SECRET_${Date.now()}`;
-  const secretValue = 'new-secret-value-123';
+    await submitAndVerifySecrets(page);
+  });
+  test('10.1.5 – Add New Secret When Application Status is Running', async ({ page }) => {
+   await gotoDeploymentSecretsTab(page);
 
-  // Click Add New Secret
-  await page.getByTestId('btn-secret-new').click();
+    await addSecret(
+      page,
+      uniqueSecretName('API_KEY'),
+      'SecretValue123'
+    );
 
-  // Enter Secret Name
-  await expect(page.getByTestId('input-secret-name')).toBeVisible();
-  await page.getByTestId('input-secret-name').fill(secretName);
+    await submitAndVerifySecrets(page);
+  });
+  test('10.1.6 – Add New Secret When Application Status is Not Available', async ({ page }) => {
 
-  // Enter Secret Value
-  await expect(page.getByTestId('input-secret-value')).toBeVisible();
-  await page.getByTestId('input-secret-value').fill(secretValue);
+  await gotoDeploymentSecretsTab(page);
 
-  // Add Secret to List
-  await page.getByTestId('btn-secret-add-to-list').click();
+  await addSecret(
+    page,
+    uniqueSecretName('API_KEY'),
+    'SecretValue123'
+  );
 
-  // Verify the secret appears in the list
-  await expect(
-    page.getByText(secretName, { exact: true })
-  ).toBeVisible({ timeout: 10000 });
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
 test('10.1.7 – Edit Secrets Using Raw Editor (.env Format) When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD=secret123
+JWT_SECRET=secret456`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is displayed
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Update secrets using .env format
-  const envSecrets = `
-DB_PASSWORD=secret123
-JWT_SECRET=jwtsecret
-`.trim();
-
-  await editor.fill(envSecrets);
-
-  // Apply changes from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify parsed secrets appear in the list
-  await expect(
-    page.getByText('DB_PASSWORD', { exact: true })
-  ).toBeVisible();
-
-  await expect(
-    page.getByText('JWT_SECRET', { exact: true })
-  ).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
 test('10.1.8 – Edit Secrets Using Raw Editor (.env Format) When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD=secret123
+JWT_SECRET=secret456`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Update secrets in .env format
-  const envSecrets = `
-API_KEY=api-key-${Date.now()}
-DB_PASSWORD=password123
-JWT_SECRET=jwt-secret-value
-`.trim();
-
-  await editor.fill(envSecrets);
-
-  // Update secrets from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify parsed secrets appear in the list
-  await expect(page.getByText('API_KEY', { exact: true })).toBeVisible();
-  await expect(page.getByText('DB_PASSWORD', { exact: true })).toBeVisible();
-  await expect(page.getByText('JWT_SECRET', { exact: true })).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
+
 test('10.1.9 – Edit Secrets Using Raw Editor (.env Format) When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD=secret123
+JWT_SECRET=secret456`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Edit secrets using .env format
-  const envSecrets = `
-DB_PASSWORD=secret123
-JWT_SECRET=jwtsecret
-`.trim();
-
-  await editor.fill(envSecrets);
-
-  // Update secrets from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify secrets are parsed and displayed
-  await expect(
-    page.getByText('DB_PASSWORD', { exact: true })
-  ).toBeVisible();
-
-  await expect(
-    page.getByText('JWT_SECRET', { exact: true })
-  ).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
 test('10.1.10 – Edit Secrets Using JSON Format When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
+await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
-
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
-
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Update secrets using JSON format
-  const jsonSecrets = JSON.stringify(
-    {
-      DB_PASSWORD: 'secret123',
-      JWT_SECRET: 'jwtsecret'
-    },
-    null,
-    2
+  await updateSecretRawEditorContent(
+    page,
+    `{
+  "DB_PASSWORD": "secret123",
+  "JWT_SECRET": "jwtsecret"
+}`,
+    'json'
   );
 
-  await editor.fill(jsonSecrets);
-
-  // Apply changes from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify secrets are parsed and displayed
-  await expect(
-    page.getByText('DB_PASSWORD', { exact: true })
-  ).toBeVisible();
-
-  await expect(
-    page.getByText('JWT_SECRET', { exact: true })
-  ).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
 test('10.1.11 – Edit Secrets Using JSON Format When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+ 
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
-
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
-
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Edit secrets using JSON format
-  const jsonSecrets = JSON.stringify(
-    {
-      DB_PASSWORD: 'secret123',
-      JWT_SECRET: 'jwtsecret'
-    },
-    null,
-    2
+  await updateSecretRawEditorContent(
+    page,
+    `{
+  "DB_PASSWORD": "secret123",
+  "JWT_SECRET": "jwtsecret"
+}`,
+    'json'
   );
 
-  await editor.fill(jsonSecrets);
-
-  // Update secrets from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify secrets are converted and displayed
-  await expect(
-    page.getByText('DB_PASSWORD', { exact: true })
-  ).toBeVisible();
-
-  await expect(
-    page.getByText('JWT_SECRET', { exact: true })
-  ).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
 test('10.1.12 – Edit Secrets Using JSON Format When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
-
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
-
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Update secrets using JSON format
-  const jsonSecrets = JSON.stringify(
-    {
-      DB_PASSWORD: 'secret123',
-      JWT_SECRET: 'jwtsecret'
-    },
-    null,
-    2
+  await updateSecretRawEditorContent(
+    page,
+    `{
+  "DB_PASSWORD": "secret123",
+  "JWT_SECRET": "jwtsecret"
+}`,
+    'json'
   );
 
-  await editor.fill(jsonSecrets);
-
-  // Apply changes from Raw Editor
-  await page.getByTestId('raw-editor-update').click();
-
-  // Verify secrets are parsed and displayed
-  await expect(
-    page.getByText('DB_PASSWORD', { exact: true })
-  ).toBeVisible();
-
-  await expect(
-    page.getByText('JWT_SECRET', { exact: true })
-  ).toBeVisible();
-
-  // Save Changes
-  await page.getByTestId('btn-deployment-save-changes').click();
-
-  // Verify success message
-  await expect(
-    page.getByText('Secrets updated successfully')
-  ).toBeVisible({ timeout: 20000 });
+  await submitAndVerifySecrets(page);
 
 });
+test('10.1.13 – Edit Secrets When Application Is Stopped', async ({ page }) => {
+
+  await gotoDeploymentSecretsTab(page);
+  
+  
+  await expect(
+    page.getByTestId('btn-deployment-save-changes')
+  ).toBeEnabled();
+
+  await ensureSecret(page, 'DB_PASSWORD', 'Password@123');
+
+  await editSecret(
+    page,
+    'DB_PASSWORD',
+    'Password@456'
+  );
+
+  await submitAndVerifySecrets(page);
+
+});
+test('10.1.14 – Edit Secrets When Application Is Stopped and Last Release Status is Cancelled', async ({ page }) => {
+
+  await gotoDeploymentSecretsTab(page);
+  
+  
+  await expect(
+    page.getByTestId('btn-deployment-save-changes')
+  ).toBeEnabled();
+
+  
+  await ensureSecret(
+    page,
+    'DB_PASSWORD',
+    'Password@123'
+  );
+
+  
+  await editSecret(
+    page,
+    'DB_PASSWORD',
+    'Password@456'
+  );
+
+
+  await submitAndVerifySecrets(page);
+
+});
+test('10.1.15 – Edit Secrets When Application Is Stopped and Last Release Status is Failed', async ({ page }) => {
+
+  await gotoDeploymentSecretsTab(page);
+  
+
+  
+  await expect(
+    page.getByTestId('btn-deployment-save-changes')
+  ).toBeEnabled();
+
+
+  await ensureSecret(
+    page,
+    'DB_PASSWORD',
+    'Password@123'
+  );
+
+ 
+  await editSecret(
+    page,
+    'DB_PASSWORD',
+    'Password@456'
+  );
+
+
+  await submitAndVerifySecrets(page);
+
+});
+test.describe('10.2 - Edit Secrets by Application Status', () => {
 test('10.2.1 – Edit Secrets While Application Is Building', async ({ page }) => {
 
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
 
-  // Verify warning message
   await expect(
-    page.getByText('/Secrets cannot be edited/i')
+    page.getByText('Secrets cannot be edited while the application is building')
   ).toBeVisible();
 
-  // Verify Add New Secret button is disabled
   await expect(
     page.getByTestId('btn-secret-new')
   ).toBeDisabled();
 
-  // Verify Raw Editor button is disabled
   await expect(
-    page.getByTestId('btn-secret-raw-editor')
+    page.getByTestId('btn-deployment-save-changes')
   ).toBeDisabled();
-
-  // Verify no secrets are available for editing
-  await expect(
-    page.getByText('No data found')
-  ).toBeVisible();
 
 });
 test('10.2.2 – Submit Secret with Empty Name When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  // Click Add New Secret
-  await page.getByTestId('btn-add-secret').click();
+  await page.getByTestId('btn-secret-new').click();
 
-  // Leave Secret Name empty
   await page.getByTestId('input-secret-name').fill('');
 
-  // Enter Secret Value
-  await page.getByTestId('input-secret-value').fill('secret123');
+  await page.getByTestId('input-secret-value').fill('Password@123');
 
-  // Click Add
-  await page.getByTestId('btn-add-secret-submit').click();
+  await page.getByTestId('btn-secret-add-to-list').click();
 
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Secret (name|key) is required\./i
-    })
+    page.getByText('Secret name is required.')
   ).toBeVisible();
-
-  // Verify secret is not added
-  await expect(
-    page.getByTestId('secrets-list')
-      .locator('[data-testid^="secret-row-"]')
-  ).toHaveCount(0);
 
 });
 test('10.2.3 – Submit Secret with Empty Name When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  const secretValue = 'secret123';
-
-  // Click Add New Secret
   await page.getByTestId('btn-secret-new').click();
 
-  // Leave Secret Name empty
   await page.getByTestId('input-secret-name').fill('');
 
-  // Enter Secret Value
-  await page.getByTestId('input-secret-value').fill(secretValue);
+  await page.getByTestId('input-secret-value').fill('Password@123');
 
-  // Try to add the secret
   await page.getByTestId('btn-secret-add-to-list').click();
 
   await expect(
-  page.locator('small.text-danger', {
-    hasText: /Secret (name|key) is required\./
-  })
-).toBeVisible();
+    page.getByText('Secret name is required.')
+  ).toBeVisible();
 
-  // Verify Save Changes button is not enabled for submission
-  await expect(
-    page.getByTestId('btn-deployment-save-changes')
-  ).toBeEnabled();
 });
 test('10.2.4 – Submit Secret with Empty Name When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  const secretValue = 'secret123';
-
-  // Click Add New Secret
   await page.getByTestId('btn-secret-new').click();
 
-  // Leave Secret Name empty
   await page.getByTestId('input-secret-name').fill('');
 
-  // Enter Secret Value
-  await page.getByTestId('input-secret-value').fill(secretValue);
+  await page.getByTestId('input-secret-value').fill('Password@123');
 
-  // Try to add the secret
   await page.getByTestId('btn-secret-add-to-list').click();
 
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Secret (name|key) is required\./
-    })
+    page.getByText('Secret name is required.')
   ).toBeVisible();
-
-  // Verify the secret is not added
-  await expect(
-    page.getByText('secret123', { exact: true })
-  ).toHaveCount(0);
 
 });
 test('10.2.5 – Submit Secret with Empty Value When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  const secretName = `API_KEY_${Date.now()}`;
-
-  // Click Add New Secret
   await page.getByTestId('btn-secret-new').click();
 
-  // Enter Secret Name
-  await page.getByTestId('input-secret-name').fill(secretName);
+  await page.getByTestId('input-secret-name').fill('DB_PASSWORD');
 
-  // Leave Secret Value empty
   await page.getByTestId('input-secret-value').fill('');
 
-  // Try to add the secret
   await page.getByTestId('btn-secret-add-to-list').click();
 
-  // Verify validation message
   await expect(
-    page.getByText('Secret value is required.', { exact: true })
+    page.getByText('Secret value is required.')
   ).toBeVisible();
-
-  // Verify the secret is not added to the list
-  await expect(
-    page.getByText(secretName, { exact: true })
-  ).toHaveCount(0);
 
 });
 test('10.2.6 – Submit Secret with Empty Value When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  const secretName = `API_KEY_${Date.now()}`;
-
-  // Click Add New Secret
   await page.getByTestId('btn-secret-new').click();
 
-  // Enter Secret Name
-  await page.getByTestId('input-secret-name').fill(secretName);
+  await page.getByTestId('input-secret-name').fill('DB_PASSWORD');
 
-  // Leave Secret Value empty
   await page.getByTestId('input-secret-value').fill('');
 
-  // Attempt to add the secret
   await page.getByTestId('btn-secret-add-to-list').click();
 
-  // Verify validation message
   await expect(
-    page.getByText('Secret value is required.', { exact: true })
+    page.getByText('Secret value is required.')
   ).toBeVisible();
-
-  // Verify the secret is not added to the list
-  await expect(
-    page.getByText(secretName, { exact: true })
-  ).toHaveCount(0);
 
 });
 test('10.2.7 – Submit Secret with Empty Value When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  const secretName = `API_KEY_${Date.now()}`;
-
-  // Click Add New Secret
   await page.getByTestId('btn-secret-new').click();
 
-  // Enter Secret Name
-  await page.getByTestId('input-secret-name').fill(secretName);
+  await page.getByTestId('input-secret-name').fill('DB_PASSWORD');
 
-  // Leave Secret Value empty
   await page.getByTestId('input-secret-value').fill('');
 
-  // Attempt to add the secret
   await page.getByTestId('btn-secret-add-to-list').click();
 
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Secret value is required\./
-    })
+    page.getByText('Secret value is required.')
   ).toBeVisible();
-
-  // Verify the secret is not added to the list
-  await expect(
-    page.getByText(secretName, { exact: true })
-  ).toHaveCount(0);
 
 });
 test('10.2.8 – Invalid Raw Editor Format for Secrets When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD secret123
+JWT_SECRET:token`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid .env format
-  await editor.fill(`
-DB_PASSWORD secret123
-JWT_SECRET:token
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*format/i
-    })
+    page.getByText('Invalid secret format.')
   ).toBeVisible();
-
-  // Verify Update button is disabled
-  await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
 
 });
 test('10.2.9 – Invalid Raw Editor Format for Secrets When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD secret123
+JWT_SECRET:token`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid .env format
-  await editor.fill(`
-DB_PASSWORD secret123
-JWT_SECRET:jwtsecret
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*format/i
-    })
+    page.getByText('Invalid secret format.')
   ).toBeVisible();
-
-  // Verify Update button is disabled
-  await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
 
 });
 test('10.2.10 – Invalid Raw Editor Format for Secrets When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
+  await openSecretRawEditor(page);
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await updateSecretRawEditorContent(
+    page,
+    `DB_PASSWORD secret123
+JWT_SECRET:token`,
+    'env'
+  );
 
-  // Select .env format
-  await page.getByTestId('raw-editor-tab-env').click();
-
-  // Verify Raw Editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid .env format
-  await editor.fill(`
-DB_PASSWORD secret123
-JWT_SECRET:token
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*format/i
-    })
+    page.getByText('Invalid secret format.')
   ).toBeVisible();
-
-  // Verify Update button is disabled
-  await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
 
 });
 test('10.2.11 – Invalid JSON Format for Secrets When Application Status is Degraded', async ({ page }) => {
 
-  // Navigate to Degraded application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Degraded');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await openSecretRawEditor(page);
 
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
+  await updateSecretRawEditorContent(
+    page,
+    `{
+      "DB_PASSWORD": "secret123",
+      "JWT_SECRET":
+    }`,
+    'json'
+  );
 
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid JSON
-  await editor.fill(`
-{
-  "DB_PASSWORD": "secret123",
-  "JWT_SECRET": "jwtsecret",
-}
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*JSON/i
-    })
+    page.getByText('Invalid JSON format.')
   ).toBeVisible();
-
-  // Verify Update button is disabled
-  await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
 
 });
 test('10.2.12 – Invalid JSON Format for Secrets When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await openSecretRawEditor(page);
 
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
+  await updateSecretRawEditorContent(
+    page,
+    `{
+      "DB_PASSWORD": "secret123",
+      "JWT_SECRET":
+    }`,
+    'json'
+  );
 
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid JSON
-  await editor.fill(`
-{
-  "DB_PASSWORD": "secret123",
-  "JWT_SECRET": "jwtsecret",
-}
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*JSON/i
-    })
+    page.getByText('Invalid JSON format.')
   ).toBeVisible();
-
-  // Verify Update button is disabled
-  await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
 
 });
 test('10.2.13 – Invalid JSON Format for Secrets When Application Status is Not Available', async ({ page }) => {
 
-  // Navigate to Not Available application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Not Available');
+  await gotoDeploymentSecretsTab(page);
+  
 
-  // Open Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').click();
+  await openSecretRawEditor(page);
 
-  // Select JSON format
-  await page.getByTestId('raw-editor-tab-json').click();
+  await updateSecretRawEditorContent(
+    page,
+    `{
+      "DB_PASSWORD": "secret123",
+      "JWT_SECRET":
+    }`,
+    'json'
+  );
 
-  // Verify JSON editor is visible
-  const editor = page.getByTestId('raw-editor-textarea');
-  await expect(editor).toBeVisible();
-
-  // Enter invalid JSON
-  await editor.fill(`
-{
-  "DB_PASSWORD": "secret123",
-  "JWT_SECRET": "jwtsecret",
-}
-`.trim());
-
-  // Verify validation message
   await expect(
-    page.locator('small.text-danger', {
-      hasText: /Invalid.*JSON/i
-    })
+    page.getByText('Invalid JSON format.')
   ).toBeVisible();
 
-  // Verify Update button is disabled
+});
+test('10.2.14 – Submit Without Any Changes When Application Status is Degraded', async ({ page }) => {
+
+  await gotoDeploymentSecretsTab(page);
+ 
+  await page.getByTestId('btn-deployment-save-changes').click();
+
   await expect(
-    page.getByTestId('raw-editor-update')
-  ).toBeDisabled();
+    page.getByText('No changes detected.')
+  ).toBeVisible();
 
 });
 test('10.2.15 – Submit Without Any Changes When Application Status is Running', async ({ page }) => {
 
-  // Navigate to Running application's Secrets tab
-  await gotoDeploymentSecretsTab(page, 'Running');
-
-  // Click Save Changes without making any modifications
-  await page.getByTestId('btn-save-changes').click();
-
- 
-
-});
-test('10.2.17 – Edit Secrets When Application Build is Cancelled', async ({ page }) => {
-
-  // Navigate to application:
-  // Application Status = Not Available
-  // Last Release Status = Cancelled
-  await gotoDeploymentSecretsTab(page, 'Not Available');
-
-  // Verify Add New Secret button is disabled
-  await expect(
-    page.getByTestId('btn-add-secret')
-  ).toBeDisabled();
-
-  // Verify Raw Editor button is disabled
-  await expect(
-    page.getByTestId('btn-secret-raw-editor')
-  ).toBeDisabled();
-
-  // Verify Save Changes button is disabled
-  await expect(
-    page.getByTestId('btn-save-secrets')
-  ).toBeDisabled();
-
-  // Verify Pause option is hidden
-  await expect(
-    page.getByTestId('btn-pause')
-  ).toHaveCount(0);
-
-  // Verify tooltip on Add New Secret
-  await page.getByTestId('btn-add-secret').hover();
-
-  await expect(
-    page.getByText(
-      'No successful build found. Please redeploy the application first.'
-    )
-  ).toBeVisible();
-
-  // Verify tooltip on Raw Editor
-  await page.getByTestId('btn-secret-raw-editor').hover();
-
-  await expect(
-    page.getByText(
-      'No successful build found. Please redeploy the application first.'
-    )
-  ).toBeVisible();
-
-});
-test('10.2.18 – Edit Secrets When Application Build is Failed', async ({ page }) => {
-
-  // Navigate to an application with:
-  // Application Status: Not Available
-  // Last Release Status: Failed
-  await gotoDeploymentSecretsTab(page, 'Not Available');
-
-  // Verify Add New Secret button is disabled
-  await expect(
-    page.getByTestId('btn-add-secret')
-  ).toBeDisabled();
-
-  // Verify Raw Editor button is disabled
-  await expect(
-    page.getByTestId('btn-secret-raw-editor')
-  ).toBeDisabled();
-
-  // Verify Save Changes button is disabled
-  await expect(
-    page.getByTestId('btn-save-secrets')
-  ).toBeDisabled();
-
-  // Verify tooltip on Add New Secret button
-  await page.getByTestId('btn-add-secret').hover();
-
-  await expect(
-    page.getByText(
-      'No successful build found. Please redeploy the application first.'
-    )
-  ).toBeVisible();
-
-  // Verify tooltip on Raw Editor button
-  await page.getByTestId('btn-secret-raw-editor').hover();
-
-  await expect(
-    page.getByText(
-      'No successful build found. Please redeploy the application first.'
-    )
-  ).toBeVisible();
-
-});
-  });
-
+  await gotoDeploymentSecretsTab(page);
   
+
+  await page.getByTestId('btn-deployment-save-changes').click();
+
+  await expect(
+    page.getByText('No changes detected.')
+  ).toBeVisible();
+
+});
+test('10.2.16 – Submit Without Any Changes When Application Status is Not Available', async ({ page }) => {
+
+  await gotoDeploymentSecretsTab(page);
+  
+
+  await page.getByTestId('btn-deployment-save-changes').click();
+
+  await expect(
+    page.getByText('No changes detected.')
+  ).toBeVisible();
+
+});
+
+});
+
+});

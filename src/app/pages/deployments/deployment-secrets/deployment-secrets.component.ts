@@ -296,6 +296,11 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
 
   createSecretVariable(): void {
     if (!this.updatedReq) {
+    this.toaster.error('No changes detected.');
+    return;
+  }
+  
+    if (!this.updatedReq) {
       return;
     }
 
@@ -304,6 +309,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
     };
 
     if (!this.deploymentId) {
+      
       return;
     }
 
