@@ -84,9 +84,11 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
         this.isEditSecret = true;
         // Use deploymentdetails passed from parent
         const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData = this.forceDisable  || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const freezeAddNewData =
+  this.forceDisable ||
+  this.currentStatus?.toLowerCase() === 'building';
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = shouldDisable;
+        this.freezeAddNewData = isStopped ? false : shouldDisable;
         this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
         this.handleSecretListLoading();
       } else {
@@ -107,9 +109,14 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   ) {
     this.handleSecretListLoading();
   }
-  this.freezeAddNewData =
-    this.forceDisable ||
-    this.currentStatus?.toLowerCase() === 'building';
+  const isStopped =
+  this.deploymentdetails?.status?.toLowerCase() === 'stopped';
+
+const shouldDisable =
+  this.forceDisable ||
+  this.currentStatus?.toLowerCase() === 'building';
+
+this.freezeAddNewData = isStopped ? false : shouldDisable;
 
   this.isBuilding =
     this.currentStatus?.toLowerCase() === 'building';
@@ -300,13 +307,13 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
     return;
   }
   
-    if (!this.updatedReq) {
-      return;
-    }
 
-    const req = {
+    const req: any = {
       secret: this.updatedReq?.data || {},
     };
+    if (String(this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+      req.action = 'pause';
+    }
 
     if (!this.deploymentId) {
       
