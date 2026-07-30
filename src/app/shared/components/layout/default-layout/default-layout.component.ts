@@ -293,7 +293,6 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
       if (environment.production) {
         baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
       }
-      console.log(environment.production)
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
       }
