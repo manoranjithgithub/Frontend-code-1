@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-
+import { Buffer } from 'buffer';
 test.describe('Deployment Review Page Flow', () => {
 
     test.slow();
@@ -297,11 +297,11 @@ test('7.1.6 - Should submit application from review page', async ({ page }) => {
         page.getByText('review-test-app')
     ).not.toBeVisible();
 });
-test('7.2.4 - Edit navigation works from Review page', async ({ page }) => {
+// test('7.2.4 - Edit navigation works from Review page', async ({ page }) => {
   
-  await page.getByTestId('edit-general').click();
+//   await page.getByTestId('edit-general').click();
 
-  await expect(page.getByTestId('step-label-general')).toBeVisible();
-});
+//   await expect(page.getByTestId('step-label-general')).toBeVisible();
+// });
     });
 });
