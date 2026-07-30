@@ -290,7 +290,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
       const user = userData;
       this.currentUser = user?.owner
       let baseItems = [...navItems];
-      if (environment.production) {
+      if (environment.envName === 'prod') {
         baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
       }
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
