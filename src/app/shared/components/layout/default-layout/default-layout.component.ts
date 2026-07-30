@@ -290,9 +290,9 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
       const user = userData;
       this.currentUser = user?.owner
       let baseItems = [...navItems];
-      if (environment.production) {
-        baseItems = baseItems.filter(item => item.name !== 'LLM Deployments');
-      }
+      // if (environment.envName === 'prod') {
+      //   baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
+      // }
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
       }
@@ -379,6 +379,14 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
     return this.router.url.split('?')[0].startsWith('/applications/application-details');
   }
 
+  isCronjobDetailsPage(): boolean {
+    return this.router.url.split('?')[0].startsWith('/cronjobs/cronjob-details');
+  }
+
+  goBackToCronjobs(): void {
+    this.router.navigate(['/cronjobs']);
+  }
+
   canPerformToolStartStop(): boolean {
     return this.permissionService.canWriteForCurrentUser(this.getCurrentProjectId(), this.getCurrentEnvId());
   }
@@ -408,6 +416,10 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getToolStartStopLabel(): string {
     const status = this.getItemStatus().toLowerCase();
     return ['stopped', 'stop', 'paused'].includes(status) ? 'Start' : 'Stop';
+  }
+
+  getCronjobStartStopLabel(): string {
+    return this.getItemStatus().toLowerCase() === 'enabled' ? 'Stop' : 'Start';
   }
 
   private isCurrentToolStopped(): boolean {

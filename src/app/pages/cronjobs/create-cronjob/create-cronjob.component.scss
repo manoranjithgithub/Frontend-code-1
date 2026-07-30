@@ -1,0 +1,144 @@
+.stepper {
+    display: flex;
+    justify-content: space-around;
+    max-width: 680px;
+    margin: auto;
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #999;
+        font-size: 14px;
+        transition: color 0.3s ease;
+        cursor: pointer;
+
+        &.active {
+            .circle {
+                border: 2px solid #ff6600;
+            }
+
+            .label {
+                color: #ff6600;
+            }
+        }
+
+        &.disabled {
+            opacity: 0.75;
+        }
+
+        &.completed {
+            .circle {
+                background-color: #00bb00;
+                border-color: #00bb00;
+                color: #ffffff;
+            }
+
+            .label {
+                color: #00bb00;
+            }
+        }
+
+        .circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #999;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .label {
+            text-align: center;
+            width: auto;
+            line-height: 1.1;
+        }
+    }
+}
+
+.step-content {
+    .stepper-body {
+        min-height: 20vh;
+        height: 40vh;
+        max-height: 50vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+}
+
+.step-content-section {
+    overflow: hidden;
+}
+
+.form-label {
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.form-control,
+.form-select {
+    font-size: 14px;
+}
+
+.hint {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.source-option-logo {
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.archive-name {
+    color: #667085;
+    display: block;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.config-file-preview {
+    align-items: center;
+    background: #f5f7fa;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px;
+
+    i {
+        color: #667085;
+    }
+
+    span {
+        flex: 1;
+        font-size: 13px;
+        font-weight: 600;
+    }
+}
+
+.stepper-footer {
+    margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+    .stepper {
+        gap: 10px;
+
+        .step .label {
+            font-size: 12px;
+        }
+    }
+
+    .step-content {
+        .stepper-body {
+            height: auto;
+            max-height: none;
+            min-height: auto;
+        }
+    }
+}
