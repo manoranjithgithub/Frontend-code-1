@@ -294,7 +294,6 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
     this.sharedService.user$.subscribe((userData: any) => {
       const user = userData;
       this.currentUser = user?.owner
-
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
       }
