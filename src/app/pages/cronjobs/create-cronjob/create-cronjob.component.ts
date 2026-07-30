@@ -19,7 +19,7 @@ import { DeploymentSecretsComponent } from '../../deployments/deployment-secrets
     imports: [SHARED_IMPORTS, ModalComponent, EnvironmentVariablesComponent, DeploymentSecretsComponent],
     templateUrl: './create-cronjob.component.html',
     styleUrls: ['./create-cronjob.component.scss'],
-    providers: [CronjobsService]
+    providers: [CronjobsService, DeploymentsService]
 })
 export class CreateCronjobComponent implements OnInit {
     submitting = false;
@@ -348,7 +348,7 @@ export class CreateCronjobComponent implements OnInit {
             projectId,
             environmentId,
             sourceCode: {
-                type: sourceType === 'zip' ? 's3' : 'git',
+                type: sourceType === 'zip' ? 'file' : 'git',
                 gitUrl: sourceType === 'zip'
                     ? undefined
                     : this.buildGitUrl(sourceType as 'github' | 'gitlab', value.selectedRepo!, value.branchName!),
@@ -358,18 +358,19 @@ export class CreateCronjobComponent implements OnInit {
             },
             application: {
                 replicas: '1',
-                instanceType: selectedInstanceType?.instanceType || selectedInstanceType,
+                instanceType: selectedInstanceType?.instanceType || selectedInstanceType
             },
             config: {
-                name: value.configName?.trim() || undefined,
-                path: value.configPath?.trim() || undefined,
-                data: value.configData?.trim() || undefined,
+                name: value.configName?.trim()||null,
+                path: value.configPath?.trim()||null,
+                data: value.configData?.trim()||null,
             },
             secret: this.toKeyValueMap(this.secretData.data),
             environment: this.environmentData.data,
         };
 
-        return this.pruneEmpty(payload);
+        // return this.pruneEmpty(payload);
+        return payload;
     }
 
     private uploadArchiveToS3(payload: any, createCronjob: () => void): void {

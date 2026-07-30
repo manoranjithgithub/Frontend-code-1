@@ -3,6 +3,7 @@ import { DefaultLayoutComponent } from './shared/components/layout';
 import { AuthGuard } from '../app/core/services/auth.guard';
 import { RedirectIfAuthenticatedGuard } from '../app/core/services/redirect-if-authenticated.guard';
 import '@angular/localize/init';
+import { environment } from '../environments/environment';
 
 export const routes: Routes = [
   {
@@ -35,11 +36,11 @@ export const routes: Routes = [
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes),
       },
-      {
+      ...(environment.production ? [] : [{
         path: 'cronjobs',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/cronjobs/routes').then((m) => m.routes),
-      },
+      }]),
       {
         path: 'projects',
         canActivate: [AuthGuard],
