@@ -36,6 +36,11 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/deployments/routes').then((m) => m.routes),
       },
       {
+        path: 'cronjobs',
+        canActivate: [AuthGuard],
+        loadChildren: () => import('./pages/cronjobs/routes').then((m) => m.routes),
+      },
+      {
         path: 'projects',
         canActivate: [AuthGuard],
         loadChildren: () => import('./pages/projects/routes').then((m) => m.routes),
@@ -93,7 +98,7 @@ export const routes: Routes = [
     path: 'forgot-password',
     loadComponent: () =>
       import('./pages/forgot-password/forgot-password.component').then(
-        (m) => m.ForgotPasswordComponent  
+        (m) => m.ForgotPasswordComponent
       ),
   },
   {

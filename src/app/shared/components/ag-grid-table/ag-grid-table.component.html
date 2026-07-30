@@ -5,10 +5,17 @@
       class="form-control" />
   </div>
   <ng-container>
-      <div class="d-flex justify-content-end align-items-center mb-2 btn-section gap-2">
-      <button class="btn button-format-solid" (click)="newDeploy()" data-testid="btn-new-application" *ngIf="showDeployButton" [disabled]="!(permissionService.canAdminGlobal() || permissionService.canWriteForCurrentUser(getCurrentProjectId(), getCurrentEnvId()))" [attr.title]="!(permissionService.canAdminGlobal() || permissionService.canWriteForCurrentUser(getCurrentProjectId(), getCurrentEnvId())) ? 'You are not authorized to view that page.' : null"><i class="bi bi-plus"></i>
-        New  Application</button>
-      <button class="btn button-format-solid" (click)="addNewUser()" *ngIf="showAddUser" [disabled]="!permissionService.canAdminGlobal()" [attr.title]="!permissionService.canAdminGlobal() ? 'You are not authorized to view that page.' : null"><i class="bi bi-plus"></i> New 
+    <div class="d-flex justify-content-end align-items-center mb-2 btn-section gap-2">
+      <button class="btn button-format-solid" (click)="newDeploy()" data-testid="btn-new-application"
+        *ngIf="showDeployButton"
+        [disabled]="!(permissionService.canAdminGlobal() || permissionService.canWriteForCurrentUser(getCurrentProjectId(), getCurrentEnvId()))"
+        [attr.title]="!(permissionService.canAdminGlobal() || permissionService.canWriteForCurrentUser(getCurrentProjectId(), getCurrentEnvId())) ? 'You are not authorized to view that page.' : null"><i
+          class="bi bi-plus"></i>
+        New {{ deployButtonLabel }}</button>
+      <button class="btn button-format-solid" (click)="addNewUser()" *ngIf="showAddUser"
+        [disabled]="!permissionService.canAdminGlobal()"
+        [attr.title]="!permissionService.canAdminGlobal() ? 'You are not authorized to view that page.' : null"><i
+          class="bi bi-plus"></i> New
         User</button>
       <ng-content></ng-content>
     </div>

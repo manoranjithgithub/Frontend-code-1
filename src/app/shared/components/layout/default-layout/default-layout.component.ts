@@ -379,6 +379,14 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
     return this.router.url.split('?')[0].startsWith('/applications/application-details');
   }
 
+  isCronjobDetailsPage(): boolean {
+    return this.router.url.split('?')[0].startsWith('/cronjobs/cronjob-details');
+  }
+
+  goBackToCronjobs(): void {
+    this.router.navigate(['/cronjobs']);
+  }
+
   canPerformToolStartStop(): boolean {
     return this.permissionService.canWriteForCurrentUser(this.getCurrentProjectId(), this.getCurrentEnvId());
   }
@@ -408,6 +416,10 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getToolStartStopLabel(): string {
     const status = this.getItemStatus().toLowerCase();
     return ['stopped', 'stop', 'paused'].includes(status) ? 'Start' : 'Stop';
+  }
+
+  getCronjobStartStopLabel(): string {
+    return this.getItemStatus().toLowerCase() === 'enabled' ? 'Stop' : 'Start';
   }
 
   private isCurrentToolStopped(): boolean {

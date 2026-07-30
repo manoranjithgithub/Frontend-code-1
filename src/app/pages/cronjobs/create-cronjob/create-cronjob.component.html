@@ -1,0 +1,210 @@
+<div class="stepper">
+    <div class="step" *ngFor="let step of steps; let i = index"
+        [ngClass]="{ 'active': i === currentStep, 'completed': i < currentStep, 'disabled': i > currentStep }"
+        (click)="goToStep(i)">
+        <div class="circle"><span *ngIf="i < currentStep">&#10003;</span></div>
+        <div class="label">{{ step }}</div>
+    </div>
+</div>
+<hr />
+
+<div class="step-content">
+    <div class="step-content-section">
+        <form [formGroup]="cronjobForm" (ngSubmit)="submit()" novalidate>
+            <div class="stepper-body">
+                <div class="container">
+                    <div class="row g-3" *ngIf="currentStep === 0">
+                        <div class="col-md-4">
+                            <mat-label class="form-label" for="sourceType">Choose a deployment type <span
+                                    class="required text-danger">*</span></mat-label>
+                            <mat-select id="sourceType" class="form-select mt-2" formControlName="sourceType"
+                                (selectionChange)="onSourceTypeChange()">
+                                <mat-option value="" disabled>Choose a type to continue</mat-option>
+                                <mat-option *ngFor="let option of sourceOptions" [value]="option.value">
+                                    <img [src]="option.logo" alt="" width="20" height="20"
+                                        class="source-option-logo" />
+                                    {{ option.name }}
+                                </mat-option>
+                            </mat-select>
+                            <div class="text-danger my-1"
+                                *ngIf="cronjobForm.controls.sourceType.touched && cronjobForm.controls.sourceType.invalid">
+                                Please select a deployment type.
+                            </div>
+                        </div>
+
+                        <div class="col-md-8"
+                            *ngIf="cronjobForm.get('sourceType')?.value === 'github' || cronjobForm.get('sourceType')?.value === 'gitlab'">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="selectedRepo">Select repository <span
+                                            class="required text-danger">*</span></label>
+                                    <select id="selectedRepo" class="form-select" formControlName="selectedRepo">
+                                        <option [ngValue]="null" disabled>Select a repository</option>
+                                        <option *ngFor="let repository of reposList" [value]="repository.id">
+                                            {{ repository.name }}
+                                        </option>
+                                    </select>
+                                    <div class="text-danger my-1"
+                                        *ngIf="cronjobForm.controls.selectedRepo.touched && cronjobForm.controls.selectedRepo.invalid">
+                                        Please select a repository.
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="branchName">Select branch <span
+                                            class="required text-danger">*</span></label>
+                                    <select id="branchName" class="form-select" formControlName="branchName">
+                                        <option [ngValue]="null" disabled>Select a branch</option>
+                                        <option *ngFor="let branch of branches" [value]="branch">{{ branch }}</option>
+                                    </select>
+                                    <div class="text-danger my-1"
+                                        *ngIf="cronjobForm.controls.branchName.touched && cronjobForm.controls.branchName.invalid">
+                                        Please select a branch.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8" *ngIf="cronjobForm.get('sourceType')?.value === 'zip'">
+                            <label class="form-label">Upload zip or tar archive <span class="required text-danger">*</span></label>
+                            <button type="button" class="btn button-format-outline d-block"
+                                (click)="openArchiveUploadModal()">
+                                <i class="bi bi-upload"></i>
+                                {{ selectedArchive ? 'Replace archive' : 'Select archive' }}
+                            </button>
+                            <small class="archive-name" *ngIf="selectedArchive">{{ selectedArchive.name }}</small>
+                            <div class="text-danger my-1" *ngIf="archiveUploadError">{{ archiveUploadError }}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="border-bottom mb-1"></div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="name">Name <span
+                                    class="required text-danger">*</span></label>
+                            <input id="name" type="text" class="form-control" formControlName="name"
+                                placeholder="nightly-report-job" />
+                            <div class="text-danger my-1"
+                                *ngIf="cronjobForm.controls.name.touched && cronjobForm.controls.name.invalid">
+                                <span *ngIf="cronjobForm.controls.name.hasError('required')">Cronjob name is
+                                    required.</span>
+                                <span
+                                    *ngIf="!cronjobForm.controls.name.hasError('required') && cronjobForm.controls.name.hasError('maxlength')">Maximum
+                                    40 characters allowed.</span>
+                                <span
+                                    *ngIf="!cronjobForm.controls.name.hasError('required') && !cronjobForm.controls.name.hasError('maxlength') && cronjobForm.controls.name.hasError('pattern')">Only
+                                    lowercase letters, numbers, and single hyphens are allowed.</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="schedule">Schedule (Cron) <span
+                                    class="required text-danger">*</span></label>
+                            <input id="schedule" type="text" class="form-control" formControlName="schedule"
+                                placeholder="*/15 * * * *" />
+                            <div class="text-danger my-1"
+                                *ngIf="cronjobForm.controls.schedule.touched && cronjobForm.controls.schedule.invalid">
+                                Schedule is required.
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="folderPath">Folder Path</label>
+                            <input id="folderPath" type="text" class="form-control" formControlName="folderPath"
+                                placeholder="services/cronjob" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="dockerFileName">Docker File Name</label>
+                            <input id="dockerFileName" type="text" class="form-control" formControlName="dockerFileName"
+                                placeholder="Dockerfile" />
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="instanceType">Instance Type <span
+                                    class="required text-danger">*</span></label>
+                            <select id="instanceType" class="form-select" formControlName="instanceType">
+                                <option [ngValue]="null" disabled>Select instance type</option>
+                                <option *ngFor="let resource of resources" [ngValue]="resource">{{ resource.instanceType
+                                    }}</option>
+                            </select>
+                            <div class="text-danger my-1"
+                                *ngIf="cronjobForm.controls.instanceType.touched && cronjobForm.controls.instanceType.invalid">
+                                Instance type is required.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row g-3" *ngIf="currentStep === 1">
+                        <app-environment-variables [deploymentData]="cronjobForm.value" [canAddVariables]="false"
+                            [envDataFromParent]="environmentData" (envDetails)="onEnvironmentDetails($event)">
+                        </app-environment-variables>
+                    </div>
+
+                    <div class="row g-3" *ngIf="currentStep === 2">
+                        <app-deployment-secrets [deploymentData]="cronjobForm.value" [canAddVariables]="false"
+                            [secretDataFromParent]="secretData" (secretDetails)="onSecretDetails($event)">
+                        </app-deployment-secrets>
+                    </div>
+
+                    <div class="row g-3" *ngIf="currentStep === 3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="configFile">Select a config file</label>
+                            <input id="configFile" type="file" class="form-control" accept=".json,.yml,.yaml"
+                                (change)="onConfigFileSelected($event)" />
+                            <div class="text-danger my-1" *ngIf="configFileError">{{ configFileError }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="configPath">File Path</label>
+                            <input id="configPath" type="text" class="form-control" formControlName="configPath"
+                                placeholder="/app/config" />
+                        </div>
+                        <div class="col-12" *ngIf="selectedConfigFile">
+                            <div class="config-file-preview">
+                                <i class="bi bi-file-earmark-text"></i>
+                                <span>{{ selectedConfigFile.name }}</span>
+                                <button type="button" class="btn btn-sm" (click)="clearConfigFile()" title="Remove file">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stepper-footer d-flex gap-3 justify-content-between">
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn button-format-outline" (click)="cancel()"
+                        [disabled]="submitting">Cancel</button>
+                    <button type="button" class="btn button-format-outline" (click)="prevStep()"
+                        [disabled]="submitting || currentStep === 0" *ngIf="currentStep > 0">
+                        <i class="bi bi-arrow-left"></i> Previous
+                    </button>
+                </div>
+                <div>
+                    <button type="button" class="btn button-format-solid" *ngIf="!isLastStep()" (click)="nextStep()"
+                        [disabled]="submitting">Save &amp; Continue</button>
+                    <button type="button" class="btn button-format-solid" *ngIf="isLastStep()" (click)="submitFromStepper()"
+                        [disabled]="submitting">
+                        <span *ngIf="!submitting">Create Cronjob</span>
+                        <span *ngIf="submitting">Creating...</span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<app-modal #archiveUploadModal [modalConfig]="archiveUploadConfig" (modalClosed)="onArchiveUploadModalClosed()">
+    <form [formGroup]="archiveUploadForm">
+        <label class="form-label" for="archiveFile">Select a zip or tar archive</label>
+        <input id="archiveFile" type="file" class="form-control" accept=".zip,.tar"
+            (change)="onArchiveFileSelected($event)" />
+        <div class="text-danger my-2" *ngIf="archiveUploadError">{{ archiveUploadError }}</div>
+        <div class="d-flex justify-content-end mt-3">
+            <button type="button" class="btn button-format-solid" (click)="confirmArchiveUpload()"
+                [disabled]="archiveUploadForm.invalid">Use archive</button>
+        </div>
+    </form>
+</app-modal>
