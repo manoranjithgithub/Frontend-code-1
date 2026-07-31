@@ -75,8 +75,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
       if (deploymentId && this.deploymentdetails) {
         this.isEditEnv = true;
         // Use deploymentdetails passed from parent
-        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData = this.forceDisable || isStopped || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.freezeAddNewData = shouldDisable;
         this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
@@ -286,8 +285,11 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
     if (!this.updatedReq) {
       return
     }
-    const req = {
+    const req: any = {
       environment: this.updatedReq?.data || {},
+    }
+    if (String(this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+      req.action = 'pause';
     }
     this.deploymentsService.updateDeployment(this.deploymentId, req).subscribe({
       next: (res: any) => {

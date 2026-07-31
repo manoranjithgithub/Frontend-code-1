@@ -143,6 +143,18 @@ export class ToolsComponent implements OnInit, OnDestroy {
         this.gotoAction(event.data)
     },
     {
+     headerName: 'Date',
+     field: 'createdAt',
+     sortable: true,
+     filter: true,
+     width: 150,
+     valueFormatter: (params: any) => {
+    if (!params.value) return '-';
+
+    return new Date(params.value).toLocaleDateString('en-US');
+  }
+},
+    {
       headerName: 'Status',
       field: 'status',
       sortable: true,
@@ -365,12 +377,12 @@ export class ToolsComponent implements OnInit, OnDestroy {
     this.sseSub = this.http.liveToolsData(envId).subscribe(
       (res: any) => {
         if (res?.tools) {
-          const newTools = Object.values(res.tools).map((tool: any) => ({
+           const newTools = Object.values(res.tools).map((tool: any) => ({
             ...tool,
             icon: this.getToolIcon(tool.schemaId)
           }));
-
-          this.updateTools(newTools);
+          
+ this.updateTools(newTools);
           localStorage.setItem(
             'availableTools',
             JSON.stringify(newTools.map((tool: any) => tool.name))

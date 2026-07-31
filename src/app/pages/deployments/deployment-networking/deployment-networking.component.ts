@@ -140,8 +140,7 @@ export class DeploymentNetworkingComponent implements OnInit {
         };
         this.getDeploymentById();
         
-        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData = this.forceDisable || isStopped || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
         this.freezeAddNewData = freezeAddNewData;
         this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;        
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));

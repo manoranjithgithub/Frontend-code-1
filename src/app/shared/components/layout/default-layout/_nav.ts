@@ -1,4 +1,5 @@
 import { INavData } from '@coreui/angular';
+import { environment } from '../../../../../environments/environment';
 
 export const navItems: INavData[] = [
 
@@ -17,6 +18,15 @@ export const navItems: INavData[] = [
     name: 'Applications',
     url: '/applications',
     icon: 'bi bi-cloud-upload'
+  },
+  {
+    name: 'Cronjobs',
+    url: '/cronjobs',
+    icon: 'bi bi-clock-history',
+    badge: {
+      text: 'Beta',
+      color: 'warning'
+    }
   },
   {
     name: 'Tools',

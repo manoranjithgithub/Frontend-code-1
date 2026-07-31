@@ -1,9 +1,22 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.19
+1.0.21
 
 ## change log
+### 1.0.21
+implementation:
+tools date column implementation
+create & edit application emphemeral storage removal
+UI automation environment variables
+
+
+### 1.0.20
+implementation:
+Application creation test cases
+integrate real API for How to Use tab 
+
+
 ### 1.0.19
 implementation:
 Environment Resource Quota Validation

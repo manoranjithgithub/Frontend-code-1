@@ -197,8 +197,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       hpaEnabled: [false],
       hpaMinReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.min(1), Validators.max(5), Validators.maxLength(5)]],
       hpaMaxReplicas: ['', [Validators.pattern('^[0-9]+$'), Validators.maxLength(5)]],
-      ephemeralStorage: [null, [Validators.pattern("^[0-9]*\\.?[0-9]+$"), Validators.maxLength(5)]],
-      storage: [null, Validators.pattern("^[0-9]+$")],
+      
       healthEndpoint: ['', [Validators.maxLength(50), Validators.pattern('^/.*')]],
       port: ['', [Validators.maxLength(5), Validators.pattern('^[0-9]+$'), Validators.min(1),
       Validators.max(65535)]],
@@ -239,8 +238,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       const depolyementId = params['id'];
       // Use deploymentdetails passed from parent
       if (this.deploymentdetails) {
-        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData = this.forceDisable || isStopped || this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
         const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
@@ -337,7 +335,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
           hpaMaxReplicas: res.data.hpa?.hpaMaxReplicas,
           hpaEnabled: res.data.hpa?.hpaEnabled,
-          ephemeralStorage: res.data.application?.ephemeralStorage ? res.data.application?.ephemeralStorage.replace(/Gi$/, '') : null,
           storage: res.data.application?.storage,
           healthEndpoint: res.data.network?.healthEndpoint,
           port: res.data.network?.port,
@@ -511,11 +508,11 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
               s3Data.contentType
             ).pipe(
               tap(() => this.s3FileKey = s3Data.s3Key),
-              concatMap(() =>
-                this.deploymentService.updateDeployment(this.deploymentdetails?.id, {
-                  sourceCode: { s3FileKey: this.s3FileKey, type: 'file' }
-                })
-              )
+              concatMap(() => {
+                const req: any = { sourceCode: { s3FileKey: this.s3FileKey, type: 'file' } };
+                this.appendPauseActionIfStopped(req);
+                return this.deploymentService.updateDeployment(this.deploymentdetails?.id, req);
+              })
             );
           })
         ).subscribe({
@@ -552,7 +549,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,
-      ephemeralStorage: formValue.ephemeralStorage ? `${formValue.ephemeralStorage}Gi` : null,
       storage: formValue.storage,
     }, originalApp);
     const network = this.getChangedFields({
@@ -603,6 +599,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       // delete req.hpa.hpaMinReplicas;
       // delete req.hpa.hpaMaxReplicas;
     }
+    this.appendPauseActionIfStopped(req);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
         this.toaster.success('Updated successfully');
@@ -617,7 +614,6 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
           hpaMaxReplicas: res.data.hpa?.hpaMaxReplicas,
           hpaEnabled: res.data.hpa?.hpaEnabled,
-          ephemeralStorage: res.data.application?.ephemeralStorage ? res.data.application?.ephemeralStorage.replace(/Gi$/, '') : null,
           storage: res.data.application?.storage,
           healthEndpoint: res.data.network?.healthEndpoint,
           port: res.data.network?.port,
@@ -674,6 +670,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       stageToExecute: "BuildDeploy",
       status: this.deploymentdetails?.status,
     }
+    this.appendPauseActionIfStopped(req);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status === "Success") {
         this.toaster.success(res.message);
@@ -731,6 +728,12 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       });
   }
 
+  private appendPauseActionIfStopped(req: any): void {
+    if (String(this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+      req.action = 'pause';
+    }
+  }
+
   onCloseClicked() {
     this.closeModalEvent.emit();
   }
@@ -753,20 +756,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     inputElement.setSelectionRange(0, 0);
   }
 
-  onEphemeralMouseOut() {
-    const value = this.generalSettingsForm.get('ephemeralStorage')?.value;
-    const ephemeralStorage = parseFloat(value.replace(/[^\d.]/g, ''));
-    if (ephemeralStorage > this.ephemeralQuota?.remaining) {
-      this.ephemeralExhausted = true;
-      this.generalSettingsForm.setErrors({ invalid: true });
-    }
-    else {
-      this.ephemeralExhausted = false;
-      this.generalSettingsForm.setErrors(null);
-    }
-  }
-
-  hpaMaxReplicasValidator(): ValidatorFn {
+hpaMaxReplicasValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!control.value) {
         return null;

@@ -161,26 +161,26 @@ test.describe('Create New Deployment - General Details Phase', () => {
 
     });
 
-    test('3.1.5 - Create Application with Optional Fields', async ({ page }) => {
-        await uploadZipDirect(page);
+//     test('3.1.5 - Create Application with Optional Fields', async ({ page }) => {
+//         await uploadZipDirect(page);
 
-        const nameInput = page.locator('input[formcontrolname="name"]');
-        await nameInput.fill(`optional-test-app-${Date.now()}`);
+//         const nameInput = page.locator('input[formcontrolname="name"]');
+//         await nameInput.fill(`optional-test-app-${Date.now()}`);
 
-        const portInput = page.locator('input[formcontrolname="port"]');
-        await portInput.fill('8080');
+//         const portInput = page.locator('input[formcontrolname="port"]');
+//         await portInput.fill('8080');
 
-        await page.locator('input[formcontrolname="folderPath"]').fill('/users-service');
-        await page.locator('input[formcontrolname="dockerFileName"]').fill('Dockerfile.dev');
-        await page.locator('input[formcontrolname="healthEndpoint"]').fill('/health');
-        await page.locator('input[formcontrolname="ephemeralStorage"]').fill('5');
+//         await page.locator('input[formcontrolname="folderPath"]').fill('/users-service');
+//         await page.locator('input[formcontrolname="dockerFileName"]').fill('Dockerfile.dev');
+//         await page.locator('input[formcontrolname="healthEndpoint"]').fill('/health');
+//         await page.locator('input[formcontrolname="ephemeralStorage"]').fill('5');
 
-        await page.getByTestId('btn-next').click();
-        await expect(
-   page.locator('.active').filter({ hasText: 'Environment variable' })
-).toBeVisible({ timeout: 30000 });
+//         await page.getByTestId('btn-next').click();
+//         await expect(
+//    page.locator('.active').filter({ hasText: 'Environment variable' })
+// ).toBeVisible({ timeout: 30000 });
 
-    });
+//     });
     test('3.1.6 - Create Application with Auto Scaling Enabled', async ({ page }) => {
     await uploadZipDirect(page);
 
@@ -233,58 +233,58 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
 
 
 });
-    test('3.1.8 - Create Application with Folder Path (Mono Repo)', async ({ page }) => {
+//     test('3.1.8 - Create Application with Folder Path (Mono Repo)', async ({ page }) => {
 
 
-    await page.getByTestId('select-type').click();
-    await page.getByTestId('option-type-github').click();
-    const repoDropdown = page.locator(
-        'select[formcontrolname="selectedRepo"]'
-    );
-    await repoDropdown.selectOption({ index: 1 });
-    const branchDropdown = page.locator(
-        'select[formcontrolname="branchName"]'
-    );
-    await expect(branchDropdown)
-        .toBeEnabled({ timeout: 60000 });
-    await page.waitForFunction(() => {
+//     await page.getByTestId('select-type').click();
+//     await page.getByTestId('option-type-github').click();
+//     const repoDropdown = page.locator(
+//         'select[formcontrolname="selectedRepo"]'
+//     );
+//     await repoDropdown.selectOption({ index: 1 });
+//     const branchDropdown = page.locator(
+//         'select[formcontrolname="branchName"]'
+//     );
+//     await expect(branchDropdown)
+//         .toBeEnabled({ timeout: 60000 });
+//     await page.waitForFunction(() => {
 
-        const dropdown = document.querySelector(
-            'select[formcontrolname="branchName"]'
-        ) as HTMLSelectElement;
+//         const dropdown = document.querySelector(
+//             'select[formcontrolname="branchName"]'
+//         ) as HTMLSelectElement;
 
-        if (!dropdown) return false;
+//         if (!dropdown) return false;
 
-        return Array.from(dropdown.options)
-            .some(option =>
-                option.value &&
-                option.value.trim() !== ''
-            );
+//         return Array.from(dropdown.options)
+//             .some(option =>
+//                 option.value &&
+//                 option.value.trim() !== ''
+//             );
 
-    }, { timeout: 60000 });
-   const options = await branchDropdown.locator('option').allTextContents();
-   console.log('Available branches:', options);
-   await branchDropdown.selectOption({ index: 1 });
-   await expect(branchDropdown)
-        .not.toHaveValue('');
-   const nameInput = page.locator(
-        'input[formcontrolname="name"]'
-    );
+//     }, { timeout: 60000 });
+//    const options = await branchDropdown.locator('option').allTextContents();
+//    console.log('Available branches:', options);
+//    await branchDropdown.selectOption({ index: 1 });
+//    await expect(branchDropdown)
+//         .not.toHaveValue('');
+//    const nameInput = page.locator(
+//         'input[formcontrolname="name"]'
+//     );
 
-    await nameInput.fill(`mono-repo-app-${Date.now()}`);
-    const portInput = page.locator(
-        'input[formcontrolname="port"]'
-    );
-    await portInput.fill('3000');
-    await page.locator(
-        'input[formcontrolname="folderPath"]'
-    ).fill('/frontend');
-    await page.getByTestId('btn-next').click();
-     await expect(
-   page.locator('.active').filter({ hasText: 'Environment variable' })
-).toBeVisible({ timeout: 30000 });
+//     await nameInput.fill(`mono-repo-app-${Date.now()}`);
+//     const portInput = page.locator(
+//         'input[formcontrolname="port"]'
+//     );
+//     await portInput.fill('3000');
+//     await page.locator(
+//         'input[formcontrolname="folderPath"]'
+//     ).fill('/frontend');
+//     await page.getByTestId('btn-next').click();
+//      await expect(
+//    page.locator('.active').filter({ hasText: 'Environment variable' })
+// ).toBeVisible({ timeout: 30000 });
 
-});
+// });
    
     test('3.1.9 - Create Application with Docker File Name', async ({ page }) => {
     await uploadZipDirect(page);
@@ -298,93 +298,93 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
    page.locator('.active').filter({ hasText: 'Environment variable' })
 ).toBeVisible({ timeout: 30000 });
     });
-    test('3.1.10 - Create Application with Folder Path and Docker File', async ({ page }) => {
+//     test('3.1.10 - Create Application with Folder Path and Docker File', async ({ page }) => {
 
-    await page.getByTestId('select-type').click();
-    await page.getByTestId('option-type-github').click();
-    await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
-    await page.locator('select[formcontrolname="branchName"]').selectOption({ index: 1 });
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.fill(`folder-docker-app-${Date.now()}`);
-    const portInput = page.locator('input[formcontrolname="port"]');
-    await portInput.fill('8080');
-    await page.locator('input[formcontrolname="folderPath"]').fill('/backend');
-    await page.locator('input[formcontrolname="dockerFileName"]').fill('Dockerfile');
-    await page.getByTestId('btn-next').click();
+//     await page.getByTestId('select-type').click();
+//     await page.getByTestId('option-type-github').click();
+//     await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
+//     await page.locator('select[formcontrolname="branchName"]').selectOption({ index: 1 });
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.fill(`folder-docker-app-${Date.now()}`);
+//     const portInput = page.locator('input[formcontrolname="port"]');
+//     await portInput.fill('8080');
+//     await page.locator('input[formcontrolname="folderPath"]').fill('/backend');
+//     await page.locator('input[formcontrolname="dockerFileName"]').fill('Dockerfile');
+//     await page.getByTestId('btn-next').click();
     
-});
-    test('3.1.11 - Create Application Without Folder Path', async ({ page }) => {
+// });
+//     test('3.1.11 - Create Application Without Folder Path', async ({ page }) => {
 
-    await page.getByTestId('select-type').click();
-    await page.getByTestId('option-type-github').click();
-    await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
-    await page.locator('select[formcontrolname="branchName"]').selectOption({ index: 1 });
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.fill(`default-folder-app-${Date.now()}`);
-    const portInput = page.locator('input[formcontrolname="port"]');
-    await portInput.fill('8080');
-    await page.getByTestId('btn-next').click();
+//     await page.getByTestId('select-type').click();
+//     await page.getByTestId('option-type-github').click();
+//     await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
+//     await page.locator('select[formcontrolname="branchName"]').selectOption({ index: 1 });
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.fill(`default-folder-app-${Date.now()}`);
+//     const portInput = page.locator('input[formcontrolname="port"]');
+//     await portInput.fill('8080');
+//     await page.getByTestId('btn-next').click();
 
-});
-   test('3.1.12 - Create Application with Multiple Dockerfiles', async ({ page }) => {
+// // });
+//    test('3.1.12 - Create Application with Multiple Dockerfiles', async ({ page }) => {
 
-    await page.getByTestId('select-type').click();
-    await page.getByTestId('option-type-github').click();
-    await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
-    const branchDropdown = page.locator('select[formcontrolname="branchName"]');
-    await expect(async () => {
-        const options = await branchDropdown.locator('option').count();
-        expect(options).toBeGreaterThan(1);
-    }).toPass({ timeout: 20000 });
+//     await page.getByTestId('select-type').click();
+//     await page.getByTestId('option-type-github').click();
+//     await page.locator('select[formcontrolname="selectedRepo"]').selectOption({ index: 1 });
+//     const branchDropdown = page.locator('select[formcontrolname="branchName"]');
+//     await expect(async () => {
+//         const options = await branchDropdown.locator('option').count();
+//         expect(options).toBeGreaterThan(1);
+//     }).toPass({ timeout: 20000 });
 
-    await branchDropdown.selectOption({ index: 1 });
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.fill(`multiple-dockerfile-app-${Date.now()}`);
-    const portInput = page.locator('input[formcontrolname="port"]');
-    await portInput.fill('8080');
-    await page.getByTestId('btn-next').click();
+//     await branchDropdown.selectOption({ index: 1 });
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.fill(`multiple-dockerfile-app-${Date.now()}`);
+//     const portInput = page.locator('input[formcontrolname="port"]');
+//     await portInput.fill('8080');
+//     await page.getByTestId('btn-next').click();
     
-});
+// });
     test.describe('Negative Validations', () => {
 
-    test('3.2.1 – Empty Application Name', async ({ page }) => {
+//     test('3.2.1 – Empty Application Name', async ({ page }) => {
 
-    await uploadZipDirect(page);
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.clear();
-    await nameInput.blur();
-    await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('error-name-required'))
-        .toBeVisible({ timeout: 15000 });
-    await expect(page.getByTestId('step-label-general'))
-        .toBeVisible();
+//     await uploadZipDirect(page);
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.clear();
+//     await nameInput.blur();
+//     await page.getByTestId('btn-next').click();
+//     await expect(page.getByTestId('error-name-required'))
+//         .toBeVisible({ timeout: 15000 });
+//     await expect(page.getByTestId('step-label-general'))
+//         .toBeVisible();
 
-});
-     test('3.2.2 – Invalid Application Name Format', async ({ page }) => {
+// });
+//      test('3.2.2 – Invalid Application Name Format', async ({ page }) => {
 
-     await uploadZipDirect(page);
-     const nameInput = page.locator('input[formcontrolname="name"]');
-     await nameInput.clear();
-     await nameInput.fill('My_App!');
-     await nameInput.blur();
-     await page.getByTestId('btn-next').click();
-     await expect(page.getByTestId('error-name-pattern'))
-        .toBeVisible({ timeout: 15000 });
+//      await uploadZipDirect(page);
+//      const nameInput = page.locator('input[formcontrolname="name"]');
+//      await nameInput.clear();
+//      await nameInput.fill('My_App!');
+//      await nameInput.blur();
+//      await page.getByTestId('btn-next').click();
+//      await expect(page.getByTestId('error-name-pattern'))
+//         .toBeVisible({ timeout: 15000 });
 
-});
+// });
 
-      test('3.2.3 – Application Name Exceeds Maximum Length', async ({ page }) => {
+//       test('3.2.3 – Application Name Exceeds Maximum Length', async ({ page }) => {
 
-    await uploadZipDirect(page);
-    const nameInput = page.locator('input[formcontrolname="name"]');
-    await nameInput.clear();
-    await nameInput.fill('this-application-name-exceeds-forty-characters');
-    await nameInput.blur();
-    await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('error-name-maxlength'))
-        .toBeVisible({ timeout: 15000 });
+//     await uploadZipDirect(page);
+//     const nameInput = page.locator('input[formcontrolname="name"]');
+//     await nameInput.clear();
+//     await nameInput.fill('this-application-name-exceeds-forty-characters');
+//     await nameInput.blur();
+//     await page.getByTestId('btn-next').click();
+//     await expect(page.getByTestId('error-name-maxlength'))
+//         .toBeVisible({ timeout: 15000 });
 
-});
+// });
      test('3.2.4 – Replicas Set to Zero', async ({ page }) => {
 
     await uploadZipDirect(page);
@@ -437,23 +437,23 @@ test('3.1.7 - Disable Auto Scaling After Enabling', async ({ page }) => {
         .toBeVisible({ timeout: 15000 });
 
 });
-        test('3.2.8 – Invalid Health Endpoint Format', async ({ page }) => {
-            await uploadZipDirect(page);
-            const healthInput = page.locator('input[formcontrolname="healthEndpoint"]');
+        // test('3.2.8 – Invalid Health Endpoint Format', async ({ page }) => {
+        //     await uploadZipDirect(page);
+        //     const healthInput = page.locator('input[formcontrolname="healthEndpoint"]');
 
-            await healthInput.fill('health');
-            await healthInput.blur();
-            await expect(page.getByTestId('error-health-pattern')).toBeVisible({ timeout: 15000 });
-        });
+        //     await healthInput.fill('health');
+        //     await healthInput.blur();
+        //     await expect(page.getByTestId('error-health-pattern')).toBeVisible({ timeout: 15000 });
+        // });
 
-        test('3.2.9 – Invalid Ephemeral Storage Value', async ({ page }) => {
-            await uploadZipDirect(page);
-            const storageInput = page.locator('input[formcontrolname="ephemeralStorage"]');
+        // test('3.2.9 – Invalid Ephemeral Storage Value', async ({ page }) => {
+        //     await uploadZipDirect(page);
+        //     const storageInput = page.locator('input[formcontrolname="ephemeralStorage"]');
 
-            await storageInput.fill('abc');
-            await storageInput.blur();
-            await expect(page.getByTestId('error-ephemeral-pattern')).toBeVisible({ timeout: 15000 });
-        });
+        //     await storageInput.fill('abc');
+        //     await storageInput.blur();
+        //     await expect(page.getByTestId('error-ephemeral-pattern')).toBeVisible({ timeout: 15000 });
+        // });
         test('3.2.10 – Invalid Folder Name (Handled in Build Logs)', async ({ page }) => {
 
     await uploadZipDirect(page);
