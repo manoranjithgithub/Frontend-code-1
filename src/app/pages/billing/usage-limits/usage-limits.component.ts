@@ -35,6 +35,11 @@ export class UsageLimitsComponent implements OnInit {
   savingRecipient = false;
   isBusiness = false;
 
+  isEditingDaily = false;
+  isEditingMonthly = false;
+  dailyLimitLoaded = 0;
+  monthlyLimitLoaded = 0;
+
   constructor(
     private fb: FormBuilder,
     private http: PricingsService,
@@ -53,8 +58,8 @@ export class UsageLimitsComponent implements OnInit {
 
   private initForms(): void {
     this.limitsForm = this.fb.group({
-      dailyLimit: [0, [Validators.required, Validators.min(0)]],
-      monthlyLimit: [0, [Validators.required, Validators.min(0)]]
+      dailyLimit: [{ value: 0, disabled: true }, [Validators.required, Validators.min(0)]],
+      monthlyLimit: [{ value: 0, disabled: true }, [Validators.required, Validators.min(0)]]
     });
 
     this.recipientForm = this.fb.group({
@@ -73,9 +78,11 @@ export class UsageLimitsComponent implements OnInit {
     ]).subscribe({
       next: ([limitsRes, recipientsRes]) => {
         if (limitsRes.success && limitsRes.data) {
+          this.dailyLimitLoaded = limitsRes.data.dailyUsageLimit;
+          this.monthlyLimitLoaded = limitsRes.data.monthlyUsageLimit;
           this.limitsForm.patchValue({
-            dailyLimit: limitsRes.data.dailyUsageLimit,
-            monthlyLimit: limitsRes.data.monthlyUsageLimit
+            dailyLimit: this.dailyLimitLoaded,
+            monthlyLimit: this.monthlyLimitLoaded
           });
           this.currentDailyUsage = limitsRes.data.currentDailyUsage;
           this.currentMonthlyUsage = limitsRes.data.currentMonthlyUsage;
@@ -101,12 +108,18 @@ export class UsageLimitsComponent implements OnInit {
     if (!accountId) return;
 
     this.savingLimits = true;
-    const { dailyLimit, monthlyLimit } = this.limitsForm.value;
+    const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
 
     this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit).subscribe({
       next: (res) => {
         if (res.success) {
           this.toastr.success('Account usage limits updated successfully');
+          this.dailyLimitLoaded = dailyLimit;
+          this.monthlyLimitLoaded = monthlyLimit;
+          this.isEditingDaily = false;
+          this.isEditingMonthly = false;
+          this.limitsForm.get('dailyLimit')?.disable();
+          this.limitsForm.get('monthlyLimit')?.disable();
           this.limitsSaved.emit();
         }
         this.savingLimits = false;
@@ -117,6 +130,40 @@ export class UsageLimitsComponent implements OnInit {
         this.savingLimits = false;
       }
     });
+  }
+
+  enableEdit(field: 'daily' | 'monthly'): void {
+    if (field === 'daily') {
+      this.isEditingDaily = true;
+      this.limitsForm.get('dailyLimit')?.enable();
+      setTimeout(() => {
+        const element = document.getElementById('dailyLimit');
+        if (element) {
+          element.focus();
+        }
+      }, 50);
+    } else {
+      this.isEditingMonthly = true;
+      this.limitsForm.get('monthlyLimit')?.enable();
+      setTimeout(() => {
+        const element = document.getElementById('monthlyLimit');
+        if (element) {
+          element.focus();
+        }
+      }, 50);
+    }
+  }
+
+  cancelEdit(field: 'daily' | 'monthly'): void {
+    if (field === 'daily') {
+      this.isEditingDaily = false;
+      this.limitsForm.get('dailyLimit')?.setValue(this.dailyLimitLoaded);
+      this.limitsForm.get('dailyLimit')?.disable();
+    } else {
+      this.isEditingMonthly = false;
+      this.limitsForm.get('monthlyLimit')?.setValue(this.monthlyLimitLoaded);
+      this.limitsForm.get('monthlyLimit')?.disable();
+    }
   }
 
   onStartEdit(recipient: Recipient): void {

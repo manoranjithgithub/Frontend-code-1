@@ -16,7 +16,7 @@
         <div class="header-text">
           <h3>Account Usage Limits</h3>
           <p class="desc-text">
-            Configure account-level spending thresholds. You'll receive email notifications when usage exceeds the
+            Configure account level spending thresholds. You'll receive email notifications when usage exceeds the
             configured limits.
           </p>
         </div>
@@ -27,9 +27,15 @@
         <div class="form-group">
           <label for="dailyLimit" class="field-label">Daily Usage Limit ($)</label>
           <div class="input-wrapper">
-            <span class="currency-prefix">$</span>
+            <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
             <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
               placeholder="500" />
+            <button type="button" class="edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily" title="Edit daily limit">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="cancel-field-btn" (click)="cancelEdit('daily')" *ngIf="isEditingDaily" title="Cancel edit">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
 
           <!-- Progress bar for Daily Usage -->
@@ -51,9 +57,15 @@
         <div class="form-group mt-4">
           <label for="monthlyLimit" class="field-label">Monthly Usage Limit ($)</label>
           <div class="input-wrapper">
-            <span class="currency-prefix">$</span>
+            <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
             <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
               placeholder="10000" />
+            <button type="button" class="edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly" title="Edit monthly limit">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button type="button" class="cancel-field-btn" (click)="cancelEdit('monthly')" *ngIf="isEditingMonthly" title="Cancel edit">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
 
           <!-- Progress bar for Monthly Usage -->
@@ -71,7 +83,7 @@
           </div>
         </div>
 
-        <button type="submit" class="primary-btn mt-4" [disabled]="limitsForm.invalid || savingLimits">
+        <button type="submit" class="primary-btn mt-4" [disabled]="limitsForm.invalid || savingLimits || (!isEditingDaily && !isEditingMonthly)">
           <span *ngIf="savingLimits">
             <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
             Saving...
