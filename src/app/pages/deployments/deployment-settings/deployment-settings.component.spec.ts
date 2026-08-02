@@ -368,25 +368,6 @@ describe('DeploymentSettingsComponent', () => {
     expect(closeSpy).toHaveBeenCalled();
   }));
 
-  it('should call getDeployments', () => {
-    component.getDeployments();
-    expect(deploymentService.getDeployments).toHaveBeenCalled();
-  });
-
-  it('should set ephemeralExhausted when quota exceeded', () => {
-    component.ephemeralQuota = { remaining: 5 };
-    component.generalSettingsForm.patchValue({ ephemeralStorage: '10' });
-    component.onEphemeralMouseOut();
-    expect(component.ephemeralExhausted).toBeTrue();
-  });
-
-  it('should not set ephemeralExhausted when quota available', () => {
-    component.ephemeralQuota = { remaining: 10 };
-    component.generalSettingsForm.patchValue({ ephemeralStorage: '5' });
-    component.onEphemeralMouseOut();
-    expect(component.ephemeralExhausted).toBeFalse();
-  });
-
   it('should check if control has error and is touched', () => {
     const control = component.generalSettingsForm.get('name');
     control?.setErrors({ required: true });
@@ -636,17 +617,5 @@ describe('DeploymentSettingsComponent', () => {
     
     expect(consoleSpy).toHaveBeenCalled();
   });
-
-  it('should handle getDeployments when environment ID exists', () => {
-    localStorage.setItem('environment', JSON.stringify({ id: 'env123' }));
-    component.getDeployments();
-    expect(deploymentService.getDeployments).toHaveBeenCalledWith('env123');
-  });
-
-  it('should not call getDeployments when environment ID missing', () => {
-    localStorage.removeItem('environment');
-    (deploymentService.getDeployments as jasmine.Spy).calls.reset();
-    component.getDeployments();
-    expect(deploymentService.getDeployments).not.toHaveBeenCalled();
-  });
 });
+

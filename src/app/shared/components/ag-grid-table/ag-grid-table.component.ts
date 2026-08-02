@@ -25,6 +25,7 @@ export class AgGridTableComponent implements OnInit {
   paginationPageSize = 20;
   @Input() showProjectButton: boolean = false;
   @Input() showDeployButton: boolean = false;
+  @Input() deployButtonLabel: string = 'Application';
   @Input({ required: false }) showAddUser: boolean = false;
   @Output() goToNewDeployModel = new EventEmitter<boolean>();
   @Output() rowClicked = new EventEmitter<boolean>();
@@ -62,11 +63,11 @@ export class AgGridTableComponent implements OnInit {
       onGridReady: (params) => this.onGridReady(params),
       rowClassRules: this.rowClassRules,
     };
-    
+
     if (this.getRowId) {
       options.getRowId = (params) => this.getRowId!(params);
     }
-    
+
     return options;
   }
 
@@ -107,6 +108,10 @@ export class AgGridTableComponent implements OnInit {
     return word.charAt(0).toUpperCase() + word.slice(1);
   }
   ngOnInit(): void {
+    if (this.showDeployButton && this.deployButtonLabel) {
+      this.tablebtn = this.deployButtonLabel;
+    }
+
     this.sharedService.valueChange$.subscribe(value => {
       this.tableTheme = value;
     });
