@@ -59,9 +59,8 @@ export class CronjobDetailsComponent implements OnInit, OnDestroy {
                 return;
             }
 
-            if (!this.cronjob || this.cronjob.id !== id) {
-                this.loadCronjobById(id);
-            }
+            // Always refresh from API so executions/status are not stale from navigation state.
+            this.loadCronjobById(String(id));
         });
     }
 
@@ -103,6 +102,26 @@ export class CronjobDetailsComponent implements OnInit, OnDestroy {
                 }
 
                 this.setCronjob(selectedCronjob);
+
+                this.cronjobsService.getCronjobExecutions(
+                    environment.id,
+                    project.id,
+                    String(selectedCronjob.id || id),
+                    selectedCronjob?.name
+                ).subscribe({
+                    next: (executionsRes: any) => {
+                        const executions = this.extractExecutionList(executionsRes);
+                        if (!this.cronjob) return;
+                        this.cronjob.executions = executions;
+                        this.runEntries = executions.length
+                            ? this.buildRunEntriesFromExecutions(this.cronjob)
+                            : this.buildRunEntries(this.cronjob);
+                    },
+                    error: (err: Error) => {
+                        this.toastr.error(err?.message || 'Failed to load cronjob executions.');
+                    }
+                });
+
             },
             error: (err: Error) => {
                 this.toastr.error(err?.message || 'Failed to load cronjob details.');
@@ -133,8 +152,81 @@ export class CronjobDetailsComponent implements OnInit, OnDestroy {
 
     private setCronjob(cronjob: any): void {
         this.cronjob = cronjob;
-        this.runEntries = this.buildRunEntries(cronjob);
+        if (!Array.isArray(cronjob.executions) || !cronjob.executions.length) {
+            this.runEntries = this.buildRunEntries(cronjob);
+        } else {
+            this.runEntries = this.buildRunEntriesFromExecutions(cronjob);
+        }
         this.layoutActionService.setExtraTitle(`${cronjob.name || '-'} (${cronjob.cronjobState || 'disabled'})`);
+    }
+
+    private extractExecutionList(response: any): any[] {
+        const raw = response?.data?.records
+            ?? response?.data?.executions
+            ?? response?.data?.items
+            ?? response?.executions
+            ?? response?.items
+            ?? response?.data
+            ?? [];
+
+        return Array.isArray(raw) ? raw : [];
+    }
+
+    private buildRunEntriesFromExecutions(cronjob: any): CronjobRunEntry[] {
+        if (!cronjob?.executions || !Array.isArray(cronjob.executions)) {
+            return [];
+        }
+
+        const toDate = (exec: any): Date | null => {
+            const raw = String(exec?.startedAt || '').trim();
+            if (!raw) return null;
+
+            const parsed = new Date(raw);
+            if (Number.isFinite(parsed.getTime())) {
+                return parsed;
+            }
+
+            // Handle timestamps like "YYYY-MM-DD HH:mm:ss" by normalizing to ISO.
+            const isoLike = raw.includes(' ') ? raw.replace(' ', 'T') : raw;
+            const parsedIsoLike = new Date(isoLike);
+            return Number.isFinite(parsedIsoLike.getTime()) ? parsedIsoLike : null;
+        };
+
+        const toTimestamp = (exec: any): number => {
+            const date = toDate(exec);
+            if (!date) return Number.NEGATIVE_INFINITY;
+            const value = date.getTime();
+            return Number.isFinite(value) ? value : Number.NEGATIVE_INFINITY;
+        };
+
+        const toExecutionStatus = (exec: any): string => {
+            return String(exec?.status ?? exec?.state ?? exec?.result ?? 'not available').toLowerCase();
+        };
+
+        const sortedExecutions = [...cronjob.executions].sort((a: any, b: any) => {
+            const timeA = toTimestamp(a);
+            const timeB = toTimestamp(b);
+            if (timeA === timeB) {
+                const idA = String(a?.id || a?._id || '');
+                const idB = String(b?.id || b?._id || '');
+                return idB.localeCompare(idA);
+            }
+            return timeB > timeA ? 1 : -1;
+        });
+
+        const latestExecutions = sortedExecutions.slice(0, 10);
+
+        const historyEntries = latestExecutions.map((exec: any, index: number): CronjobRunEntry => ({
+            type: 'last',
+            label: `Run #${index + 1}`,
+            time: toDate(exec),
+            displayTime: this.formatHumanReadableTime(toDate(exec)),
+            status: toExecutionStatus(exec),
+            statusLabel: this.toStatusLabel(toExecutionStatus(exec)),
+            logUrl: exec.logUrl || cronjob?.logUrl
+        }));
+
+        return [...this.buildUpcomingEntries(cronjob), ...historyEntries];
     }
 
     private toggleCronjobState(): void {
@@ -236,7 +328,6 @@ export class CronjobDetailsComponent implements OnInit, OnDestroy {
 
     private buildRunEntries(cronjob: any): CronjobRunEntry[] {
         const schedule = cronjob?.schedule || cronjob?.cronExpression || '';
-        const isEnabled = String(cronjob?.cronjobState || cronjob?.status || '').toLowerCase() === 'enabled';
         const now = new Date();
         now.setSeconds(0, 0);
 
@@ -257,6 +348,19 @@ export class CronjobDetailsComponent implements OnInit, OnDestroy {
             },
         ];
 
+        return [...this.buildUpcomingEntries(cronjob), ...entries];
+    }
+
+    private buildUpcomingEntries(cronjob: any): CronjobRunEntry[] {
+        const schedule = cronjob?.schedule || cronjob?.cronExpression || '';
+        const isEnabled = String(cronjob?.cronjobState || cronjob?.status || '').toLowerCase() === 'enabled';
+        const now = new Date();
+        now.setSeconds(0, 0);
+
+        const cron = this.parseCronExpression(schedule);
+        const upcomingRuns = cron ? this.findNextOccurrences(cron, now, 3) : [];
+
+        const entries: CronjobRunEntry[] = [];
         for (let i = 0; i < 3; i++) {
             const time = upcomingRuns[i] || null;
             const status = isEnabled ? 'scheduled' : 'disabled';
