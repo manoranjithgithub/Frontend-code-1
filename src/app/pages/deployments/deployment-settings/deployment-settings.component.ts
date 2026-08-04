@@ -573,7 +573,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       // formValue.dockerfilePath !== sourceFormValue.dockerfilePath;
       formValue.folderPath !== sourceFormValue.folderPath ||
       formValue.dockerFileName !== sourceFormValue.dockerFileName;
-
+     
     if (isDockerfilePathChanged) {
       // baseData.dockerfilePath = formValue.dockerfilePath;
       baseData.folderPath = formValue.folderPath;
@@ -602,8 +602,10 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     this.appendPauseActionIfStopped(req);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
-        this.sourceSettingsForm.patchValue({
+      this.toaster.success('Updated successfully');  
+      
+    
+      this.sourceSettingsForm.patchValue({
           type: res.data.sourceCode?.type.toLowerCase(),
         });
         this.generalSettingsForm.patchValue({
@@ -653,7 +655,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
+        this.toaster.success('Build and deployment started successfully.');
       }
     },
       err => {
@@ -691,7 +693,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
+        this.toaster.success('Application updated successfully');
       }
     },
       err => {
