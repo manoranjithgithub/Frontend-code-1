@@ -7,6 +7,8 @@ import { PricingsService } from './pricing.service';
 import { InvoiceRow } from '../../core/models/company-billing-info.model';
 import { PaymentsComponent } from './payments/payments.component';
 import { UsageLimitsComponent } from './usage-limits/usage-limits.component';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 type TopSection = 'bill' | 'payments' | 'usage-limits';
 
@@ -228,18 +230,63 @@ export class BillingComponent implements OnInit {
   getAccountUsageLimits(): void {
     const accountId = localStorage.getItem('accountId');
     if (accountId) {
-      this.http.getAccountUsageLimits(accountId).subscribe({
-        next: (res: any) => {
-          if (res.success && res.data) {
-            this.dailyUsageLimit = res.data.dailyUsageLimit;
-            this.monthlyUsageLimit = res.data.monthlyUsageLimit;
-            this.currentDailyUsage = res.data.currentDailyUsage;
-            this.currentMonthlyUsage = res.data.currentMonthlyUsage;
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const date = now.getDate();
+
+      const dailyStart = new Date(Date.UTC(year, month, date, 0, 0, 0, 0));
+      const dailyEnd = new Date(Date.UTC(year, month, date, 23, 59, 59, 999));
+      const dailyFrom = this.formatDateAsUtcTimestamp(dailyStart);
+      const dailyTo = this.formatDateAsUtcTimestamp(dailyEnd);
+
+      const monthlyStart = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+      const monthlyEnd = new Date(Date.UTC(year, month + 1, 0, 23, 59, 59, 999));
+      const monthlyFrom = this.formatDateAsUtcTimestamp(monthlyStart);
+      const monthlyTo = this.formatDateAsUtcTimestamp(monthlyEnd);
+
+      forkJoin([
+        this.http.getAccountUsageLimits(accountId).pipe(
+          catchError((err) => {
+            console.error('Error loading account limits:', err);
+            return of({ success: false, data: null });
+          })
+        ),
+        this.http.getCostByService(accountId, dailyFrom, dailyTo).pipe(
+          catchError((err) => {
+            console.error('Error loading daily cost:', err);
+            return of({ data: { totalCost: 0 } });
+          })
+        ),
+        this.http.getCostByService(accountId, monthlyFrom, monthlyTo).pipe(
+          catchError((err) => {
+            console.error('Error loading monthly cost:', err);
+            return of({ data: { totalCost: 0 } });
+          })
+        )
+      ]).subscribe({
+        next: ([limitsRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
+          if (limitsRes && limitsRes.success && limitsRes.data) {
+            this.dailyUsageLimit = limitsRes.data.dailyUsageLimit;
+            this.monthlyUsageLimit = limitsRes.data.monthlyUsageLimit;
           }
+          this.currentDailyUsage = dailyCostRes?.data?.totalCost ?? dailyCostRes?.totalCost ?? 0;
+          this.currentMonthlyUsage = monthlyCostRes?.data?.totalCost ?? monthlyCostRes?.totalCost ?? 0;
         },
-        error: (err) => console.error('Error fetching usage limits:', err)
+        error: (err) => console.error('Error in forkJoin subscription:', err)
       });
     }
+  }
+
+  private formatDateAsUtcTimestamp(date: Date): string {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const hours = String(date.getUTCHours()).padStart(2, '0');
+    const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+    const milliseconds = String(date.getUTCMilliseconds()).padStart(3, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}Z`;
   }
 
   switchToUsageLimits(): void {

@@ -1,7 +1,8 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { PricingsService } from '../pricing.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
@@ -72,25 +73,63 @@ export class UsageLimitsComponent implements OnInit {
     if (!accountId) return;
 
     this.loading = true;
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const date = now.getDate();
+
+    const dailyStart = new Date(Date.UTC(year, month, date, 0, 0, 0, 0));
+    const dailyEnd = new Date(Date.UTC(year, month, date, 23, 59, 59, 999));
+    const dailyFrom = this.formatDateAsUtcTimestamp(dailyStart);
+    const dailyTo = this.formatDateAsUtcTimestamp(dailyEnd);
+
+    const monthlyStart = new Date(Date.UTC(year, month, 1, 0, 0, 0, 0));
+    const monthlyEnd = new Date(Date.UTC(year, month + 1, 0, 23, 59, 59, 999));
+    const monthlyFrom = this.formatDateAsUtcTimestamp(monthlyStart);
+    const monthlyTo = this.formatDateAsUtcTimestamp(monthlyEnd);
+
     forkJoin([
-      this.http.getAccountUsageLimits(accountId),
-      this.http.getNotificationRecipients(accountId)
+      this.http.getAccountUsageLimits(accountId).pipe(
+        catchError((err) => {
+          console.error('Error loading account limits:', err);
+          return of({ success: false, data: null });
+        })
+      ),
+      this.http.getNotificationRecipients(accountId).pipe(
+        catchError((err) => {
+          console.error('Error loading recipients:', err);
+          return of({ success: false, data: [] });
+        })
+      ),
+      this.http.getCostByService(accountId, dailyFrom, dailyTo).pipe(
+        catchError((err) => {
+          console.error('Error loading daily cost:', err);
+          return of({ data: { totalCost: 0 } });
+        })
+      ),
+      this.http.getCostByService(accountId, monthlyFrom, monthlyTo).pipe(
+        catchError((err) => {
+          console.error('Error loading monthly cost:', err);
+          return of({ data: { totalCost: 0 } });
+        })
+      )
     ]).subscribe({
-      next: ([limitsRes, recipientsRes]) => {
-        if (limitsRes.success && limitsRes.data) {
+      next: ([limitsRes, recipientsRes, dailyCostRes, monthlyCostRes]: [any, any, any, any]) => {
+        if (limitsRes && limitsRes.success && limitsRes.data) {
           this.dailyLimitLoaded = limitsRes.data.dailyUsageLimit;
           this.monthlyLimitLoaded = limitsRes.data.monthlyUsageLimit;
           this.limitsForm.patchValue({
             dailyLimit: this.dailyLimitLoaded,
             monthlyLimit: this.monthlyLimitLoaded
           });
-          this.currentDailyUsage = limitsRes.data.currentDailyUsage;
-          this.currentMonthlyUsage = limitsRes.data.currentMonthlyUsage;
         }
-        if (recipientsRes.success && recipientsRes.data) {
+        if (recipientsRes && recipientsRes.success && recipientsRes.data) {
           this.recipients = recipientsRes.data;
           this.updateRecipientFormValidators();
         }
+        this.currentDailyUsage = dailyCostRes?.data?.totalCost ?? dailyCostRes?.totalCost ?? 0;
+        this.currentMonthlyUsage = monthlyCostRes?.data?.totalCost ?? monthlyCostRes?.totalCost ?? 0;
         this.loading = false;
       },
       error: (err) => {
@@ -99,6 +138,17 @@ export class UsageLimitsComponent implements OnInit {
         this.loading = false;
       }
     });
+  }
+
+  private formatDateAsUtcTimestamp(date: Date): string {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    const hours = String(date.getUTCHours()).padStart(2, '0');
+    const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(date.getUTCSeconds()).padStart(2, '0');
+    const milliseconds = String(date.getUTCMilliseconds()).padStart(3, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}Z`;
   }
 
   onSaveLimits(): void {
