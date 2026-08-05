@@ -63,7 +63,7 @@
                         </span>
                       </label>
                     </div>
-                   <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
+                                       <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
                       <option *ngIf="!branches || branches.length === 0"
                         [value]="sourceSettingsForm.get('branchName')?.value">
                         {{ sourceSettingsForm.get('branchName')?.value }}
@@ -313,7 +313,7 @@
                     </span>
                   </label>
                   <input id="folderPath" type="text" formControlName="folderPath" class="form-control custom-values"
-                    [readonly]="zipUpload && !vcsDeploy">
+                    [readonly]="zipUpload && !vcsDeploy"> 
                   <div class="text-danger my-1" *ngIf="isError('folderPath', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>
@@ -326,7 +326,7 @@
                     </span>
                   </label>
                   <input id="dockerFileName" type="text" formControlName="dockerFileName"
-                    class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
+                                       class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
                   <div class="text-danger my-1" *ngIf="isError('dockerFileName', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>

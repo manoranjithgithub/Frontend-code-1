@@ -101,6 +101,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   @Input() forceDisable: boolean = false;
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
+  isStopped: boolean = false;
   public formDisabled: boolean = false;
   endpointStatus: string = '';
   s3FileKey: string = '';
@@ -227,6 +228,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
     this.formDisabled = shouldDisable;
     this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+    this.isStopped =
+  (this.deploymentdetails?.status || '').toLowerCase() === 'stopped';
     if (shouldDisable) {
       this.generalSettingsForm?.disable?.();
       this.sourceSettingsForm?.disable?.();
@@ -243,6 +246,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
         this.sourceSettingsForm?.enable?.();
+       
         this.deploymentService.getInstanceTypes().subscribe((res: any) => {
           const items = Array.isArray(res?.data) ? res.data.slice() : [];
           items.sort((a: any, b: any) => {
@@ -345,7 +349,15 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           folderPath: res.data.sourceCode?.folderPath || '',
           dockerFileName: res.data.sourceCode?.dockerFileName || '',
         });
+       if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
 
+  this.generalSettingsForm.get('folderPath')?.disable();
+  this.generalSettingsForm.get('dockerFileName')?.disable();
+
+  this.sourceSettingsForm.get('branchName')?.disable();
+  this.sourceSettingsForm.get('fileInput')?.disable();
+
+}
         const initialValues = this.generalSettingsForm.value;
 
         this.generalSettingsForm.valueChanges.subscribe(currentValues => {
@@ -362,6 +374,15 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           folderPath: res.data.sourceCode?.folderPath || '',
           vcsAutoDeploy: res.data.sourceCode?.vcsAutoDeploy || false,
         });
+                  if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+
+  this.sourceSettingsForm.get('branchName')?.disable();
+  this.sourceSettingsForm.get('fileInput')?.disable();
+
+  this.generalSettingsForm.get('folderPath')?.disable();
+  this.generalSettingsForm.get('dockerFileName')?.disable();
+
+}
         if (res.data.sourceCode?.type.toLowerCase() === "file") {
           this.s3FileKey = res.data.sourceCode?.s3FileKey;
         }
@@ -519,6 +540,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           next: (res: any) => {
             this.isSourceSettingsChanged = false;
             if (res.status.toLowerCase() === "success") {
+              console.log('currentStatus =', this.currentStatus);
+console.log('deployment status =', res.data.status);
+console.log('deploymentdetails.status:', this.deploymentdetails?.status);
               this.toaster.success('File uploaded and deployment updated successfully');
             }
           },
@@ -535,6 +559,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       this.generalSettingsForm.markAllAsTouched();
       return;
     }
+    
     const formValue = this.generalSettingsForm.getRawValue();
     const sourceFormValue = this.sourceSettingsForm.getRawValue();
     const fileName = sourceFormValue.fileName?.trim();
@@ -569,22 +594,21 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       hpaMaxReplicas: formValue.hpaEnabled ? formValue.hpaMaxReplicas : 1,
     };
 
-    const isDockerfilePathChanged =
-      // formValue.dockerfilePath !== sourceFormValue.dockerfilePath;
-      formValue.folderPath !== sourceFormValue.folderPath ||
-      formValue.dockerFileName !== sourceFormValue.dockerFileName;
-
-    if (isDockerfilePathChanged) {
+    const isBuildDeploy =
+  formValue.folderPath !== sourceFormValue.folderPath ||
+  formValue.dockerFileName !== sourceFormValue.dockerFileName ||
+  sourceFormValue.branchName !== this.sourcecurrentValues.branchName;
+    if (isBuildDeploy) {
       // baseData.dockerfilePath = formValue.dockerfilePath;
       baseData.folderPath = formValue.folderPath;
       baseData.dockerFileName = formValue.dockerFileName;
     }
 
-    const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
-    const sourceCode = (isDockerfilePathChanged || Object.keys(sourceCodeChanges).length > 0)
-      ? baseData
-      : {};
+   const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
 
+const sourceCode = (isBuildDeploy || Object.keys(sourceCodeChanges).length > 0)
+  ? baseData
+  : {};
     const nameChanged = this.getChangedFields({ name: formValue.name }, { name: this.deploymentdetails?.name });
 
     const req: any = {};
@@ -600,12 +624,23 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       // delete req.hpa.hpaMaxReplicas;
     }
     this.appendPauseActionIfStopped(req);
+    console.log('Request Payload:', req);
+    console.log('Source Code Changes', sourceCodeChanges);
+console.log('Source Code', sourceCode);
+console.log('Network', network);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
-        this.sourceSettingsForm.patchValue({
-          type: res.data.sourceCode?.type.toLowerCase(),
-        });
+
+  if (isBuildDeploy) {
+    this.toaster.success('Build and deployment started successfully.');
+  } else {
+    this.toaster.success('Application updated successfully.');
+  }
+
+  this.sourceSettingsForm.patchValue({
+    type: res.data.sourceCode?.type.toLowerCase(),
+  });
         this.generalSettingsForm.patchValue({
           name: res.data.name,
           instanceType: res.data.application?.instanceType,
