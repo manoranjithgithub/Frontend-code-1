@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.21
+1.0.22
 
 ## change log
+### 1.0.22
+implementation:
+How to Use the Tools Page implementation
+
 ### 1.0.21
 implementation:
 tools date column implementation
