@@ -352,24 +352,34 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   onPageActionClick(action: string = 'delete') {
     this.layoutActionService.triggerAction(action);
   }
+  private isDeploymentInProgress(): boolean {
+  const releaseStatus =
+    (this.pageActionState?.releaseStatus || '').toUpperCase();
+
+  return (
+    releaseStatus === 'BUILDING' ||
+    releaseStatus === 'DEPLOYING'
+  );
+}
   onDeleteClick(event: MouseEvent): void {
 
-  const releaseStatus =
-  (this.pageActionState?.releaseStatus || '').toUpperCase();
   if (
     this.isApplicationDetailsPage() &&
-     (releaseStatus === 'BUILDING' || releaseStatus === 'DEPLOYING')
+    this.isDeploymentInProgress()
   ) {
     event.preventDefault();
     event.stopPropagation();
     this.toastr.error('Cannot delete while the deployment is in progress');
 
-     return;
+    return;
   }
 
-  if (this.canPerformPageDelete()) {
-    this.onPageActionClick('delete');
+  if (!this.canPerformPageDelete()) {
+    return;
   }
+
+  this.onPageActionClick('delete');
+
 }
   updateButtonVisibility() {
     const currentUrl = this.router.url;

@@ -297,9 +297,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   onLayoutButtonClick() {
-    const status = (this.deploymentdetails?.status || '').toLowerCase();
-
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
+     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = 'Deployment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
     modalRef.componentInstance.requireConfirmation = true;
