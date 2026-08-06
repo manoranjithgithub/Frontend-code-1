@@ -352,6 +352,35 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   onPageActionClick(action: string = 'delete') {
     this.layoutActionService.triggerAction(action);
   }
+  private isDeploymentInProgress(): boolean {
+  const releaseStatus =
+    (this.pageActionState?.releaseStatus || '').toUpperCase();
+
+  return (
+    releaseStatus === 'BUILDING' ||
+    releaseStatus === 'DEPLOYING'
+  );
+}
+  onDeleteClick(event: MouseEvent): void {
+
+  if (
+    this.isApplicationDetailsPage() &&
+    this.isDeploymentInProgress()
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.toastr.error('Cannot delete while the deployment is in progress');
+
+    return;
+  }
+
+  if (!this.canPerformPageDelete()) {
+    return;
+  }
+
+  this.onPageActionClick('delete');
+
+}
   updateButtonVisibility() {
     const currentUrl = this.router.url;
     this.showPageActionButton = currentUrl.includes('/project-preferences');
@@ -365,11 +394,11 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getItemName(): string {
     return this.selectedItemFromCom?.split(' (')[0] || '';
   }
-
-  getItemStatus(): string {
-    const match = this.selectedItemFromCom?.match(/\(([^)]+)\)/);
-    return match ? match[1] : '';
-  }
+getItemStatus(): string {
+  const match = this.selectedItemFromCom?.match(/\(([^)]+)\)/);
+  const status = match ? match[1] : '';
+  return status;
+}
 
   isViewToolPage(): boolean {
     return this.router.url.split('?')[0].startsWith('/tools/view-tool');
