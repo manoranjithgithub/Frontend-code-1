@@ -161,7 +161,7 @@
                   Delete 
                 </a>
               </li>
-              <li *ngIf="isToolPage()"
+              <li *ngIf="isViewToolPage()"
                 [attr.title]="!canPerformToolEdit() ? getToolEditDisabledTitle() : null">
                 <a class="dropdown-item" role="button"
                   (click)="canPerformToolEdit() && onPageActionClick('edit')"

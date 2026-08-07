@@ -111,10 +111,10 @@ export class EditToolComponent implements OnInit, OnDestroy {
           this.toggleToolState();
           return;
         }
-        if (action === 'edit') {
-          this.editTool();
-          return;
-        }
+        // if (action === 'edit') {
+        //   this.editTool();
+        //   return;
+        // }
         this.onLayoutButtonClick();
       });
   }
