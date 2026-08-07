@@ -229,6 +229,23 @@ export class UsageLimitsComponent implements OnInit {
     this.updateRecipientFormValidators();
   }
 
+  fetchRecipients(accountId: string): void {
+    this.http.getNotificationRecipients(accountId).subscribe({
+      next: (res: any) => {
+        const recData = res?.data ?? res;
+        if (Array.isArray(recData)) {
+          this.recipients = recData;
+        } else if (recData?.data && Array.isArray(recData.data)) {
+          this.recipients = recData.data;
+        }
+        this.updateRecipientFormValidators();
+      },
+      error: (err) => {
+        console.error('Error fetching notification recipients:', err);
+      }
+    });
+  }
+
   onSaveRecipient(): void {
     if (this.recipientForm.invalid) return;
 
@@ -239,22 +256,18 @@ export class UsageLimitsComponent implements OnInit {
 
     if (this.editingRecipient) {
       this.savingRecipient = true;
-      const oldEmail = this.editingRecipient.email;
-      this.http.updateNotificationRecipient(accountId, oldEmail, email).subscribe({
-        next: (res) => {
-          if (res.success && res.data) {
-            const idx = this.recipients.findIndex((r) => r.id === this.editingRecipient?.id);
-            if (idx !== -1) {
-              this.recipients[idx] = res.data;
-            }
+      const recipientId = this.editingRecipient.id || (this.editingRecipient as any)._id || email;
+      this.http.updateNotificationRecipient(recipientId, email).subscribe({
+        next: (res: any) => {
+          if (res?.success || res?.status || res) {
+            this.toastr.success('Recipient updated successfully');
             this.editingRecipient = null;
             this.recipientForm.reset();
-            this.updateRecipientFormValidators();
-            this.toastr.success('Recipient updated successfully');
+            this.fetchRecipients(accountId);
           }
           this.savingRecipient = false;
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error('Error updating recipient:', err);
           this.toastr.error(err.message || 'Failed to update recipient');
           this.savingRecipient = false;
@@ -263,16 +276,15 @@ export class UsageLimitsComponent implements OnInit {
     } else {
       this.addingRecipient = true;
       this.http.addNotificationRecipient(accountId, email).subscribe({
-        next: (res) => {
-          if (res.success && res.data) {
-            this.recipients.push(res.data);
-            this.recipientForm.reset();
-            this.updateRecipientFormValidators();
+        next: (res: any) => {
+          if (res?.success || res?.status || res) {
             this.toastr.success('Recipient added successfully');
+            this.recipientForm.reset();
+            this.fetchRecipients(accountId);
           }
           this.addingRecipient = false;
         },
-        error: (err) => {
+        error: (err: any) => {
           console.error('Error adding recipient:', err);
           this.toastr.error(err.message || 'Failed to add recipient');
           this.addingRecipient = false;
@@ -281,24 +293,35 @@ export class UsageLimitsComponent implements OnInit {
     }
   }
 
-  onDeleteRecipient(email: string): void {
+  onDeleteRecipient(target: string | Recipient): void {
     const accountId = localStorage.getItem('accountId') || '';
     if (!accountId) return;
 
-    this.http.deleteNotificationRecipient(accountId, email).subscribe({
-      next: (res) => {
-        if (res.success) {
-          if (this.editingRecipient && this.editingRecipient.email.toLowerCase() === email.toLowerCase()) {
+    let targetId = '';
+    let targetEmail = '';
+
+    if (typeof target === 'string') {
+      targetEmail = target;
+      const found = this.recipients.find((r) => r.email.toLowerCase() === target.toLowerCase() || r.id === target);
+      targetId = found?.id || (found as any)?._id || target;
+    } else {
+      targetId = target.id || (target as any)._id || target.email;
+      targetEmail = target.email;
+    }
+
+    this.http.deleteNotificationRecipient(targetId).subscribe({
+      next: (res: any) => {
+        if (res?.success || res?.status || res) {
+          if (this.editingRecipient && (this.editingRecipient.id === targetId || this.editingRecipient.email.toLowerCase() === targetEmail.toLowerCase())) {
             this.onCancelEdit();
           }
-          this.recipients = this.recipients.filter((r) => r.email.toLowerCase() !== email.toLowerCase());
-          this.updateRecipientFormValidators();
           this.toastr.success('Recipient removed successfully');
+          this.fetchRecipients(accountId);
         }
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error deleting recipient:', err);
-        this.toastr.error('Failed to remove recipient');
+        this.toastr.error(err.message || 'Failed to remove recipient');
       }
     });
   }

@@ -147,80 +147,51 @@ export class PricingsService {
   }
 
   getNotificationRecipients(accountId: string): Observable<any> {
-    const defaultRecipients = [
-      { id: '1', email: 'alerts@company.com' },
-      { id: '2', email: 'finance@company.com' },
-      { id: '3', email: 'devops@company.com' }
-    ];
-    try {
-      const key = `nimbuz_recipients_${accountId}`;
-      const stored = localStorage.getItem(key);
-      if (stored) {
-        return of({ success: true, data: JSON.parse(stored) }).pipe(delay(150));
-      } else {
-        localStorage.setItem(key, JSON.stringify(defaultRecipients));
-        return of({ success: true, data: defaultRecipients }).pipe(delay(150));
-      }
-    } catch (e) {
-      return of({ success: true, data: defaultRecipients }).pipe(delay(150));
-    }
+    return this.http.get(`${this.userManagementBaseUrl}/accountNotificationRecipients/account-notification-recipients/${accountId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
-  addNotificationRecipient(accountId: string, email: string): Observable<any> {
-    try {
-      const key = `nimbuz_recipients_${accountId}`;
-      const stored = localStorage.getItem(key);
-      const list = stored ? JSON.parse(stored) : [
-        { id: '1', email: 'alerts@company.com' },
-        { id: '2', email: 'finance@company.com' },
-        { id: '3', email: 'devops@company.com' }
-      ];
-      
-      const exists = list.some((item: any) => item.email.toLowerCase() === email.toLowerCase());
-      if (exists) {
-        return throwError(() => new Error('Email already exists in the recipient list'));
-      }
-
-      const newRecipient = { id: String(Date.now()), email };
-      list.push(newRecipient);
-      localStorage.setItem(key, JSON.stringify(list));
-      return of({ success: true, data: newRecipient }).pipe(delay(150));
-    } catch (e: any) {
-      return throwError(() => new Error(e.message || 'Failed to add recipient'));
-    }
+  getNotificationRecipientById(recipientId: string): Observable<any> {
+    return this.http.get(`${this.userManagementBaseUrl}/accountNotificationRecipients/account-notification-recipient/${recipientId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
-  deleteNotificationRecipient(accountId: string, email: string): Observable<any> {
-    try {
-      const key = `nimbuz_recipients_${accountId}`;
-      const stored = localStorage.getItem(key);
-      if (stored) {
-        let list = JSON.parse(stored);
-        list = list.filter((item: any) => item.email.toLowerCase() !== email.toLowerCase());
-        localStorage.setItem(key, JSON.stringify(list));
-      }
-      return of({ success: true }).pipe(delay(150));
-    } catch (e) {
-      return throwError(() => new Error('Failed to delete recipient'));
-    }
+  addNotificationRecipient(accountId: string, email: string, notificationType: string = 'limit_alerts'): Observable<any> {
+    const payload = {
+      email,
+      notification_type: notificationType
+    };
+    return this.http.post(`${this.userManagementBaseUrl}/accountNotificationRecipients/account-notification-recipients/${accountId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
-  updateNotificationRecipient(accountId: string, oldEmail: string, newEmail: string): Observable<any> {
-    try {
-      const key = `nimbuz_recipients_${accountId}`;
-      const stored = localStorage.getItem(key);
-      const list = stored ? JSON.parse(stored) : [];
-      const recipient = list.find((item: any) => item.email.toLowerCase() === oldEmail.toLowerCase());
-      if (recipient) {
-        recipient.email = newEmail;
-        localStorage.setItem(key, JSON.stringify(list));
-        return of({ success: true, data: recipient }).pipe(delay(150));
-      } else {
-        return throwError(() => new Error('Recipient not found'));
-      }
-    } catch (e: any) {
-      return throwError(() => new Error(e.message || 'Failed to update recipient'));
-    }
+  updateNotificationRecipient(recipientId: string, email: string, notificationType: string = 'limit_alerts'): Observable<any> {
+    const payload = {
+      email,
+      notification_type: notificationType
+    };
+    return this.http.put(`${this.userManagementBaseUrl}/accountNotificationRecipients/account-notification-recipient/${recipientId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  deleteNotificationRecipient(recipientId: string): Observable<any> {
+    return this.http.delete(`${this.userManagementBaseUrl}/accountNotificationRecipients/account-notification-recipient/${recipientId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   private handleError(error: HttpErrorResponse) {

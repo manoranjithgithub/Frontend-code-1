@@ -122,4 +122,51 @@ describe('UsageLimitsComponent', () => {
     expect(component.isDailyExceeded).toBeTrue();
     expect(component.isMonthlyExceeded).toBeTrue();
   });
+
+  it('should call addNotificationRecipient when adding a new recipient', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    mockPricingService.addNotificationRecipient.and.returnValue(of({ status: 'success' }));
+    mockPricingService.getNotificationRecipients.and.returnValue(of({
+      data: [{ id: '1', email: 'new@example.com' }]
+    }));
+
+    component.recipientForm.patchValue({ newEmail: 'new@example.com' });
+    component.onSaveRecipient();
+    tick();
+
+    expect(mockPricingService.addNotificationRecipient).toHaveBeenCalledWith('acc-123', 'new@example.com');
+    expect(mockToastr.success).toHaveBeenCalledWith('Recipient added successfully');
+    expect(mockPricingService.getNotificationRecipients).toHaveBeenCalledWith('acc-123');
+  }));
+
+  it('should call updateNotificationRecipient when updating an existing recipient', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    component.editingRecipient = { id: 'rec-1', email: 'old@example.com' };
+    mockPricingService.updateNotificationRecipient.and.returnValue(of({ status: 'success' }));
+    mockPricingService.getNotificationRecipients.and.returnValue(of({
+      data: [{ id: 'rec-1', email: 'updated@example.com' }]
+    }));
+
+    component.recipientForm.patchValue({ newEmail: 'updated@example.com' });
+    component.onSaveRecipient();
+    tick();
+
+    expect(mockPricingService.updateNotificationRecipient).toHaveBeenCalledWith('rec-1', 'updated@example.com');
+    expect(mockToastr.success).toHaveBeenCalledWith('Recipient updated successfully');
+    expect(mockPricingService.getNotificationRecipients).toHaveBeenCalledWith('acc-123');
+  }));
+
+  it('should call deleteNotificationRecipient when removing a recipient', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    component.recipients = [{ id: 'rec-1', email: 'delete@example.com' }];
+    mockPricingService.deleteNotificationRecipient.and.returnValue(of({ status: 'success' }));
+    mockPricingService.getNotificationRecipients.and.returnValue(of({ data: [] }));
+
+    component.onDeleteRecipient('delete@example.com');
+    tick();
+
+    expect(mockPricingService.deleteNotificationRecipient).toHaveBeenCalledWith('rec-1');
+    expect(mockToastr.success).toHaveBeenCalledWith('Recipient removed successfully');
+    expect(mockPricingService.getNotificationRecipients).toHaveBeenCalledWith('acc-123');
+  }));
 });
