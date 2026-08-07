@@ -423,4 +423,15 @@ describe('EditToolComponent', () => {
     expect(mockDeploymentsService.pauseResumeTool).toHaveBeenCalled();
     expect(mockToastr.success).toHaveBeenCalledWith('Tool stopped successfully');
   }));
+
+  it('should navigate to view-tool when viewTool is called', () => {
+    component.paramsEdit = 'my-tool';
+    component.deploymentId = 'd123';
+
+    component.viewTool();
+
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
+      queryParams: { selectedView: 'my-tool', id: 'd123' }
+    });
+  });
 });

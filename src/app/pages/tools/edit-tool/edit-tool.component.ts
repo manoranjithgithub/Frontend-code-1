@@ -111,12 +111,22 @@ export class EditToolComponent implements OnInit, OnDestroy {
           this.toggleToolState();
           return;
         }
-        // if (action === 'edit') {
-        //   this.editTool();
-        //   return;
-        // }
+        if (action === 'view' || action === 'viewTool') {
+          this.viewTool();
+          return;
+        }
         this.onLayoutButtonClick();
       });
+  }
+
+  viewTool(): void {
+    const name = this.paramsEdit || this.toolViewName || this.toolDetails?.data?.name || '';
+    this.route.navigate(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: name,
+        id: this.deploymentId
+      }
+    });
   }
 
   onTabChange(index: number) {

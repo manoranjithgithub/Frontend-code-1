@@ -172,6 +172,13 @@
                   Edit
                 </a>
               </li>
+              <li *ngIf="isEditToolPage()">
+                <a class="dropdown-item" role="button"
+                  (click)="onPageActionClick('view')">
+                  <i class="bi bi-eye"></i>
+                  View
+                </a>
+              </li>
               <li *ngIf="!isCronjobDetailsPage()"
     [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
 
