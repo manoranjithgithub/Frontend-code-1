@@ -90,7 +90,7 @@
             </span>
           </h2>
         </div>
-        <div class="d-flex align-items-center gap-2" [ngClass]="isViewToolPage() ? 'me-1' : 'me-3'"
+        <div class="d-flex align-items-center gap-2" [ngClass]="isToolPage() ? 'me-1' : 'me-3'"
           *ngIf="selectedItemFromCom">
           <button *ngIf="isCronjobDetailsPage()" type="button" class="btn button-format-outline"
             (click)="goBackToCronjobs()">
@@ -128,7 +128,7 @@
                   {{ getApplicationPauseResumeLabel() }}
                 </a>
               </li>
-              <li *ngIf="isViewToolPage()"
+              <li *ngIf="isToolPage()"
                 [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
                 <a class="dropdown-item" role="button"
                   (click)="canPerformToolStartStop() && onPageActionClick('startStop')"
@@ -161,7 +161,7 @@
                   Delete 
                 </a>
               </li>
-              <li *ngIf="isViewToolPage()"
+              <li *ngIf="isToolPage()"
                 [attr.title]="!canPerformToolEdit() ? getToolEditDisabledTitle() : null">
                 <a class="dropdown-item" role="button"
                   (click)="canPerformToolEdit() && onPageActionClick('edit')"

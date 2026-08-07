@@ -8,20 +8,27 @@ import { of } from 'rxjs';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
+import { DeploymentsService } from '../../../shared/services/deployments.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+
 describe('EditToolComponent', () => {
   let component: EditToolComponent;
   let fixture: ComponentFixture<EditToolComponent>;
   let mockToolsService: any;
+  let mockDeploymentsService: any;
   let mockSharedService: any;
   let mockToastr: any;
   let mockRouter: any;
   let mockActivatedRoute: any;
+  let mockModalService: any;
 
   beforeEach(async () => {
     mockToolsService = jasmine.createSpyObj('ToolsService', ['getToolDetailsById', 'getInstanceTypes', 'updateTools']);
+    mockDeploymentsService = jasmine.createSpyObj('DeploymentsService', ['pauseResumeTool']);
     mockSharedService = jasmine.createSpyObj('SharedService', ['envValueChange$', 'getCurrency', 'convertAmount']);
-    mockToastr = jasmine.createSpyObj('ToastrService', ['success']);
+    mockToastr = jasmine.createSpyObj('ToastrService', ['success', 'error']);
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+    mockModalService = jasmine.createSpyObj('NgbModal', ['open']);
     mockActivatedRoute = {
       queryParams: of({ id: 'tool123', selectedEdit: 'edit1' })
     };
@@ -44,7 +51,10 @@ describe('EditToolComponent', () => {
 
     TestBed.overrideComponent(EditToolComponent, {
       set: {
-        providers: [{ provide: ToolsService, useValue: mockToolsService }]
+        providers: [
+          { provide: ToolsService, useValue: mockToolsService },
+          { provide: DeploymentsService, useValue: mockDeploymentsService }
+        ]
       }
     });
 
@@ -55,7 +65,9 @@ describe('EditToolComponent', () => {
         { provide: SharedService, useValue: mockSharedService },
         { provide: ToastrService, useValue: mockToastr },
         { provide: Router, useValue: mockRouter },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: DeploymentsService, useValue: mockDeploymentsService },
+        { provide: NgbModal, useValue: mockModalService }
       ]
     }).compileComponents();
 
@@ -90,7 +102,7 @@ describe('EditToolComponent', () => {
   }));
 
   it('should calculate hourly and monthly rates', () => {
-    component.selectedResource = { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 };
+    component.selectedResource = { res1: { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 } };
     expect(component.hourlyInstanceRate).toBe(10);
     expect(component.monthlyInstanceRate).toBe(7300);
   });
@@ -112,8 +124,8 @@ describe('EditToolComponent', () => {
 
   it('should handle field change for instance type', () => {
     component.resources = [{ instanceType: 't2.small', cpuVcpu: '1', memoryGb: '2', instanceHourRate: 5 } as any];
-    component.onFieldChange({ target: { value: 't2.small' } } as any, 'Instance Type');
-    expect(component.selectedResource.cpuVcpu).toBe('1');
+    component.onFieldChange({ target: { value: 't2.small' } } as any, 'resource', 'Instance Type');
+    expect(component.selectedResource['Instance Type']?.cpuVcpu).toBe('1');
   });
 
   it('should format currency correctly', () => {
@@ -163,6 +175,7 @@ describe('EditToolComponent', () => {
         key: 'instanceType',
         label: 'Instance Type',
         type: 'select',
+        function: 'resource',
         ui: true,
         value: 'unknown'
       }
@@ -170,7 +183,7 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource).toEqual({
+    expect(component.selectedResource['Instance Type']).toEqual({
       cpuVcpu: '',
       memoryGb: '',
       instanceHourRate: 0
@@ -202,6 +215,7 @@ describe('EditToolComponent', () => {
         key: 'instanceType',
         label: 'Instance Type',
         type: 'select',
+        function: 'resource',
         ui: true,
         value: 't2.micro'
       }
@@ -209,7 +223,7 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource.instanceHourRate).toBe(2);
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(2);
   });
   it('should apply regex validator from field validation', () => {
     const schema: any = {
@@ -372,4 +386,41 @@ describe('EditToolComponent', () => {
     expect(result.name.update).toBeFalse();
   });
 
+  it('should navigate to edit-tool when editTool is called and tool is not stopped', () => {
+    component.toolDetails = { data: { status: 'Running', name: 'my-tool' } };
+    component.paramsEdit = 'my-tool';
+    component.deploymentId = 'd123';
+
+    component.editTool();
+
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/edit-tool'], {
+      queryParams: { selectedEdit: 'my-tool', id: 'd123' }
+    });
+  });
+
+  it('should not navigate when editTool is called and tool is stopped', () => {
+    component.toolDetails = { data: { status: 'Stopped', name: 'my-tool' } };
+
+    component.editTool();
+
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should call toggleToolState and pauseResumeTool on modal confirmation', fakeAsync(() => {
+    component.toolDetails = { data: { status: 'Running', name: 'my-tool' } };
+    component.env = 'env1';
+    const modalRefMock = {
+      componentInstance: {},
+      result: Promise.resolve(true)
+    };
+    mockModalService.open.and.returnValue(modalRefMock);
+    mockDeploymentsService.pauseResumeTool.and.returnValue(of({ status: 'success' }));
+
+    component.toggleToolState();
+    tick();
+
+    expect(mockModalService.open).toHaveBeenCalled();
+    expect(mockDeploymentsService.pauseResumeTool).toHaveBeenCalled();
+    expect(mockToastr.success).toHaveBeenCalledWith('Tool stopped successfully');
+  }));
 });

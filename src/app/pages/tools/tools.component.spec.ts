@@ -189,13 +189,13 @@ describe('ToolsComponent', () => {
 
   it('should handle environment when storedValue is undefined', () => {
     localStorage.setItem('environment', 'undefined');
-    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService));
+    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService), jasmine.createSpyObj('DeploymentsService', ['pauseResumeTool']) as any);
     expect(comp.envId).toBe('');
   });
 
   it('should parse environment id when storedValue is valid JSON', () => {
     localStorage.setItem('environment', JSON.stringify({ id: 'test-env' }));
-    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService));
+    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService), jasmine.createSpyObj('DeploymentsService', ['pauseResumeTool']) as any);
     expect(comp.envId).toBe('test-env');
   });
 

@@ -19,6 +19,9 @@ import { ToolMonitoringComponent } from '../tool-monitoring/tool-monitoring.comp
 import { ToolMetricsComponent } from '../tool-metrics/tool-metrics.component';
 import { ToolHowToUseComponent } from '../tool-how-to-use/tool-how-to-use.component';
 
+import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
+import { DeploymentsService } from '../../../shared/services/deployments.service';
+
 @Component({
   selector: 'app-edit-tool',
   standalone: true,
@@ -70,6 +73,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
     private sharedService: SharedService,
     private modalService: NgbModal,
     private layoutActionService: LayoutActionService,
+    private deploymentsService: DeploymentsService,
   ) {
     this.form = this.fb.group({})
     const storedValue = localStorage.getItem('environment');
@@ -102,7 +106,15 @@ export class EditToolComponent implements OnInit, OnDestroy {
     });
     this.layoutActionService.actionClick$
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
+      .subscribe((action) => {
+        if (action === 'startStop') {
+          this.toggleToolState();
+          return;
+        }
+        if (action === 'edit') {
+          this.editTool();
+          return;
+        }
         this.onLayoutButtonClick();
       });
   }
@@ -408,6 +420,38 @@ export class EditToolComponent implements OnInit, OnDestroy {
             }
           })
       }
+    });
+  }
+
+  editTool() {
+    if (this.isToolStopped) return;
+    this.route.navigate(['/tools/edit-tool'], { queryParams: { selectedEdit: this.paramsEdit || this.toolViewName, id: this.deploymentId } });
+  }
+
+  toggleToolState(): void {
+    const isStart = this.isToolStopped;
+    const label = isStart ? 'Start' : 'Stop';
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message = `Are you sure you want to ${label} this Tool?`;
+
+    modalRef.result.then(result => {
+      if (!result) return;
+
+      const projectId = JSON.parse(localStorage.getItem('project') || '{}')?.id;
+      const req = {
+        environmentId: this.env,
+        name: this.toolViewName || this.paramsEdit,
+        action: isStart ? 'resume' as const : 'pause' as const,
+        projectId
+      };
+
+      this.deploymentsService.pauseResumeTool(req).subscribe((res: any) => {
+        if (String(res?.status || '').toLowerCase() === 'success' || res?.success) {
+          this.toastr.success(`Tool ${isStart ? 'started' : 'stopped'} successfully`);
+        } else {
+          this.toastr.error(res?.message || `Unable to ${label.toLowerCase()} tool`);
+        }
+      });
     });
   }
 }

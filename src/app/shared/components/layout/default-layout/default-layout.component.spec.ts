@@ -518,4 +518,19 @@ describe('DefaultLayoutComponent', () => {
     
     expect(component.getCurrentEnvId()).toBeUndefined();
   });
+
+  it('isToolPage should return true for both view-tool and edit-tool routes', () => {
+    (routerStub as any).url = '/tools/view-tool?selectedView=tool1';
+    expect(component.isViewToolPage()).toBeTrue();
+    expect(component.isEditToolPage()).toBeFalse();
+    expect(component.isToolPage()).toBeTrue();
+
+    (routerStub as any).url = '/tools/edit-tool?selectedEdit=tool1';
+    expect(component.isViewToolPage()).toBeFalse();
+    expect(component.isEditToolPage()).toBeTrue();
+    expect(component.isToolPage()).toBeTrue();
+
+    (routerStub as any).url = '/projects';
+    expect(component.isToolPage()).toBeFalse();
+  });
 });

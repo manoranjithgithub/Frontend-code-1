@@ -404,6 +404,14 @@ getItemStatus(): string {
     return this.router.url.split('?')[0].startsWith('/tools/view-tool');
   }
 
+  isEditToolPage(): boolean {
+    return this.router.url.split('?')[0].startsWith('/tools/edit-tool');
+  }
+
+  isToolPage(): boolean {
+    return this.isViewToolPage() || this.isEditToolPage();
+  }
+
   isApplicationDetailsPage(): boolean {
     return this.router.url.split('?')[0].startsWith('/applications/application-details');
   }
