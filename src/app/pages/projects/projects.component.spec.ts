@@ -107,6 +107,14 @@ describe('ProjectsComponent', () => {
     expect(component.environmentList).toEqual([]);
   });
 
+  it('should disable proceed button when no environment is selected', () => {
+    component.selectedEnvId = '';
+    fixture.detectChanges();
+
+    const proceedButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="proceed-btn"]');
+
+    expect(proceedButton.disabled).toBeTrue();
+  });
 
   it('should change project and load environments', () => {
     const project = { id: 'p1' };
@@ -137,9 +145,12 @@ describe('ProjectsComponent', () => {
   });
 
 
-  it('should navigate to deployment on updateCookies', () => {
+  it('should navigate to applications on updateCookies when an environment is selected', () => {
+    component.selectedEnvId = 'env1';
+
     component.updateCookies();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/deployment']);
+
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/applications']);
   });
 
   it('should navigate to project preferences', () => {
