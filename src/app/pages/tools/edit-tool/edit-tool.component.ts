@@ -17,11 +17,12 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ToolMonitoringComponent } from '../tool-monitoring/tool-monitoring.component';
 import { ToolMetricsComponent } from '../tool-metrics/tool-metrics.component';
+import { ToolHowToUseComponent } from '../tool-how-to-use/tool-how-to-use.component';
 
 @Component({
   selector: 'app-edit-tool',
   standalone: true,
-  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent, SHARED_IMPORTS, ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent],
+  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent, SHARED_IMPORTS, ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent, ToolHowToUseComponent],
   templateUrl: './edit-tool.component.html',
   styleUrl: './edit-tool.component.scss',
   providers: [ToolsService]

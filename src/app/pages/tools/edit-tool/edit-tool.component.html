@@ -6,14 +6,18 @@
         </c-nav-item>
         <c-nav-item>
             <a [cTabContent]="tabContent1" (click)="onTabChange(1)" [tabPaneIdx]="1" cNavLink
+                class="px-4 py-2">How to Use</a>
+        </c-nav-item>
+        <c-nav-item>
+            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
                 class="px-4 py-2">Networking</a>
         </c-nav-item>
         <!-- <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink
                 class="px-4 py-2">Monitoring</a>
         </c-nav-item> -->
         <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink
                 class="px-4 py-2">Metrics</a>
         </c-nav-item>
     </c-nav>
@@ -93,6 +97,11 @@
 
         <c-tab-pane class="p-3 preview" role="tabpanel">
             <ng-container *ngIf="toolDetails">
+                <app-tool-how-to-use [toolDetails]="toolDetails"></app-tool-how-to-use>
+            </ng-container>
+        </c-tab-pane>
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+            <ng-container *ngIf="toolDetails">
                 <!-- <p class="text-center m-4">We’re enhancing this page to serve you better. Stay tuned</p> -->
                 <app-tool-networking-view [viewdata]="toolDetails" [allowGenerate]="!isToolStopped" [readOnlyMode]="isToolStopped"
                     (generateHost)="onGenerateHost()"></app-tool-networking-view>
@@ -104,7 +113,7 @@
             </ng-container>
         </c-tab-pane> -->
         <c-tab-pane class="p-3 preview" role="tabpanel">
-            <ng-container *ngIf="selectedTabIndex === 2">
+            <ng-container *ngIf="selectedTabIndex === 3">
                 <app-tool-metrics [toolName]="toolViewName" [toolDetails]="toolDetails"
                     [deploymentId]="deploymentId">
                 </app-tool-metrics>

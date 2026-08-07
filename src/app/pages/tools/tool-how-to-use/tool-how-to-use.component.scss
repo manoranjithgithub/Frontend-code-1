@@ -1,0 +1,96 @@
+.usage-card {
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  background: #fff;
+  padding: 24px;
+}
+
+.usage-headline {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.usage-title {
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 1.25rem;
+}
+
+.usage-subtitle {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.sdk-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sdk-tab-btn {
+  border: 1px solid #dbe3ef;
+  background: #f8fafc;
+  color: #475569;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.sdk-tab-btn:hover {
+  background: #f1f5f9;
+}
+
+.sdk-tab-btn.active {
+  border-color: #ff771c;
+  background: #fff7f1;
+  color: #ff771c;
+}
+
+.sdk-pane {
+  position: relative;
+}
+
+.api-snippet {
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 20px;
+  overflow: auto;
+  white-space: pre;
+  font-family: 'Fira Code', 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.snippet-copy-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.snippet-copy-btn:hover {
+  border-color: #64748b;
+  background: #1e293b;
+  color: #ffffff;
+}
