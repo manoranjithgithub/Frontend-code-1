@@ -94,6 +94,15 @@ describe('SwitchProjectComponent', () => {
     expect(component.showEnvironmentModel.close).toHaveBeenCalled();
   });
 
+  it('should disable proceed button when no environment is selected', () => {
+    component.selectedEnvironmentObj = null;
+    fixture.detectChanges();
+
+    const proceedButton: HTMLButtonElement = fixture.nativeElement.querySelector('[data-testid="proceed-btn"]');
+
+    expect(proceedButton.disabled).toBeTrue();
+  });
+
   it('should update environment selection', fakeAsync(() => {
     component.form.patchValue({ project: { id: '1', name: 'Project1' } });
     component.selectedEnvironmentObj = { id: 'env1', name: 'Env1' };
