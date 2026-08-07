@@ -236,6 +236,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
         this.http.updateTools(req).subscribe((res: any) => {
           if (res.status) {
             this.toastr.success('Updated successfully!');
+            this.route.navigate(['/tools/view-tool'], {
+              queryParams: {
+                selectedView: this.paramsEdit || this.toolViewName,
+                id: this.deploymentId
+              }
+            });
           }
         })
       }

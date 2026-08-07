@@ -235,7 +235,7 @@ describe('EditToolComponent', () => {
     expect(control?.errors).toEqual({ regex: 'Only lowercase allowed' });
   });
 
-  it('should submit valid form', fakeAsync(() => {
+  it('should submit valid form and navigate to view-tool on success', fakeAsync(() => {
     component.toolDetails = {
       data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
     };
@@ -246,10 +246,34 @@ describe('EditToolComponent', () => {
     mockToolsService.updateTools.and.returnValue(of({ status: true }));
 
     component.paramsEdit = 'edit1';
+    component.deploymentId = 'dep123';
     component.onSubmit();
     tick();
     expect(mockToolsService.updateTools).toHaveBeenCalled();
     expect(mockToastr.success).toHaveBeenCalledWith('Updated successfully!');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: 'edit1',
+        id: 'dep123'
+      }
+    });
+  }));
+
+  it('should not navigate to view-tool if update status is false', fakeAsync(() => {
+    component.toolDetails = {
+      data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
+    };
+    component.form = component['fb'].group({
+      name: ['tool1'],
+      'mysql.primary.persistance.size': ['10']
+    });
+    mockToolsService.updateTools.and.returnValue(of({ status: false }));
+
+    component.paramsEdit = 'edit1';
+    component.onSubmit();
+    tick();
+    expect(mockToolsService.updateTools).toHaveBeenCalled();
+    expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/tools/view-tool'], jasmine.any(Object));
   }));
 
   it('should not submit invalid form', () => {
