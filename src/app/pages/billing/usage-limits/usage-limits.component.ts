@@ -1,7 +1,8 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
-import { forkJoin } from 'rxjs';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { PricingsService } from '../pricing.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
@@ -39,6 +40,7 @@ export class UsageLimitsComponent implements OnInit {
   isEditingMonthly = false;
   dailyLimitLoaded = 0;
   monthlyLimitLoaded = 0;
+  hasExistingLimits = false;
 
   constructor(
     private fb: FormBuilder,
@@ -67,28 +69,59 @@ export class UsageLimitsComponent implements OnInit {
     });
   }
 
+  private getDailyDateRange(): { from: string; to: string } {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString();
+    return { from, to };
+  }
+
+  private getMonthlyDateRange(): { from: string; to: string } {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).toISOString();
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString();
+    return { from, to };
+  }
+
   loadData(): void {
     const accountId = localStorage.getItem('accountId') || '';
     if (!accountId) return;
 
+    const dailyRange = this.getDailyDateRange();
+    const monthlyRange = this.getMonthlyDateRange();
+
     this.loading = true;
     forkJoin([
-      this.http.getAccountUsageLimits(accountId),
-      this.http.getNotificationRecipients(accountId)
+      this.http.getAccountUsageLimits(accountId).pipe(catchError(() => of(null))),
+      this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
+      this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null))),
+      this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null)))
     ]).subscribe({
-      next: ([limitsRes, recipientsRes]) => {
-        if (limitsRes.success && limitsRes.data) {
-          this.dailyLimitLoaded = limitsRes.data.dailyUsageLimit;
-          this.monthlyLimitLoaded = limitsRes.data.monthlyUsageLimit;
-          this.limitsForm.patchValue({
-            dailyLimit: this.dailyLimitLoaded,
-            monthlyLimit: this.monthlyLimitLoaded
-          });
-          this.currentDailyUsage = limitsRes.data.currentDailyUsage;
-          this.currentMonthlyUsage = limitsRes.data.currentMonthlyUsage;
+      next: ([limitsRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
+        const limitsData = limitsRes?.data ?? limitsRes;
+        if (limitsData && typeof limitsData === 'object' && (limitsData.dailyUsageLimit !== undefined || limitsData.daily_limit !== undefined || limitsData.monthlyUsageLimit !== undefined || limitsData.monthly_limit !== undefined)) {
+          this.hasExistingLimits = true;
+          this.dailyLimitLoaded = limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? limitsData.dailyLimit ?? 0;
+          this.monthlyLimitLoaded = limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? limitsData.monthlyLimit ?? 0;
+        } else {
+          this.hasExistingLimits = false;
+          this.dailyLimitLoaded = 0;
+          this.monthlyLimitLoaded = 0;
         }
-        if (recipientsRes.success && recipientsRes.data) {
-          this.recipients = recipientsRes.data;
+
+        this.limitsForm.patchValue({
+          dailyLimit: this.dailyLimitLoaded,
+          monthlyLimit: this.monthlyLimitLoaded
+        });
+
+        const dailyCost = dailyCostRes?.data?.totalCost ?? dailyCostRes?.data?.total_cost ?? dailyCostRes?.totalCost ?? 0;
+        const monthlyCost = monthlyCostRes?.data?.totalCost ?? monthlyCostRes?.data?.total_cost ?? monthlyCostRes?.totalCost ?? 0;
+        this.currentDailyUsage = Number(dailyCost) || 0;
+        this.currentMonthlyUsage = Number(monthlyCost) || 0;
+
+        const recData = recipientsRes?.data ?? recipientsRes;
+        if (Array.isArray(recData)) {
+          this.recipients = recData;
           this.updateRecipientFormValidators();
         }
         this.loading = false;
@@ -110,10 +143,15 @@ export class UsageLimitsComponent implements OnInit {
     this.savingLimits = true;
     const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
 
-    this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit).subscribe({
-      next: (res) => {
-        if (res.success) {
+    const apiCall = this.hasExistingLimits
+      ? this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit)
+      : this.http.createAccountUsageLimits(accountId, dailyLimit, monthlyLimit);
+
+    apiCall.subscribe({
+      next: (res: any) => {
+        if (res?.success || res?.status || res) {
           this.toastr.success('Account usage limits updated successfully');
+          this.hasExistingLimits = true;
           this.dailyLimitLoaded = dailyLimit;
           this.monthlyLimitLoaded = monthlyLimit;
           this.isEditingDaily = false;
@@ -283,7 +321,7 @@ export class UsageLimitsComponent implements OnInit {
 
   get isDailyExceeded(): boolean {
     const limit = this.limitsForm.get('dailyLimit')?.value || 0;
-    return this.currentDailyUsage > limit;
+    return limit > 0 && this.currentDailyUsage > limit;
   }
 
   get monthlyProgressPercent(): number {
@@ -294,7 +332,7 @@ export class UsageLimitsComponent implements OnInit {
 
   get isMonthlyExceeded(): boolean {
     const limit = this.limitsForm.get('monthlyLimit')?.value || 0;
-    return this.currentMonthlyUsage > limit;
+    return limit > 0 && this.currentMonthlyUsage > limit;
   }
 
   formatMoney(amount: number): string {

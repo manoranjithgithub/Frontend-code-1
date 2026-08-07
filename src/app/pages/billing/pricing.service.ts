@@ -102,39 +102,38 @@ export class PricingsService {
       );
   }
 
+  private userManagementBaseUrl = environment.usermanagementBaseUrl;
+
   getAccountUsageLimits(accountId: string): Observable<any> {
-    const defaultLimits = {
-      dailyUsageLimit: 500,
-      monthlyUsageLimit: 10000,
-      currentDailyUsage: 320,
-      currentMonthlyUsage: 10520
+    return this.http.get(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  createAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number): Observable<any> {
+    const payload = {
+      dailyUsageLimit: dailyLimit,
+      monthlyUsageLimit: monthlyLimit
     };
-    try {
-      const key = `nimbuz_limits_${accountId}`;
-      const stored = localStorage.getItem(key);
-      if (stored) {
-        return of({ success: true, data: JSON.parse(stored) }).pipe(delay(150));
-      } else {
-        localStorage.setItem(key, JSON.stringify(defaultLimits));
-        return of({ success: true, data: defaultLimits }).pipe(delay(150));
-      }
-    } catch (e) {
-      return of({ success: true, data: defaultLimits }).pipe(delay(150));
-    }
+    return this.http.post(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   updateAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number): Observable<any> {
-    try {
-      const key = `nimbuz_limits_${accountId}`;
-      const stored = localStorage.getItem(key);
-      const data = stored ? JSON.parse(stored) : { currentDailyUsage: 320, currentMonthlyUsage: 10520 };
-      data.dailyUsageLimit = dailyLimit;
-      data.monthlyUsageLimit = monthlyLimit;
-      localStorage.setItem(key, JSON.stringify(data));
-      return of({ success: true, message: 'Usage limits updated successfully', data }).pipe(delay(150));
-    } catch (e) {
-      return throwError(() => new Error('Failed to update usage limits'));
-    }
+    const payload = {
+      dailyUsageLimit: dailyLimit,
+      monthlyUsageLimit: monthlyLimit
+    };
+    return this.http.put(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
   }
 
   getNotificationRecipients(accountId: string): Observable<any> {

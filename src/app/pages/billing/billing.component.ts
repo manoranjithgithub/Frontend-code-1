@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Component, OnInit, ViewChild } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { BillsComponent } from './bills/bills.component';
 import { SharedService } from '../../shared/services/shared.service';
 import { PricingsService } from './pricing.service';
@@ -225,21 +227,49 @@ export class BillingComponent implements OnInit {
     return isNaN(date.getTime()) ? null : date;
   }
 
+  private getDailyDateRange(): { from: string; to: string } {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).toISOString();
+    const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).toISOString();
+    return { from, to };
+  }
+
+  private getMonthlyDateRange(): { from: string; to: string } {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0).toISOString();
+    const to = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString();
+    return { from, to };
+  }
+
   getAccountUsageLimits(): void {
     const accountId = localStorage.getItem('accountId');
-    if (accountId) {
-      this.http.getAccountUsageLimits(accountId).subscribe({
-        next: (res: any) => {
-          if (res.success && res.data) {
-            this.dailyUsageLimit = res.data.dailyUsageLimit;
-            this.monthlyUsageLimit = res.data.monthlyUsageLimit;
-            this.currentDailyUsage = res.data.currentDailyUsage;
-            this.currentMonthlyUsage = res.data.currentMonthlyUsage;
-          }
-        },
-        error: (err) => console.error('Error fetching usage limits:', err)
-      });
-    }
+    if (!accountId) return;
+
+    const dailyRange = this.getDailyDateRange();
+    const monthlyRange = this.getMonthlyDateRange();
+
+    forkJoin([
+      this.http.getAccountUsageLimits(accountId).pipe(catchError(() => of(null))),
+      this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
+      this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null)))
+    ]).subscribe({
+      next: ([limitsRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
+        const limitsData = limitsRes?.data ?? limitsRes;
+        if (limitsData && typeof limitsData === 'object') {
+          this.dailyUsageLimit = limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? limitsData.dailyLimit ?? 0;
+          this.monthlyUsageLimit = limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? limitsData.monthlyLimit ?? 0;
+        } else {
+          this.dailyUsageLimit = 0;
+          this.monthlyUsageLimit = 0;
+        }
+
+        const dailyCost = dailyCostRes?.data?.totalCost ?? dailyCostRes?.data?.total_cost ?? dailyCostRes?.totalCost ?? 0;
+        const monthlyCost = monthlyCostRes?.data?.totalCost ?? monthlyCostRes?.data?.total_cost ?? monthlyCostRes?.totalCost ?? 0;
+        this.currentDailyUsage = Number(dailyCost) || 0;
+        this.currentMonthlyUsage = Number(monthlyCost) || 0;
+      },
+      error: (err) => console.error('Error fetching usage limits:', err)
+    });
   }
 
   switchToUsageLimits(): void {
@@ -251,10 +281,10 @@ export class BillingComponent implements OnInit {
   }
 
   get monthlyUsageExceeded(): boolean {
-    return this.currentMonthlyUsage > this.monthlyUsageLimit;
+    return this.monthlyUsageLimit > 0 && this.currentMonthlyUsage > this.monthlyUsageLimit;
   }
 
   get dailyUsageExceeded(): boolean {
-    return this.currentDailyUsage > this.dailyUsageLimit;
+    return this.dailyUsageLimit > 0 && this.currentDailyUsage > this.dailyUsageLimit;
   }
 }
