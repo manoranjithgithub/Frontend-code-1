@@ -41,6 +41,7 @@ export class UsageLimitsComponent implements OnInit {
   dailyLimitLoaded = 0;
   monthlyLimitLoaded = 0;
   hasExistingLimits = false;
+  rawLimitsData: any = null;
 
   constructor(
     private fb: FormBuilder,
@@ -99,10 +100,20 @@ export class UsageLimitsComponent implements OnInit {
     ]).subscribe({
       next: ([limitsRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
         const limitsData = limitsRes?.data ?? limitsRes;
-        if (limitsData && typeof limitsData === 'object' && (limitsData.dailyUsageLimit !== undefined || limitsData.daily_limit !== undefined || limitsData.monthlyUsageLimit !== undefined || limitsData.monthly_limit !== undefined)) {
+        this.rawLimitsData = limitsData;
+        if (limitsData && typeof limitsData === 'object' && (
+          limitsData.dailyUsageCostLimit !== undefined ||
+          limitsData.daily_usage_cost_limit !== undefined ||
+          limitsData.monthlyUsageCostLimit !== undefined ||
+          limitsData.monthly_usage_cost_limit !== undefined ||
+          limitsData.dailyUsageLimit !== undefined ||
+          limitsData.daily_limit !== undefined ||
+          limitsData.monthlyUsageLimit !== undefined ||
+          limitsData.monthly_limit !== undefined
+        )) {
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? limitsData.dailyLimit ?? 0;
-          this.monthlyLimitLoaded = limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? limitsData.monthlyLimit ?? 0;
+          this.dailyLimitLoaded = Number(limitsData.dailyUsageCostLimit ?? limitsData.daily_usage_cost_limit ?? limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? 0) || 0;
+          this.monthlyLimitLoaded = Number(limitsData.monthlyUsageCostLimit ?? limitsData.monthly_usage_cost_limit ?? limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? 0) || 0;
         } else {
           this.hasExistingLimits = false;
           this.dailyLimitLoaded = 0;
@@ -144,8 +155,8 @@ export class UsageLimitsComponent implements OnInit {
     const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
 
     const apiCall = this.hasExistingLimits
-      ? this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit)
-      : this.http.createAccountUsageLimits(accountId, dailyLimit, monthlyLimit);
+      ? this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit, this.rawLimitsData)
+      : this.http.createAccountUsageLimits(accountId, dailyLimit, monthlyLimit, this.rawLimitsData);
 
     apiCall.subscribe({
       next: (res: any) => {
@@ -162,9 +173,9 @@ export class UsageLimitsComponent implements OnInit {
         }
         this.savingLimits = false;
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error('Error updating usage limits:', err);
-        this.toastr.error('Failed to update usage limits');
+        this.toastr.error(err.message || 'Failed to update usage limits');
         this.savingLimits = false;
       }
     });

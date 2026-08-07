@@ -112,10 +112,15 @@ export class PricingsService {
     );
   }
 
-  createAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number): Observable<any> {
+  createAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number, existingLimits?: any): Observable<any> {
     const payload = {
-      dailyUsageLimit: dailyLimit,
-      monthlyUsageLimit: monthlyLimit
+      max_projects: Number(existingLimits?.maxProjects ?? existingLimits?.max_projects ?? 10),
+      max_environments: Number(existingLimits?.maxEnvironments ?? existingLimits?.max_environments ?? 20),
+      max_env_per_project: Number(existingLimits?.maxEnvPerProject ?? existingLimits?.max_env_per_project ?? 3),
+      max_llm_limit_per_environment: Number(existingLimits?.maxLlmLimitPerEnvironment ?? existingLimits?.max_llm_limit_per_environment ?? 5),
+      max_llm_limit: Number(existingLimits?.maxLlmLimit ?? existingLimits?.max_llm_limit ?? 5),
+      daily_usage_cost_limit: Number(dailyLimit) || 0,
+      monthly_usage_cost_limit: Number(monthlyLimit) || 0
     };
     return this.http.post(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, payload, {
       headers: this.getAuthHeaders()
@@ -124,10 +129,15 @@ export class PricingsService {
     );
   }
 
-  updateAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number): Observable<any> {
+  updateAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number, existingLimits?: any): Observable<any> {
     const payload = {
-      dailyUsageLimit: dailyLimit,
-      monthlyUsageLimit: monthlyLimit
+      max_projects: Number(existingLimits?.maxProjects ?? existingLimits?.max_projects ?? 10),
+      max_environments: Number(existingLimits?.maxEnvironments ?? existingLimits?.max_environments ?? 20),
+      max_env_per_project: Number(existingLimits?.maxEnvPerProject ?? existingLimits?.max_env_per_project ?? 3),
+      max_llm_limit_per_environment: Number(existingLimits?.maxLlmLimitPerEnvironment ?? existingLimits?.max_llm_limit_per_environment ?? 5),
+      max_llm_limit: Number(existingLimits?.maxLlmLimit ?? existingLimits?.max_llm_limit ?? 5),
+      daily_usage_cost_limit: Number(dailyLimit) || 0,
+      monthly_usage_cost_limit: Number(monthlyLimit) || 0
     };
     return this.http.put(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, payload, {
       headers: this.getAuthHeaders()

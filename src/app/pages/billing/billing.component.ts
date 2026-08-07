@@ -256,8 +256,8 @@ export class BillingComponent implements OnInit {
       next: ([limitsRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
         const limitsData = limitsRes?.data ?? limitsRes;
         if (limitsData && typeof limitsData === 'object') {
-          this.dailyUsageLimit = limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? limitsData.dailyLimit ?? 0;
-          this.monthlyUsageLimit = limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? limitsData.monthlyLimit ?? 0;
+          this.dailyUsageLimit = Number(limitsData.dailyUsageCostLimit ?? limitsData.daily_usage_cost_limit ?? limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? 0) || 0;
+          this.monthlyUsageLimit = Number(limitsData.monthlyUsageCostLimit ?? limitsData.monthly_usage_cost_limit ?? limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? 0) || 0;
         } else {
           this.dailyUsageLimit = 0;
           this.monthlyUsageLimit = 0;
