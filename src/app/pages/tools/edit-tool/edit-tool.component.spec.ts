@@ -90,7 +90,7 @@ describe('EditToolComponent', () => {
   }));
 
   it('should calculate hourly and monthly rates', () => {
-    component.selectedResource = { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 };
+    component.selectedResource = { res1: { cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 } };
     expect(component.hourlyInstanceRate).toBe(10);
     expect(component.monthlyInstanceRate).toBe(7300);
   });
@@ -112,8 +112,8 @@ describe('EditToolComponent', () => {
 
   it('should handle field change for instance type', () => {
     component.resources = [{ instanceType: 't2.small', cpuVcpu: '1', memoryGb: '2', instanceHourRate: 5 } as any];
-    component.onFieldChange({ target: { value: 't2.small' } } as any, 'Instance Type');
-    expect(component.selectedResource.cpuVcpu).toBe('1');
+    component.onFieldChange({ target: { value: 't2.small' } } as any, 'resource', 'Instance Type');
+    expect(component.selectedResource['Instance Type']?.cpuVcpu).toBe('1');
   });
 
   it('should format currency correctly', () => {
@@ -161,6 +161,7 @@ describe('EditToolComponent', () => {
     const schema: any = {
       instanceType: {
         key: 'instanceType',
+        function: 'resource',
         label: 'Instance Type',
         type: 'select',
         ui: true,
@@ -170,7 +171,7 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource).toEqual({
+    expect(component.selectedResource['Instance Type']).toEqual({
       cpuVcpu: '',
       memoryGb: '',
       instanceHourRate: 0
@@ -200,6 +201,7 @@ describe('EditToolComponent', () => {
     const schema: any = {
       instanceType: {
         key: 'instanceType',
+        function: 'resource',
         label: 'Instance Type',
         type: 'select',
         ui: true,
@@ -209,7 +211,7 @@ describe('EditToolComponent', () => {
 
     component.createForm(schema);
 
-    expect(component.selectedResource.instanceHourRate).toBe(2);
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(2);
   });
   it('should apply regex validator from field validation', () => {
     const schema: any = {
@@ -233,7 +235,7 @@ describe('EditToolComponent', () => {
     expect(control?.errors).toEqual({ regex: 'Only lowercase allowed' });
   });
 
-  it('should submit valid form', fakeAsync(() => {
+  it('should submit valid form and navigate to view-tool on success', fakeAsync(() => {
     component.toolDetails = {
       data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
     };
@@ -244,10 +246,34 @@ describe('EditToolComponent', () => {
     mockToolsService.updateTools.and.returnValue(of({ status: true }));
 
     component.paramsEdit = 'edit1';
+    component.deploymentId = 'dep123';
     component.onSubmit();
     tick();
     expect(mockToolsService.updateTools).toHaveBeenCalled();
     expect(mockToastr.success).toHaveBeenCalledWith('Updated successfully!');
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: 'edit1',
+        id: 'dep123'
+      }
+    });
+  }));
+
+  it('should not navigate to view-tool if update status is false', fakeAsync(() => {
+    component.toolDetails = {
+      data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
+    };
+    component.form = component['fb'].group({
+      name: ['tool1'],
+      'mysql.primary.persistance.size': ['10']
+    });
+    mockToolsService.updateTools.and.returnValue(of({ status: false }));
+
+    component.paramsEdit = 'edit1';
+    component.onSubmit();
+    tick();
+    expect(mockToolsService.updateTools).toHaveBeenCalled();
+    expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/tools/view-tool'], jasmine.any(Object));
   }));
 
   it('should not submit invalid form', () => {
@@ -370,6 +396,31 @@ describe('EditToolComponent', () => {
 
     expect(result.name.value).toBe('fallback-tool');
     expect(result.name.update).toBeFalse();
+  });
+
+  it('should navigate to view-tool with selectedView and id on onCancel', () => {
+    component.paramsEdit = 'my-tool-edit';
+    component.deploymentId = 'dep-123';
+    component.onCancel();
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: 'my-tool-edit',
+        id: 'dep-123'
+      }
+    });
+  });
+
+  it('should fallback to toolViewName if paramsEdit is not set when calling onCancel', () => {
+    component.paramsEdit = undefined;
+    component.toolViewName = 'fallback-tool-name';
+    component.deploymentId = 'dep-456';
+    component.onCancel();
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: 'fallback-tool-name',
+        id: 'dep-456'
+      }
+    });
   });
 
 });

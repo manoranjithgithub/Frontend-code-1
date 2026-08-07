@@ -18,6 +18,7 @@ import { LayoutActionService } from '../../../shared/services/layout-action.serv
 import { PermissionService } from '../../../shared/services/permission.service';
 import { ToolMonitoringComponent } from '../tool-monitoring/tool-monitoring.component';
 import { ToolMetricsComponent } from '../tool-metrics/tool-metrics.component';
+import { ToolHowToUseComponent } from '../tool-how-to-use/tool-how-to-use.component';
 import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
 import { DeploymentsService } from '../../../shared/services/deployments.service';
 
@@ -25,7 +26,7 @@ import { DeploymentsService } from '../../../shared/services/deployments.service
   selector: 'app-view-tool',
   standalone: true,
   imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent,
-    ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent, SHARED_IMPORTS],
+    ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent, ToolHowToUseComponent, SHARED_IMPORTS],
   templateUrl: './view-tool.component.html',
   styleUrl: './view-tool.component.scss',
   providers: [ToolsService]
@@ -315,34 +316,6 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       const modifiedSchema = this.addNameViewField(this.viewdata);
       this.createForm(modifiedSchema);
       this.startStatusPolling();
-
-      if (this.toolDetails?.data?.howToUse) {
-        try {
-          const rawHowTo = this.toolDetails.data.howToUse;
-          this.howToUseObj = typeof rawHowTo === 'string' ? JSON.parse(rawHowTo) : rawHowTo;
-          if (this.howToUseObj?.languages && typeof this.howToUseObj.languages === 'object') {
-            this.supportedLanguages = Object.keys(this.howToUseObj.languages);
-            if (this.supportedLanguages.length > 0) {
-              this.selectedSdkTab = this.supportedLanguages[0];
-            } else {
-              this.selectedSdkTab = '';
-            }
-          } else {
-            this.howToUseObj = null;
-            this.supportedLanguages = [];
-            this.selectedSdkTab = '';
-          }
-        } catch (e) {
-          console.error('Error parsing howToUse JSON', e);
-          this.howToUseObj = null;
-          this.supportedLanguages = [];
-          this.selectedSdkTab = '';
-        }
-      } else {
-        this.howToUseObj = null;
-        this.supportedLanguages = [];
-        this.selectedSdkTab = '';
-      }
     });
   }
 

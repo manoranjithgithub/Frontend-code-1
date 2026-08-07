@@ -17,11 +17,12 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 import { ToolMonitoringComponent } from '../tool-monitoring/tool-monitoring.component';
 import { ToolMetricsComponent } from '../tool-metrics/tool-metrics.component';
+import { ToolHowToUseComponent } from '../tool-how-to-use/tool-how-to-use.component';
 
 @Component({
   selector: 'app-edit-tool',
   standalone: true,
-  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent, SHARED_IMPORTS, ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent],
+  imports: [ShadowOnScrollDirective, MarkdownModule, LoaderComponent, ModalComponent, SHARED_IMPORTS, ToolNetworkingViewComponent, ToolMonitoringComponent, ToolMetricsComponent, ToolHowToUseComponent],
   templateUrl: './edit-tool.component.html',
   styleUrl: './edit-tool.component.scss',
   providers: [ToolsService]
@@ -235,6 +236,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
         this.http.updateTools(req).subscribe((res: any) => {
           if (res.status) {
             this.toastr.success('Updated successfully!');
+            this.route.navigate(['/tools/view-tool'], {
+              queryParams: {
+                selectedView: this.paramsEdit || this.toolViewName,
+                id: this.deploymentId
+              }
+            });
           }
         })
       }
@@ -340,6 +347,15 @@ export class EditToolComponent implements OnInit, OnDestroy {
 
   showToolsTable() {
     this.route.navigate(['/tools'])
+  }
+
+  onCancel(): void {
+    this.route.navigate(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: this.paramsEdit || this.toolViewName,
+        id: this.deploymentId
+      }
+    });
   }
 
   addNameViewField(schema: FormField): any {
