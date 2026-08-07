@@ -343,6 +343,15 @@ export class EditToolComponent implements OnInit, OnDestroy {
     this.route.navigate(['/tools'])
   }
 
+  onCancel(): void {
+    this.route.navigate(['/tools/view-tool'], {
+      queryParams: {
+        selectedView: this.paramsEdit || this.toolViewName,
+        id: this.deploymentId
+      }
+    });
+  }
+
   addNameViewField(schema: FormField): any {
     return {
       name: {
