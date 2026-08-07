@@ -60,7 +60,7 @@
     </div>
     <div class="d-flex justify-content-end gap-2 m-4">
       <button class="btn button-format-outline mx-2" (click)="closeModal()">Cancel</button>
-      <button class="btn button-format-solid" (click)="updateEnvSelection()" >Proceed</button>
+      <button class="btn button-format-solid" data-testid="proceed-btn" [disabled]="!selectedEnvironmentObj" (click)="updateEnvSelection()">Proceed</button>
     </div>
   </div>
 </app-modal>
