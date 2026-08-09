@@ -91,7 +91,7 @@
 
                     <span
                       class="delete-btn"
-                      (click)="clearFile()"
+                      (click)="clearFile($event)"
                       data-testid="btn-remove-file"
                     >
                       <i class="bi bi-x-lg"></i>
@@ -101,12 +101,13 @@
                   <!-- UPLOAD BUTTON -->
                   <div class="d-flex justify-content-end my-2">
                     <button
+                      type="button"
                       class="btn button-format-solid custom-label mt-2"
                       (click)="updateConfigFile()"
                       [disabled]="fileUploadForm.invalid || fileUploadForm.pristine"
                       data-testid="btn-upload-config"
                     >
-                      <i class="bi bi-upload"></i> Upload
+                      <i class="bi bi-upload"></i> {{ selectedFileName ? 'Update' : 'Upload' }}
                     </button>
                   </div>
 

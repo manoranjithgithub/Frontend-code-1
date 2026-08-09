@@ -36,13 +36,15 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     public permissionService: PermissionService
   ) { }
   ngOnChanges(changes: SimpleChanges): void {
-  if (changes['deploymentdetails']?.currentValue && this.fileUploadForm) {
-    this.fileUploadForm.patchValue({
-      filePath: this.deploymentdetails?.config?.path || '',
-      fileName: this.deploymentdetails?.config?.name || ''
-    });
+    if (changes['deploymentdetails']?.currentValue && this.fileUploadForm) {
+      this.fileUploadForm.patchValue({
+        filePath: this.deploymentdetails?.config?.path || '',
+        fileName: this.deploymentdetails?.config?.name || ''
+      });
+      this.selectedFileName = this.deploymentdetails?.config?.name || '';
+      this.parsedConfigData = this.deploymentdetails?.config?.data || null;
+    }
   }
-}
 
   ngOnInit(): void {
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus === 'Building' ? true : false);
@@ -92,6 +94,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
         this.fileUploadForm.updateValueAndValidity();
 
         this.selectedFileName = configName;
+        this.parsedConfigData = this.deploymentdetails?.config?.data || null;
         this.base64Snippet = this.deploymentdetails?.config?.data ? this.deploymentdetails?.config?.data.substring(0, 60) + '...' : '';
       }
     });
@@ -143,16 +146,17 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
       this.deploymentsService.updateDeployment(this.deploymentdetails.id, req).subscribe({
         next: (res: any) => {
           if (res.status.toLowerCase() === 'success') {
-            // this.fileUploadForm.get('fileName')
-             
-      this.deploymentdetails.config = res.data.config;
-      this.fileUploadForm.patchValue({
-      filePath: res.data.config.path,
-      fileName: res.data.config.name
-  });
+            this.deploymentdetails.config = res.data.config;
+            this.fileUploadForm.patchValue({
+              filePath: res.data.config.path,
+              fileName: res.data.config.name
+            });
+            if (res.data.config?.name) {
+              this.selectedFileName = res.data.config.name;
+            }
+            this.fileUploadForm.markAsPristine();
             this.toaster.success('Config Map updated successfully');
             this.saveSuccess.emit();
-            // this.clearFile();
           }
         },
         error: (err) => {
@@ -211,7 +215,11 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     return `${days} day${days > 1 ? 's' : ''} ago`;
   }
 
-  clearFile() {
+  clearFile(event?: Event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
     this.fileUploadForm.get('fileInput')?.reset();
     this.fileUploadForm.get('fileName')?.reset();
     this.fileUploadForm.get('filePath')?.reset();
@@ -225,24 +233,6 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     this.base64Snippet = '';
     this.selectedFileSize = 0;
     this.selectedFileTime = new Date();
-    const req = {
-      config: {
-        path: this.fileUploadForm.get('filePath')?.value,
-        name: this.fileUploadForm.get('fileName')?.value,
-        data: this.parsedConfigData
-      }
-    }
-    if (this.deploymentdetails.id) {
-      this.deploymentsService.updateDeployment(this.deploymentdetails.id, req).subscribe({
-        next: (res: any) => {
-          if (res.status.toLowerCase() === 'success') {
-            this.toaster.success('File deleted successfully');
-          }
-        },
-        error: (err) => {
-          this.toaster.error(err);
-        }
-      });
-    }
+    this.fileUploadForm.markAsDirty();
   }
 }

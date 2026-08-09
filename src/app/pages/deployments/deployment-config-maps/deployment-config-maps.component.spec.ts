@@ -130,22 +130,21 @@ describe('DeploymentConfigMapsComponent', () => {
   it('updateConfigFile should call updateDeployment and show toast on success', () => {
     const deployments = TestBed.inject(DeploymentsService) as any;
     const toaster = TestBed.inject(ToastrService) as any;
-    spyOn(component, 'clearFile');
     component.deploymentdetails = { id: 'd1' } as any;
     component.fileUploadForm.get('filePath')?.setValue('/path');
     component.fileUploadForm.get('fileName')?.setValue('cfg');
     component.parsedConfigData = 'DATA';
 
-    deployments.updateDeployment.and.returnValue(of({ status: 'success' }));
+    deployments.updateDeployment.and.returnValue(of({ status: 'success', data: { config: { path: '/path', name: 'cfg' } } }));
 
     component.updateConfigFile();
 
     expect(deployments.updateDeployment).toHaveBeenCalledWith('d1', jasmine.any(Object));
     expect(toaster.success).toHaveBeenCalledWith('Config Map updated successfully');
-    expect((component as any).clearFile).toHaveBeenCalled();
   });
 
-  it('clearFile should reset form and clear DOM input', () => {
+  it('clearFile should reset form, clear DOM input, and stop event propagation without making API calls', () => {
+    const deployments = TestBed.inject(DeploymentsService) as any;
     const input = document.createElement('input');
     input.id = 'fileInput';
     input.value = '';
@@ -155,19 +154,28 @@ describe('DeploymentConfigMapsComponent', () => {
     component.fileUploadForm.get('fileName')?.setValue('y');
     component.fileName = 'y';
 
-    component.clearFile();
+    const fakeEvent = jasmine.createSpyObj('Event', ['preventDefault', 'stopPropagation']);
+    component.clearFile(fakeEvent);
 
+    expect(fakeEvent.preventDefault).toHaveBeenCalled();
+    expect(fakeEvent.stopPropagation).toHaveBeenCalled();
     expect(component.fileUploadForm.get('fileInput')?.value).toBeNull();
     expect(component.fileUploadForm.get('fileName')?.value).toBeNull();
     expect(component.fileName).toBeNull();
     expect((document.getElementById('fileInput') as HTMLInputElement).value).toBe('');
+    expect(deployments.updateDeployment).not.toHaveBeenCalled();
     document.body.removeChild(input);
   });
 
-  it('should display the upload button inside the accordion body', () => {
-    const buttons = fixture.debugElement.queryAll(By.css('button'));
-    const uploadButtonDebug = buttons.find(b => (b.nativeElement.textContent || '').trim().includes('Upload'));
-    expect(uploadButtonDebug).toBeTruthy();
-    expect((uploadButtonDebug as any).nativeElement.textContent).toContain('Upload');
+  it('should display "Upload" button text when no file is selected and "Update" when file is selected', () => {
+    component.selectedFileName = '';
+    fixture.detectChanges();
+    let button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
+    expect(button.textContent).toContain('Upload');
+
+    component.selectedFileName = 'config';
+    fixture.detectChanges();
+    button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
+    expect(button.textContent).toContain('Update');
   });
 });
