@@ -42,6 +42,15 @@ export class EditToolComponent implements OnInit, OnDestroy {
   resources: any[] = [];
   selectedTabIndex: number = 0;
   deploymentId: string = '';
+  initialFormValues: any;
+
+  get isFormChanged(): boolean {
+    if (!this.initialFormValues || !this.form) {
+      return false;
+    }
+    const currentValues = this.form.getRawValue();
+    return JSON.stringify(currentValues) !== JSON.stringify(this.initialFormValues);
+  }
 
   get hourlyInstanceRate(): number {
     const resource = Object.values(this.selectedResource).find(res => res?.instanceHourRate);
@@ -163,6 +172,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
       }
     }
     this.form = this.fb.group(group);
+    this.initialFormValues = this.form.getRawValue();
   }
 
   addNameField(schema: FormField): any {
@@ -235,6 +245,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
       if (this.paramsEdit) {
         this.http.updateTools(req).subscribe((res: any) => {
           if (res.status) {
+            this.initialFormValues = this.form.getRawValue();
             this.toastr.success('Updated successfully!');
             this.route.navigate(['/tools/view-tool'], {
               queryParams: {
