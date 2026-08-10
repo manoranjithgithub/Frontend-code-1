@@ -132,7 +132,6 @@ describe('DeploymentConfigMapsComponent', () => {
     const toaster = TestBed.inject(ToastrService) as any;
     component.deploymentdetails = { id: 'd1' } as any;
     component.fileUploadForm.get('filePath')?.setValue('/path');
-    component.fileUploadForm.get('fileName')?.setValue('cfg');
     component.selectedFileName = 'cfg';
     component.parsedConfigData = 'DATA';
     component.fileUploadForm.markAsDirty();
@@ -141,7 +140,9 @@ describe('DeploymentConfigMapsComponent', () => {
 
     component.updateConfigFile();
 
-    expect(deployments.updateDeployment).toHaveBeenCalledWith('d1', jasmine.any(Object));
+    expect(deployments.updateDeployment).toHaveBeenCalledWith('d1', jasmine.objectContaining({
+      config: jasmine.objectContaining({ path: '/path', name: 'cfg' })
+    }));
     expect(toaster.success).toHaveBeenCalledWith('Configuration updated successfully.');
   });
 
@@ -160,7 +161,6 @@ describe('DeploymentConfigMapsComponent', () => {
     document.body.appendChild(input);
 
     component.fileUploadForm.get('fileInput')?.setValue(null);
-    component.fileUploadForm.get('fileName')?.setValue('y');
     component.fileName = 'y';
 
     const fakeEvent = jasmine.createSpyObj('Event', ['preventDefault', 'stopPropagation']);
@@ -169,7 +169,6 @@ describe('DeploymentConfigMapsComponent', () => {
     expect(fakeEvent.preventDefault).toHaveBeenCalled();
     expect(fakeEvent.stopPropagation).toHaveBeenCalled();
     expect(component.fileUploadForm.get('fileInput')?.value).toBeNull();
-    expect(component.fileUploadForm.get('fileName')?.value).toBeNull();
     expect(component.fileName).toBeNull();
     expect((document.getElementById('fileInput') as HTMLInputElement).value).toBe('');
     expect(deployments.updateDeployment).not.toHaveBeenCalled();
