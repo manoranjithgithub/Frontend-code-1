@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { PermissionService } from '../../../shared/services/permission.service';
+import * as yaml from 'js-yaml';
 
 @Component({
   selector: 'app-deployment-config-maps',
@@ -18,6 +19,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
   fileUploadForm!: FormGroup;
   @Input() deploymentdetails: any;
   @Input() currentStatus: string = '';
+  @Input() lastReleaseStatus: string = '';
   @Input() forceDisable: boolean = false;
   @Output() saveSuccess = new EventEmitter<void>();
   fileName: string | null = null;
@@ -35,33 +37,60 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     private deploymentsService: DeploymentsService, private ac: ActivatedRoute, private toaster: ToastrService,
     public permissionService: PermissionService
   ) { }
+
+  get disabledTooltip(): string | null {
+    const status = (this.lastReleaseStatus || this.currentStatus || '').toLowerCase();
+    if (status === 'cancelled' || status === 'failed' || status === 'buildfailed') {
+      return 'No successful build found. Please redeploy the application first.';
+    }
+    if (status === 'deployfailed' || status === 'deploymentfailed') {
+      return 'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
+    }
+    if (status === 'building') {
+      return 'Code as Config cannot be edited while the application is building.';
+    }
+    return null;
+  }
+
+  private checkFormDisabledState(): void {
+    const status = (this.lastReleaseStatus || this.currentStatus || '').toLowerCase();
+    this.isBuilding = status === 'building';
+    const isLockedState = ['cancelled', 'failed', 'buildfailed', 'deployfailed', 'deploymentfailed', 'building'].includes(status);
+    this.freezeAddNewData = this.forceDisable || isLockedState;
+    const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
+    if (this.fileUploadForm) {
+      if (shouldDisable) {
+        this.fileUploadForm.disable({ emitEvent: false });
+      } else {
+        this.fileUploadForm.enable({ emitEvent: false });
+      }
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['deploymentdetails']?.currentValue && this.fileUploadForm) {
-      this.fileUploadForm.patchValue({
-        filePath: this.deploymentdetails?.config?.path || '',
-        fileName: this.deploymentdetails?.config?.name || ''
-      });
-      this.selectedFileName = this.deploymentdetails?.config?.name || '';
-      this.parsedConfigData = this.deploymentdetails?.config?.data || null;
+    if (this.fileUploadForm) {
+      if (changes['deploymentdetails']?.currentValue) {
+        this.fileUploadForm.patchValue({
+          filePath: this.deploymentdetails?.config?.path || '',
+          fileName: this.deploymentdetails?.config?.name || ''
+        });
+        this.selectedFileName = this.deploymentdetails?.config?.name || '';
+        this.parsedConfigData = this.deploymentdetails?.config?.data || null;
+      }
+      if (changes['currentStatus'] || changes['lastReleaseStatus'] || changes['forceDisable']) {
+        this.checkFormDisabledState();
+      }
     }
   }
 
   ngOnInit(): void {
-    this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus === 'Building' ? true : false);
-    this.isBuilding = this.currentStatus && this.currentStatus === 'Building' ? true : false;
-    
     this.fileUploadForm = this.fb.group({
       fileInput: [''],
       filePath: ['', [Validators.required, Validators.maxLength(40)]],
       fileName: ['', [Validators.required, Validators.maxLength(40)]]
     });
 
-    const shouldDisableForm = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-    if (shouldDisableForm) {
-      this.fileUploadForm.disable();
-    } else {
-      this.fileUploadForm.enable();
-    }
+    this.checkFormDisabledState();
 
     this.fileUploadForm.statusChanges.subscribe(status => {
       this.isSubmitButtonDisabled = status !== 'VALID';
@@ -70,16 +99,8 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     this.ac.queryParams.subscribe(params => {
       const depolyementId = params['id'];
       if (depolyementId) {
-        // Use deploymentdetails passed from parent
-        this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
-        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
-        const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        if (shouldDisable) {
-          this.fileUploadForm.disable();
-        } else {
-          this.fileUploadForm.enable();
-        }
-        
+        this.checkFormDisabledState();
+
         const configPath = this.deploymentdetails?.config?.path || '';
         const configName = this.deploymentdetails?.config?.name || '';
 
@@ -105,66 +126,121 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     const input = event.target as HTMLInputElement;
     if (!input.files?.length) return;
     const file = input.files[0];
-    this.selectedFileName = file.name;
-    this.selectedFileSize = file.size;
-    this.selectedFileTime = new Date();
+    const fileName = file.name;
+    const extension = fileName.split('.').pop()?.toLowerCase() || '';
+
+    const allowedExtensions = ['json', 'yml', 'yaml'];
+    if (!allowedExtensions.includes(extension)) {
+      this.toaster.error('Only .yml, .yaml, and .json files are supported.');
+      this.fileUploadForm.get('fileInput')?.reset();
+      input.value = '';
+      return;
+    }
+
+    const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1 MB
+    if (file.size > MAX_FILE_SIZE) {
+      this.toaster.error('File size exceeds the maximum allowed limit of 1 MB.');
+      this.fileUploadForm.get('fileInput')?.reset();
+      input.value = '';
+      return;
+    }
+
     const fileReader = new FileReader();
-
     fileReader.onload = () => {
-      const base64String = fileReader.result as string;
-      const pureBase64 = base64String.split(',')[1];
-      this.base64Snippet = pureBase64.substring(0, 60) + '...';
-      const base64Length = pureBase64.length;
-      const padding = (pureBase64.match(/=+$/) || [''])[0].length;
-      const fileSizeInBytes = (base64Length * 3) / 4 - padding;
-      const MAX_FILE_SIZE = 100 * 1024; // 100KB
+      const content = fileReader.result as string;
 
-      if (fileSizeInBytes > MAX_FILE_SIZE) {
-        this.fileUploadForm.get('fileInput')?.setErrors({ fileSizeExceeded: true });
-        this.fileUploadForm.markAllAsTouched();
-        this.parsedConfigData = null;
-        return;
+      if (extension === 'json') {
+        try {
+          JSON.parse(content);
+        } catch (e) {
+          this.toaster.error('Invalid JSON format.');
+          this.fileUploadForm.get('fileInput')?.reset();
+          input.value = '';
+          return;
+        }
+      } else if (extension === 'yml' || extension === 'yaml') {
+        try {
+          yaml.load(content);
+        } catch (e) {
+          this.toaster.error('Invalid YAML format.');
+          this.fileUploadForm.get('fileInput')?.reset();
+          input.value = '';
+          return;
+        }
       }
+
+      const pureBase64 = btoa(unescape(encodeURIComponent(content)));
+      this.base64Snippet = pureBase64.substring(0, 60) + '...';
       this.parsedConfigData = pureBase64;
+      this.selectedFileName = file.name;
+      this.selectedFileSize = file.size;
+      this.selectedFileTime = new Date();
+      this.fileUploadForm.markAsDirty();
 
+      filePath?.setValidators([Validators.required]);
+      filePath?.updateValueAndValidity();
     };
-    filePath?.setValidators([Validators.required]);
-    filePath?.updateValueAndValidity();
 
-    fileReader.readAsDataURL(file);
+    fileReader.readAsText(file);
   }
 
   updateConfigFile() {
+    if (this.fileUploadForm.disabled) return;
+
+    if (this.fileUploadForm.pristine) {
+      this.toaster.info('No changes detected.');
+      return;
+    }
+
+    const pathVal = (this.fileUploadForm.get('filePath')?.value || '').trim();
+    if (!pathVal) {
+      this.toaster.error('File path is required.');
+      return;
+    }
+
+    const nameVal = (this.fileUploadForm.get('fileName')?.value || '').trim();
+    if (!nameVal) {
+      this.toaster.error('File name is required.');
+      return;
+    }
+
+    if (!this.selectedFileName && !this.parsedConfigData) {
+      this.toaster.error('Configuration file is required.');
+      return;
+    }
+
     const req = {
       config: {
-        path: this.fileUploadForm.get('filePath')?.value,
-        name: this.fileUploadForm.get('fileName')?.value,
+        path: pathVal,
+        name: nameVal,
         data: this.parsedConfigData
       }
-    }
-    if (this.deploymentdetails.id) {
+    };
+
+    if (this.deploymentdetails?.id) {
       this.deploymentsService.updateDeployment(this.deploymentdetails.id, req).subscribe({
         next: (res: any) => {
-          if (res.status.toLowerCase() === 'success') {
-            this.deploymentdetails.config = res.data.config;
+          if (res.status?.toLowerCase() === 'success') {
+            this.deploymentdetails.config = res.data?.config;
             this.fileUploadForm.patchValue({
-              filePath: res.data.config.path,
-              fileName: res.data.config.name
+              filePath: res.data?.config?.path,
+              fileName: res.data?.config?.name
             });
-            if (res.data.config?.name) {
+            if (res.data?.config?.name) {
               this.selectedFileName = res.data.config.name;
             }
             this.fileUploadForm.markAsPristine();
-            this.toaster.success('Config Map updated successfully');
+            this.toaster.success('Configuration updated successfully.');
             this.saveSuccess.emit();
           }
         },
-        error: (err) => {
-          this.toaster.error(err);
+        error: (err: any) => {
+          this.toaster.error(err?.error?.message || err || 'Error updating configuration');
         }
       });
     }
   }
+
   fileValidator(allowedExtensions: string[]) {
     return (control: AbstractControl): ValidationErrors | null => {
       const file = control.value;
@@ -179,7 +255,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
         return { invalidFileType: true };
       }
 
-      if (file.size > 100_000_000) {
+      if (file.size > 1_048_576) {
         return { fileSizeExceeded: true };
       }
 

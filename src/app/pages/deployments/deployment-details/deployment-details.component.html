@@ -64,8 +64,8 @@
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 3 && deploymentdetails">
-        <app-deployment-config-maps [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"(saveSuccess)="onTabChange(0)"></app-deployment-config-maps>
+        <app-deployment-config-maps [currentStatus]="lastReleaseData[0]?.status" [lastReleaseStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
+          [deploymentdetails]="deploymentdetails" (saveSuccess)="onTabChange(0)"></app-deployment-config-maps>
       </ng-container>
     </c-tab-pane>
 

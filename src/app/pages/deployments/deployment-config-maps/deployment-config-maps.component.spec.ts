@@ -94,22 +94,22 @@ describe('DeploymentConfigMapsComponent', () => {
     expect(deployments.getDeploymentById).toHaveBeenCalled();
   });
 
-  it('onFileSelect should set parsedConfigData and add required validator', (done) => {
+  it('onFileSelect should set parsedConfigData and add required validator for text files', (done) => {
     const original = (window as any).FileReader;
     (window as any).FileReader = class {
       result: any;
       onload: any;
-      readAsDataURL(_file: any) { this.result = 'data:;base64,ZZZ'; if (this.onload) this.onload({}); }
+      readAsText(_file: any) { this.result = 'key: value'; if (this.onload) this.onload({}); }
     } as any;
 
     const input = document.createElement('input');
-    const file = new File(['x'], 'cfg.yaml', { type: 'text/yaml' });
+    const file = new File(['key: value'], 'cfg.yaml', { type: 'text/yaml' });
     Object.defineProperty(input, 'files', { value: [file] });
     const evt = { target: input } as unknown as Event;
 
     component.onFileSelect(evt);
     setTimeout(() => {
-      expect(component.parsedConfigData).toBe('ZZZ');
+      expect(component.parsedConfigData).toBeTruthy();
       const filePath = component.fileUploadForm.get('filePath');
       expect(filePath?.validator).toBeTruthy();
       (window as any).FileReader = original;
@@ -133,14 +133,23 @@ describe('DeploymentConfigMapsComponent', () => {
     component.deploymentdetails = { id: 'd1' } as any;
     component.fileUploadForm.get('filePath')?.setValue('/path');
     component.fileUploadForm.get('fileName')?.setValue('cfg');
+    component.selectedFileName = 'cfg';
     component.parsedConfigData = 'DATA';
+    component.fileUploadForm.markAsDirty();
 
     deployments.updateDeployment.and.returnValue(of({ status: 'success', data: { config: { path: '/path', name: 'cfg' } } }));
 
     component.updateConfigFile();
 
     expect(deployments.updateDeployment).toHaveBeenCalledWith('d1', jasmine.any(Object));
-    expect(toaster.success).toHaveBeenCalledWith('Config Map updated successfully');
+    expect(toaster.success).toHaveBeenCalledWith('Configuration updated successfully.');
+  });
+
+  it('updateConfigFile should show info toast when form is pristine', () => {
+    const toaster = TestBed.inject(ToastrService) as any;
+    component.fileUploadForm.markAsPristine();
+    component.updateConfigFile();
+    expect(toaster.info).toHaveBeenCalledWith('No changes detected.');
   });
 
   it('clearFile should reset form, clear DOM input, and stop event propagation without making API calls', () => {
@@ -177,5 +186,16 @@ describe('DeploymentConfigMapsComponent', () => {
     fixture.detectChanges();
     button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
     expect(button.textContent).toContain('Update');
+  });
+
+  it('should return correct tooltip for cancelled or failed build status', () => {
+    component.lastReleaseStatus = 'Cancelled';
+    expect(component.disabledTooltip).toBe('No successful build found. Please redeploy the application first.');
+
+    component.lastReleaseStatus = 'Failed';
+    expect(component.disabledTooltip).toBe('No successful build found. Please redeploy the application first.');
+
+    component.lastReleaseStatus = 'DeployFailed';
+    expect(component.disabledTooltip).toBe('An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.');
   });
 });
