@@ -92,7 +92,7 @@
                             class="bi bi-arrow-left"></i> Tools list</button>
                     <div>
                         <button type="button" class="btn button-format-outline me-2" (click)="onCancel()">Cancel</button>
-                        <button class="btn button-format-solid" (click)="onSubmit()" [disabled]="isToolStopped">Update</button>
+                        <button class="btn button-format-solid" (click)="onSubmit()" [disabled]="isToolStopped || !isFormChanged || form.invalid">Update</button>
                     </div>
                 </div>
             </form>
