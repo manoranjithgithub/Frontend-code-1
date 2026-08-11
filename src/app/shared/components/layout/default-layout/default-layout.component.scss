@@ -257,6 +257,7 @@
     padding: 6px 0;
   }
 
+ 
   .dropdown-item {
     align-items: center;
     display: flex;
@@ -269,19 +270,53 @@
     }
 
     &.delete-action {
+  color: #dc3545;
+
+  i {
+    color: #dc3545;
+  }
+
+  &:hover,
+  &:focus {
+    background: #fff1f2;
+    color: #b02a37;
+
+    i {
+      color: #b02a37;
+    }
+  }
+
+  &.building-disabled {
+    cursor: not-allowed;
+
+    &:hover,
+    &:focus {
+      background: #fff1f2;
       color: #dc3545;
 
       i {
         color: #dc3545;
       }
+    }
+  }
+}
+    &.disabled {
+      opacity: 0.5;
+      color: #999 !important;
+      cursor: not-allowed;
+      pointer-events: none;
+
+      i {
+        color: #999 !important;
+      }
 
       &:hover,
       &:focus {
-        background: #fff1f2;
-        color: #b02a37;
+        background: transparent !important;
+        color: #999 !important;
 
         i {
-          color: #b02a37;
+          color: #999 !important;
         }
       }
     }

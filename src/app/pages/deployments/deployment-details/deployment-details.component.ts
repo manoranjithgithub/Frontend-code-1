@@ -133,6 +133,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.lastReleaseData = status ?? [];
+        this.updateLayoutActionState();
       });
 
     this.layoutActionService.actionClick$
@@ -186,6 +187,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
           const releaseData = res?.releases?.releases;
           this.sharedService.setlastReleaseData(releaseData);
           this.lastReleaseData = this.sharedService.getlastReleaseData() ?? [];
+          this.updateLayoutActionState();
         },
         error: () => {
           this.stopSSE();
@@ -295,7 +297,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   onLayoutButtonClick() {
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
+     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = 'Deployment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
     modalRef.componentInstance.requireConfirmation = true;
@@ -318,9 +320,11 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   private updateLayoutActionState(): void {
     this.layoutActionService.setActionState({
       sourceType: this.deploymentdetails?.sourceCode?.type || '',
-      pauseResumeDisabled: this.isPauseResumeDisabled
+      pauseResumeDisabled: this.isPauseResumeDisabled,
+      releaseStatus: this.lastReleaseData?.[0]?.status || ''
     });
   }
+ 
 
   redeployApplication(): void {
     if (!this.deploymentdetails?.id) return;

@@ -6,14 +6,18 @@
         </c-nav-item>
         <c-nav-item>
             <a [cTabContent]="tabContent1" (click)="onTabChange(1)" [tabPaneIdx]="1" cNavLink
+                class="px-4 py-2">How to Use</a>
+        </c-nav-item>
+        <c-nav-item>
+            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
                 class="px-4 py-2">Networking</a>
         </c-nav-item>
         <!-- <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink
                 class="px-4 py-2">Monitoring</a>
         </c-nav-item> -->
         <c-nav-item>
-            <a [cTabContent]="tabContent1" (click)="onTabChange(2)" [tabPaneIdx]="2" cNavLink
+            <a [cTabContent]="tabContent1" (click)="onTabChange(3)" [tabPaneIdx]="3" cNavLink
                 class="px-4 py-2">Metrics</a>
         </c-nav-item>
     </c-nav>
@@ -86,11 +90,19 @@
                 <div class="d-flex justify-content-between  my-4">
                     <button class="btn button-format-outline" (click)="showToolsTable()"><i
                             class="bi bi-arrow-left"></i> Tools list</button>
-                    <div><button class="btn button-format-solid" (click)="onSubmit()" [disabled]="isToolStopped">Update</button></div>
+                    <div>
+                        <button type="button" class="btn button-format-outline me-2" (click)="onCancel()">Cancel</button>
+                        <button class="btn button-format-solid" (click)="onSubmit()" [disabled]="isToolStopped || !isFormChanged || form.invalid">Update</button>
+                    </div>
                 </div>
             </form>
         </c-tab-pane>
 
+        <c-tab-pane class="p-3 preview" role="tabpanel">
+            <ng-container *ngIf="toolDetails">
+                <app-tool-how-to-use [toolDetails]="toolDetails"></app-tool-how-to-use>
+            </ng-container>
+        </c-tab-pane>
         <c-tab-pane class="p-3 preview" role="tabpanel">
             <ng-container *ngIf="toolDetails">
                 <!-- <p class="text-center m-4">We’re enhancing this page to serve you better. Stay tuned</p> -->
@@ -104,7 +116,7 @@
             </ng-container>
         </c-tab-pane> -->
         <c-tab-pane class="p-3 preview" role="tabpanel">
-            <ng-container *ngIf="selectedTabIndex === 2">
+            <ng-container *ngIf="selectedTabIndex === 3">
                 <app-tool-metrics [toolName]="toolViewName" [toolDetails]="toolDetails"
                     [deploymentId]="deploymentId">
                 </app-tool-metrics>

@@ -775,7 +775,7 @@ console.log('Network', network);
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
+        this.toaster.success('Build and deployment started successfully.');
       }
     },
       err => {
@@ -813,7 +813,7 @@ console.log('Network', network);
     }
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
-        this.toaster.success('Updated successfully');
+        this.toaster.success('Application updated successfully');
       }
     },
       err => {

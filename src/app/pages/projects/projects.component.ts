@@ -219,7 +219,10 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     return this.environmentList;
   }
   updateCookies() {
-    this.router.navigate(['/applications'])
+    if (!this.selectedEnvId) {
+      return;
+    }
+    this.router.navigate(['/applications']);
   }
 
   navigateToProjectPreference(project: any) {

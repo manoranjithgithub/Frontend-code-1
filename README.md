@@ -1,9 +1,16 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.21
+1.0.22
 
 ## change log
+### 1.0.22
+implementation:
+How to Use the Tools Page implementation
+Add cancel button and navigation in edit-tool
+navigate to view-tool on successful update
+
+
 ### 1.0.21
 implementation:
 tools date column implementation
