@@ -14,7 +14,10 @@ import { CommonModule, ViewportScroller } from '@angular/common';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
-import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
+import {
+  DEPLOYMENT_TYPES,
+  DeploymentReleaseStatus
+} from '../../../shared/constants/nimbuz.constant';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
@@ -97,12 +100,17 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   };
   customDnsHost = new FormControl;
   ingressDomain: string = '';
-  @Input() currentStatus: string = '';
+ @Input() currentStatus: string = '';
+ @Input() lastReleaseStatus: string = '';
+
   @Input() forceDisable: boolean = false;
+  
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
   isStopped: boolean = false;
   public formDisabled: boolean = false;
+  isEditBlocked = false;
+editBlockedMessage = '';
   endpointStatus: string = '';
   s3FileKey: string = '';
   isAutoScaleEnabled: boolean = false;
@@ -114,21 +122,93 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   ) {
 
   }
+  private checkEditBlockedState(): void {
+  const applicationStatus =
+    String(this.currentStatus || '').toLowerCase();
+
+  const releaseStatus =
+    String(this.lastReleaseStatus || '').toLowerCase();
+
+  this.isEditBlocked = false;
+  this.editBlockedMessage = '';
+
+  // Build failed / build timeout / build cancelled
+  if (
+    applicationStatus === 'not available' &&
+    (
+      releaseStatus === DeploymentReleaseStatus.BuildFailed ||
+      releaseStatus === DeploymentReleaseStatus.BuildTimeout ||
+      releaseStatus === DeploymentReleaseStatus.Failed ||
+      releaseStatus === DeploymentReleaseStatus.Cancelled
+    )
+  ) {
+    this.isEditBlocked = true;
+    this.editBlockedMessage =
+      'No successful build found. Please redeploy the application first.';
+    return;
+  }
+
+  // Deploy failed / deploy timeout / create job failed
+  if (
+    applicationStatus === 'not available' &&
+    (
+      releaseStatus === DeploymentReleaseStatus.DeployFailed ||
+      releaseStatus === DeploymentReleaseStatus.DeployTimeout ||
+      releaseStatus === DeploymentReleaseStatus.CreateJobFailed
+    )
+  ) {
+    this.isEditBlocked = true;
+    this.editBlockedMessage =
+      'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
+  }
+}
+private updateEditBlockedFields(): void {
+  const fields = [
+    'instanceType',
+    'port',
+    'storage',
+    'healthEndpoint'
+  ];
+
+  fields.forEach(fieldName => {
+    const control = this.generalSettingsForm?.get(fieldName);
+
+    if (!control) {
+      return;
+    }
+
+    if (this.isEditBlocked) {
+      control.disable({ emitEvent: false });
+    } else {
+      control.enable({ emitEvent: false });
+    }
+  });
+}
   ngOnChanges(changes: SimpleChanges): void {
 
-  if (changes['currentStatus'] || changes['forceDisable']) {
+  if (
+    changes['currentStatus'] ||
+    changes['lastReleaseStatus'] ||
+    changes['forceDisable']
+  ) {
+    this.checkEditBlockedState();
+    this.updateEditBlockedFields();
     this.freezeAddNewData = Boolean(
-  this.forceDisable ||
-  this.currentStatus?.toLowerCase() === 'building'
-);
+      this.forceDisable ||
+      this.currentStatus?.toLowerCase() === 'building'
+    );
+
     this.isBuilding =
       this.currentStatus?.toLowerCase() === 'building';
 
     this.formDisabled =
+      this.isEditBlocked ||
       this.freezeAddNewData ||
-      !(this.permissionService.canWriteGlobal() ||
+      !(
+        this.permissionService.canWriteGlobal() ||
         this.permissionService.canAdminGlobal() ||
-        this.permissionService.canDeleteForCurrentUser(null, null));
+        this.permissionService.canDeleteForCurrentUser(null, null)
+      );
 
     if (this.formDisabled) {
       this.generalSettingsForm?.disable?.();
@@ -139,44 +219,49 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
     }
   }
 
- if (
-  changes['deploymentdetails'] &&
-  changes['deploymentdetails'].currentValue
-) {
-  console.log('deploymentdetails received', this.deploymentdetails);
+  if (
+    changes['deploymentdetails'] &&
+    changes['deploymentdetails'].currentValue
+  ) {
+    console.log('deploymentdetails received', this.deploymentdetails);
 
-  setTimeout(() => {
-    if (this.deploymentdetails?.id) {
-      this.getDeploymentById();
-    }
-  });
-}
-  }
-
-  ngAfterViewInit() {
     setTimeout(() => {
-      const fragment = this.ac.snapshot.fragment;
-      if (fragment) {
-        this.viewportScroller.scrollToAnchor(fragment);
+      if (this.deploymentdetails?.id) {
+        this.getDeploymentById();
       }
-    }, 100);
+    });
   }
+}
+ngAfterViewInit(): void {
+  setTimeout(() => {
+    const fragment = this.ac.snapshot.fragment;
 
-  formatCurrency(value: number | undefined, fromCurrency?: string): string {
-    if (value == null || isNaN(Number(value))) return '';
-    const target = this.sharedService.getCurrency() || 'USD';
-    const converted = this.sharedService.convertAmount(Number(value), fromCurrency, target);
-    try {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: target,
-        minimumFractionDigits: 4,
-      }).format(converted);
-    } catch (e) {
-      return String(converted);
+    if (fragment) {
+      this.viewportScroller.scrollToAnchor(fragment);
     }
-  }
+  }, 100);
+}
+formatCurrency(value: number | undefined, fromCurrency?: string): string {
+  if (value == null || isNaN(Number(value))) return '';
 
+  const target = this.sharedService.getCurrency() || 'USD';
+
+  const converted = this.sharedService.convertAmount(
+    Number(value),
+    fromCurrency,
+    target
+  );
+
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: target,
+      minimumFractionDigits: 4,
+    }).format(converted);
+  } catch (e) {
+    return String(converted);
+  }
+}
   ngOnInit(): void {
     // const environment = this.sharedService.getCookie('environment');
     const environment = localStorage.getItem('environment');
@@ -374,6 +459,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           folderPath: res.data.sourceCode?.folderPath || '',
           vcsAutoDeploy: res.data.sourceCode?.vcsAutoDeploy || false,
         });
+        
                   if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
 
   this.sourceSettingsForm.get('branchName')?.disable();
@@ -428,8 +514,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         this.sourceSettingsForm.valueChanges.subscribe(currentValues => {
           this.isSourceSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(loadingValues);
         });
-        this.generalcurrentValues = this.generalSettingsForm.value;
-        this.sourcecurrentValues = this.sourceSettingsForm.value;
+        this.generalcurrentValues = this.generalSettingsForm.getRawValue();
+this.sourcecurrentValues = this.sourceSettingsForm.getRawValue();
+        
       }
     });
   }
@@ -593,7 +680,6 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
       hpaMinReplicas: formValue.hpaEnabled ? formValue.hpaMinReplicas : 1,
       hpaMaxReplicas: formValue.hpaEnabled ? formValue.hpaMaxReplicas : 1,
     };
-
     const isBuildDeploy =
   formValue.folderPath !== sourceFormValue.folderPath ||
   formValue.dockerFileName !== sourceFormValue.dockerFileName ||
@@ -605,6 +691,7 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
     }
 
    const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
+   
 
 const sourceCode = (isBuildDeploy || Object.keys(sourceCodeChanges).length > 0)
   ? baseData

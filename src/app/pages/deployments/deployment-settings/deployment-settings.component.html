@@ -149,7 +149,7 @@
                     </div>
                   </label>
                   <select formControlName="instanceType" id="resource" class="form-select custom-values"
-                    (change)="onInstanceTypeChange()">
+                    (change)="onInstanceTypeChange()"> [attr.title]="isEditBlocked ? editBlockedMessage : null">
                     <!-- <option value="">Select a Resource</option> -->
                     <option *ngFor="let resource of resources" [ngValue]="resource">
                       {{ resource.instanceType }}
@@ -253,7 +253,7 @@
                 <div class="w-50 mb-3">
                   <label for="port" class="custom-label">Port</label>
                   <input id="port" type="text" formControlName="port" class="form-control custom-values"
-                    (blur)="Port()">
+                    (blur)="Port()"  [attr.title]="isEditBlocked ? editBlockedMessage : null"> 
                   <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
                     Port must be a number.
                   </div>

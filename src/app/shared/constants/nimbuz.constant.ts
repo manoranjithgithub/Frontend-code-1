@@ -8,6 +8,15 @@ export const DEPLOYMENT_TYPES: DeploymentType[] = [
   // { id: 2, name: 'gitHub' },
   { id: 2, name: 'file' },
 ];
+export enum DeploymentReleaseStatus {
+  BuildFailed = 'build failed',
+  BuildTimeout = 'build timeout',
+  Failed = 'failed',
+  Cancelled = 'cancelled',
+  DeployFailed = 'deploy failed',
+  DeployTimeout = 'deploy timeout',
+  CreateJobFailed = 'create job failed'
+}
 
 export const UTILIZATION_DATA = [
   {
