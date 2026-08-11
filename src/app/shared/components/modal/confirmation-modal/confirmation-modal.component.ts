@@ -17,6 +17,7 @@ export class ConfirmationModalComponent {
   @Input() confirmationWord: string = '';
 
   typedConfirmation: string = '';
+  
 
   isConfirmationMatch(): boolean {
     if (!this.requireConfirmation) return true;
@@ -44,25 +45,24 @@ export class ConfirmationModalComponent {
     } else if (this.selectedItem.toLowerCase() === 'environment') {
       return 'Environment name does not match. Please enter the correct environment name to confirm deletion.';
     }
-    return 'Confirmation word does not match.';
+    return 'Confirmation text does not match the application name.';
   }
 
 
   constructor(public activeModal: NgbActiveModal) { }
 
-  confirm() {
-    if (this.requireConfirmation) {
-      // only confirm if typed confirmation matches (case-insensitive trim)
-      if ((this.typedConfirmation || '').trim().toLowerCase() === (this.confirmationWord || '').trim().toLowerCase()) {
-        this.activeModal.close(true);
-      } else {
-        this.activeModal.close(false);
-      }
-    } else {
+confirm() {
+  if (this.requireConfirmation) {
+    // only confirm if typed confirmation matches (case-insensitive trim)
+    if ((this.typedConfirmation || '').trim().toLowerCase() === (this.confirmationWord || '').trim().toLowerCase()) {
       this.activeModal.close(true);
+    } else {
+      this.activeModal.close(false);
     }
+  } else {
+    this.activeModal.close(true);
   }
-
+}
   cancel() {
     this.activeModal.close(false);
   }

@@ -17,7 +17,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { RelativeTimePipe } from '../../../shared/pipes/relative-time.pipe';
 import { LogViewerComponent } from '../../../shared/components/log-viewer/log-viewer.component';
 import { interval, skip, Subject, switchMap, take, takeUntil, takeWhile, tap } from 'rxjs';
-
+import { DeploymentReleaseStatus } from '../../../shared/constants/nimbuz.constant';
 @Component({
   selector: 'app-deployment-releases',
   standalone: true,
@@ -242,11 +242,23 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
 
     const isBuilding = status === "initiated" || status === "building";
     const isPending = status === "pending";
-    const isBuildCancelled = status === "cancelled";
-    const isBuildFailed = ["build failed", "build timeout", "failed"].includes(status);
-    const isDeploying = status === "deploying";
-    const isDeployFailed = ["deploy failed", "deploy timeout", "create job failed"].includes(status);
-    const isPaused = status === "paused";
+    const isBuildCancelled = status === DeploymentReleaseStatus.Cancelled;
+
+    const isBuildFailed = [
+    DeploymentReleaseStatus.BuildFailed,
+  DeploymentReleaseStatus.BuildTimeout,
+  DeploymentReleaseStatus.Failed
+].includes(status as DeploymentReleaseStatus);
+
+const isDeploying = status === "deploying";
+
+const isDeployFailed = [
+  DeploymentReleaseStatus.DeployFailed,
+  DeploymentReleaseStatus.DeployTimeout,
+  DeploymentReleaseStatus.CreateJobFailed
+].includes(status as DeploymentReleaseStatus);
+
+const isPaused = status === "paused";
 
     const buildStatus = isPending ? "pending" : (isBuildFailed || isBuildCancelled ? "failed" : "success");
     const deployStatus = isPaused
