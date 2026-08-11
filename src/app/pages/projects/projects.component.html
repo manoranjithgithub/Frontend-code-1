@@ -174,5 +174,5 @@
 </div>
 <hr>
 <div class="d-flex justify-content-end  mt-4 mb-2">
-  <button type="submit" class="btn button-format-solid" data-testid="proceed-btn" (click)="updateCookies()">Proceed</button>
+  <button type="submit" class="btn button-format-solid" data-testid="proceed-btn" [disabled]="!selectedEnvId" (click)="updateCookies()">Proceed</button>
 </div>

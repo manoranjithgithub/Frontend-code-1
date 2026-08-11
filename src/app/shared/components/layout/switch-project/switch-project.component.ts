@@ -177,6 +177,10 @@ export class SwitchProjectComponent implements OnInit {
   }
 
   updateEnvSelection(): void {
+    if (!this.selectedEnvironmentObj) {
+      return;
+    }
+
     this.selectedProject = this.form.value.project?.name;
     localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(this.form.value.project));
     this.sharedService.emitProjectValueChange(this.form.value.project);

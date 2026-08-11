@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -15,6 +15,26 @@ export class CronjobsService {
     getCronjobs(environmentId: string, projectId: string) {
         return this.http
             .get(`${this.deploymentManagement}/cronjobs/list?environmentId=${environmentId}&projectId=${projectId}`)
+            .pipe(catchError(this.handleError.bind(this)));
+    }
+
+    getCronjobExecutions(environmentId: string, projectId: string, cronjobId: string, cronjobName?: string) {
+        let params = new HttpParams()
+            .set('environmentId', environmentId)
+            .set('projectId', projectId)
+            .set('page', '1')
+            .set('limit', '100');
+
+        if (cronjobId) {
+            params = params.set('cronjobId', cronjobId);
+        }
+
+        if (cronjobName) {
+            params = params.set('name', cronjobName);
+        }
+
+        return this.http
+            .get(`${this.deploymentManagement}/cronjobs/executions`, { params })
             .pipe(catchError(this.handleError.bind(this)));
     }
 
