@@ -423,4 +423,96 @@ describe('EditToolComponent', () => {
     });
   });
 
+  describe('Update Button State Management', () => {
+    beforeEach(() => {
+      component.resources = [
+        { instanceType: 't2.small', cpuVcpu: '1', memoryGb: '2', instanceHourRate: 5 },
+        { instanceType: 't2.medium', cpuVcpu: '2', memoryGb: '4', instanceHourRate: 10 }
+      ];
+      const schema: any = {
+        name: {
+          key: 'name',
+          type: 'text',
+          label: 'Name',
+          ui: true,
+          value: 'original-name'
+        },
+        instanceType: {
+          key: 'instanceType',
+          function: 'resource',
+          label: 'Instance Type',
+          type: 'select',
+          ui: true,
+          value: 't2.small'
+        }
+      };
+      component.createForm(schema);
+    });
+
+    it('should have isFormChanged as false when form is loaded initially', () => {
+      expect(component.isFormChanged).toBeFalse();
+    });
+
+    it('should enable isFormChanged when Name is changed to a valid new value', () => {
+      component.form.get('name')?.setValue('new-name');
+      expect(component.isFormChanged).toBeTrue();
+      expect(component.form.valid).toBeTrue();
+    });
+
+    it('should set isFormChanged back to false when Name is changed back to original value', () => {
+      component.form.get('name')?.setValue('new-name');
+      expect(component.isFormChanged).toBeTrue();
+
+      component.form.get('name')?.setValue('original-name');
+      expect(component.isFormChanged).toBeFalse();
+    });
+
+    it('should enable isFormChanged when Instance Type is changed', () => {
+      component.form.get('instanceType')?.setValue('t2.medium');
+      expect(component.isFormChanged).toBeTrue();
+      expect(component.form.valid).toBeTrue();
+    });
+
+    it('should set form.invalid to true when an invalid value is entered', () => {
+      component.form.get('name')?.setValue('INVALID_UPPERCASE');
+      expect(component.isFormChanged).toBeTrue();
+      expect(component.form.invalid).toBeTrue();
+    });
+
+    it('should enable isFormChanged when multiple fields are changed with valid values', () => {
+      component.form.get('name')?.setValue('valid-name');
+      component.form.get('instanceType')?.setValue('t2.medium');
+      expect(component.isFormChanged).toBeTrue();
+      expect(component.form.valid).toBeTrue();
+    });
+
+    it('should set isFormChanged to false when all fields are reverted to original values', () => {
+      component.form.get('name')?.setValue('valid-name');
+      component.form.get('instanceType')?.setValue('t2.medium');
+      expect(component.isFormChanged).toBeTrue();
+
+      component.form.get('name')?.setValue('original-name');
+      component.form.get('instanceType')?.setValue('t2.small');
+      expect(component.isFormChanged).toBeFalse();
+    });
+
+    it('should update initialFormValues and set isFormChanged to false after successful submit', fakeAsync(() => {
+      component.toolDetails = {
+        data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
+      };
+      component.paramsEdit = 'edit1';
+      component.deploymentId = 'dep123';
+      mockToolsService.updateTools.and.returnValue(of({ status: true }));
+
+      component.form.get('name')?.setValue('new-valid-name');
+      expect(component.isFormChanged).toBeTrue();
+
+      component.onSubmit();
+      tick();
+
+      expect(component.isFormChanged).toBeFalse();
+    }));
+  });
+
 });
+

@@ -71,9 +71,16 @@
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 4">
-        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"(saveSuccess)="onTabChange(0)"
-          [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"></app-deployment-settings>
+     
+      <app-deployment-settings
+  (closeModalEvent)="closeModalEvent.emit()"
+      (saveSuccess)="onTabChange(0)"
+
+  [currentStatus]="deploymentdetails?.status"
+  [lastReleaseStatus]="lastReleaseData[0]?.status"
+  [forceDisable]="forceDisableInputs"
+  [deploymentdetails]="deploymentdetails">
+</app-deployment-settings>
       </ng-container>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">

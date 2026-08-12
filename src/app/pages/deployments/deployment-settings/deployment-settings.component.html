@@ -63,7 +63,7 @@
                         </span>
                       </label>
                     </div>
-                   <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
+                                       <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
                       <option *ngIf="!branches || branches.length === 0"
                         [value]="sourceSettingsForm.get('branchName')?.value">
                         {{ sourceSettingsForm.get('branchName')?.value }}
@@ -149,7 +149,7 @@
                     </div>
                   </label>
                   <select formControlName="instanceType" id="resource" class="form-select custom-values"
-                    (change)="onInstanceTypeChange()">
+                    (change)="onInstanceTypeChange()"> [attr.title]="isEditBlocked ? editBlockedMessage : null">
                     <!-- <option value="">Select a Resource</option> -->
                     <option *ngFor="let resource of resources" [ngValue]="resource">
                       {{ resource.instanceType }}
@@ -253,7 +253,7 @@
                 <div class="w-50 mb-3">
                   <label for="port" class="custom-label">Port</label>
                   <input id="port" type="text" formControlName="port" class="form-control custom-values"
-                    (blur)="Port()">
+                    (blur)="Port()"  [attr.title]="isEditBlocked ? editBlockedMessage : null"> 
                   <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
                     Port must be a number.
                   </div>
@@ -313,7 +313,7 @@
                     </span>
                   </label>
                   <input id="folderPath" type="text" formControlName="folderPath" class="form-control custom-values"
-                    [readonly]="zipUpload && !vcsDeploy">
+                    [readonly]="zipUpload && !vcsDeploy"> 
                   <div class="text-danger my-1" *ngIf="isError('folderPath', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>
@@ -326,7 +326,7 @@
                     </span>
                   </label>
                   <input id="dockerFileName" type="text" formControlName="dockerFileName"
-                    class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
+                                       class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
                   <div class="text-danger my-1" *ngIf="isError('dockerFileName', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>
