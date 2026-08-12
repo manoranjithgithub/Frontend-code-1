@@ -161,7 +161,7 @@ export class UsageLimitsComponent implements OnInit {
     apiCall.subscribe({
       next: (res: any) => {
         if (res?.success || res?.status || res) {
-          this.toastr.success('Account usage limits updated successfully');
+          this.toastr.success('Account budget limits updated successfully');
           this.hasExistingLimits = true;
           this.dailyLimitLoaded = dailyLimit;
           this.monthlyLimitLoaded = monthlyLimit;

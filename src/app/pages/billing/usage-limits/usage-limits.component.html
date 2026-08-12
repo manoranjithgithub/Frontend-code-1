@@ -14,7 +14,7 @@
           <i class="bi bi-speedometer2"></i>
         </div>
         <div class="header-text">
-          <h3>Account Usage Limits</h3>
+          <h3>Account Budget Limits</h3>
           <p class="desc-text">
             Configure account level spending thresholds. You'll receive email notifications when usage exceeds the
             configured limits.
@@ -25,7 +25,7 @@
       <form [formGroup]="limitsForm" (ngSubmit)="onSaveLimits()" class="limits-form">
         <!-- Daily Limit field -->
         <div class="form-group">
-          <label for="dailyLimit" class="field-label">Daily Usage Limit ($)</label>
+          <label for="dailyLimit" class="field-label">Daily Budget Limit ($)</label>
           <div class="input-wrapper">
             <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
             <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
@@ -55,7 +55,7 @@
 
         <!-- Monthly Limit field -->
         <div class="form-group mt-4">
-          <label for="monthlyLimit" class="field-label">Monthly Usage Limit ($)</label>
+          <label for="monthlyLimit" class="field-label">Monthly Budget Limit ($)</label>
           <div class="input-wrapper">
             <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
             <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
@@ -88,7 +88,7 @@
             <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
             Saving...
           </span>
-          <span *ngIf="!savingLimits">Save Changes</span>
+          <span *ngIf="!savingLimits">Save Limits</span>
         </button>
       </form>
     </section>
