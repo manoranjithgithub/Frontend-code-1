@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.22
+1.0.23
 
 ## change log
+### 1.0.23
+implementation:
+Settings build and deploy changed disable and enable based on application status
+Delete confirmation error message changed
 ### 1.0.22
 implementation:
 How to Use the Tools Page implementation
