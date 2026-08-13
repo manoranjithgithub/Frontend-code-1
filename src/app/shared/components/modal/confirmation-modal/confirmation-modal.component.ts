@@ -39,15 +39,19 @@ export class ConfirmationModalComponent {
     return 'Type confirmation word here';
   }
 
-  get confirmationErrorMessage(): string {
-    if (this.selectedItem.toLowerCase() === 'project') {
-      return 'Project name does not match. Please enter the correct project name to confirm deletion.';
-    } else if (this.selectedItem.toLowerCase() === 'environment') {
-      return 'Environment name does not match. Please enter the correct environment name to confirm deletion.';
-    }
-    return 'Confirmation text does not match the application name.';
+ get confirmationErrorMessage(): string {
+  const item = this.selectedItem.toLowerCase();
+
+  if (item === 'project') {
+    return 'Project name does not match. Please enter the correct project name to confirm deletion.';
+  } else if (item === 'environment') {
+    return 'Environment name does not match. Please enter the correct environment name to confirm deletion.';
+  } else if (item === 'tool') {
+    return 'Confirmation text does not match the tool name.';
   }
 
+  return 'Confirmation text does not match the application name.';
+}
 
   constructor(public activeModal: NgbActiveModal) { }
 
