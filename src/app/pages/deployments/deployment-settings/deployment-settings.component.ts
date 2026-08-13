@@ -123,24 +123,70 @@ editBlockedMessage = '';
 
   }
   private checkEditBlockedState(): void {
-  const applicationStatus =
-    String(this.currentStatus || '').toLowerCase();
+  const applicationStatus = String(this.currentStatus || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
 
-  const releaseStatus =
-    String(this.lastReleaseStatus || '').toLowerCase();
+  const releaseStatus = String(this.lastReleaseStatus || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
 
   this.isEditBlocked = false;
   this.editBlockedMessage = '';
 
-  // Build failed / build timeout / build cancelled
+  console.log('EDIT BLOCK CHECK:', {
+    applicationStatus,
+    releaseStatus,
+    currentStatus: this.currentStatus,
+    lastReleaseStatus: this.lastReleaseStatus
+  });
+
+  /*
+   * BUILDING
+   * Existing fieldset behavior will disable the complete form.
+   * Do not change that behavior here.
+   */
+
+  /*
+   * NOT AVAILABLE + BUILD FAILURE
+   */
+  const buildFailedStatuses = [
+    String(DeploymentReleaseStatus.BuildFailed).toLowerCase(),
+    String(DeploymentReleaseStatus.BuildTimeout).toLowerCase(),
+    String(DeploymentReleaseStatus.Cancelled).toLowerCase(),
+
+    // fallback values in case backend sends these strings
+    'build failed',
+    'build timeout',
+    'cancelled',
+    'failed'
+  ].map(status =>
+    status.trim().toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' ')
+  );
+
+  /*
+   * NOT AVAILABLE + DEPLOY FAILURE
+   */
+  const deployFailedStatuses = [
+    String(DeploymentReleaseStatus.DeployFailed).toLowerCase(),
+    String(DeploymentReleaseStatus.DeployTimeout).toLowerCase(),
+    String(DeploymentReleaseStatus.CreateJobFailed).toLowerCase(),
+
+    // fallback values in case backend sends these strings
+    'deploy failed',
+    'deploy timeout',
+    'create job failed'
+  ].map(status =>
+    status.trim().toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' ')
+  );
+
   if (
     applicationStatus === 'not available' &&
-    (
-      releaseStatus === DeploymentReleaseStatus.BuildFailed ||
-      releaseStatus === DeploymentReleaseStatus.BuildTimeout ||
-      releaseStatus === DeploymentReleaseStatus.Failed ||
-      releaseStatus === DeploymentReleaseStatus.Cancelled
-    )
+    buildFailedStatuses.includes(releaseStatus)
   ) {
     this.isEditBlocked = true;
     this.editBlockedMessage =
@@ -148,51 +194,68 @@ editBlockedMessage = '';
     return;
   }
 
-  // Deploy failed / deploy timeout / create job failed
   if (
     applicationStatus === 'not available' &&
-    (
-      releaseStatus === DeploymentReleaseStatus.DeployFailed ||
-      releaseStatus === DeploymentReleaseStatus.DeployTimeout ||
-      releaseStatus === DeploymentReleaseStatus.CreateJobFailed
-    )
+    deployFailedStatuses.includes(releaseStatus)
   ) {
     this.isEditBlocked = true;
     this.editBlockedMessage =
       'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
+    return;
   }
 }
 private updateEditBlockedFields(): void {
-  const fields = [
-    'instanceType',
-    'port',
-    'storage',
-    'healthEndpoint'
+
+  // Build-related fields in Source section
+  const buildSourceFields = [
+    'type',
+    'provider',
+    'branchName',
+    'repoUrl',
+    'fileInput',
+    'fileName'
   ];
 
-  fields.forEach(fieldName => {
+  // Build-related fields in General section
+  const buildGeneralFields = [
+    'folderPath',
+    'dockerFileName'
+  ];
+
+  buildSourceFields.forEach(fieldName => {
+    const control = this.sourceSettingsForm?.get(fieldName);
+
+    if (control) {
+      control.enable({ emitEvent: false });
+
+      if (this.isEditBlocked) {
+        control.disable({ emitEvent: false });
+      }
+    }
+  });
+
+  buildGeneralFields.forEach(fieldName => {
     const control = this.generalSettingsForm?.get(fieldName);
 
-    if (!control) {
-      return;
-    }
-
-    if (this.isEditBlocked) {
-      control.disable({ emitEvent: false });
-    } else {
+    if (control) {
       control.enable({ emitEvent: false });
+
+      if (this.isEditBlocked) {
+        control.disable({ emitEvent: false });
+      }
     }
   });
 }
-  ngOnChanges(changes: SimpleChanges): void {
+ngOnChanges(changes: SimpleChanges): void {
 
   if (
     changes['currentStatus'] ||
     changes['lastReleaseStatus'] ||
     changes['forceDisable']
   ) {
+
     this.checkEditBlockedState();
-    this.updateEditBlockedFields();
+
     this.freezeAddNewData = Boolean(
       this.forceDisable ||
       this.currentStatus?.toLowerCase() === 'building'
@@ -202,7 +265,6 @@ private updateEditBlockedFields(): void {
       this.currentStatus?.toLowerCase() === 'building';
 
     this.formDisabled =
-      this.isEditBlocked ||
       this.freezeAddNewData ||
       !(
         this.permissionService.canWriteGlobal() ||
@@ -211,11 +273,22 @@ private updateEditBlockedFields(): void {
       );
 
     if (this.formDisabled) {
+
+      // Keep your existing behavior for normal global/build restrictions
       this.generalSettingsForm?.disable?.();
       this.sourceSettingsForm?.disable?.();
+
     } else {
+
+      // Enable normal fields
       this.generalSettingsForm?.enable?.();
       this.sourceSettingsForm?.enable?.();
+
+      // ONLY for 12.2.8 / 12.2.9 / 12.2.10
+      // disable build fields
+      if (this.isEditBlocked) {
+        this.updateEditBlockedFields();
+      }
     }
   }
 
@@ -223,8 +296,6 @@ private updateEditBlockedFields(): void {
     changes['deploymentdetails'] &&
     changes['deploymentdetails'].currentValue
   ) {
-    console.log('deploymentdetails received', this.deploymentdetails);
-
     setTimeout(() => {
       if (this.deploymentdetails?.id) {
         this.getDeploymentById();
@@ -308,6 +379,7 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       folderPath: [{ value: '', disabled: true }],
       vcsAutoDeploy: [false],
     });
+    this.updateEditBlockedFields();
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
 
     const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
@@ -415,10 +487,11 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
         const provider = cleanUrl?.split('/')[2]?.split('.')[0] || '';
         const repoUrl = cleanUrl;
         const branchName = branch || '';
-        const patchInstanceType = this.resources.find(resource => resource.instanceType === res.data.application?.instanceType);
+        
         this.generalSettingsForm.patchValue({
           name: res.data.name,
-          instanceType: patchInstanceType,
+          // instanceType will be set separately below
+
           region: 'ap-south-1a',
           replicas: res.data.application?.replicas,
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
@@ -434,6 +507,12 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
           folderPath: res.data.sourceCode?.folderPath || '',
           dockerFileName: res.data.sourceCode?.dockerFileName || '',
         });
+        this.setInstanceTypeFromApi(
+  res.data.application?.instanceType
+);
+        this.checkEditBlockedState();
+        this.updateEditBlockedFields();
+
        if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
 
   this.generalSettingsForm.get('folderPath')?.disable();
@@ -459,7 +538,7 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
           folderPath: res.data.sourceCode?.folderPath || '',
           vcsAutoDeploy: res.data.sourceCode?.vcsAutoDeploy || false,
         });
-        
+        this.updateEditBlockedFields();
                   if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
 
   this.sourceSettingsForm.get('branchName')?.disable();
@@ -520,7 +599,25 @@ this.sourcecurrentValues = this.sourceSettingsForm.getRawValue();
       }
     });
   }
+private setInstanceTypeFromApi(instanceType: any): void {
+  if (!instanceType || !this.resources?.length) {
+    return;
+  }
 
+  const matchedResource = this.resources.find(
+    (resource: any) =>
+      String(resource?.instanceType || '').trim().toLowerCase() ===
+      String(instanceType).trim().toLowerCase()
+  );
+
+  if (matchedResource) {
+    this.generalSettingsForm
+      .get('instanceType')
+      ?.setValue(matchedResource, { emitEvent: false });
+
+    this.selectedResource = matchedResource;
+  }
+}
   onInstanceTypeChange(): void {
     // const selectedName = this.generalSettingsForm.get('instanceType')?.value;
 
@@ -646,7 +743,8 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
       this.generalSettingsForm.markAllAsTouched();
       return;
     }
-    
+      
+
     const formValue = this.generalSettingsForm.getRawValue();
     const sourceFormValue = this.sourceSettingsForm.getRawValue();
     const fileName = sourceFormValue.fileName?.trim();
@@ -657,7 +755,7 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
 
     const application = this.getChangedFields({
       replicas: formValue.replicas,
-      instanceType: formValue.instanceType?.instanceType,
+      
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,

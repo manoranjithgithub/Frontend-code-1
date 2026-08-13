@@ -318,12 +318,45 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   private updateLayoutActionState(): void {
-    this.layoutActionService.setActionState({
-      sourceType: this.deploymentdetails?.sourceCode?.type || '',
-      pauseResumeDisabled: this.isPauseResumeDisabled,
-      releaseStatus: this.lastReleaseData?.[0]?.status || ''
-    });
-  }
+  const applicationStatus = String(this.deploymentdetails?.status || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const releaseStatus = String(this.lastReleaseData?.[0]?.status || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const buildFailedStatuses = [
+    'build failed',
+    'build timeout',
+    'cancelled',
+    'failed'
+  ];
+
+  const deployFailedStatuses = [
+    'deploy failed',
+    'deploy timeout',
+    'create job failed'
+  ];
+
+  const pauseResumeBlockedForFailedRelease =
+    applicationStatus === 'not available' &&
+    (
+      buildFailedStatuses.includes(releaseStatus) ||
+      deployFailedStatuses.includes(releaseStatus)
+    );
+
+  this.layoutActionService.setActionState({
+    sourceType: this.deploymentdetails?.sourceCode?.type || '',
+    pauseResumeDisabled:
+      this.isPauseResumeDisabled || pauseResumeBlockedForFailedRelease,
+    releaseStatus: this.lastReleaseData?.[0]?.status || ''
+  });
+}
  
 
   redeployApplication(): void {
