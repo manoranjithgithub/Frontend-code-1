@@ -87,6 +87,21 @@
           </div>
         </div>
 
+        <!-- Monthly Forecast Card -->
+        <div class="monthly-forecast-card mt-4">
+          <div class="forecast-card-header">
+            <span class="forecast-card-title">Monthly Forecast</span>
+            <i class="bi bi-info-circle forecast-info-icon"
+              title="Estimated spend by the end of month based on current usage."></i>
+          </div>
+          <div class="forecast-amount">{{ formatMoney(projectedMonthlySpend) }}</div>
+          <div class="forecast-subtext">Estimated spend by end of month</div>
+          <div class="forecast-status-pill" [ngClass]="forecastPillClass">
+            <i [class]="forecastPillIcon"></i>
+            <span>{{ forecastPillText }}</span>
+          </div>
+        </div>
+
         <div class="form-actions mt-4">
           <button type="submit" class="primary-btn"
             [disabled]="limitsForm.invalid || savingLimits || (!isEditingDaily && !isEditingMonthly)">

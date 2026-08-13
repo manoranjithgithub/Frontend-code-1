@@ -567,4 +567,91 @@ $bg-light-orange: #fff7f0;
   }
 }
 
+// Monthly Forecast Card (matching reference design)
+.monthly-forecast-card {
+  background: #faf8ff;
+  border: 1px solid #e2d9f8;
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: all 0.2s ease;
+
+  .forecast-card-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .forecast-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b46c1;
+  }
+
+  .forecast-info-icon {
+    font-size: 14px;
+    color: #8b5cf6;
+    cursor: pointer;
+  }
+
+  .forecast-amount {
+    font-size: 28px;
+    font-weight: 700;
+    color: #5b21b6;
+    margin-top: 6px;
+    line-height: 1.2;
+  }
+
+  .forecast-subtext {
+    font-size: 12px;
+    font-weight: 500;
+    color: #4b5563;
+    margin-top: 4px;
+  }
+
+  .forecast-status-pill {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+
+    &.pill-within {
+      background-color: #e6f4ea;
+      color: #137333;
+
+      i {
+        color: #137333;
+        font-size: 14px;
+      }
+    }
+
+    &.pill-exceeded {
+      background-color: #fce8e6;
+      color: #c5221f;
+
+      i {
+        color: #c5221f;
+        font-size: 14px;
+      }
+    }
+
+    &.pill-unset {
+      background-color: #f3f4f6;
+      color: #5f6368;
+
+      i {
+        color: #5f6368;
+        font-size: 14px;
+      }
+    }
+  }
+}
+
 

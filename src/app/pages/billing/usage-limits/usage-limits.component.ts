@@ -373,6 +373,48 @@ export class UsageLimitsComponent implements OnInit {
     return this.sharedService.formatMoney(amount);
   }
 
+  get projectedMonthlySpend(): number {
+    const now = new Date();
+    const currentDay = now.getDate();
+    const totalDaysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    if (currentDay <= 0) return this.currentMonthlyUsage;
+    const dailyAvg = this.currentMonthlyUsage / currentDay;
+    return Math.round(dailyAvg * totalDaysInMonth * 100) / 100;
+  }
+
+  get forecastPillText(): string {
+    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
+    if (monthlyLimit <= 0) {
+      return 'Budget not set';
+    }
+    if (this.projectedMonthlySpend > monthlyLimit) {
+      return 'Exceeds budget';
+    }
+    return 'Within budget';
+  }
+
+  get forecastPillClass(): string {
+    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
+    if (monthlyLimit <= 0) {
+      return 'pill-unset';
+    }
+    if (this.projectedMonthlySpend > monthlyLimit) {
+      return 'pill-exceeded';
+    }
+    return 'pill-within';
+  }
+
+  get forecastPillIcon(): string {
+    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
+    if (monthlyLimit <= 0) {
+      return 'bi bi-info-circle';
+    }
+    if (this.projectedMonthlySpend > monthlyLimit) {
+      return 'bi bi-exclamation-triangle-fill';
+    }
+    return 'bi bi-check-circle';
+  }
+
   refresh(): void {
     this.loadData();
   }
