@@ -16,8 +16,8 @@
         <div class="header-text">
           <h3>Account Budget</h3>
           <p class="desc-text">
-            Configure account level spending thresholds. You'll receive email notifications when usage exceeds the
-            configured limits.
+            Configure account level spending budgets. You'll receive email notifications when usage exceeds the
+            configured budgets.
           </p>
         </div>
       </header>
@@ -30,10 +30,12 @@
             <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
             <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
               placeholder="500" />
-            <button type="button" class="edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily" title="Edit daily limit">
+            <button type="button" class="edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily"
+              title="Edit daily limit">
               <i class="bi bi-pencil"></i>
             </button>
-            <button type="button" class="cancel-field-btn" (click)="cancelEdit('daily')" *ngIf="isEditingDaily" title="Cancel edit">
+            <button type="button" class="cancel-field-btn" (click)="cancelEdit('daily')" *ngIf="isEditingDaily"
+              title="Cancel edit">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -41,7 +43,7 @@
           <!-- Progress bar for Daily Usage -->
           <div class="progress-section">
             <div class="progress-info">
-              <span class="info-label">Current Daily Usage</span>
+              <span class="info-label">Daily Usage</span>
               <span class="info-value" [class.exceeded]="isDailyExceeded">
                 {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(limitsForm.get('dailyLimit')?.value || 0) }}
               </span>
@@ -60,10 +62,12 @@
             <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
             <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
               placeholder="10000" />
-            <button type="button" class="edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly" title="Edit monthly limit">
+            <button type="button" class="edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly"
+              title="Edit monthly limit">
               <i class="bi bi-pencil"></i>
             </button>
-            <button type="button" class="cancel-field-btn" (click)="cancelEdit('monthly')" *ngIf="isEditingMonthly" title="Cancel edit">
+            <button type="button" class="cancel-field-btn" (click)="cancelEdit('monthly')" *ngIf="isEditingMonthly"
+              title="Cancel edit">
               <i class="bi bi-x-lg"></i>
             </button>
           </div>
@@ -71,7 +75,7 @@
           <!-- Progress bar for Monthly Usage -->
           <div class="progress-section">
             <div class="progress-info">
-              <span class="info-label">Current Monthly Usage</span>
+              <span class="info-label">Monthly Usage</span>
               <span class="info-value" [class.exceeded]="isMonthlyExceeded">
                 {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(limitsForm.get('monthlyLimit')?.value || 0) }}
               </span>
@@ -84,7 +88,8 @@
         </div>
 
         <div class="form-actions mt-4">
-          <button type="submit" class="primary-btn" [disabled]="limitsForm.invalid || savingLimits || (!isEditingDaily && !isEditingMonthly)">
+          <button type="submit" class="primary-btn"
+            [disabled]="limitsForm.invalid || savingLimits || (!isEditingDaily && !isEditingMonthly)">
             <span *ngIf="savingLimits">
               <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Saving...
@@ -104,7 +109,7 @@
         <div class="header-text">
           <h3>Notification Recipients</h3>
           <p class="desc-text">
-            Email addresses that will receive alerts when spending limits are exceeded.
+            Email addresses that will receive alerts when spending budgets are exceeded.
           </p>
         </div>
       </header>
@@ -117,8 +122,7 @@
             <div class="recipient-row" *ngFor="let recipient of recipients">
               <span class="recipient-email">{{ recipient.email }}</span>
               <div class="action-buttons">
-                <button type="button" class="edit-btn" (click)="onStartEdit(recipient)"
-                  title="Edit recipient">
+                <button type="button" class="edit-btn" (click)="onStartEdit(recipient)" title="Edit recipient">
                   <i class="bi bi-pencil"></i>
                 </button>
                 <button type="button" class="delete-btn" (click)="onDeleteRecipient(recipient.email)"
@@ -159,7 +163,8 @@
               Cancel
             </button>
 
-            <button type="submit" class="secondary-btn" [disabled]="recipientForm.invalid || addingRecipient || savingRecipient">
+            <button type="submit" class="secondary-btn"
+              [disabled]="recipientForm.invalid || addingRecipient || savingRecipient">
               <span *ngIf="addingRecipient || savingRecipient">
                 <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                 {{ editingRecipient ? 'Saving...' : 'Adding...' }}
