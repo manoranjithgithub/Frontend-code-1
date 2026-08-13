@@ -104,6 +104,17 @@ export class PricingsService {
 
   private userManagementBaseUrl = environment.usermanagementBaseUrl;
 
+  getAccountForecast(accountId: string): Observable<any> {
+    const params = new HttpParams()
+      .set('account_id', accountId)
+      .set('group_by', 'none');
+
+    return this.http.get(`${this.pricingManagement}/costs/forecast`, { params })
+      .pipe(
+        catchError(() => of(null))
+      );
+  }
+
   getAccountUsageLimits(accountId: string): Observable<any> {
     return this.http.get(`${this.userManagementBaseUrl}/accountLimits/account-limits/${accountId}`, {
       headers: this.getAuthHeaders()

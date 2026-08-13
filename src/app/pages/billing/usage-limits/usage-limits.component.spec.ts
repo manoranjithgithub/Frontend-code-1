@@ -23,8 +23,10 @@ describe('UsageLimitsComponent', () => {
       'getNotificationRecipients',
       'addNotificationRecipient',
       'updateNotificationRecipient',
-      'deleteNotificationRecipient'
+      'deleteNotificationRecipient',
+      'getAccountForecast'
     ]);
+    mockPricingService.getAccountForecast.and.returnValue(of({ data: { projection_mtd_rich: [{ projected_total: { blended: 850 } }] } }));
 
     mockSharedService = {
       user$: of({ owner: 'nimbuz' }),

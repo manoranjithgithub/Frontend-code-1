@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, ValidatorFn, AbstractControl, ValidationErrors } from '@angular/forms';
 import { forkJoin, of } from 'rxjs';
@@ -6,6 +6,32 @@ import { catchError } from 'rxjs/operators';
 import { PricingsService } from '../pricing.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
+import {
+  Chart,
+  LineElement,
+  LineController,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  Tooltip,
+  Legend,
+  Title,
+  TimeScale,
+  Filler
+} from 'chart.js';
+
+Chart.register(
+  LineElement,
+  LineController,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  Tooltip,
+  Legend,
+  Title,
+  TimeScale,
+  Filler
+);
 
 interface Recipient {
   id: string;
@@ -21,12 +47,17 @@ interface Recipient {
 })
 export class UsageLimitsComponent implements OnInit {
   @Output() limitsSaved = new EventEmitter<void>();
+  @ViewChild('forecastChartCanvas') forecastChartCanvas!: ElementRef<HTMLCanvasElement>;
 
   limitsForm!: FormGroup;
   recipientForm!: FormGroup;
 
   currentDailyUsage = 0;
   currentMonthlyUsage = 0;
+  projectedMonthlySpend = 0;
+  rawForecastData: any = null;
+  forecastChart!: Chart<any>;
+
   recipients: Recipient[] = [];
   editingRecipient: Recipient | null = null;
 
@@ -96,9 +127,10 @@ export class UsageLimitsComponent implements OnInit {
       this.http.getAccountUsageLimits(accountId).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null))),
-      this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null)))
+      this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null))),
+      this.http.getAccountForecast(accountId).pipe(catchError(() => of(null)))
     ]).subscribe({
-      next: ([limitsRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
+      next: ([limitsRes, dailyCostRes, monthlyCostRes, recipientsRes, forecastRes]: [any, any, any, any, any]) => {
         const limitsData = limitsRes?.data ?? limitsRes;
         this.rawLimitsData = limitsData;
         if (limitsData && typeof limitsData === 'object' && (
@@ -135,7 +167,24 @@ export class UsageLimitsComponent implements OnInit {
           this.recipients = recData;
           this.updateRecipientFormValidators();
         }
+
+        this.rawForecastData = forecastRes?.data ?? forecastRes;
+        const estCostSum = forecastRes?.data?.projection_mtd_rich?.reduce(
+          (acc: number, item: any) => acc + (Number(item.projected_total?.blended) || 0), 0
+        ) ?? Number(forecastRes?.data?.projectedMonthlySpend ?? forecastRes?.projectedMonthlySpend ?? 0);
+
+        if (estCostSum && estCostSum > 0) {
+          this.projectedMonthlySpend = estCostSum;
+        } else {
+          const now = new Date();
+          const currentDay = now.getDate();
+          const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+          const dailyAvg = currentDay > 0 ? this.currentMonthlyUsage / currentDay : this.currentDailyUsage;
+          this.projectedMonthlySpend = Math.round(dailyAvg * totalDays * 100) / 100;
+        }
+
         this.loading = false;
+        setTimeout(() => this.renderForecastChart(), 100);
       },
       error: (err) => {
         console.error('Error loading usage limits data:', err);
@@ -375,5 +424,150 @@ export class UsageLimitsComponent implements OnInit {
 
   refresh(): void {
     this.loadData();
+  }
+
+  get monthlyBudget(): number {
+    return Number(this.limitsForm.get('monthlyLimit')?.value) || 0;
+  }
+
+  get remainingBudget(): number {
+    if (this.monthlyBudget <= 0) return 0;
+    return Math.max(0, this.monthlyBudget - this.projectedMonthlySpend);
+  }
+
+  get expectedUsagePercent(): number {
+    if (this.monthlyBudget <= 0) return 0;
+    return Math.round((this.projectedMonthlySpend / this.monthlyBudget) * 100);
+  }
+
+  get forecastStatus(): 'Within Budget' | 'At Risk' | 'Over Budget' | 'Unconfigured' {
+    if (this.monthlyBudget <= 0) return 'Unconfigured';
+    if (this.projectedMonthlySpend > this.monthlyBudget) return 'Over Budget';
+    if (this.projectedMonthlySpend > this.monthlyBudget * 0.9) return 'At Risk';
+    return 'Within Budget';
+  }
+
+  get forecastStatusClass(): string {
+    switch (this.forecastStatus) {
+      case 'Over Budget': return 'status-over';
+      case 'At Risk': return 'status-risk';
+      case 'Within Budget': return 'status-within';
+      default: return 'status-unconfigured';
+    }
+  }
+
+  get forecastStatusIcon(): string {
+    switch (this.forecastStatus) {
+      case 'Over Budget': return 'bi bi-exclamation-triangle-fill';
+      case 'At Risk': return 'bi bi-exclamation-circle-fill';
+      case 'Within Budget': return 'bi bi-check-circle-fill';
+      default: return 'bi bi-info-circle-fill';
+    }
+  }
+
+  renderForecastChart(): void {
+    if (!this.forecastChartCanvas || !this.forecastChartCanvas.nativeElement) return;
+
+    if (this.forecastChart) {
+      this.forecastChart.destroy();
+    }
+
+    const now = new Date();
+    const currentDay = now.getDate();
+    const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const labels: string[] = [];
+    const actualData: (number | null)[] = [];
+    const forecastData: (number | null)[] = [];
+    const budgetData: (number | null)[] = [];
+
+    const dailyAvg = currentDay > 0 ? this.currentMonthlyUsage / currentDay : 0;
+
+    for (let day = 1; day <= totalDays; day++) {
+      labels.push(`Day ${day}`);
+      const budgetVal = this.monthlyBudget > 0 ? this.monthlyBudget : null;
+      budgetData.push(budgetVal);
+
+      if (day <= currentDay) {
+        const cumulativeCost = Math.round((dailyAvg * day) * 100) / 100;
+        actualData.push(cumulativeCost);
+        forecastData.push(day === currentDay ? cumulativeCost : null);
+      } else {
+        actualData.push(null);
+        const projectedCost = Math.round((dailyAvg * day) * 100) / 100;
+        forecastData.push(projectedCost);
+      }
+    }
+
+    this.forecastChart = new Chart(this.forecastChartCanvas.nativeElement, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Actual Spending ($)',
+            data: actualData,
+            borderColor: '#ff6600',
+            backgroundColor: 'rgba(255, 102, 0, 0.08)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 2.5,
+            pointRadius: 3,
+            pointBackgroundColor: '#ff6600'
+          },
+          {
+            label: 'Forecasted Spending ($)',
+            data: forecastData,
+            borderColor: '#ff8c42',
+            borderDash: [6, 4],
+            fill: false,
+            tension: 0.3,
+            borderWidth: 2,
+            pointRadius: 2,
+            pointBackgroundColor: '#ff8c42'
+          },
+          {
+            label: 'Monthly Budget ($)',
+            data: budgetData,
+            borderColor: '#dc2626',
+            borderDash: [4, 4],
+            fill: false,
+            pointRadius: 0,
+            borderWidth: 1.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            callbacks: {
+              label: (context) => {
+                if (context.raw == null) return '';
+                return `${context.dataset.label}: $${Number(context.raw).toFixed(2)}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10 }, color: '#6c757d', maxRotation: 0 }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { color: '#f3f4f6' },
+            ticks: {
+              font: { size: 10 },
+              color: '#6c757d',
+              callback: (value) => `$${value}`
+            }
+          }
+        }
+      }
+    });
   }
 }

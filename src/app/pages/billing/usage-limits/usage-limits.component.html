@@ -178,5 +178,71 @@
         </form>
       </div>
     </section>
+
+    <!-- Card 3: Spending Forecast -->
+    <section class="forecast-card">
+      <header class="card-header-section">
+        <div class="icon-circle">
+          <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div class="header-text d-flex justify-content-between align-items-center w-100 me-2">
+          <div>
+            <h3>Forecast</h3>
+            <p class="desc-text">
+              View projected monthly spending and budget tracking based on account usage trends.
+            </p>
+          </div>
+          <div class="forecast-status-badge" [ngClass]="forecastStatusClass">
+            <i [class]="forecastStatusIcon"></i>
+            <span>{{ forecastStatus }}</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Forecast Summary Grid -->
+      <div class="forecast-summary-grid">
+        <div class="summary-tile">
+          <span class="tile-label">Current Daily Usage</span>
+          <span class="tile-value">{{ formatMoney(currentDailyUsage) }}</span>
+        </div>
+        <div class="summary-tile">
+          <span class="tile-label">Current Monthly Usage</span>
+          <span class="tile-value">{{ formatMoney(currentMonthlyUsage) }}</span>
+        </div>
+        <div class="summary-tile">
+          <span class="tile-label">Projected Monthly Spend</span>
+          <span class="tile-value accent">{{ formatMoney(projectedMonthlySpend) }}</span>
+        </div>
+        <div class="summary-tile">
+          <span class="tile-label">Monthly Budget</span>
+          <span class="tile-value">{{ monthlyBudget > 0 ? formatMoney(monthlyBudget) : 'Unconfigured' }}</span>
+        </div>
+        <div class="summary-tile">
+          <span class="tile-label">Remaining Budget</span>
+          <span class="tile-value" [class.negative]="remainingBudget === 0 && monthlyBudget > 0">
+            {{ monthlyBudget > 0 ? formatMoney(remainingBudget) : 'N/A' }}
+          </span>
+        </div>
+        <div class="summary-tile">
+          <span class="tile-label">Expected Usage</span>
+          <span class="tile-value">{{ monthlyBudget > 0 ? expectedUsagePercent + '%' : 'N/A' }}</span>
+        </div>
+      </div>
+
+      <!-- Forecast Visualization Chart -->
+      <div class="forecast-chart-container mt-4">
+        <div class="chart-header">
+          <span class="chart-title">Monthly Spending Projection Trend</span>
+          <div class="chart-legend-custom">
+            <span class="legend-item actual"><span class="legend-dot"></span> Actual Spending</span>
+            <span class="legend-item forecast"><span class="legend-line"></span> Forecasted Spending</span>
+            <span class="legend-item budget" *ngIf="monthlyBudget > 0"><span class="legend-dash"></span> Monthly Budget</span>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas #forecastChartCanvas></canvas>
+        </div>
+      </div>
+    </section>
   </div>
 </div>

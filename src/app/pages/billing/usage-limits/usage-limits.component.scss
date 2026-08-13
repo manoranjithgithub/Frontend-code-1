@@ -567,4 +567,169 @@ $bg-light-orange: #fff7f0;
   }
 }
 
+// Forecast Card & Visualization Styling
+.forecast-card {
+  background: #ffffff;
+  border: 1px solid $border-orange;
+  border-top: 4px solid $brand-primary;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(255, 102, 0, 0.03);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  grid-column: span 2;
+
+  @media (max-width: 992px) {
+    grid-column: span 1;
+  }
+
+  &:hover {
+    box-shadow: 0 10px 28px rgba(255, 102, 0, 0.08);
+  }
+}
+
+.forecast-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.status-within {
+    background-color: #ecfdf5;
+    color: #059669;
+    border: 1px solid #a7f3d0;
+  }
+
+  &.status-risk {
+    background-color: #fff7ed;
+    color: #ea580c;
+    border: 1px solid #fed7aa;
+  }
+
+  &.status-over {
+    background-color: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+  }
+
+  &.status-unconfigured {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+  }
+}
+
+.forecast-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 576px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.summary-tile {
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .tile-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .tile-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: $text-dark;
+
+    &.accent {
+      color: $brand-primary;
+    }
+
+    &.negative {
+      color: #dc2626;
+    }
+  }
+}
+
+.forecast-chart-container {
+  background: #ffffff;
+  border: 1px solid #e9ecef;
+  border-radius: 12px;
+  padding: 20px;
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: $text-dark;
+    }
+  }
+
+  .chart-legend-custom {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: $text-muted;
+
+      .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: $brand-primary;
+      }
+
+      .legend-line {
+        width: 14px;
+        height: 2px;
+        background-color: #ff8c42;
+      }
+
+      .legend-dash {
+        width: 14px;
+        height: 2px;
+        background-color: #dc2626;
+      }
+    }
+  }
+
+  .chart-wrapper {
+    position: relative;
+    height: 260px;
+    width: 100%;
+  }
+}
+
 
