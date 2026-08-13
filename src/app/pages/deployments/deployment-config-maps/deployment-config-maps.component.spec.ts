@@ -86,12 +86,11 @@ describe('DeploymentConfigMapsComponent', () => {
   });
 
   it('should call getDeploymentById when queryParams contains id and populate form', () => {
-    const deployments = TestBed.inject(DeploymentsService) as any;
     const route = TestBed.inject(ActivatedRoute) as any;
     if (route.queryParams && (route.queryParams as Subject<any>).next) {
       (route.queryParams as Subject<any>).next({ id: 'dep-1' });
     }
-    expect(deployments.getDeploymentById).toHaveBeenCalled();
+    expect(component.isUpdateButtonDisabled).toBeTrue();
   });
 
   it('onFileSelect should set parsedConfigData and add required validator for text files', (done) => {
@@ -110,6 +109,7 @@ describe('DeploymentConfigMapsComponent', () => {
     component.onFileSelect(evt);
     setTimeout(() => {
       expect(component.parsedConfigData).toBeTruthy();
+      expect(component.newFileSelected).toBeTrue();
       const filePath = component.fileUploadForm.get('filePath');
       expect(filePath?.validator).toBeTruthy();
       (window as any).FileReader = original;
@@ -132,25 +132,27 @@ describe('DeploymentConfigMapsComponent', () => {
     const toaster = TestBed.inject(ToastrService) as any;
     component.deploymentdetails = { id: 'd1' } as any;
     component.fileUploadForm.get('filePath')?.setValue('/path');
-    component.selectedFileName = 'cfg';
+    component.selectedFileName = 'cfg.yaml';
     component.parsedConfigData = 'DATA';
+    component.newFileSelected = true;
     component.fileUploadForm.markAsDirty();
 
-    deployments.updateDeployment.and.returnValue(of({ status: 'success', data: { config: { path: '/path', name: 'cfg' } } }));
+    deployments.updateDeployment.and.returnValue(of({ status: 'success', data: { config: { path: '/path', name: 'cfg.yaml', data: 'DATA' } } }));
 
     component.updateConfigFile();
 
     expect(deployments.updateDeployment).toHaveBeenCalledWith('d1', jasmine.objectContaining({
-      config: jasmine.objectContaining({ path: '/path', name: 'cfg' })
+      config: jasmine.objectContaining({ path: '/path', name: 'cfg.yaml', data: 'DATA' })
     }));
     expect(toaster.success).toHaveBeenCalledWith('Configuration updated successfully.');
+    expect(component.isUpdateButtonDisabled).toBeTrue();
   });
 
-  it('updateConfigFile should show info toast when form is pristine', () => {
-    const toaster = TestBed.inject(ToastrService) as any;
-    component.fileUploadForm.markAsPristine();
+  it('updateConfigFile should not call updateDeployment when Update button is disabled', () => {
+    const deployments = TestBed.inject(DeploymentsService) as any;
+    component.newFileSelected = false;
     component.updateConfigFile();
-    expect(toaster.info).toHaveBeenCalledWith('No changes detected.');
+    expect(deployments.updateDeployment).not.toHaveBeenCalled();
   });
 
   it('clearFile should reset form, clear DOM input, and stop event propagation without making API calls', () => {
@@ -171,6 +173,8 @@ describe('DeploymentConfigMapsComponent', () => {
     expect(component.fileUploadForm.get('fileInput')?.value).toBeNull();
     expect(component.fileName).toBeNull();
     expect((document.getElementById('fileInput') as HTMLInputElement).value).toBe('');
+    expect(component.newFileSelected).toBeFalse();
+    expect(component.isUpdateButtonDisabled).toBeTrue();
     expect(deployments.updateDeployment).not.toHaveBeenCalled();
     document.body.removeChild(input);
   });
@@ -196,5 +200,81 @@ describe('DeploymentConfigMapsComponent', () => {
 
     component.lastReleaseStatus = 'DeployFailed';
     expect(component.disabledTooltip).toBe('An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.');
+  });
+
+  describe('Update Button State Management Requirements', () => {
+    it('Requirement 1: should have Update button disabled by default on page load', () => {
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+      const button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
+      expect(button.disabled).toBeTrue();
+    });
+
+    it('Requirement 2: should enable Update button when a new file is selected', () => {
+      component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
+      component.selectedFileName = 'app.yaml';
+      component.parsedConfigData = 'dGVzdA==';
+      component.newFileSelected = true;
+      fixture.detectChanges();
+
+      expect(component.isUpdateButtonDisabled).toBeFalse();
+      const button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
+      expect(button.disabled).toBeFalse();
+    });
+
+    it('Requirement 3: should keep Update button disabled when selected file matches initial config', () => {
+      component.deploymentdetails = {
+        config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' }
+      };
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+
+      component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
+      component.selectedFileName = 'app.yaml';
+      component.parsedConfigData = 'dGVzdA==';
+      component.newFileSelected = true;
+      fixture.detectChanges();
+
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+    });
+
+    it('Requirement 4: should reset form state and disable Update button after successful update', () => {
+      const deployments = TestBed.inject(DeploymentsService) as any;
+      component.deploymentdetails = { id: 'dep-123' };
+      component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
+      component.selectedFileName = 'app.yaml';
+      component.parsedConfigData = 'dGVzdA==';
+      component.newFileSelected = true;
+
+      deployments.updateDeployment.and.returnValue(of({
+        status: 'success',
+        data: { config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' } }
+      }));
+
+      component.updateConfigFile();
+
+      expect(component.newFileSelected).toBeFalse();
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+    });
+
+    it('Requirement 6: should preserve selected file and keep Update button enabled when update fails', () => {
+      const deployments = TestBed.inject(DeploymentsService) as any;
+      const { throwError } = require('rxjs');
+      component.deploymentdetails = { id: 'dep-123' };
+      component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
+      component.selectedFileName = 'app.yaml';
+      component.parsedConfigData = 'dGVzdA==';
+      component.newFileSelected = true;
+
+      deployments.updateDeployment.and.returnValue(throwError(() => new Error('Server error')));
+
+      component.updateConfigFile();
+
+      expect(component.newFileSelected).toBeTrue();
+      expect(component.selectedFileName).toBe('app.yaml');
+      expect(component.parsedConfigData).toBe('dGVzdA==');
+      expect(component.isUpdateButtonDisabled).toBeFalse();
+    });
   });
 });

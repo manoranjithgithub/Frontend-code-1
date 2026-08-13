@@ -93,7 +93,7 @@
                       type="button"
                       class="btn button-format-solid custom-label mt-2"
                       (click)="updateConfigFile()"
-                      [disabled]="fileUploadForm.disabled"
+                      [disabled]="isUpdateButtonDisabled"
                       [attr.title]="disabledTooltip"
                       data-testid="btn-upload-config"
                     >
