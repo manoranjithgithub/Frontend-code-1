@@ -53,7 +53,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
       return 'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
     }
     if (status === 'building') {
-      return 'Code as Config cannot be edited while the application is building.';
+      return 'Config as File cannot be edited while the application is building.';
     }
     return null;
   }
@@ -288,7 +288,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     if (!uploadDate) return '';
     const now = new Date();
     const seconds = Math.floor((now.getTime() - uploadDate.getTime()) / 1000);
-    
+
     if (seconds < 60) return 'just now';
     const minutes = Math.floor(seconds / 60);
     if (minutes < 60) return `${minutes} minute${minutes > 1 ? 's' : ''} ago`;

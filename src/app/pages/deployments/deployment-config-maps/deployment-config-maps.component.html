@@ -1,7 +1,7 @@
 <c-alert color="warning" *ngIf="isBuilding" data-testid="config-warning-alert">
   <div class="warn-text">
     <i class="bi bi-exclamation-triangle-fill"></i>
-    Code as Config cannot be edited while the application is building.
+    Config as File cannot be edited while the application is building.
   </div>
 </c-alert>
 
@@ -24,12 +24,8 @@
 
           <!-- HEADER BUTTON -->
           <ng-template cTemplateId="accordionHeaderTemplate">
-            <button
-              (click)="item0.toggleItem()"
-              [collapsed]="!item0.visible"
-              cAccordionButton
-              data-testid="config-as-code-toggle"
-            >
+            <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton
+              data-testid="config-as-code-toggle">
               <i class="bi bi-file-earmark-text mx-1"></i>
               Config-as-code
             </button>
@@ -48,13 +44,8 @@
                     <label class="custom-label my-1" data-testid="label-file-path">
                       <b>File Path</b>
                     </label>
-                    <input
-                      type="text"
-                      formControlName="filePath"
-                      class="form-control"
-                      [attr.title]="disabledTooltip"
-                      data-testid="input-file-path"
-                    />
+                    <input type="text" formControlName="filePath" class="form-control" [attr.title]="disabledTooltip"
+                      data-testid="input-file-path" />
                   </div>
 
                   <!-- FILE INPUT -->
@@ -62,41 +53,25 @@
                     <label class="custom-label my-1" data-testid="label-file-upload">
                       <b>Select a file to upload</b>
                     </label>
-                    <input
-                      type="file"
-                      id="fileInput"
-                      formControlName="fileInput"
-                      class="form-control"
-                      (change)="onFileSelect($event)"
-                      accept=".json,.yml,.yaml"
-                      [attr.title]="disabledTooltip"
-                      data-testid="input-file-upload"
-                    />
+                    <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
+                      (change)="onFileSelect($event)" accept=".json,.yml,.yaml" [attr.title]="disabledTooltip"
+                      data-testid="input-file-upload" />
                   </div>
 
                   <!-- FILE PREVIEW -->
                   <div *ngIf="selectedFileName" class="file-preview-card" data-testid="file-preview">
                     <div class="file-name" data-testid="file-name">{{ selectedFileName }}</div>
 
-                    <span
-                      class="delete-btn"
-                      (click)="clearFile($event)"
-                      data-testid="btn-remove-file"
-                    >
+                    <span class="delete-btn" (click)="clearFile($event)" data-testid="btn-remove-file">
                       <i class="bi bi-x-lg"></i>
                     </span>
                   </div>
 
                   <!-- UPLOAD BUTTON -->
                   <div class="d-flex justify-content-end my-2">
-                    <button
-                      type="button"
-                      class="btn button-format-solid custom-label mt-2"
-                      (click)="updateConfigFile()"
-                      [disabled]="isUpdateButtonDisabled"
-                      [attr.title]="disabledTooltip"
-                      data-testid="btn-upload-config"
-                    >
+                    <button type="button" class="btn button-format-solid custom-label mt-2" (click)="updateConfigFile()"
+                      [disabled]="isUpdateButtonDisabled" [attr.title]="disabledTooltip"
+                      data-testid="btn-upload-config">
                       <i class="bi bi-upload"></i> {{ selectedFileName ? 'Update' : 'Upload' }}
                     </button>
                   </div>
