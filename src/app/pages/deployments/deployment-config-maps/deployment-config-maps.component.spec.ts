@@ -254,8 +254,67 @@ describe('DeploymentConfigMapsComponent', () => {
 
       component.updateConfigFile();
 
-      expect(component.newFileSelected).toBeFalse();
       expect(component.isUpdateButtonDisabled).toBeTrue();
+    });
+
+    it('File Removal: should enable Update button when user removes existing file using clearFile', () => {
+      component.deploymentdetails = {
+        config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' }
+      };
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+
+      component.clearFile();
+      fixture.detectChanges();
+
+      expect(component.selectedFileName).toBe('');
+      expect(component.parsedConfigData).toBeNull();
+      expect(component.isUpdateButtonDisabled).toBeFalse();
+      const button = fixture.debugElement.query(By.css('[data-testid="btn-upload-config"]')).nativeElement;
+      expect(button.disabled).toBeFalse();
+    });
+
+    it('File Removal: should save removal successfully and disable Update button after update', () => {
+      const deployments = TestBed.inject(DeploymentsService) as any;
+      component.deploymentdetails = {
+        id: 'dep-123',
+        config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' }
+      };
+      component.ngOnInit();
+
+      component.clearFile();
+      expect(component.isUpdateButtonDisabled).toBeFalse();
+
+      deployments.updateDeployment.and.returnValue(of({
+        status: 'success',
+        data: { config: { path: '', name: '', data: null } }
+      }));
+
+      component.updateConfigFile();
+
+      expect(deployments.updateDeployment).toHaveBeenCalledWith('dep-123', {
+        config: { path: '', name: '', data: null }
+      });
+      expect(component.isUpdateButtonDisabled).toBeTrue();
+    });
+
+    it('File Removal + New File: should remain enabled when user removes file and selects a new file', () => {
+      component.deploymentdetails = {
+        config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' }
+      };
+      component.ngOnInit();
+
+      component.clearFile();
+      expect(component.isUpdateButtonDisabled).toBeFalse();
+
+      component.selectedFileName = 'new-app.yaml';
+      component.parsedConfigData = 'bmV3RGF0YQ==';
+      component.fileUploadForm.get('filePath')?.setValue('/etc/new-app.yaml');
+      fixture.detectChanges();
+
+      expect(component.isUpdateButtonDisabled).toBeFalse();
     });
 
     it('Requirement 6: should preserve selected file and keep Update button enabled when update fails', () => {
@@ -271,7 +330,6 @@ describe('DeploymentConfigMapsComponent', () => {
 
       component.updateConfigFile();
 
-      expect(component.newFileSelected).toBeTrue();
       expect(component.selectedFileName).toBe('app.yaml');
       expect(component.parsedConfigData).toBe('dGVzdA==');
       expect(component.isUpdateButtonDisabled).toBeFalse();

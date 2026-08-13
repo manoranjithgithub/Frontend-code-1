@@ -62,22 +62,19 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     if (!this.fileUploadForm || this.fileUploadForm.disabled || this.fileUploadForm.invalid) {
       return true;
     }
-    if (!this.newFileSelected) {
-      return true;
-    }
-    if (!this.selectedFileName || !this.parsedConfigData) {
-      return true;
-    }
     const currentPath = (this.fileUploadForm.get('filePath')?.value || '').trim();
     const initialPath = (this.initialConfig.path || '').trim();
-    const isSameFile =
-      this.selectedFileName === this.initialConfig.name &&
-      this.parsedConfigData === this.initialConfig.data &&
+    const currentName = this.selectedFileName || '';
+    const initialName = this.initialConfig.name || '';
+    const currentData = this.parsedConfigData || null;
+    const initialData = this.initialConfig.data || null;
+
+    const isSameConfig =
+      currentName === initialName &&
+      currentData === initialData &&
       currentPath === initialPath;
-    if (isSameFile) {
-      return true;
-    }
-    return false;
+
+    return isSameConfig;
   }
 
   private setInitialConfig(config: any): void {
@@ -219,21 +216,16 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     if (this.isUpdateButtonDisabled) return;
 
     const pathVal = (this.fileUploadForm.get('filePath')?.value || '').trim();
-    if (!pathVal) {
+    if (this.selectedFileName && !pathVal) {
       this.toaster.error('File path is required.');
-      return;
-    }
-
-    if (!this.selectedFileName || !this.parsedConfigData) {
-      this.toaster.error('Configuration file is required.');
       return;
     }
 
     const req = {
       config: {
         path: pathVal,
-        name: this.selectedFileName,
-        data: this.parsedConfigData
+        name: this.selectedFileName || '',
+        data: this.parsedConfigData || null
       }
     };
 
@@ -312,7 +304,10 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
       event.stopPropagation();
     }
     this.fileUploadForm.get('fileInput')?.reset();
-    this.fileUploadForm.get('filePath')?.reset();
+    const filePathControl = this.fileUploadForm.get('filePath');
+    filePathControl?.reset();
+    filePathControl?.clearValidators();
+    filePathControl?.updateValueAndValidity();
     this.fileName = null;
     const fileInputElement = document.getElementById('fileInput') as HTMLInputElement;
     if (fileInputElement) {
