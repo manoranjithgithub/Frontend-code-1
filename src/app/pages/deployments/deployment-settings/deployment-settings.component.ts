@@ -14,7 +14,10 @@ import { CommonModule, ViewportScroller } from '@angular/common';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../deployment.service';
 import { ToastrService } from 'ngx-toastr';
-import { DEPLOYMENT_TYPES } from '../../../shared/constants/nimbuz.constant';
+import {
+  DEPLOYMENT_TYPES,
+  DeploymentReleaseStatus
+} from '../../../shared/constants/nimbuz.constant';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
@@ -97,11 +100,17 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   };
   customDnsHost = new FormControl;
   ingressDomain: string = '';
-  @Input() currentStatus: string = '';
+ @Input() currentStatus: string = '';
+ @Input() lastReleaseStatus: string = '';
+
   @Input() forceDisable: boolean = false;
+  
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
+  isStopped: boolean = false;
   public formDisabled: boolean = false;
+  isEditBlocked = false;
+editBlockedMessage = '';
   endpointStatus: string = '';
   s3FileKey: string = '';
   isAutoScaleEnabled: boolean = false;
@@ -113,69 +122,217 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
   ) {
 
   }
-  ngOnChanges(changes: SimpleChanges): void {
+  private checkEditBlockedState(): void {
+  const applicationStatus = String(this.currentStatus || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
 
-  if (changes['currentStatus'] || changes['forceDisable']) {
+  const releaseStatus = String(this.lastReleaseStatus || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  this.isEditBlocked = false;
+  this.editBlockedMessage = '';
+
+  console.log('EDIT BLOCK CHECK:', {
+    applicationStatus,
+    releaseStatus,
+    currentStatus: this.currentStatus,
+    lastReleaseStatus: this.lastReleaseStatus
+  });
+
+  /*
+   * BUILDING
+   * Existing fieldset behavior will disable the complete form.
+   * Do not change that behavior here.
+   */
+
+  /*
+   * NOT AVAILABLE + BUILD FAILURE
+   */
+  const buildFailedStatuses = [
+    String(DeploymentReleaseStatus.BuildFailed).toLowerCase(),
+    String(DeploymentReleaseStatus.BuildTimeout).toLowerCase(),
+    String(DeploymentReleaseStatus.Cancelled).toLowerCase(),
+
+    // fallback values in case backend sends these strings
+    'build failed',
+    'build timeout',
+    'cancelled',
+    'failed'
+  ].map(status =>
+    status.trim().toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' ')
+  );
+
+  /*
+   * NOT AVAILABLE + DEPLOY FAILURE
+   */
+  const deployFailedStatuses = [
+    String(DeploymentReleaseStatus.DeployFailed).toLowerCase(),
+    String(DeploymentReleaseStatus.DeployTimeout).toLowerCase(),
+    String(DeploymentReleaseStatus.CreateJobFailed).toLowerCase(),
+
+    // fallback values in case backend sends these strings
+    'deploy failed',
+    'deploy timeout',
+    'create job failed'
+  ].map(status =>
+    status.trim().toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' ')
+  );
+
+  if (
+    applicationStatus === 'not available' &&
+    buildFailedStatuses.includes(releaseStatus)
+  ) {
+    this.isEditBlocked = true;
+    this.editBlockedMessage =
+      'No successful build found. Please redeploy the application first.';
+    return;
+  }
+
+  if (
+    applicationStatus === 'not available' &&
+    deployFailedStatuses.includes(releaseStatus)
+  ) {
+    this.isEditBlocked = true;
+    this.editBlockedMessage =
+      'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
+    return;
+  }
+}
+private updateEditBlockedFields(): void {
+
+  // Build-related fields in Source section
+  const buildSourceFields = [
+    'type',
+    'provider',
+    'branchName',
+    'repoUrl',
+    'fileInput',
+    'fileName'
+  ];
+
+  // Build-related fields in General section
+  const buildGeneralFields = [
+    'folderPath',
+    'dockerFileName'
+  ];
+
+  buildSourceFields.forEach(fieldName => {
+    const control = this.sourceSettingsForm?.get(fieldName);
+
+    if (control) {
+      control.enable({ emitEvent: false });
+
+      if (this.isEditBlocked) {
+        control.disable({ emitEvent: false });
+      }
+    }
+  });
+
+  buildGeneralFields.forEach(fieldName => {
+    const control = this.generalSettingsForm?.get(fieldName);
+
+    if (control) {
+      control.enable({ emitEvent: false });
+
+      if (this.isEditBlocked) {
+        control.disable({ emitEvent: false });
+      }
+    }
+  });
+}
+ngOnChanges(changes: SimpleChanges): void {
+
+  if (
+    changes['currentStatus'] ||
+    changes['lastReleaseStatus'] ||
+    changes['forceDisable']
+  ) {
+
+    this.checkEditBlockedState();
+
     this.freezeAddNewData = Boolean(
-  this.forceDisable ||
-  this.currentStatus?.toLowerCase() === 'building'
-);
+      this.forceDisable ||
+      this.currentStatus?.toLowerCase() === 'building'
+    );
+
     this.isBuilding =
       this.currentStatus?.toLowerCase() === 'building';
 
     this.formDisabled =
       this.freezeAddNewData ||
-      !(this.permissionService.canWriteGlobal() ||
+      !(
+        this.permissionService.canWriteGlobal() ||
         this.permissionService.canAdminGlobal() ||
-        this.permissionService.canDeleteForCurrentUser(null, null));
+        this.permissionService.canDeleteForCurrentUser(null, null)
+      );
 
     if (this.formDisabled) {
+
+      // Keep your existing behavior for normal global/build restrictions
       this.generalSettingsForm?.disable?.();
       this.sourceSettingsForm?.disable?.();
+
     } else {
+
+      // Enable normal fields
       this.generalSettingsForm?.enable?.();
       this.sourceSettingsForm?.enable?.();
-    }
-  }
 
- if (
-  changes['deploymentdetails'] &&
-  changes['deploymentdetails'].currentValue
-) {
-  console.log('deploymentdetails received', this.deploymentdetails);
-
-  setTimeout(() => {
-    if (this.deploymentdetails?.id) {
-      this.getDeploymentById();
-    }
-  });
-}
-  }
-
-  ngAfterViewInit() {
-    setTimeout(() => {
-      const fragment = this.ac.snapshot.fragment;
-      if (fragment) {
-        this.viewportScroller.scrollToAnchor(fragment);
+      // ONLY for 12.2.8 / 12.2.9 / 12.2.10
+      // disable build fields
+      if (this.isEditBlocked) {
+        this.updateEditBlockedFields();
       }
-    }, 100);
-  }
-
-  formatCurrency(value: number | undefined, fromCurrency?: string): string {
-    if (value == null || isNaN(Number(value))) return '';
-    const target = this.sharedService.getCurrency() || 'USD';
-    const converted = this.sharedService.convertAmount(Number(value), fromCurrency, target);
-    try {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: target,
-        minimumFractionDigits: 4,
-      }).format(converted);
-    } catch (e) {
-      return String(converted);
     }
   }
 
+  if (
+    changes['deploymentdetails'] &&
+    changes['deploymentdetails'].currentValue
+  ) {
+    setTimeout(() => {
+      if (this.deploymentdetails?.id) {
+        this.getDeploymentById();
+      }
+    });
+  }
+}
+ngAfterViewInit(): void {
+  setTimeout(() => {
+    const fragment = this.ac.snapshot.fragment;
+
+    if (fragment) {
+      this.viewportScroller.scrollToAnchor(fragment);
+    }
+  }, 100);
+}
+formatCurrency(value: number | undefined, fromCurrency?: string): string {
+  if (value == null || isNaN(Number(value))) return '';
+
+  const target = this.sharedService.getCurrency() || 'USD';
+
+  const converted = this.sharedService.convertAmount(
+    Number(value),
+    fromCurrency,
+    target
+  );
+
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: target,
+      minimumFractionDigits: 4,
+    }).format(converted);
+  } catch (e) {
+    return String(converted);
+  }
+}
   ngOnInit(): void {
     // const environment = this.sharedService.getCookie('environment');
     const environment = localStorage.getItem('environment');
@@ -222,11 +379,14 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       folderPath: [{ value: '', disabled: true }],
       vcsAutoDeploy: [false],
     });
+    this.updateEditBlockedFields();
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
 
     const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
     this.formDisabled = shouldDisable;
     this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+    this.isStopped =
+  (this.deploymentdetails?.status || '').toLowerCase() === 'stopped';
     if (shouldDisable) {
       this.generalSettingsForm?.disable?.();
       this.sourceSettingsForm?.disable?.();
@@ -243,6 +403,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         this.freezeAddNewData = freezeAddNewData;
         this.formDisabled = shouldDisable;
         this.sourceSettingsForm?.enable?.();
+       
         this.deploymentService.getInstanceTypes().subscribe((res: any) => {
           const items = Array.isArray(res?.data) ? res.data.slice() : [];
           items.sort((a: any, b: any) => {
@@ -326,10 +487,11 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         const provider = cleanUrl?.split('/')[2]?.split('.')[0] || '';
         const repoUrl = cleanUrl;
         const branchName = branch || '';
-        const patchInstanceType = this.resources.find(resource => resource.instanceType === res.data.application?.instanceType);
+        
         this.generalSettingsForm.patchValue({
           name: res.data.name,
-          instanceType: patchInstanceType,
+          // instanceType will be set separately below
+
           region: 'ap-south-1a',
           replicas: res.data.application?.replicas,
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
@@ -345,7 +507,21 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           folderPath: res.data.sourceCode?.folderPath || '',
           dockerFileName: res.data.sourceCode?.dockerFileName || '',
         });
+        this.setInstanceTypeFromApi(
+  res.data.application?.instanceType
+);
+        this.checkEditBlockedState();
+        this.updateEditBlockedFields();
 
+       if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+
+  this.generalSettingsForm.get('folderPath')?.disable();
+  this.generalSettingsForm.get('dockerFileName')?.disable();
+
+  this.sourceSettingsForm.get('branchName')?.disable();
+  this.sourceSettingsForm.get('fileInput')?.disable();
+
+}
         const initialValues = this.generalSettingsForm.value;
 
         this.generalSettingsForm.valueChanges.subscribe(currentValues => {
@@ -362,6 +538,16 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           folderPath: res.data.sourceCode?.folderPath || '',
           vcsAutoDeploy: res.data.sourceCode?.vcsAutoDeploy || false,
         });
+        this.updateEditBlockedFields();
+                  if ((this.deploymentdetails?.status || '').toLowerCase() === 'stopped') {
+
+  this.sourceSettingsForm.get('branchName')?.disable();
+  this.sourceSettingsForm.get('fileInput')?.disable();
+
+  this.generalSettingsForm.get('folderPath')?.disable();
+  this.generalSettingsForm.get('dockerFileName')?.disable();
+
+}
         if (res.data.sourceCode?.type.toLowerCase() === "file") {
           this.s3FileKey = res.data.sourceCode?.s3FileKey;
         }
@@ -407,12 +593,31 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
         this.sourceSettingsForm.valueChanges.subscribe(currentValues => {
           this.isSourceSettingsChanged = JSON.stringify(currentValues) !== JSON.stringify(loadingValues);
         });
-        this.generalcurrentValues = this.generalSettingsForm.value;
-        this.sourcecurrentValues = this.sourceSettingsForm.value;
+        this.generalcurrentValues = this.generalSettingsForm.getRawValue();
+this.sourcecurrentValues = this.sourceSettingsForm.getRawValue();
+        
       }
     });
   }
+private setInstanceTypeFromApi(instanceType: any): void {
+  if (!instanceType || !this.resources?.length) {
+    return;
+  }
 
+  const matchedResource = this.resources.find(
+    (resource: any) =>
+      String(resource?.instanceType || '').trim().toLowerCase() ===
+      String(instanceType).trim().toLowerCase()
+  );
+
+  if (matchedResource) {
+    this.generalSettingsForm
+      .get('instanceType')
+      ?.setValue(matchedResource, { emitEvent: false });
+
+    this.selectedResource = matchedResource;
+  }
+}
   onInstanceTypeChange(): void {
     // const selectedName = this.generalSettingsForm.get('instanceType')?.value;
 
@@ -519,6 +724,9 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
           next: (res: any) => {
             this.isSourceSettingsChanged = false;
             if (res.status.toLowerCase() === "success") {
+              console.log('currentStatus =', this.currentStatus);
+console.log('deployment status =', res.data.status);
+console.log('deploymentdetails.status:', this.deploymentdetails?.status);
               this.toaster.success('File uploaded and deployment updated successfully');
             }
           },
@@ -535,6 +743,8 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       this.generalSettingsForm.markAllAsTouched();
       return;
     }
+      
+
     const formValue = this.generalSettingsForm.getRawValue();
     const sourceFormValue = this.sourceSettingsForm.getRawValue();
     const fileName = sourceFormValue.fileName?.trim();
@@ -545,7 +755,7 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
 
     const application = this.getChangedFields({
       replicas: formValue.replicas,
-      instanceType: formValue.instanceType?.instanceType,
+      
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,
@@ -568,23 +778,22 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       hpaMinReplicas: formValue.hpaEnabled ? formValue.hpaMinReplicas : 1,
       hpaMaxReplicas: formValue.hpaEnabled ? formValue.hpaMaxReplicas : 1,
     };
-
-    const isDockerfilePathChanged =
-      // formValue.dockerfilePath !== sourceFormValue.dockerfilePath;
-      formValue.folderPath !== sourceFormValue.folderPath ||
-      formValue.dockerFileName !== sourceFormValue.dockerFileName;
-     
-    if (isDockerfilePathChanged) {
+    const isBuildDeploy =
+  formValue.folderPath !== sourceFormValue.folderPath ||
+  formValue.dockerFileName !== sourceFormValue.dockerFileName ||
+  sourceFormValue.branchName !== this.sourcecurrentValues.branchName;
+    if (isBuildDeploy) {
       // baseData.dockerfilePath = formValue.dockerfilePath;
       baseData.folderPath = formValue.folderPath;
       baseData.dockerFileName = formValue.dockerFileName;
     }
 
-    const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
-    const sourceCode = (isDockerfilePathChanged || Object.keys(sourceCodeChanges).length > 0)
-      ? baseData
-      : {};
+   const sourceCodeChanges = this.getChangedFields(baseData, originalSource);
+   
 
+const sourceCode = (isBuildDeploy || Object.keys(sourceCodeChanges).length > 0)
+  ? baseData
+  : {};
     const nameChanged = this.getChangedFields({ name: formValue.name }, { name: this.deploymentdetails?.name });
 
     const req: any = {};
@@ -600,14 +809,23 @@ export class DeploymentSettingsComponent implements OnInit, AfterViewInit, OnCha
       // delete req.hpa.hpaMaxReplicas;
     }
     this.appendPauseActionIfStopped(req);
+    console.log('Request Payload:', req);
+    console.log('Source Code Changes', sourceCodeChanges);
+console.log('Source Code', sourceCode);
+console.log('Network', network);
     this.deploymentService.updateDeployment(this.deploymentdetails?.id, req).subscribe((res: any) => {
+
       if (res.status.toLowerCase() === "success") {
-      this.toaster.success('Updated successfully');  
-      
-    
-      this.sourceSettingsForm.patchValue({
-          type: res.data.sourceCode?.type.toLowerCase(),
-        });
+
+  if (isBuildDeploy) {
+    this.toaster.success('Build and deployment started successfully.');
+  } else {
+    this.toaster.success('Application updated successfully.');
+  }
+
+  this.sourceSettingsForm.patchValue({
+    type: res.data.sourceCode?.type.toLowerCase(),
+  });
         this.generalSettingsForm.patchValue({
           name: res.data.name,
           instanceType: res.data.application?.instanceType,

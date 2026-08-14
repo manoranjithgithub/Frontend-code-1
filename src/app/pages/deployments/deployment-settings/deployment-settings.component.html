@@ -52,7 +52,7 @@
               </div>
               <ng-container *ngIf="!zipUpload && vcsDeploy">
                 <div class="d-flex gap-2">
-                  <div class="mb-3 w-50">
+                  <div class="mb-3 w-50"[attr.title]="isEditBlocked ? editBlockedMessage : null">
                     <div class="d-flex justify-content-between auto-scale-toggle">
                       <label for="branchName" class="custom-label">Branch Name</label>
                       <label class="d-flex align-items-center gap-2">
@@ -63,7 +63,7 @@
                         </span>
                       </label>
                     </div>
-                   <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
+                                       <select id="branchName" formControlName="branchName" class="form-select custom-values py-2">
                       <option *ngIf="!branches || branches.length === 0"
                         [value]="sourceSettingsForm.get('branchName')?.value">
                         {{ sourceSettingsForm.get('branchName')?.value }}
@@ -74,7 +74,7 @@
                     </select>
                   </div>
 
-                  <div class="mb-3 w-50">
+                  <div class="mb-3 w-50"[attr.title]="isEditBlocked ? editBlockedMessage : null">
                     <label for="repoUrl" class="custom-label">Repo URL</label>
                     <input id="repoUrl" type="text" formControlName="repoUrl" class="form-control custom-values"
                       readonly>
@@ -82,7 +82,7 @@
                 </div>
               </ng-container>
               <div *ngIf="zipUpload && !vcsDeploy" class="d-flex gap-2">
-                <div class="flex-fill mb-3">
+                <div class="flex-fill mb-3"[attr.title]="isEditBlocked ? editBlockedMessage : null">
                   <label for="fileInput" class="custom-label">Select a file to upload (.zip, .tar):</label>
                   <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
                     [accept]="'.zip,.tar'" (change)="onFileSelect($event)" />
@@ -94,10 +94,14 @@
                 </div>
 
                 <div class="flex-fill mt-4">
-                  <button type="button" class="btn btn-primary custom-label"
-                    [disabled]="sourceSettingsForm.invalid || !(isSourceSettingsChanged)" (click)="onZipUpload()">
-                    <i class="bi bi-upload"></i> Save changes
-                  </button>
+                  <button
+  type="button"
+  class="btn btn-primary custom-label"
+  [disabled]="sourceSettingsForm.invalid || !(isSourceSettingsChanged)"
+  (click)="onZipUpload()">
+  <i class="bi bi-upload"></i>
+  Save changes
+</button>
                 </div>
               </div>
               <!-- <div class="mb-3" *ngIf="!zipUpload && !vcsDeploy">
@@ -149,7 +153,7 @@
                     </div>
                   </label>
                   <select formControlName="instanceType" id="resource" class="form-select custom-values"
-                    (change)="onInstanceTypeChange()">
+                    (change)="onInstanceTypeChange()"> 
                     <!-- <option value="">Select a Resource</option> -->
                     <option *ngFor="let resource of resources" [ngValue]="resource">
                       {{ resource.instanceType }}
@@ -253,7 +257,7 @@
                 <div class="w-50 mb-3">
                   <label for="port" class="custom-label">Port</label>
                   <input id="port" type="text" formControlName="port" class="form-control custom-values"
-                    (blur)="Port()">
+                    (blur)="Port()"> 
                   <div class="text-danger my-1" *ngIf="isError('port', 'pattern')">
                     Port must be a number.
                   </div>
@@ -304,7 +308,7 @@
                     Maximum 250 characters allowed.
                   </div>
                 </div> -->
-                <div class="flex-fill mb-3">
+                <div class="flex-fill mb-3"  [attr.title]="isEditBlocked ? editBlockedMessage : null">
                   <label for="folderPath" class="custom-label">Folder Path
                     <span
                       [cTooltip]="'Specify the folder path relative to the repository root where the docker files are located.'"
@@ -313,12 +317,12 @@
                     </span>
                   </label>
                   <input id="folderPath" type="text" formControlName="folderPath" class="form-control custom-values"
-                    [readonly]="zipUpload && !vcsDeploy">
+                    [readonly]="zipUpload && !vcsDeploy"> 
                   <div class="text-danger my-1" *ngIf="isError('folderPath', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>
                 </div>
-                <div class="flex-fill mb-3">
+                <div class="flex-fill mb-3"[attr.title]="isEditBlocked ? editBlockedMessage : null">
                   <label for="dockerFileName" class="custom-label">Dockerfile Name
                     <span [cTooltip]="'Specify the docker file name. Default is Dockerfile.'" cTooltipPlacement="top"
                       class="text-warning cursor mx-1">
@@ -326,7 +330,7 @@
                     </span>
                   </label>
                   <input id="dockerFileName" type="text" formControlName="dockerFileName"
-                    class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
+                                       class="form-control custom-values" [readonly]="zipUpload && !vcsDeploy">
                   <div class="text-danger my-1" *ngIf="isError('dockerFileName', 'maxlength')">
                     Maximum 250 characters allowed.
                   </div>
@@ -346,11 +350,14 @@
               </div>
 
               <div class="d-flex justify-content-end">
-                <button type="submit" class="btn btn-primary custom-label mt-2"
-                   [disabled]="!(isGeneralSettingsChanged || isSourceSettingsChanged) || generalSettingsForm.invalid || (vcsDeploy && sourceSettingsForm.get('branchName')?.invalid)"><i class="bi bi-save"></i>
-                  Save changes
-                </button>
-              </div>
+  <button
+    type="submit"
+    class="btn btn-primary custom-label mt-2"
+    [disabled]="generalSettingsForm.invalid || (vcsDeploy && sourceSettingsForm.get('branchName')?.invalid)">
+    <i class="bi bi-save"></i>
+    Save changes
+  </button>
+</div>
             </form>
           </div>
         </div>
