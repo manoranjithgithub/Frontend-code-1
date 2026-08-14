@@ -112,6 +112,38 @@ export class PricingsService {
     );
   }
 
+  getAccountBudget(accountId: string): Observable<any> {
+    return this.http.get(`${this.userManagementBaseUrl}/accountBudgets/account-budgets/${accountId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  createAccountBudget(accountId: string, dailyBudget: number, monthlyBudget: number): Observable<any> {
+    const payload = {
+      daily_budget: Number(dailyBudget) || 0,
+      monthly_budget: Number(monthlyBudget) || 0
+    };
+    return this.http.post(`${this.userManagementBaseUrl}/accountBudgets/account-budgets/${accountId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
+  updateAccountBudget(accountId: string, dailyBudget: number, monthlyBudget: number): Observable<any> {
+    const payload = {
+      daily_budget: Number(dailyBudget) || 0,
+      monthly_budget: Number(monthlyBudget) || 0
+    };
+    return this.http.put(`${this.userManagementBaseUrl}/accountBudgets/account-budgets/${accountId}`, payload, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number, existingLimits?: any): Observable<any> {
     const payload = {
       max_projects: Number(existingLimits?.maxProjects ?? existingLimits?.max_projects ?? 10),

@@ -16,13 +16,13 @@ describe('BillingComponent', () => {
     mockPricingService = jasmine.createSpyObj('PricingsService', [
       'getInvoiceList',
       'getAvailableCredits',
-      'getAccountUsageLimits',
+      'getAccountBudget',
       'getCostByService'
     ]);
 
     mockPricingService.getInvoiceList.and.returnValue(of({ success: true, data: { data: [] } }));
     mockPricingService.getAvailableCredits.and.returnValue(of({ data: { credits: { availableCredit: 100 } } }));
-    mockPricingService.getAccountUsageLimits.and.returnValue(of({ data: { dailyUsageLimit: 50, monthlyUsageLimit: 500 } }));
+    mockPricingService.getAccountBudget.and.returnValue(of({ data: { id: 'budget-123', dailyBudget: 50, monthlyBudget: 500 } }));
     mockPricingService.getCostByService.and.returnValues(
       of({ data: { totalCost: 10 } }),
       of({ data: { totalCost: 100 } })
@@ -54,7 +54,7 @@ describe('BillingComponent', () => {
     component.getAccountUsageLimits();
     tick();
 
-    expect(mockPricingService.getAccountUsageLimits).toHaveBeenCalledWith('acc-123');
+    expect(mockPricingService.getAccountBudget).toHaveBeenCalledWith('acc-123');
     expect(mockPricingService.getCostByService).toHaveBeenCalledTimes(2);
     expect(component.dailyUsageLimit).toBe(50);
     expect(component.monthlyUsageLimit).toBe(500);

@@ -249,15 +249,15 @@ export class BillingComponent implements OnInit {
     const monthlyRange = this.getMonthlyDateRange();
 
     forkJoin([
-      this.http.getAccountUsageLimits(accountId).pipe(catchError(() => of(null))),
+      this.http.getAccountBudget(accountId).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null)))
     ]).subscribe({
-      next: ([limitsRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
-        const limitsData = limitsRes?.data ?? limitsRes;
-        if (limitsData && typeof limitsData === 'object') {
-          this.dailyUsageLimit = Number(limitsData.dailyUsageCostLimit ?? limitsData.daily_usage_cost_limit ?? limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? 0) || 0;
-          this.monthlyUsageLimit = Number(limitsData.monthlyUsageCostLimit ?? limitsData.monthly_usage_cost_limit ?? limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? 0) || 0;
+      next: ([budgetRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
+        const budgetData = budgetRes?.data ?? budgetRes;
+        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
+          this.dailyUsageLimit = Number(budgetData.dailyBudget) || 0;
+          this.monthlyUsageLimit = Number(budgetData.monthlyBudget) || 0;
         } else {
           this.dailyUsageLimit = 0;
           this.monthlyUsageLimit = 0;

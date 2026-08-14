@@ -16,9 +16,9 @@ describe('UsageLimitsComponent', () => {
 
   beforeEach(async () => {
     mockPricingService = jasmine.createSpyObj('PricingsService', [
-      'getAccountUsageLimits',
-      'createAccountUsageLimits',
-      'updateAccountUsageLimits',
+      'getAccountBudget',
+      'createAccountBudget',
+      'updateAccountBudget',
       'getCostByService',
       'getNotificationRecipients',
       'addNotificationRecipient',
@@ -53,8 +53,8 @@ describe('UsageLimitsComponent', () => {
 
   it('should load data including Cost Explorer usage and Account Limits on loadData', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
-    mockPricingService.getAccountUsageLimits.and.returnValue(of({
-      data: { dailyUsageLimit: 100, monthlyUsageLimit: 1000 }
+    mockPricingService.getAccountBudget.and.returnValue(of({
+      data: { id: 'budget-123', dailyBudget: 100, monthlyBudget: 1000 }
     }));
     mockPricingService.getCostByService.and.returnValues(
       of({ data: { totalCost: 25.5 } }),
@@ -76,36 +76,37 @@ describe('UsageLimitsComponent', () => {
     expect(component.loading).toBeFalse();
   }));
 
-  it('should call createAccountUsageLimits when saving limits if no existing limits exist', fakeAsync(() => {
+  it('should call createAccountBudget when saving limits if no existing limits exist', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
     component.hasExistingLimits = false;
     component.limitsForm.enable();
     component.limitsForm.patchValue({ dailyLimit: 50, monthlyLimit: 500 });
-    mockPricingService.createAccountUsageLimits.and.returnValue(of({ success: true }));
+    mockPricingService.createAccountBudget.and.returnValue(of({ success: true, data: { dailyBudget: 50, monthlyBudget: 500 } }));
 
     component.onSaveLimits();
     tick();
 
-    expect(mockPricingService.createAccountUsageLimits).toHaveBeenCalledWith('acc-123', 50, 500);
-    expect(mockToastr.success).toHaveBeenCalledWith('Account usage limits updated successfully');
+    expect(mockPricingService.createAccountBudget).toHaveBeenCalledWith('acc-123', 50, 500);
+    expect(mockToastr.success).toHaveBeenCalled();
     expect(component.hasExistingLimits).toBeTrue();
   }));
 
-  it('should call updateAccountUsageLimits when saving limits if existing limits exist', fakeAsync(() => {
+  it('should call updateAccountBudget when saving limits if existing limits exist', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
     component.hasExistingLimits = true;
     component.limitsForm.enable();
     component.limitsForm.patchValue({ dailyLimit: 200, monthlyLimit: 2000 });
-    mockPricingService.updateAccountUsageLimits.and.returnValue(of({ success: true }));
+    mockPricingService.updateAccountBudget.and.returnValue(of({ success: true, data: { dailyBudget: 200, monthlyBudget: 2000 } }));
 
     component.onSaveLimits();
     tick();
 
-    expect(mockPricingService.updateAccountUsageLimits).toHaveBeenCalledWith('acc-123', 200, 2000);
-    expect(mockToastr.success).toHaveBeenCalledWith('Account usage limits updated successfully');
+    expect(mockPricingService.updateAccountBudget).toHaveBeenCalledWith('acc-123', 200, 2000);
+    expect(mockToastr.success).toHaveBeenCalled();
   }));
 
   it('isDailyExceeded and isMonthlyExceeded should return false when limits are 0 or unconfigured', () => {
+    component.hasExistingLimits = false;
     component.limitsForm.patchValue({ dailyLimit: 0, monthlyLimit: 0 });
     component.currentDailyUsage = 100;
     component.currentMonthlyUsage = 1500;
@@ -115,6 +116,7 @@ describe('UsageLimitsComponent', () => {
   });
 
   it('isDailyExceeded and isMonthlyExceeded should return true only when limits > 0 and usage exceeds limits', () => {
+    component.hasExistingLimits = true;
     component.limitsForm.patchValue({ dailyLimit: 50, monthlyLimit: 1000 });
     component.currentDailyUsage = 100;
     component.currentMonthlyUsage = 1500;

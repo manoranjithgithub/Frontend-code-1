@@ -93,27 +93,18 @@ export class UsageLimitsComponent implements OnInit {
 
     this.loading = true;
     forkJoin([
-      this.http.getAccountUsageLimits(accountId).pipe(catchError(() => of(null))),
+      this.http.getAccountBudget(accountId).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null))),
       this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null)))
     ]).subscribe({
-      next: ([limitsRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
-        const limitsData = limitsRes?.data ?? limitsRes;
-        this.rawLimitsData = limitsData;
-        if (limitsData && typeof limitsData === 'object' && (
-          limitsData.dailyUsageCostLimit !== undefined ||
-          limitsData.daily_usage_cost_limit !== undefined ||
-          limitsData.monthlyUsageCostLimit !== undefined ||
-          limitsData.monthly_usage_cost_limit !== undefined ||
-          limitsData.dailyUsageLimit !== undefined ||
-          limitsData.daily_limit !== undefined ||
-          limitsData.monthlyUsageLimit !== undefined ||
-          limitsData.monthly_limit !== undefined
-        )) {
+      next: ([budgetRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
+        const budgetData = budgetRes?.data ?? budgetRes;
+        this.rawLimitsData = budgetData;
+        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = Number(limitsData.dailyUsageCostLimit ?? limitsData.daily_usage_cost_limit ?? limitsData.dailyUsageLimit ?? limitsData.daily_limit ?? 0) || 0;
-          this.monthlyLimitLoaded = Number(limitsData.monthlyUsageCostLimit ?? limitsData.monthly_usage_cost_limit ?? limitsData.monthlyUsageLimit ?? limitsData.monthly_limit ?? 0) || 0;
+          this.dailyLimitLoaded = Number(budgetData.dailyBudget) || 0;
+          this.monthlyLimitLoaded = Number(budgetData.monthlyBudget) || 0;
         } else {
           this.hasExistingLimits = false;
           this.dailyLimitLoaded = 0;
@@ -138,8 +129,8 @@ export class UsageLimitsComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        console.error('Error loading usage limits data:', err);
-        this.toastr.error('Failed to load usage limits data');
+        console.error('Error loading budget limits data:', err);
+        this.toastr.error('Failed to load budget data');
         this.loading = false;
       }
     });
@@ -155,16 +146,21 @@ export class UsageLimitsComponent implements OnInit {
     const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
 
     const apiCall = this.hasExistingLimits
-      ? this.http.updateAccountUsageLimits(accountId, dailyLimit, monthlyLimit, this.rawLimitsData)
-      : this.http.createAccountUsageLimits(accountId, dailyLimit, monthlyLimit, this.rawLimitsData);
+      ? this.http.updateAccountBudget(accountId, dailyLimit, monthlyLimit)
+      : this.http.createAccountBudget(accountId, dailyLimit, monthlyLimit);
 
     apiCall.subscribe({
       next: (res: any) => {
-        if (res?.success || res?.status || res) {
-          this.toastr.success('Account budget limits updated successfully');
+        const responseData = res?.data ?? res;
+        if (res?.status === 'success' || res?.success || res) {
+          this.toastr.success(res?.message || 'Account budget limits updated successfully');
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = dailyLimit;
-          this.monthlyLimitLoaded = monthlyLimit;
+          this.dailyLimitLoaded = Number(responseData.dailyBudget) || dailyLimit;
+          this.monthlyLimitLoaded = Number(responseData.monthlyBudget) || monthlyLimit;
+          this.limitsForm.patchValue({
+            dailyLimit: this.dailyLimitLoaded,
+            monthlyLimit: this.monthlyLimitLoaded
+          });
           this.isEditingDaily = false;
           this.isEditingMonthly = false;
           this.limitsForm.get('dailyLimit')?.disable();
@@ -348,23 +344,27 @@ export class UsageLimitsComponent implements OnInit {
   }
 
   get dailyProgressPercent(): number {
+    if (!this.hasExistingLimits) return 0;
     const limit = this.limitsForm.get('dailyLimit')?.value || 0;
     if (limit <= 0) return 0;
     return Math.min(100, (this.currentDailyUsage / limit) * 100);
   }
 
   get isDailyExceeded(): boolean {
+    if (!this.hasExistingLimits) return false;
     const limit = this.limitsForm.get('dailyLimit')?.value || 0;
     return limit > 0 && this.currentDailyUsage > limit;
   }
 
   get monthlyProgressPercent(): number {
+    if (!this.hasExistingLimits) return 0;
     const limit = this.limitsForm.get('monthlyLimit')?.value || 0;
     if (limit <= 0) return 0;
     return Math.min(100, (this.currentMonthlyUsage / limit) * 100);
   }
 
   get isMonthlyExceeded(): boolean {
+    if (!this.hasExistingLimits) return false;
     const limit = this.limitsForm.get('monthlyLimit')?.value || 0;
     return limit > 0 && this.currentMonthlyUsage > limit;
   }
@@ -383,6 +383,9 @@ export class UsageLimitsComponent implements OnInit {
   }
 
   get forecastPillText(): string {
+    if (!this.hasExistingLimits) {
+      return 'Budget not set';
+    }
     const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
     if (monthlyLimit <= 0) {
       return 'Budget not set';
@@ -394,6 +397,9 @@ export class UsageLimitsComponent implements OnInit {
   }
 
   get forecastPillClass(): string {
+    if (!this.hasExistingLimits) {
+      return 'pill-unset';
+    }
     const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
     if (monthlyLimit <= 0) {
       return 'pill-unset';
@@ -405,6 +411,9 @@ export class UsageLimitsComponent implements OnInit {
   }
 
   get forecastPillIcon(): string {
+    if (!this.hasExistingLimits) {
+      return 'bi bi-info-circle';
+    }
     const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
     if (monthlyLimit <= 0) {
       return 'bi bi-info-circle';
