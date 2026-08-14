@@ -17,12 +17,12 @@
   </div>
 
   <div class="d-flex flex-column justify-content-center align-items-center vh-100 bg-white p-3 w-100">
-    <div class="alert alert-danger" *ngIf="createdBy !== 'nz-admin'">
+    <!-- <div class="alert alert-danger" *ngIf="createdBy !== 'nz-admin'">
       <small class="mt-2 small">
         Registration is by invitation only. <a href="https://nimbuz.tech/lead-form.html"
           class="text-danger text-decoration-underline fw-bold"><i>Please contact admin.</i></a>
       </small>
-    </div>
+    </div> -->
     <ng-container *ngIf="!isRegistrationSuccess; else successContent">
       <h2 class="my-4">
         <b>Create an account</b>
@@ -160,7 +160,7 @@
                 </div>
               </div>
               <div class="d-grid my-3">
-                <button type="submit" class="btn btn-submit p-2" [disabled]="createdBy !== 'nz-admin'">
+                <button type="submit" class="btn btn-submit p-2">
                   Register
                 </button>
               </div>
