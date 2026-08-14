@@ -16,7 +16,7 @@
         <div class="header-text">
           <h3>Account Budget</h3>
           <p class="desc-text">
-            Configure account level spending budgets. You'll receive email notifications when usage exceeds the
+            Configure account level budgets. You'll receive email notifications when usage exceeds the
             configured budgets.
           </p>
         </div>
@@ -90,12 +90,12 @@
         <!-- Monthly Forecast Card -->
         <div class="monthly-forecast-card mt-4">
           <div class="forecast-card-header">
-            <span class="forecast-card-title">Monthly Forecast</span>
+            <span class="forecast-card-title">Monthly Budget Forecast</span>
             <i class="bi bi-info-circle forecast-info-icon"
-              title="Estimated spend by the end of month based on current usage."></i>
+              title="Estimated cost by the end of month based on current usage."></i>
           </div>
           <div class="forecast-amount">{{ formatMoney(projectedMonthlySpend) }}</div>
-          <div class="forecast-subtext">Estimated spend by end of month</div>
+          <div class="forecast-subtext">Estimated usage by end of month</div>
           <div class="forecast-status-pill" [ngClass]="forecastPillClass">
             <i [class]="forecastPillIcon"></i>
             <span>{{ forecastPillText }}</span>
@@ -109,7 +109,7 @@
               <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Saving...
             </span>
-            <span *ngIf="!savingLimits">Save Budget</span>
+            <span *ngIf="!savingLimits">Set Budget</span>
           </button>
         </div>
       </form>
@@ -124,7 +124,7 @@
         <div class="header-text">
           <h3>Notification Recipients</h3>
           <p class="desc-text">
-            Email addresses that will receive alerts when spending budgets are exceeded.
+            Email addresses that will receive alerts when budgets are exceeded.
           </p>
         </div>
       </header>
