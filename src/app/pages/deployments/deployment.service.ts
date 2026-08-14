@@ -34,8 +34,14 @@ export class DeploymentsService {
   }
 
   getDeploymentById(deploymentId: string) {
-    const envId = JSON.parse(localStorage.getItem('environment') || '{}').id;
-    const projectId = JSON.parse(localStorage.getItem('project') || '{}').id;
+    const envObj = JSON.parse(localStorage.getItem('environment') || '{}');
+    const projectObj = JSON.parse(localStorage.getItem('project') || '{}');
+    const envId = envObj?.id;
+    const projectId = projectObj?.id;
+
+    if (!deploymentId || !envId || !projectId) {
+      return throwError(() => new Error('Missing or invalid deploymentId, environmentId, or projectId context.'));
+    }
 
     return this.http.get(`${this.deploymentManagement}/deployments?deploymentId=${deploymentId}&environmentId=${envId}&projectId=${projectId}`)
       .pipe(

@@ -263,7 +263,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
     }
   }
 
-  onGenerateHost() {
+  onExposeHost(exposePublicly: boolean = true) {
     if (this.isToolStopped) return;
     const { name, ...formValues } = this.form.getRawValue();
     try {
@@ -274,12 +274,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
         repository: this.toolDetails.data.repository,
         values: formValues,
         environmentId: this.env,
-        exposePublicly: true
+        exposePublicly
       }
       if (this.paramsEdit) {
         this.http.updateTools(req).subscribe((res: any) => {
           if (res.status) {
-            this.toastr.success('Host generated successfully!');
+            this.toastr.success(exposePublicly ? 'Host generated successfully!' : 'Public endpoint deleted successfully!');
             this.route.navigate(['/tools']);
           }
         })
