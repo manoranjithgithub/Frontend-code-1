@@ -83,4 +83,27 @@ describe('BillingComponent', () => {
     expect(component.monthlyUsageExceeded).toBeTrue();
     expect(component.usageLimitExceeded).toBeTrue();
   });
+
+  it('should display "Review Budgets" button in Bills section and hide it in Budgets section', () => {
+    component.dailyUsageLimit = 20;
+    component.monthlyUsageLimit = 200;
+    component.currentDailyUsage = 25;
+    component.currentMonthlyUsage = 300;
+    component.activeTopSection = 'bill';
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    let reviewBtn = Array.from(compiled.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.includes('Review Budgets')
+    );
+    expect(reviewBtn).toBeTruthy();
+
+    component.switchTopSection('usage-limits');
+    fixture.detectChanges();
+
+    reviewBtn = Array.from(compiled.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.includes('Review Budgets')
+    );
+    expect(reviewBtn).toBeFalsy();
+  });
 });
