@@ -93,3 +93,16 @@ p {
   color: #333;
   margin: 0;
 }
+.btn-link {
+  font-family: 'plusFont', sans-serif !important;
+  color: #f26a1b;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  
+
+  &:hover {
+    color: #d65c17;
+  }
+}

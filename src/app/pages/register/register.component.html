@@ -23,6 +23,11 @@
           class="text-danger text-decoration-underline fw-bold"><i>Please contact admin.</i></a>
       </small>
     </div> -->
+    <div class="form-group mb-3" *ngIf="registrationForm.get('type')?.value === 'business'">
+      <div class="alert alert-warning mb-0 text-start" role="alert">
+        <p class="mb-0 text-dark">Please submit the <a href="https://nimbuz.tech/lead-form.html" target="_blank" rel="noopener noreferrer" class="btn btn-link p-0">lead form</a> to request a business account.</p>
+      </div>
+    </div>
     <ng-container *ngIf="!isRegistrationSuccess; else successContent">
       <h2 class="my-4">
         <b>Create an account</b>
@@ -121,8 +126,8 @@
                   Please select an account type.
                 </div>
               </div>
-              <div class="form-group mb-3" *ngIf="registrationForm.get('type')?.value === 'business'">
-                <div class="input-group">
+              <div class="form-group mb-3" *ngIf="registrationForm.get('type')?.value === 'business' && createdBy === 'nz-admin'">
+                <div class="input-group mt-3">
                   <span class="input-group-text">
                     <i class="bi bi-building"></i>
                   </span>
@@ -160,7 +165,8 @@
                 </div>
               </div>
               <div class="d-grid my-3">
-                <button type="submit" class="btn btn-submit p-2">
+                <button type="submit" class="btn btn-submit p-2"
+                  [disabled]="registrationForm.get('type')?.value === 'business'">
                   Register
                 </button>
               </div>
