@@ -26,6 +26,7 @@ export class RegisterComponent implements OnInit {
   loading: boolean = false;
   visiblePasswordFields = new Set<string>();
   createdBy: string | null = null;
+  businessLeadFormMessage: string = 'Business account required\nPlease submit the lead form to request a business account.';
 
 
   constructor(
@@ -87,6 +88,12 @@ export class RegisterComponent implements OnInit {
 
   onSubmit(): void {
     this.submitted = true;
+
+    if (this.registrationForm.get('type')?.value === 'business') {
+      this.toaster.error(this.businessLeadFormMessage);
+      return;
+    }
+
     if (this.registrationForm.invalid) return;
     this.loading = true;
     const { terms, ...finalPayload } = this.registrationForm.value;
