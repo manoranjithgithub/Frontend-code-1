@@ -28,7 +28,7 @@
     </ng-container>
 
     <div class="container me-3">
-        <form [formGroup]="form" *ngIf="isShowForm">
+        <form [formGroup]="form" *ngIf="isShowForm" (ngSubmit)="onSubmit()">
             <div class="d-flex align-items-center">
                 <div class="tool-text me-3">{{ selectedTool }}</div>
 
@@ -111,11 +111,11 @@
 
             <hr class="my-4" />
             <div class="d-flex justify-content-between  my-4">
-                <button class="btn button-format-outline" (click)="toolsListBack()">
+                <button type="button" class="btn button-format-outline" (click)="toolsListBack()">
                     <i class="bi bi-arrow-left"></i> Back
                 </button>
                 <div>
-                    <button class="btn button-format-solid" (click)="onSubmit()">Submit</button>
+                    <button type="submit" class="btn button-format-solid">Submit</button>
                 </div>
             </div>
         </form>

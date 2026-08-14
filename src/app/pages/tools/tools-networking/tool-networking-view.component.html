@@ -15,7 +15,7 @@
               <i class="bi bi-clipboard"></i>
             </button>
             <button class="btn btn-outline-secondary" type="button" title="Delete"
-              (click)="data.publicHost ? clearPublicHost() : null" [disabled]="!data.publicHost || readOnlyMode">
+              (click)="data.publicHost ? clearPublicHost() : null" [disabled]="!data.publicHost || readOnlyMode || data?.public">
               <i class="bi bi-trash"></i>
             </button>
             <!-- <button class="btn" title="Open domain" (click)="data.publicHost ? open(data.publicHost) : null" [disabled]="!data.publicHost"> <i class="bi bi-box-arrow-up-right"></i></button> -->
@@ -33,7 +33,7 @@
         </div>
       </fieldset>
 
-      <fieldset class="my-2 w-100 border p-4 shadow-sm rounded">
+      <fieldset *ngIf="data?.private" class="my-2 w-100 border p-4 shadow-sm rounded">
         <div class="custom-heading">Private Networking</div>
         <div class="custom-content">Access this service from within the network.</div>
         <div class="my-4">
