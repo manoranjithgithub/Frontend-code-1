@@ -89,7 +89,7 @@ export const routes: Routes = [
       ),
   },
   {
-    path: 'create-new-account',
+    path: 'signup',
     loadComponent: () =>
       import('./pages/register/register.component').then(
         (m) => m.RegisterComponent
