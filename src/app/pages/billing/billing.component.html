@@ -74,14 +74,14 @@
     <div class="overdue-alert-content">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
       <div>
-        <p class="overdue-alert-title">Budget Limit Exceeded</p>
+        <p class="overdue-alert-title">Budget Exceeded</p>
         <p class="overdue-alert-text">
-          Your {{ monthlyUsageExceeded ? 'monthly' : 'daily' }} budget ({{ formatMoney(monthlyUsageExceeded ? currentMonthlyUsage : currentDailyUsage) }}) has exceeded the configured limit ({{ formatMoney(monthlyUsageExceeded ? monthlyUsageLimit : dailyUsageLimit) }}).
+          Your {{ monthlyUsageExceeded ? 'monthly' : 'daily' }} usage ({{ formatMoney(monthlyUsageExceeded ? currentMonthlyUsage : currentDailyUsage) }}) has exceeded the configured budget ({{ formatMoney(monthlyUsageExceeded ? monthlyUsageLimit : dailyUsageLimit) }}).
         </p>
       </div>
     </div>
-    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()">
-      Review Billing
+    <button type="button" class="overdue-alert-btn" (click)="switchToBills()">
+      Review Bills
     </button>
   </div>
 

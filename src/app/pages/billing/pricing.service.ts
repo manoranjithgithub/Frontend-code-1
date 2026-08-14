@@ -116,7 +116,12 @@ export class PricingsService {
     return this.http.get(`${this.userManagementBaseUrl}/accountBudgets/account-budgets/${accountId}`, {
       headers: this.getAuthHeaders()
     }).pipe(
-      catchError(this.handleError.bind(this))
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 404 || err.status === 400) {
+          return of({ status: 'success', data: null });
+        }
+        return this.handleError(err);
+      })
     );
   }
 

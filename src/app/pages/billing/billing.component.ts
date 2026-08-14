@@ -254,10 +254,20 @@ export class BillingComponent implements OnInit {
       this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null)))
     ]).subscribe({
       next: ([budgetRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
-        const budgetData = budgetRes?.data ?? budgetRes;
-        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
-          this.dailyUsageLimit = Number(budgetData.dailyBudget) || 0;
-          this.monthlyUsageLimit = Number(budgetData.monthlyBudget) || 0;
+        const rawBudgetData = budgetRes?.data !== undefined ? budgetRes.data : budgetRes;
+        const budgetData = Array.isArray(rawBudgetData) ? rawBudgetData[0] : rawBudgetData;
+        const rawDaily = budgetData?.dailyBudget ?? budgetData?.daily_budget;
+        const rawMonthly = budgetData?.monthlyBudget ?? budgetData?.monthly_budget;
+
+        if (
+          budgetData &&
+          typeof budgetData === 'object' &&
+          !Array.isArray(budgetData) &&
+          (budgetData.id || rawDaily !== undefined || rawMonthly !== undefined) &&
+          (rawDaily !== null || rawMonthly !== null)
+        ) {
+          this.dailyUsageLimit = Number(rawDaily) || 0;
+          this.monthlyUsageLimit = Number(rawMonthly) || 0;
         } else {
           this.dailyUsageLimit = 0;
           this.monthlyUsageLimit = 0;
@@ -270,6 +280,10 @@ export class BillingComponent implements OnInit {
       },
       error: (err) => console.error('Error fetching usage limits:', err)
     });
+  }
+
+  switchToBills(): void {
+    this.activeTopSection = 'bill';
   }
 
   switchToUsageLimits(): void {

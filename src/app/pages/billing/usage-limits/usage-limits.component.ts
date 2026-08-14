@@ -103,12 +103,23 @@ export class UsageLimitsComponent implements OnInit {
       this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null)))
     ]).subscribe({
       next: ([budgetRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
-        const budgetData = budgetRes?.data ?? budgetRes;
+        const rawBudgetData = budgetRes?.data !== undefined ? budgetRes.data : budgetRes;
+        const budgetData = Array.isArray(rawBudgetData) ? rawBudgetData[0] : rawBudgetData;
         this.rawLimitsData = budgetData;
-        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
+
+        const rawDaily = budgetData?.dailyBudget ?? budgetData?.daily_budget;
+        const rawMonthly = budgetData?.monthlyBudget ?? budgetData?.monthly_budget;
+
+        if (
+          budgetData &&
+          typeof budgetData === 'object' &&
+          !Array.isArray(budgetData) &&
+          (budgetData.id || rawDaily !== undefined || rawMonthly !== undefined) &&
+          (rawDaily !== null || rawMonthly !== null)
+        ) {
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = Number(budgetData.dailyBudget) || 0;
-          this.monthlyLimitLoaded = Number(budgetData.monthlyBudget) || 0;
+          this.dailyLimitLoaded = Number(rawDaily) || 0;
+          this.monthlyLimitLoaded = Number(rawMonthly) || 0;
         } else {
           this.hasExistingLimits = false;
           this.dailyLimitLoaded = 0;
@@ -155,12 +166,15 @@ export class UsageLimitsComponent implements OnInit {
 
     apiCall.subscribe({
       next: (res: any) => {
-        const responseData = res?.data ?? res;
+        const rawResponse = res?.data !== undefined ? res.data : res;
+        const responseData = Array.isArray(rawResponse) ? rawResponse[0] : rawResponse;
         if (res?.status === 'success' || res?.success || res) {
           this.toastr.success(res?.message || 'Account budget limits updated successfully');
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = Number(responseData.dailyBudget) || dailyLimit;
-          this.monthlyLimitLoaded = Number(responseData.monthlyBudget) || monthlyLimit;
+          const rawDaily = responseData?.dailyBudget ?? responseData?.daily_budget;
+          const rawMonthly = responseData?.monthlyBudget ?? responseData?.monthly_budget;
+          this.dailyLimitLoaded = rawDaily !== undefined ? (Number(rawDaily) || 0) : dailyLimit;
+          this.monthlyLimitLoaded = rawMonthly !== undefined ? (Number(rawMonthly) || 0) : monthlyLimit;
           this.limitsForm.patchValue({
             dailyLimit: this.dailyLimitLoaded,
             monthlyLimit: this.monthlyLimitLoaded
