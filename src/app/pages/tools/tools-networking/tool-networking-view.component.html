@@ -20,7 +20,7 @@
             </button>
             <!-- <button class="btn" title="Open domain" (click)="data.publicHost ? open(data.publicHost) : null" [disabled]="!data.publicHost"> <i class="bi bi-box-arrow-up-right"></i></button> -->
             <button *ngIf="!data.publicHost && allowGenerate" class="btn btn-primary ms-1" [disabled]="readOnlyMode"
-              (click)="requestGenerate()">Generate host</button>
+              (click)="requestExposeHost()">Generate host</button>
           </div>
         </div>
         <div class="ports-section" *ngIf="publicPortValues.length">
