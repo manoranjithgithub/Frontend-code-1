@@ -103,8 +103,16 @@
         </div>
 
         <div class="form-actions mt-4">
+          <button type="button" class="delete-btn" (click)="onDeleteBudget()"
+            *ngIf="hasExistingLimits" [disabled]="deletingBudget || savingLimits">
+            <span *ngIf="deletingBudget">
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Deleting...
+            </span>
+            <span *ngIf="!deletingBudget">Delete Budget</span>
+          </button>
           <button type="submit" class="primary-btn"
-            [disabled]="limitsForm.invalid || savingLimits || (!isEditingDaily && !isEditingMonthly)">
+            [disabled]="limitsForm.invalid || savingLimits || deletingBudget || (!isEditingDaily && !isEditingMonthly)">
             <span *ngIf="savingLimits">
               <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Saving...

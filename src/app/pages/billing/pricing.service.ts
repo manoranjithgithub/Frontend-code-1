@@ -144,6 +144,14 @@ export class PricingsService {
     );
   }
 
+  deleteAccountBudget(accountId: string): Observable<any> {
+    return this.http.delete(`${this.userManagementBaseUrl}/accountBudgets/account-budgets/${accountId}`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   createAccountUsageLimits(accountId: string, dailyLimit: number, monthlyLimit: number, existingLimits?: any): Observable<any> {
     const payload = {
       max_projects: Number(existingLimits?.maxProjects ?? existingLimits?.max_projects ?? 10),

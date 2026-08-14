@@ -6,6 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { of, throwError } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormBuilder } from '@angular/forms';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 describe('UsageLimitsComponent', () => {
   let component: UsageLimitsComponent;
@@ -13,12 +14,14 @@ describe('UsageLimitsComponent', () => {
   let mockPricingService: jasmine.SpyObj<PricingsService>;
   let mockSharedService: any;
   let mockToastr: jasmine.SpyObj<ToastrService>;
+  let mockModalService: jasmine.SpyObj<NgbModal>;
 
   beforeEach(async () => {
     mockPricingService = jasmine.createSpyObj('PricingsService', [
       'getAccountBudget',
       'createAccountBudget',
       'updateAccountBudget',
+      'deleteAccountBudget',
       'getCostByService',
       'getNotificationRecipients',
       'addNotificationRecipient',
@@ -32,6 +35,7 @@ describe('UsageLimitsComponent', () => {
     };
 
     mockToastr = jasmine.createSpyObj('ToastrService', ['success', 'error']);
+    mockModalService = jasmine.createSpyObj('NgbModal', ['open']);
 
     await TestBed.configureTestingModule({
       imports: [UsageLimitsComponent, HttpClientTestingModule],
@@ -39,7 +43,8 @@ describe('UsageLimitsComponent', () => {
         FormBuilder,
         { provide: PricingsService, useValue: mockPricingService },
         { provide: SharedService, useValue: mockSharedService },
-        { provide: ToastrService, useValue: mockToastr }
+        { provide: ToastrService, useValue: mockToastr },
+        { provide: NgbModal, useValue: mockModalService }
       ]
     }).compileComponents();
 
@@ -103,6 +108,77 @@ describe('UsageLimitsComponent', () => {
 
     expect(mockPricingService.updateAccountBudget).toHaveBeenCalledWith('acc-123', 200, 2000);
     expect(mockToastr.success).toHaveBeenCalled();
+  }));
+
+  it('should call deleteAccountBudget and clear budget state when deletion is confirmed', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    component.hasExistingLimits = true;
+    component.dailyLimitLoaded = 100;
+    component.monthlyLimitLoaded = 1000;
+    component.limitsForm.patchValue({ dailyLimit: 100, monthlyLimit: 1000 });
+
+    const modalRefMock = {
+      componentInstance: { selectedItem: '', message: '' },
+      result: Promise.resolve(true)
+    };
+    mockModalService.open.and.returnValue(modalRefMock as any);
+    mockPricingService.deleteAccountBudget.and.returnValue(of({ status: 'success', message: 'Budget deleted successfully' }));
+
+    component.onDeleteBudget();
+    tick();
+
+    expect(mockModalService.open).toHaveBeenCalled();
+    expect(mockPricingService.deleteAccountBudget).toHaveBeenCalledWith('acc-123');
+    expect(mockToastr.success).toHaveBeenCalledWith('Budget deleted successfully');
+    expect(component.hasExistingLimits).toBeFalse();
+    expect(component.dailyLimitLoaded).toBe(0);
+    expect(component.monthlyLimitLoaded).toBe(0);
+    expect(component.limitsForm.getRawValue()).toEqual({ dailyLimit: 0, monthlyLimit: 0 });
+    expect(component.deletingBudget).toBeFalse();
+  }));
+
+  it('should not call deleteAccountBudget when confirmation modal is cancelled', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    component.hasExistingLimits = true;
+    component.dailyLimitLoaded = 100;
+    component.monthlyLimitLoaded = 1000;
+
+    const modalRefMock = {
+      componentInstance: { selectedItem: '', message: '' },
+      result: Promise.resolve(false)
+    };
+    mockModalService.open.and.returnValue(modalRefMock as any);
+
+    component.onDeleteBudget();
+    tick();
+
+    expect(mockModalService.open).toHaveBeenCalled();
+    expect(mockPricingService.deleteAccountBudget).not.toHaveBeenCalled();
+    expect(component.hasExistingLimits).toBeTrue();
+    expect(component.dailyLimitLoaded).toBe(100);
+  }));
+
+  it('should handle error when deleteAccountBudget fails', fakeAsync(() => {
+    localStorage.setItem('accountId', 'acc-123');
+    component.hasExistingLimits = true;
+    component.dailyLimitLoaded = 100;
+    component.monthlyLimitLoaded = 1000;
+
+    const modalRefMock = {
+      componentInstance: { selectedItem: '', message: '' },
+      result: Promise.resolve(true)
+    };
+    mockModalService.open.and.returnValue(modalRefMock as any);
+    mockPricingService.deleteAccountBudget.and.returnValue(throwError(() => new Error('Delete failed')));
+
+    component.onDeleteBudget();
+    tick();
+
+    expect(mockPricingService.deleteAccountBudget).toHaveBeenCalledWith('acc-123');
+    expect(mockToastr.error).toHaveBeenCalledWith('Delete failed');
+    expect(component.hasExistingLimits).toBeTrue();
+    expect(component.dailyLimitLoaded).toBe(100);
+    expect(component.deletingBudget).toBeFalse();
   }));
 
   it('isDailyExceeded and isMonthlyExceeded should return false when limits are 0 or unconfigured', () => {

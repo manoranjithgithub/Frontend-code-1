@@ -6,6 +6,8 @@ import { catchError } from 'rxjs/operators';
 import { PricingsService } from '../pricing.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 interface Recipient {
   id: string;
@@ -32,6 +34,7 @@ export class UsageLimitsComponent implements OnInit {
 
   loading = false;
   savingLimits = false;
+  deletingBudget = false;
   addingRecipient = false;
   savingRecipient = false;
   isBusiness = false;
@@ -47,7 +50,8 @@ export class UsageLimitsComponent implements OnInit {
     private fb: FormBuilder,
     private http: PricingsService,
     private sharedService: SharedService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private modalService: NgbModal
   ) {
     this.initForms();
   }
@@ -174,6 +178,48 @@ export class UsageLimitsComponent implements OnInit {
         this.toastr.error(err.message || 'Failed to update usage limits');
         this.savingLimits = false;
       }
+    });
+  }
+
+  onDeleteBudget(): void {
+    if (this.deletingBudget || !this.hasExistingLimits) return;
+
+    const accountId = localStorage.getItem('accountId') || '';
+    if (!accountId) return;
+
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Account Budget';
+    modalRef.componentInstance.message = 'Are you sure you want to delete the configured account budget?';
+
+    modalRef.result.then((result) => {
+      if (!result) return;
+
+      this.deletingBudget = true;
+      this.http.deleteAccountBudget(accountId).subscribe({
+        next: (res: any) => {
+          if (res?.status === 'success' || res?.success || res) {
+            this.toastr.success(res?.message || 'Budget deleted successfully');
+            this.hasExistingLimits = false;
+            this.dailyLimitLoaded = 0;
+            this.monthlyLimitLoaded = 0;
+            this.isEditingDaily = false;
+            this.isEditingMonthly = false;
+            this.limitsForm.patchValue({
+              dailyLimit: 0,
+              monthlyLimit: 0
+            });
+            this.limitsForm.get('dailyLimit')?.disable();
+            this.limitsForm.get('monthlyLimit')?.disable();
+            this.limitsSaved.emit();
+          }
+          this.deletingBudget = false;
+        },
+        error: (err: any) => {
+          console.error('Error deleting budget:', err);
+          this.toastr.error(err.message || 'Failed to delete budget');
+          this.deletingBudget = false;
+        }
+      });
     });
   }
 
