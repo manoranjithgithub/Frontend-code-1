@@ -255,9 +255,9 @@ export class BillingComponent implements OnInit {
     ]).subscribe({
       next: ([budgetRes, dailyCostRes, monthlyCostRes]: [any, any, any]) => {
         const budgetData = budgetRes?.data ?? budgetRes;
-        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
-          this.dailyUsageLimit = Number(budgetData.dailyBudget) || 0;
-          this.monthlyUsageLimit = Number(budgetData.monthlyBudget) || 0;
+        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined || budgetData.daily_budget !== undefined || budgetData.monthly_budget !== undefined)) {
+          this.dailyUsageLimit = Number(budgetData.dailyBudget ?? budgetData.daily_budget) || 0;
+          this.monthlyUsageLimit = Number(budgetData.monthlyBudget ?? budgetData.monthly_budget) || 0;
         } else {
           this.dailyUsageLimit = 0;
           this.monthlyUsageLimit = 0;

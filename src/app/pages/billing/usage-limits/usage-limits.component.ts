@@ -29,6 +29,7 @@ export class UsageLimitsComponent implements OnInit {
 
   currentDailyUsage = 0;
   currentMonthlyUsage = 0;
+  projectedMonthlySpend = 0;
   recipients: Recipient[] = [];
   editingRecipient: Recipient | null = null;
 
@@ -100,15 +101,16 @@ export class UsageLimitsComponent implements OnInit {
       this.http.getAccountBudget(accountId).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, dailyRange.from, dailyRange.to).pipe(catchError(() => of(null))),
       this.http.getCostByService(accountId, monthlyRange.from, monthlyRange.to).pipe(catchError(() => of(null))),
-      this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null)))
+      this.http.getNotificationRecipients(accountId).pipe(catchError(() => of(null))),
+      this.http.getCostForecast(accountId).pipe(catchError(() => of(null)))
     ]).subscribe({
-      next: ([budgetRes, dailyCostRes, monthlyCostRes, recipientsRes]: [any, any, any, any]) => {
+      next: ([budgetRes, dailyCostRes, monthlyCostRes, recipientsRes, forecastRes]: [any, any, any, any, any]) => {
         const budgetData = budgetRes?.data ?? budgetRes;
         this.rawLimitsData = budgetData;
-        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined)) {
+        if (budgetData && typeof budgetData === 'object' && (budgetData.id || budgetData.dailyBudget !== undefined || budgetData.monthlyBudget !== undefined || budgetData.daily_budget !== undefined || budgetData.monthly_budget !== undefined)) {
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = Number(budgetData.dailyBudget) || 0;
-          this.monthlyLimitLoaded = Number(budgetData.monthlyBudget) || 0;
+          this.dailyLimitLoaded = Number(budgetData.dailyBudget ?? budgetData.daily_budget) || 0;
+          this.monthlyLimitLoaded = Number(budgetData.monthlyBudget ?? budgetData.monthly_budget) || 0;
         } else {
           this.hasExistingLimits = false;
           this.dailyLimitLoaded = 0;
@@ -124,6 +126,17 @@ export class UsageLimitsComponent implements OnInit {
         const monthlyCost = monthlyCostRes?.data?.totalCost ?? monthlyCostRes?.data?.total_cost ?? monthlyCostRes?.totalCost ?? 0;
         this.currentDailyUsage = Number(dailyCost) || 0;
         this.currentMonthlyUsage = Number(monthlyCost) || 0;
+
+        const forecastData = forecastRes?.data ?? forecastRes;
+        const projectionList = forecastData?.projection_mtd_rich;
+        if (Array.isArray(projectionList) && projectionList.length > 0) {
+          const blended = projectionList[0]?.projected_total?.blended;
+          this.projectedMonthlySpend = blended != null && !isNaN(Number(blended)) ? Number(blended) : 0;
+        } else if (forecastData?.projected_total?.blended != null) {
+          this.projectedMonthlySpend = Number(forecastData.projected_total.blended) || 0;
+        } else {
+          this.projectedMonthlySpend = 0;
+        }
 
         const recData = recipientsRes?.data ?? recipientsRes;
         if (Array.isArray(recData)) {
@@ -417,15 +430,6 @@ export class UsageLimitsComponent implements OnInit {
 
   formatMoney(amount: number): string {
     return this.sharedService.formatMoney(amount);
-  }
-
-  get projectedMonthlySpend(): number {
-    const now = new Date();
-    const currentDay = now.getDate();
-    const totalDaysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    if (currentDay <= 0) return this.currentMonthlyUsage;
-    const dailyAvg = this.currentMonthlyUsage / currentDay;
-    return Math.round(dailyAvg * totalDaysInMonth * 100) / 100;
   }
 
   get forecastPillText(): string {

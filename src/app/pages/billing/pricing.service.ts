@@ -85,6 +85,14 @@ export class PricingsService {
       );
   }
 
+  getCostForecast(accountId: string): Observable<any> {
+    return this.http.get(`${this.pricingManagement}/costs/forecast?account_id=${accountId}&group_by=none`, {
+      headers: this.getAuthHeaders()
+    }).pipe(
+      catchError(this.handleError.bind(this))
+    );
+  }
+
   getDeploymentById(deploymentId: string) {
     const envId = JSON.parse(localStorage.getItem('environment') || '{}').id;
     const projectId = JSON.parse(localStorage.getItem('project') || '{}').id;

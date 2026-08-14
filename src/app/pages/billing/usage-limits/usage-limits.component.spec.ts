@@ -23,6 +23,7 @@ describe('UsageLimitsComponent', () => {
       'updateAccountBudget',
       'deleteAccountBudget',
       'getCostByService',
+      'getCostForecast',
       'getNotificationRecipients',
       'addNotificationRecipient',
       'updateNotificationRecipient',
@@ -31,7 +32,7 @@ describe('UsageLimitsComponent', () => {
 
     mockSharedService = {
       user$: of({ owner: 'nimbuz' }),
-      formatMoney: (amount: number) => `$${amount}`
+      formatMoney: (amount: number) => `$${Number(amount || 0).toFixed(2)}`
     };
 
     mockToastr = jasmine.createSpyObj('ToastrService', ['success', 'error']);
@@ -56,7 +57,7 @@ describe('UsageLimitsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load data including Cost Explorer usage and Account Limits on loadData', fakeAsync(() => {
+  it('should load data including Cost Explorer usage, Forecast and Account Limits on loadData', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
     mockPricingService.getAccountBudget.and.returnValue(of({
       data: { id: 'budget-123', dailyBudget: 100, monthlyBudget: 1000 }
@@ -68,6 +69,17 @@ describe('UsageLimitsComponent', () => {
     mockPricingService.getNotificationRecipients.and.returnValue(of({
       data: [{ id: '1', email: 'test@example.com' }]
     }));
+    mockPricingService.getCostForecast.and.returnValue(of({
+      data: {
+        projection_mtd_rich: [
+          {
+            projected_total: {
+              blended: 7.563421
+            }
+          }
+        ]
+      }
+    }));
 
     component.loadData();
     tick();
@@ -77,9 +89,43 @@ describe('UsageLimitsComponent', () => {
     expect(component.monthlyLimitLoaded).toBe(1000);
     expect(component.currentDailyUsage).toBe(25.5);
     expect(component.currentMonthlyUsage).toBe(350.75);
+    expect(component.projectedMonthlySpend).toBe(7.563421);
+    expect(component.formatMoney(component.projectedMonthlySpend)).toBe('$7.56');
     expect(component.recipients.length).toBe(1);
     expect(component.loading).toBeFalse();
   }));
+
+  it('should show "Budget not set" when budget is not configured even with forecast spend', () => {
+    component.hasExistingLimits = false;
+    component.projectedMonthlySpend = 7.563421;
+    component.limitsForm.patchValue({ dailyLimit: 0, monthlyLimit: 0 });
+
+    expect(component.forecastPillText).toBe('Budget not set');
+    expect(component.forecastPillClass).toBe('pill-unset');
+    expect(component.forecastPillIcon).toBe('bi bi-info-circle');
+  });
+
+  it('should show "Exceeds budget" when budget exists and forecast exceeds monthly budget', () => {
+    component.hasExistingLimits = true;
+    component.monthlyLimitLoaded = 5.00;
+    component.limitsForm.patchValue({ dailyLimit: 1, monthlyLimit: 5.00 });
+    component.projectedMonthlySpend = 7.563421;
+
+    expect(component.forecastPillText).toBe('Exceeds budget');
+    expect(component.forecastPillClass).toBe('pill-exceeded');
+    expect(component.forecastPillIcon).toBe('bi bi-exclamation-triangle-fill');
+  });
+
+  it('should show "Within budget" when budget exists and forecast is within monthly budget', () => {
+    component.hasExistingLimits = true;
+    component.monthlyLimitLoaded = 10.00;
+    component.limitsForm.patchValue({ dailyLimit: 1, monthlyLimit: 10.00 });
+    component.projectedMonthlySpend = 7.563421;
+
+    expect(component.forecastPillText).toBe('Within budget');
+    expect(component.forecastPillClass).toBe('pill-within');
+    expect(component.forecastPillIcon).toBe('bi bi-check-circle');
+  });
 
   it('should call createAccountBudget when saving limits if no existing limits exist', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
