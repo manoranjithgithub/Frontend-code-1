@@ -328,26 +328,22 @@ describe('ViewEnvironmentComponent', () => {
         allocatedLimits: {
           cpu: '10',
           memory: '20Gi',
-          'ephemeral-storage': '50Gi',
           storage: '100Gi'
         }
       };
       expect(component.getCPUUnit()).toBe('vCPU');
       expect(component.getMemoryUnit()).toBe('Gi');
-      expect(component.getEphemeralStorageUnit()).toBe('Gi');
       expect(component.getPersistentStorageUnit()).toBe('Gi');
 
       component.apiResourceQuotas = {
         allocatedLimits: {
           cpu: '1000m',
           memory: '2048Mi',
-          'ephemeral-storage': '1024Mi',
           storage: '4096Mi'
         }
       };
       expect(component.getCPUUnit()).toBe('m');
       expect(component.getMemoryUnit()).toBe('Mi');
-      expect(component.getEphemeralStorageUnit()).toBe('Mi');
       expect(component.getPersistentStorageUnit()).toBe('Mi');
     });
 
@@ -366,24 +362,42 @@ describe('ViewEnvironmentComponent', () => {
         allocatedLimits: {
           cpu: '10',
           memory: '20Gi',
-          'ephemeral-storage': '50Mi',
           storage: '100Gi'
         }
       };
       expect(component.getMemoryDisplayUnit()).toBe('GB');
-      expect(component.getEphemeralStorageDisplayUnit()).toBe('MB');
       expect(component.getPersistentStorageDisplayUnit()).toBe('GB');
     });
 
-    it('should validate minimum CPU quota limit', () => {
+    it('should return current usage and minimum limits with 110% buffer', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '625m',
+          memory: '5Gi',
+          storage: '2Gi'
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+      expect(component.getCurrentCpuUsage()).toBe(0.625);
+      expect(component.getMinCpuLimit()).toBe(1.3125);
+      expect(component.getCurrentMemoryUsage()).toBe(5);
+      expect(component.getMinMemoryLimit()).toBe(10.5);
+      expect(component.getCurrentPersistentStorageUsage()).toBe(2);
+      expect(component.getMinPersistentStorageLimit()).toBe(4.2);
+    });
+
+    it('should validate minimum CPU quota limit with 110% buffer', () => {
       component.apiResourceQuotas = {
         usedResources: { cpu: '625m' },
         allocatedLimits: { cpu: '10' } // vCPU
       };
-      const control = { value: 1.0 } as any; // 1 vCPU
+      const control = { value: 1.0 } as any; // 1.0 vCPU < 1.3125 vCPU
       const validator = component.minResourceQuotaValidator('cpu');
       
-      // Minimum allowed = 625m + (625m * 1.1) = 1312.5m = 1.3125 vCPU
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(1.3125);
@@ -394,21 +408,38 @@ describe('ViewEnvironmentComponent', () => {
       expect(result).toBeNull();
     });
 
-    it('should validate minimum memory quota limit', () => {
+    it('should validate minimum memory quota limit with 110% buffer', () => {
       component.apiResourceQuotas = {
         usedResources: { memory: '5Gi' },
         allocatedLimits: { memory: '20Gi' } // Gi
       };
-      const control = { value: 10 } as any; // 10 Gi
+      const control = { value: 10 } as any; // 10 Gi < 10.5 Gi
       const validator = component.minResourceQuotaValidator('memory');
 
-      // Minimum allowed = 5 + (5 * 1.1) = 10.5 Gi -> display unit is GB
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(10.5);
       expect(result!['minQuota'].unit).toBe('GB');
 
       control.value = 11;
+      result = validator(control);
+      expect(result).toBeNull();
+    });
+
+    it('should validate minimum persistent storage quota limit with 110% buffer', () => {
+      component.apiResourceQuotas = {
+        usedResources: { storage: '2Gi' },
+        allocatedLimits: { storage: '100Gi' } // Gi
+      };
+      const control = { value: 4 } as any; // 4 Gi < 4.2 Gi
+      const validator = component.minResourceQuotaValidator('pvcStorage');
+
+      let result = validator(control);
+      expect(result).not.toBeNull();
+      expect(result!['minQuota'].required).toBe(4.2);
+      expect(result!['minQuota'].unit).toBe('GB');
+
+      control.value = 5;
       result = validator(control);
       expect(result).toBeNull();
     });

@@ -316,6 +316,10 @@ label {
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
   min-width: 0;
   /* Prevent child overflow */
+
+  label {
+    width: auto;
+  }
 }
 
 .input-slider-container {

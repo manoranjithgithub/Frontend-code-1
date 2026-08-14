@@ -447,9 +447,50 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return this.toDisplayUnit(this.getMemoryUnit());
   }
 
- 
   getPersistentStorageDisplayUnit(): string {
     return this.toDisplayUnit(this.getPersistentStorageUnit());
+  }
+
+  getCurrentMemoryUsage(): number {
+    const usedVal = this.apiResourceQuotas?.usedResources?.memory;
+    if (!usedVal) return 0;
+    const usedInGi = this.parseToGi(usedVal);
+    const unit = this.getMemoryUnit();
+    return unit === 'Mi' ? usedInGi * 1024 : usedInGi;
+  }
+
+  getMinMemoryLimit(): number {
+    const used = this.getCurrentMemoryUsage();
+    if (!used) return 0;
+    return used + (used * (this.BUFFER_PERCENT / 100));
+  }
+
+  getCurrentCpuUsage(): number {
+    const usedVal = this.apiResourceQuotas?.usedResources?.cpu;
+    if (!usedVal) return 0;
+    const usedInMillicores = this.parseToMillicores(usedVal);
+    const unit = this.getCPUUnit();
+    return unit === 'm' ? usedInMillicores : usedInMillicores / 1000;
+  }
+
+  getMinCpuLimit(): number {
+    const used = this.getCurrentCpuUsage();
+    if (!used) return 0;
+    return used + (used * (this.BUFFER_PERCENT / 100));
+  }
+
+  getCurrentPersistentStorageUsage(): number {
+    const usedVal = this.apiResourceQuotas?.usedResources?.storage;
+    if (!usedVal) return 0;
+    const usedInGi = this.parseToGi(usedVal);
+    const unit = this.getPersistentStorageUnit();
+    return unit === 'Mi' ? usedInGi * 1024 : usedInGi;
+  }
+
+  getMinPersistentStorageLimit(): number {
+    const used = this.getCurrentPersistentStorageUsage();
+    if (!used) return 0;
+    return used + (used * (this.BUFFER_PERCENT / 100));
   }
 
   minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' |  'pvcStorage'): ValidatorFn => {
