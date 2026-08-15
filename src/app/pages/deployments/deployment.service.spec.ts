@@ -101,6 +101,8 @@ describe('DeploymentsService', () => {
   });
 
   it('getDeploymentById should handle error', () => {
+    localStorage.setItem('environment', JSON.stringify({ id: 'env-x' }));
+    localStorage.setItem('project', JSON.stringify({ id: 'proj-x' }));
     const id = 'dep-123';
     service.getDeploymentById(id).subscribe({
       next: () => fail('expected error'),

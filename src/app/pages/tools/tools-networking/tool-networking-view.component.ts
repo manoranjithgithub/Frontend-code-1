@@ -1,6 +1,8 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ConfirmationModalComponent } from '../../../shared/components/modal/confirmation-modal/confirmation-modal.component';
 
 @Component({
   selector: 'app-tool-networking-view',
@@ -13,7 +15,9 @@ export class ToolNetworkingViewComponent {
   @Input() viewdata: any;
   @Input() allowGenerate: boolean = false;
   @Input() readOnlyMode: boolean = false;
-  @Output() generateHost = new EventEmitter<void>();
+  @Output() exposeHost = new EventEmitter<boolean>();
+
+  constructor(private modalService: NgbModal) {}
 
   private get data(): any {
     return this.viewdata?.data || this.viewdata || {};
@@ -74,17 +78,15 @@ export class ToolNetworkingViewComponent {
     window.open(href, '_blank');
   }
 
-  requestGenerate() {
+  requestExposeHost() {
     if (this.readOnlyMode) return;
-    this.generateHost.emit();
+    this.exposeHost.emit(true);
   }
 
   clearPublicHost() {
     if (this.readOnlyMode) return;
-    if (this.viewdata && this.viewdata.data) {
-      this.viewdata.data.publicHost = null;
-    } else if (this.viewdata) {
-      this.viewdata.publicHost = null;
-    }
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Public endpoint';
+    modalRef.result.then((result) => result && this.exposeHost.emit(false), () => { });
   }
 }

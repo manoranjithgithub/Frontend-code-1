@@ -1,9 +1,15 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.23
+1.0.24
 
 ## change log
+### 1.0.24
+implementation:
+Code as Config Updates
+Delete Tool Public Endpoint
+Private & Public Endpoint Enable/Disable
+
 ### 1.0.23
 implementation:
 Settings build and deploy changed disable and enable based on application status

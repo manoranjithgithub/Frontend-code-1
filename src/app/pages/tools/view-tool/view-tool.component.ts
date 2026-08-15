@@ -377,7 +377,7 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     this.route.navigate(['/tools/edit-tool'], { queryParams: { selectedEdit: this.toolName, id: this.deploymentId } });
   }
 
-  onGenerateHost() {
+  onExposeHost(exposePublicly: boolean = true) {
     if (this.isToolStopped) return;
     const { name, ...formValues } = this.form.getRawValue();
     const req = {
@@ -387,12 +387,12 @@ export class ViewToolComponent implements OnInit, OnDestroy {
       repository: this.toolDetails.data.repository,
       values: formValues,
       environmentId: this.env,
-      exposePublicly: true
+      exposePublicly
     };
 
     this.http.updateTools(req).subscribe((res: any) => {
       if (res.status) {
-        this.toastr.success('Host generated successfully!');
+        this.toastr.success(exposePublicly ? 'Host generated successfully!' : 'Public endpoint deleted successfully!');
         setTimeout(() => {
           this.sharedService.show();
         }, 200);

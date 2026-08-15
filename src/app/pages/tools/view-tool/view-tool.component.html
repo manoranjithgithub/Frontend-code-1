@@ -98,7 +98,7 @@
             <ng-container *ngIf="viewdata">
                 <!-- <p class="text-center m-4">We're enhancing this page to serve you better. Stay tuned!</p> -->
                 <app-tool-networking-view [viewdata]="toolDetails" [allowGenerate]="true" [readOnlyMode]="isToolStopped"
-                    (generateHost)="onGenerateHost()"></app-tool-networking-view>
+                    (exposeHost)="onExposeHost($event)"></app-tool-networking-view>
             </ng-container>
         </c-tab-pane>
 
