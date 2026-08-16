@@ -442,6 +442,18 @@ describe('CreateDeploymentsComponent', () => {
       component.fileUploadForm.updateValueAndValidity();
       component.next('Next');
       expect(component.currentStep).toBe(4);
+      expect(component.savedConfigData).toBeDefined();
+    });
+
+    it('should handle next() at step 3 with fromReview true and return to step 4', () => {
+      component.fromReview = true;
+      component.currentStep = 3;
+      component.fileUploadForm.get('fileInput')?.clearValidators();
+      component.fileUploadForm.get('filePath')?.clearValidators();
+      component.fileUploadForm.updateValueAndValidity();
+      component.next('Next');
+      expect(component.fromReview).toBeFalse();
+      expect(component.currentStep).toBe(4);
     });
 
     it('should handle next() at step 4 and call submitChanges', () => {

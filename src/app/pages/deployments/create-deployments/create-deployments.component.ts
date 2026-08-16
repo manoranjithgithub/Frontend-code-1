@@ -770,9 +770,16 @@ this.savedSelectedRepoName = this.selectedRepoName;
           this.fileUploadForm.markAllAsTouched();
           return;
         }
-        this.savedConfigData = JSON.parse(
-          JSON.stringify(this.fileUploadForm.value)
-        );
+        this.savedConfigData = {
+          ...JSON.parse(JSON.stringify(this.fileUploadForm.value)),
+          fileSize: this.selectedFileSize,
+          uploadedAt: this.selectedFileTime,
+        };
+        if (this.fromReview) {
+          this.fromReview = false;
+          this.currentStep = 4;
+          return;
+        }
         break;
       case 4:
         this.submitChanges();
