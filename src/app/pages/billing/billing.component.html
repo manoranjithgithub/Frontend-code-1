@@ -80,8 +80,8 @@
         </p>
       </div>
     </div>
-    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()">
-      Review Billing
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()"  *ngIf="activeTopSection !== 'usage-limits'">
+      Review Budgets
     </button>
   </div>
 
