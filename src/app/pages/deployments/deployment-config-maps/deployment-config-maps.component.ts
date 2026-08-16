@@ -53,7 +53,7 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
       return 'An issue occurred during deployment. We’ll get back to you shortly. Please try redeploying after some time.';
     }
     if (status === 'building') {
-      return 'Config as File cannot be edited while the application is building.';
+      return 'Config as file cannot be edited while the application is building.';
     }
     return null;
   }
@@ -62,19 +62,22 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
     if (!this.fileUploadForm || this.fileUploadForm.disabled || this.fileUploadForm.invalid) {
       return true;
     }
-    const currentPath = (this.fileUploadForm.get('filePath')?.value || '').trim();
+    return false;
+  }
+
+  private isSameConfig(): boolean {
+    const currentPath = (this.fileUploadForm?.get('filePath')?.value || '').trim();
     const initialPath = (this.initialConfig.path || '').trim();
     const currentName = this.selectedFileName || '';
     const initialName = this.initialConfig.name || '';
     const currentData = this.parsedConfigData || null;
     const initialData = this.initialConfig.data || null;
 
-    const isSameConfig =
+    return (
       currentName === initialName &&
       currentData === initialData &&
-      currentPath === initialPath;
-
-    return isSameConfig;
+      currentPath === initialPath
+    );
   }
 
   private setInitialConfig(config: any): void {
@@ -215,9 +218,19 @@ export class DeploymentConfigMapsComponent implements OnInit, OnChanges {
   updateConfigFile() {
     if (this.isUpdateButtonDisabled) return;
 
+    if (!this.selectedFileName && !this.parsedConfigData) {
+      this.toaster.error('Configuration file is required.');
+      return;
+    }
+
     const pathVal = (this.fileUploadForm.get('filePath')?.value || '').trim();
     if (this.selectedFileName && !pathVal) {
       this.toaster.error('File path is required.');
+      return;
+    }
+
+    if (this.isSameConfig()) {
+      this.toaster.info('No changes detected.');
       return;
     }
 
