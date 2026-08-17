@@ -529,6 +529,7 @@ $bg-light-orange: #fff7f0;
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -539,6 +540,7 @@ $bg-light-orange: #fff7f0;
   from {
     box-shadow: 0 0 2px rgba(239, 68, 68, 0.4);
   }
+
   to {
     box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
   }
@@ -639,29 +641,36 @@ $bg-light-orange: #fff7f0;
     cursor: pointer;
   }
 
+  .forecast-amount-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
   .forecast-amount {
     font-size: 22px;
     font-weight: 700;
     color: #5b21b6;
-    margin-top: 3px;
-    line-height: 1.2;
+    line-height: 1.1;
   }
 
   .forecast-subtext {
     font-size: 11px;
     font-weight: 500;
     color: #4b5563;
-    margin-top: 2px;
+    margin-top: 3px;
   }
 
   .forecast-status-pill {
-    margin-top: 10px;
+    margin: 0;
+    align-self: auto;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 10px;
-    border-radius: 10px;
-    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
 
@@ -696,5 +705,3 @@ $bg-light-orange: #fff7f0;
     }
   }
 }
-
-
