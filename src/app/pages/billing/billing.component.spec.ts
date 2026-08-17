@@ -92,9 +92,12 @@ describe('BillingComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    const alertTitles = Array.from(compiled.querySelectorAll('.overdue-alert-title')).map(el => el.textContent?.trim());
     const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
     expect(component.dailyUsageExceeded).toBeTrue();
     expect(component.monthlyUsageExceeded).toBeFalse();
+    expect(alertTitles).toContain('Daily Budget Exceeded');
+    expect(alertTitles).not.toContain('Monthly Budget Exceeded');
     expect(alertTexts.some(text => text?.includes('Your daily usage ($75) has exceeded the configured budget ($50)'))).toBeTrue();
   });
 
@@ -106,9 +109,12 @@ describe('BillingComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    const alertTitles = Array.from(compiled.querySelectorAll('.overdue-alert-title')).map(el => el.textContent?.trim());
     const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
     expect(component.dailyUsageExceeded).toBeFalse();
     expect(component.monthlyUsageExceeded).toBeTrue();
+    expect(alertTitles).toContain('Monthly Budget Exceeded');
+    expect(alertTitles).not.toContain('Daily Budget Exceeded');
     expect(alertTexts.some(text => text?.includes('Your monthly usage ($600) has exceeded the configured budget ($500)'))).toBeTrue();
   });
 
@@ -120,9 +126,12 @@ describe('BillingComponent', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
+    const alertTitles = Array.from(compiled.querySelectorAll('.overdue-alert-title')).map(el => el.textContent?.trim());
     const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
     expect(component.dailyUsageExceeded).toBeTrue();
     expect(component.monthlyUsageExceeded).toBeTrue();
+    expect(alertTitles).toContain('Daily Budget Exceeded');
+    expect(alertTitles).toContain('Monthly Budget Exceeded');
     expect(alertTexts.some(text => text?.includes('Your daily usage ($80) has exceeded the configured budget ($50)'))).toBeTrue();
     expect(alertTexts.some(text => text?.includes('Your monthly usage ($650) has exceeded the configured budget ($500)'))).toBeTrue();
   });
