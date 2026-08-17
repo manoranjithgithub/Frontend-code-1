@@ -8,6 +8,9 @@
         <button type="button" [class.active]="activeTopSection === 'payments'" (click)="switchTopSection('payments')">
           Payments
         </button>
+        <button type="button" [class.active]="activeTopSection === 'usage-limits'" (click)="switchTopSection('usage-limits')">
+          Budgets
+        </button>
       </div>
     </div>
     <div class="header-actions">
@@ -67,6 +70,38 @@
     </button>
   </div>
 
+  <!-- Monthly Budget Exceeded Alert -->
+  <div class="overdue-alert" *ngIf="monthlyUsageExceeded">
+    <div class="overdue-alert-content">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <p class="overdue-alert-title">Monthly Budget Exceeded</p>
+        <p class="overdue-alert-text">
+          Your monthly usage ({{ formatMoney(currentMonthlyUsage) }}) has exceeded the configured budget ({{ formatMoney(monthlyUsageLimit) }}).
+        </p>
+      </div>
+    </div>
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
+      Review budgets
+    </button>
+  </div>
+
+  <!-- Daily Budget Exceeded Alert -->
+  <div class="overdue-alert" *ngIf="dailyUsageExceeded">
+    <div class="overdue-alert-content">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <p class="overdue-alert-title">Daily Budget Exceeded</p>
+        <p class="overdue-alert-text">
+          Your daily usage ({{ formatMoney(currentDailyUsage) }}) has exceeded the configured budget ({{ formatMoney(dailyUsageLimit) }}).
+        </p>
+      </div>
+    </div>
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
+      Review budgets
+    </button>
+  </div>
+
   <!-- Bills Section -->
   <div *ngIf="activeTopSection === 'bill'">
     <app-bills
@@ -82,5 +117,12 @@
       [availableCredit]="availableCredit"
       (billingDataRefresh)="refreshPaymentsData()">
     </app-payments>
+  </div>
+
+  <!-- Usage Limits Section -->
+  <div *ngIf="activeTopSection === 'usage-limits'">
+    <app-usage-limits
+      (limitsSaved)="getAccountUsageLimits()">
+    </app-usage-limits>
   </div>
 </section>
