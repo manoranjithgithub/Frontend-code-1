@@ -412,5 +412,58 @@ describe('ViewEnvironmentComponent', () => {
       result = validator(control);
       expect(result).toBeNull();
     });
+
+    it('should validate minimum persistent storage quota limit', () => {
+      component.apiResourceQuotas = {
+        usedResources: { storage: '10Gi' },
+        allocatedLimits: { storage: '100Gi' }
+      };
+      const control = { value: 20 } as any;
+      const validator = component.minResourceQuotaValidator('pvcStorage');
+
+      // Minimum allowed = 10 + (10 * 1.1) = 21 Gi -> display unit is GB
+      let result = validator(control);
+      expect(result).not.toBeNull();
+      expect(result!['minQuota'].required).toBe(21);
+      expect(result!['minQuota'].unit).toBe('GB');
+
+      control.value = 22;
+      result = validator(control);
+      expect(result).toBeNull();
+    });
+
+    it('should return correct current usage formatted strings', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '625m',
+          memory: '5Gi',
+          storage: '10Gi'
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentCPUUsage()).toBe('0.625 vCPU');
+      expect(component.getCurrentRAMUsage()).toBe('5 GB');
+      expect(component.getCurrentPersistentStorageUsage()).toBe('10 GB');
+    });
+
+    it('should return fallback "0 <unit>" when current usage is not present', () => {
+      component.apiResourceQuotas = {
+        usedResources: {},
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentCPUUsage()).toBe('0 vCPU');
+      expect(component.getCurrentRAMUsage()).toBe('0 GB');
+      expect(component.getCurrentPersistentStorageUsage()).toBe('0 GB');
+    });
   });
 });

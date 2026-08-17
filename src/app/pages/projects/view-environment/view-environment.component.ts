@@ -426,6 +426,14 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return 'Gi';
   }
 
+  getEphemeralStorageUnit(): 'Gi' | 'Mi' {
+    const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.['ephemeral-storage'];
+    if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
+      return 'Mi';
+    }
+    return 'Gi';
+  }
+
   getPersistentStorageUnit(): 'Gi' | 'Mi' {
     const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.storage;
     if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
@@ -447,9 +455,42 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return this.toDisplayUnit(this.getMemoryUnit());
   }
 
- 
+  getEphemeralStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getEphemeralStorageUnit());
+  }
+
   getPersistentStorageDisplayUnit(): string {
     return this.toDisplayUnit(this.getPersistentStorageUnit());
+  }
+
+  getCurrentRAMUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.memory;
+    if (raw == null || raw === '') return `0 ${this.getMemoryDisplayUnit()}`;
+    const uiUnit = this.getMemoryUnit();
+    const usedInGi = this.parseToGi(raw);
+    const value = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getMemoryDisplayUnit()}`;
+  }
+
+  getCurrentCPUUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.cpu;
+    if (raw == null || raw === '') return `0 ${this.getCPUUnit()}`;
+    const uiUnit = this.getCPUUnit();
+    const usedInMillicores = this.parseToMillicores(raw);
+    const value = uiUnit === 'm' ? usedInMillicores : usedInMillicores / 1000;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${uiUnit}`;
+  }
+
+  getCurrentPersistentStorageUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.storage;
+    if (raw == null || raw === '') return `0 ${this.getPersistentStorageDisplayUnit()}`;
+    const uiUnit = this.getPersistentStorageUnit();
+    const usedInGi = this.parseToGi(raw);
+    const value = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
   }
 
   minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' |  'pvcStorage'): ValidatorFn => {

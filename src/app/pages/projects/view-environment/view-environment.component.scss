@@ -288,6 +288,22 @@ label {
   width: 90px;
 }
 
+.current-usage-badge {
+  background-color: #f8f9fa;
+  color: #495057;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 500;
+  font-family: 'plusFont', sans-serif;
+  letter-spacing: 0.2px;
+
+  b {
+    color: #212529;
+    font-weight: 600;
+  }
+}
+
 
 
 .accordion-body {
