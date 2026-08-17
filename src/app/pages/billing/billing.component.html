@@ -70,17 +70,34 @@
     </button>
   </div>
 
-  <div class="overdue-alert" *ngIf="usageLimitExceeded">
+  <!-- Monthly Budget Exceeded Alert -->
+  <div class="overdue-alert" *ngIf="monthlyUsageExceeded">
     <div class="overdue-alert-content">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
       <div>
         <p class="overdue-alert-title">Budget Exceeded</p>
         <p class="overdue-alert-text">
-          Your {{ monthlyUsageExceeded ? 'monthly' : 'daily' }} usage ({{ formatMoney(monthlyUsageExceeded ? currentMonthlyUsage : currentDailyUsage) }}) has exceeded the configured budget ({{ formatMoney(monthlyUsageExceeded ? monthlyUsageLimit : dailyUsageLimit) }}).
+          Your monthly usage ({{ formatMoney(currentMonthlyUsage) }}) has exceeded the configured budget ({{ formatMoney(monthlyUsageLimit) }}).
         </p>
       </div>
     </div>
-    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()"  *ngIf="activeTopSection !== 'usage-limits'">
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
+      Review Budgets
+    </button>
+  </div>
+
+  <!-- Daily Budget Exceeded Alert -->
+  <div class="overdue-alert" *ngIf="dailyUsageExceeded">
+    <div class="overdue-alert-content">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <div>
+        <p class="overdue-alert-title">Budget Exceeded</p>
+        <p class="overdue-alert-text">
+          Your daily usage ({{ formatMoney(currentDailyUsage) }}) has exceeded the configured budget ({{ formatMoney(dailyUsageLimit) }}).
+        </p>
+      </div>
+    </div>
+    <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
       Review Budgets
     </button>
   </div>

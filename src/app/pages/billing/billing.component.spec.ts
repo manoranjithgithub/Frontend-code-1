@@ -83,4 +83,48 @@ describe('BillingComponent', () => {
     expect(component.monthlyUsageExceeded).toBeTrue();
     expect(component.usageLimitExceeded).toBeTrue();
   });
+
+  it('should render daily budget alert when dailyUsageExceeded is true', () => {
+    component.dailyUsageLimit = 50;
+    component.currentDailyUsage = 75;
+    component.monthlyUsageLimit = 500;
+    component.currentMonthlyUsage = 100;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
+    expect(component.dailyUsageExceeded).toBeTrue();
+    expect(component.monthlyUsageExceeded).toBeFalse();
+    expect(alertTexts.some(text => text?.includes('Your daily usage ($75) has exceeded the configured budget ($50)'))).toBeTrue();
+  });
+
+  it('should render monthly budget alert when monthlyUsageExceeded is true', () => {
+    component.dailyUsageLimit = 50;
+    component.currentDailyUsage = 25;
+    component.monthlyUsageLimit = 500;
+    component.currentMonthlyUsage = 600;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
+    expect(component.dailyUsageExceeded).toBeFalse();
+    expect(component.monthlyUsageExceeded).toBeTrue();
+    expect(alertTexts.some(text => text?.includes('Your monthly usage ($600) has exceeded the configured budget ($500)'))).toBeTrue();
+  });
+
+  it('should render both alerts when both daily and monthly limits are exceeded', () => {
+    component.dailyUsageLimit = 50;
+    component.currentDailyUsage = 80;
+    component.monthlyUsageLimit = 500;
+    component.currentMonthlyUsage = 650;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const alertTexts = Array.from(compiled.querySelectorAll('.overdue-alert-text')).map(el => el.textContent?.trim());
+    expect(component.dailyUsageExceeded).toBeTrue();
+    expect(component.monthlyUsageExceeded).toBeTrue();
+    expect(alertTexts.some(text => text?.includes('Your daily usage ($80) has exceeded the configured budget ($50)'))).toBeTrue();
+    expect(alertTexts.some(text => text?.includes('Your monthly usage ($650) has exceeded the configured budget ($500)'))).toBeTrue();
+  });
 });
+
