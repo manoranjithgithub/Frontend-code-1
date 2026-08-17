@@ -289,14 +289,13 @@ label {
 }
 
 .current-usage-badge {
-  background-color: #f8f9fa;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
   color: #495057;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-weight: 500;
   font-family: 'plusFont', sans-serif;
-  letter-spacing: 0.2px;
+  font-size: 13px;
+  font-weight: 400;
 
   b {
     color: #212529;
