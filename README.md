@@ -1,9 +1,33 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.20
+1.0.24
 
 ## change log
+### 1.0.24
+implementation:
+Code as Config Updates
+Delete Tool Public Endpoint
+Private & Public Endpoint Enable/Disable
+
+### 1.0.23
+implementation:
+Settings build and deploy changed disable and enable based on application status
+Delete confirmation error message changed
+### 1.0.22
+implementation:
+How to Use the Tools Page implementation
+Add cancel button and navigation in edit-tool
+navigate to view-tool on successful update
+
+
+### 1.0.21
+implementation:
+tools date column implementation
+create & edit application emphemeral storage removal
+UI automation environment variables
+
+
 ### 1.0.20
 implementation:
 Application creation test cases
@@ -13,6 +37,10 @@ integrate real API for How to Use tab
 ### 1.0.19
 implementation:
 Environment Resource Quota Validation
+
+### 1.0.18
+implementation:
+Billing Section enhancement and ui automation
 
 ### 1.0.18
 implementation:

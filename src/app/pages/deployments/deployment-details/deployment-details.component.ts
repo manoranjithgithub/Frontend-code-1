@@ -133,6 +133,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(status => {
         this.lastReleaseData = status ?? [];
+        this.updateLayoutActionState();
       });
 
     this.layoutActionService.actionClick$
@@ -186,6 +187,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
           const releaseData = res?.releases?.releases;
           this.sharedService.setlastReleaseData(releaseData);
           this.lastReleaseData = this.sharedService.getlastReleaseData() ?? [];
+          this.updateLayoutActionState();
         },
         error: () => {
           this.stopSSE();
@@ -295,7 +297,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   onLayoutButtonClick() {
-    const modalRef = this.modalService.open(ConfirmationModalComponent);
+     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = 'Deployment';
     modalRef.componentInstance.message = 'Are you sure you want to proceed?';
     modalRef.componentInstance.requireConfirmation = true;
@@ -316,11 +318,46 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   }
 
   private updateLayoutActionState(): void {
-    this.layoutActionService.setActionState({
-      sourceType: this.deploymentdetails?.sourceCode?.type || '',
-      pauseResumeDisabled: this.isPauseResumeDisabled
-    });
-  }
+  const applicationStatus = String(this.deploymentdetails?.status || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const releaseStatus = String(this.lastReleaseData?.[0]?.status || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ');
+
+  const buildFailedStatuses = [
+    'build failed',
+    'build timeout',
+    'cancelled',
+    'failed'
+  ];
+
+  const deployFailedStatuses = [
+    'deploy failed',
+    'deploy timeout',
+    'create job failed'
+  ];
+
+  const pauseResumeBlockedForFailedRelease =
+    applicationStatus === 'not available' &&
+    (
+      buildFailedStatuses.includes(releaseStatus) ||
+      deployFailedStatuses.includes(releaseStatus)
+    );
+
+  this.layoutActionService.setActionState({
+    sourceType: this.deploymentdetails?.sourceCode?.type || '',
+    pauseResumeDisabled:
+      this.isPauseResumeDisabled || pauseResumeBlockedForFailedRelease,
+    releaseStatus: this.lastReleaseData?.[0]?.status || ''
+  });
+}
+ 
 
   redeployApplication(): void {
     if (!this.deploymentdetails?.id) return;

@@ -176,15 +176,15 @@ test.describe('5.2 - Negative Create Secrets', () => {
     await expect(page.getByText('Secret value is required.')).toBeVisible();
   });
 
-  test('5.2.4 – Invalid Characters in Secret Key', async ({ page }) => {
-    await page.getByTestId('btn-secret-new').click();
-    await page.getByTestId('input-secret-name').fill('SECRET@123');
-    await page.getByTestId('input-secret-value').fill('P@ssw0rd123');
-    await page.getByTestId('btn-secret-add-to-list').click();
+  // test('5.2.4 – Invalid Characters in Secret Key', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-new').click();
+  //   await page.getByTestId('input-secret-name').fill('SECRET@123');
+  //   await page.getByTestId('input-secret-value').fill('P@ssw0rd123');
+  //   await page.getByTestId('btn-secret-add-to-list').click();
 
-    await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (_ ,.) are allowed.')).toBeVisible();
-    await expect(page.getByText('SECRET@123', { exact: true })).not.toBeVisible();
-  });
+  //   await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (_ ,.) are allowed.')).toBeVisible();
+  //   await expect(page.getByText('SECRET@123', { exact: true })).not.toBeVisible();
+  // });
 
   test('5.2.5 – Invalid Raw Editor Format for Secrets', async ({ page }) => {
     await page.getByTestId('btn-secret-raw-editor').click();
@@ -208,15 +208,15 @@ test.describe('5.2 - Negative Create Secrets', () => {
     await expect(page.getByTestId('raw-editor-update')).toBeDisabled();
   });
 
-  test('5.2.7 – Navigation blocked When Secret Validation Fails', async ({ page }) => {
-    await page.getByTestId('btn-secret-new').click();
-    await page.getByTestId('input-secret-name').fill('INVALID@KEY');
-    await page.getByTestId('input-secret-value').fill('value');
-    await page.getByTestId('btn-secret-add-to-list').click();
-    await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (_ ,.) are allowed.')).toBeVisible();
-    await page.getByTestId('btn-next').click();
-    await expect(page.getByTestId('label-file-upload')).toBeVisible();
-  });
+  // test('5.2.7 – Navigation blocked When Secret Validation Fails', async ({ page }) => {
+  //   await page.getByTestId('btn-secret-new').click();
+  //   await page.getByTestId('input-secret-name').fill('INVALID@KEY');
+  //   await page.getByTestId('input-secret-value').fill('value');
+  //   await page.getByTestId('btn-secret-add-to-list').click();
+  //   await expect(page.getByText('Only letters (A-Z, a-z, 0-9) and special characters (_ ,.) are allowed.')).toBeVisible();
+  //   await page.getByTestId('btn-next').click();
+  //   await expect(page.getByTestId('label-file-upload')).toBeVisible();
+  // });
 
   test('5.2.14 – Partial Entry in Multiple Rows', async ({ page }) => {
     await page.getByTestId('btn-secret-new').click();

@@ -291,7 +291,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
       this.currentUser = user?.owner
       let baseItems = [...navItems];
       if (environment.production) {
-        baseItems = baseItems.filter(item => item.name !== 'LLM Deployments');
+        baseItems = baseItems.filter(item => item.name !== 'Cronjobs');
       }
       if (user?.owner !== 'nimbuz' && this.permissionService.canAdminGlobal()) {
         baseItems.push({ name: 'Users', url: '/users-list', icon: 'bi bi-people-fill' });
@@ -352,6 +352,35 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   onPageActionClick(action: string = 'delete') {
     this.layoutActionService.triggerAction(action);
   }
+  private isDeploymentInProgress(): boolean {
+  const releaseStatus =
+    (this.pageActionState?.releaseStatus || '').toUpperCase();
+
+  return (
+    releaseStatus === 'BUILDING' ||
+    releaseStatus === 'DEPLOYING'
+  );
+}
+  onDeleteClick(event: MouseEvent): void {
+
+  if (
+    this.isApplicationDetailsPage() &&
+    this.isDeploymentInProgress()
+  ) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.toastr.error('Cannot delete while the deployment is in progress');
+
+    return;
+  }
+
+  if (!this.canPerformPageDelete()) {
+    return;
+  }
+
+  this.onPageActionClick('delete');
+
+}
   updateButtonVisibility() {
     const currentUrl = this.router.url;
     this.showPageActionButton = currentUrl.includes('/project-preferences');
@@ -365,11 +394,11 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getItemName(): string {
     return this.selectedItemFromCom?.split(' (')[0] || '';
   }
-
-  getItemStatus(): string {
-    const match = this.selectedItemFromCom?.match(/\(([^)]+)\)/);
-    return match ? match[1] : '';
-  }
+getItemStatus(): string {
+  const match = this.selectedItemFromCom?.match(/\(([^)]+)\)/);
+  const status = match ? match[1] : '';
+  return status;
+}
 
   isViewToolPage(): boolean {
     return this.router.url.split('?')[0].startsWith('/tools/view-tool');
@@ -377,6 +406,14 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
 
   isApplicationDetailsPage(): boolean {
     return this.router.url.split('?')[0].startsWith('/applications/application-details');
+  }
+
+  isCronjobDetailsPage(): boolean {
+    return this.router.url.split('?')[0].startsWith('/cronjobs/cronjob-details');
+  }
+
+  goBackToCronjobs(): void {
+    this.router.navigate(['/cronjobs']);
   }
 
   canPerformToolStartStop(): boolean {
@@ -408,6 +445,10 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   getToolStartStopLabel(): string {
     const status = this.getItemStatus().toLowerCase();
     return ['stopped', 'stop', 'paused'].includes(status) ? 'Start' : 'Stop';
+  }
+
+  getCronjobStartStopLabel(): string {
+    return this.getItemStatus().toLowerCase() === 'enabled' ? 'Stop' : 'Start';
   }
 
   private isCurrentToolStopped(): boolean {

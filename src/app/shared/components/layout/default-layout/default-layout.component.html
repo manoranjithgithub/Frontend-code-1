@@ -90,16 +90,22 @@
             </span>
           </h2>
         </div>
-        <div class="action-dropdown-wrap" [ngClass]="isViewToolPage() ? 'me-1' : 'me-3'" *ngIf="selectedItemFromCom">
-          <c-dropdown class="action-dropdown">
-            <button class="btn action-dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span class="action-dropdown-label">
-                <i class="bi bi-pencil-square"></i>
-                Actions
-              </span>
-              <i class="bi bi-caret-down-fill action-caret"></i>
-            </button>
-            <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+        <div class="d-flex align-items-center gap-2" [ngClass]="isViewToolPage() ? 'me-1' : 'me-3'"
+          *ngIf="selectedItemFromCom">
+          <button *ngIf="isCronjobDetailsPage()" type="button" class="btn button-format-outline"
+            (click)="goBackToCronjobs()">
+            <i class="bi bi-arrow-left"></i> Back to CronJobs
+          </button>
+          <div class="action-dropdown-wrap">
+            <c-dropdown class="action-dropdown">
+              <button class="btn action-dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="action-dropdown-label">
+                  <i class="bi bi-pencil-square"></i>
+                  Actions
+                </span>
+                <i class="bi bi-caret-down-fill action-caret"></i>
+              </button>
+              <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
               <li *ngIf="isApplicationDetailsPage()"
                 [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
                 <a class="dropdown-item" role="button"
@@ -133,6 +139,28 @@
                   {{ getToolStartStopLabel() }}
                 </a>
               </li>
+              <li *ngIf="isCronjobDetailsPage()"
+                [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
+                <a class="dropdown-item" role="button"
+                  (click)="canPerformToolStartStop() && onPageActionClick('startStop')"
+                  [class.disabled]="!canPerformToolStartStop()"
+                  [attr.aria-disabled]="!canPerformToolStartStop()"
+                  [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
+                  <i class="bi" [ngClass]="getCronjobStartStopLabel() === 'Start' ? 'bi-play-fill' : 'bi-stop-fill'"></i>
+                  {{ getCronjobStartStopLabel() }}
+                </a>
+              </li>
+              <li *ngIf="isCronjobDetailsPage()"
+                [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
+                <a class="dropdown-item delete-action" role="button"
+                  (click)="canPerformPageDelete() && onPageActionClick('delete')"
+                  [class.disabled]="!canPerformPageDelete()"
+                  [attr.aria-disabled]="!canPerformPageDelete()"
+                  [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
+                  <i class="bi bi-trash"></i>
+                  Delete 
+                </a>
+              </li>
               <li *ngIf="isViewToolPage()"
                 [attr.title]="!canPerformToolEdit() ? getToolEditDisabledTitle() : null">
                 <a class="dropdown-item" role="button"
@@ -144,16 +172,28 @@
                   Edit
                 </a>
               </li>
-              <li [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
-                <a class="dropdown-item delete-action" role="button" (click)="canPerformPageDelete() && onPageActionClick('delete')"
-                  [class.disabled]="!canPerformPageDelete()" [attr.aria-disabled]="!canPerformPageDelete()"
-                  [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
-                  <i class="bi bi-trash"></i>
-                  Delete
-                </a>
+              <li *ngIf="!isCronjobDetailsPage()"
+    [attr.title]="!canPerformPageDelete() ? 'You are not authorized to perform this action.' : null">
+
+<a class="dropdown-item delete-action"
+   role="button"
+   [class.building-disabled]="
+      isApplicationDetailsPage() &&
+      ['BUILDING','DEPLOYING'].includes((pageActionState?.releaseStatus || '').toUpperCase())
+   "
+   [attr.aria-disabled]="
+      isApplicationDetailsPage() &&
+      ['BUILDING','DEPLOYING'].includes((pageActionState?.releaseStatus || '').toUpperCase())
+   "
+   (click)="onDeleteClick($event)">
+
+  <i class="bi bi-trash"></i>
+  Delete
+</a>
               </li>
-            </ul>
-          </c-dropdown>
+              </ul>
+            </c-dropdown>
+          </div>
         </div>
       </div>
       <p class="subtitle mb-0">{{subText}}</p>

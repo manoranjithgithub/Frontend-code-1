@@ -17,7 +17,7 @@
     </c-nav-item>
     <c-nav-item (click)="onTabChange(3)">
       <a [cTabContent]="tabContent1" [tabPaneIdx]="3" cNavLink class="px-4 py-2">
-        Code as config
+        Config as File
       </a>
     </c-nav-item>
     <c-nav-item (click)="onTabChange(4)">
@@ -49,31 +49,34 @@
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 1">
-        <app-environment-variables [canAddVariables]="true"
-          [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"(saveSuccess)="onTabChange(0)"></app-environment-variables>
+        <app-environment-variables [canAddVariables]="true" [currentStatus]="lastReleaseData[0]?.status"
+          [forceDisable]="forceDisableInputs" [deploymentdetails]="deploymentdetails"
+          (saveSuccess)="onTabChange(0)"></app-environment-variables>
       </ng-container>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 2">
-        <app-deployment-secrets [canAddVariables]="true"
-          [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"(saveSuccess)="onTabChange(0)"></app-deployment-secrets>
+        <app-deployment-secrets [canAddVariables]="true" [currentStatus]="lastReleaseData[0]?.status"
+          [forceDisable]="forceDisableInputs" [deploymentdetails]="deploymentdetails"
+          (saveSuccess)="onTabChange(0)"></app-deployment-secrets>
       </ng-container>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 3 && deploymentdetails">
-        <app-deployment-config-maps [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"(saveSuccess)="onTabChange(0)"></app-deployment-config-maps>
+        <app-deployment-config-maps [currentStatus]="lastReleaseData[0]?.status"
+          [lastReleaseStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
+          [deploymentdetails]="deploymentdetails" (saveSuccess)="onTabChange(0)"></app-deployment-config-maps>
       </ng-container>
     </c-tab-pane>
 
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 4">
-        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()"(saveSuccess)="onTabChange(0)"
-          [currentStatus]="lastReleaseData[0]?.status" [forceDisable]="forceDisableInputs"
-          [deploymentdetails]="deploymentdetails"></app-deployment-settings>
+
+        <app-deployment-settings (closeModalEvent)="closeModalEvent.emit()" (saveSuccess)="onTabChange(0)"
+          [currentStatus]="deploymentdetails?.status" [lastReleaseStatus]="lastReleaseData[0]?.status"
+          [forceDisable]="forceDisableInputs" [deploymentdetails]="deploymentdetails">
+        </app-deployment-settings>
       </ng-container>
     </c-tab-pane>
     <c-tab-pane class="p-3 preview" role="tabpanel">

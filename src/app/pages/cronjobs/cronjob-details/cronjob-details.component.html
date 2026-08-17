@@ -1,0 +1,74 @@
+<div class="cronjob-details-wrap" *ngIf="!loading && cronjob">
+    <div class="details-grid">
+        <div class="detail-card">
+            <div class="detail-label">Cronjob ID</div>
+            <div class="detail-value mono">{{ cronjob.id || '-' }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Schedule</div>
+            <div class="detail-value mono">{{ cronjob.schedule || '-' }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">State</div>
+            <div class="detail-value">
+                <ng-container *ngIf="cronjob.cronjobState as state">
+                    <span class="state-pill" [ngClass]="state === 'enabled' ? 'is-enabled' : 'is-disabled'">
+                        {{ state === 'enabled' ? 'Enabled' : 'Disabled' }}
+                    </span>
+                </ng-container>
+            </div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Last Run Status</div>
+            <div class="detail-value">
+                <ng-container *ngIf="getStatusMeta(cronjob.releaseStatus || 'not available') as meta">
+                    <span class="text-capitalize" [class]="meta.statusClass"><i class="bi" [ngClass]="meta.icon"></i> {{
+                        meta.label }}</span>
+                </ng-container>
+            </div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Source Type</div>
+            <div class="detail-value text-capitalize">{{ cronjob.sourceCode?.type || '-' }}</div>
+        </div>
+        <div class="detail-card">
+            <div class="detail-label">Created At</div>
+            <div class="detail-value">{{ cronjob.createdAt ? (cronjob.createdAt | date:'medium') : '-' }}</div>
+        </div>
+    </div>
+
+    <div class="runs-card mt-3">
+        <div class="runs-header">Run Timeline</div>
+
+        <div class="runs-table-wrap">
+            <table class="runs-table">
+                <thead>
+                    <tr>
+                        <th>Run</th>
+                        <th>Scheduled Time</th>
+                        <th>Status</th>
+                        <th class="text-end">Logs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let run of runEntries">
+                        <td>{{ run.label }}</td>
+                        <td>{{ run.displayTime }}</td>
+                        <td>
+                            <span class="run-status-pill" [ngClass]="getRunStatusClass(run)">
+                                {{ run.statusLabel }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-link p-0 logs-link" (click)="viewRunLogs(run)">
+                                View Logs
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="loading" class="text-center py-4">Loading cronjob details...</div>

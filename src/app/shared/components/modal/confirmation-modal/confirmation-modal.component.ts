@@ -17,6 +17,7 @@ export class ConfirmationModalComponent {
   @Input() confirmationWord: string = '';
 
   typedConfirmation: string = '';
+  
 
   isConfirmationMatch(): boolean {
     if (!this.requireConfirmation) return true;
@@ -38,31 +39,34 @@ export class ConfirmationModalComponent {
     return 'Type confirmation word here';
   }
 
-  get confirmationErrorMessage(): string {
-    if (this.selectedItem.toLowerCase() === 'project') {
-      return 'Project name does not match. Please enter the correct project name to confirm deletion.';
-    } else if (this.selectedItem.toLowerCase() === 'environment') {
-      return 'Environment name does not match. Please enter the correct environment name to confirm deletion.';
-    }
-    return 'Confirmation word does not match.';
+ get confirmationErrorMessage(): string {
+  const item = this.selectedItem.toLowerCase();
+
+  if (item === 'project') {
+    return 'Project name does not match. Please enter the correct project name to confirm deletion.';
+  } else if (item === 'environment') {
+    return 'Environment name does not match. Please enter the correct environment name to confirm deletion.';
+  } else if (item === 'tool') {
+    return 'Confirmation text does not match the tool name.';
   }
 
+  return 'Confirmation text does not match the application name.';
+}
 
   constructor(public activeModal: NgbActiveModal) { }
 
-  confirm() {
-    if (this.requireConfirmation) {
-      // only confirm if typed confirmation matches (case-insensitive trim)
-      if ((this.typedConfirmation || '').trim().toLowerCase() === (this.confirmationWord || '').trim().toLowerCase()) {
-        this.activeModal.close(true);
-      } else {
-        this.activeModal.close(false);
-      }
-    } else {
+confirm() {
+  if (this.requireConfirmation) {
+    // only confirm if typed confirmation matches (case-insensitive trim)
+    if ((this.typedConfirmation || '').trim().toLowerCase() === (this.confirmationWord || '').trim().toLowerCase()) {
       this.activeModal.close(true);
+    } else {
+      this.activeModal.close(false);
     }
+  } else {
+    this.activeModal.close(true);
   }
-
+}
   cancel() {
     this.activeModal.close(false);
   }

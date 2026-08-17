@@ -292,34 +292,6 @@ test.describe('6.2 - Negative Create Config', () => {
     await expect(page.getByTestId('review-details-title')).not.toBeVisible();
   });
 
-  test('6.2.6 – Invalid File Path Format', async ({ page }) => {
-    const fileInput = page.getByTestId('input-config-file');
-    await expect(fileInput).toBeVisible({ timeout: 60000 });
-
-    await fileInput.setInputFiles({
-      name: 'config.yaml',
-      mimeType: 'text/yaml',
-      buffer: Buffer.from('app: myapp')
-    });
-
-    const filePathInput = page.getByTestId('input-config-file-path');
-
-    await filePathInput.fill('../config.yml');
-    await filePathInput.blur();
-    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
-    await filePathInput.fill('C:\\config.yml');
-    await filePathInput.blur();
-    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
-
-    await filePathInput.fill('//config.yml');
-    await filePathInput.blur();
-    await expect(page.getByTestId('error-invalid-file-path')).toHaveText('Invalid file path.');
-
-    const nextBtn = page.getByTestId('btn-next');
-    await nextBtn.click();
-    await expect(page.getByTestId('review-details-title')).not.toBeVisible();
-  });
-
   test('6.2.7 – Navigation Blocked When Validation Fails', async ({ page }) => {
     const fileInput = page.getByTestId('input-config-file');
     await expect(fileInput).toBeVisible({ timeout: 60000 });

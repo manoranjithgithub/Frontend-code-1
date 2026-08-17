@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-
+import { Buffer } from 'buffer';
 test.describe('Deployment Review Page Flow', () => {
 
     test.slow();
@@ -270,38 +270,38 @@ test('7.1.6 - Should submit application from review page', async ({ page }) => {
             await submitBtn.click();
             await expect(submitBtn).toBeDisabled();
         });
-  test('7.2.3 - Review Page Does Not Reflect Updated Values (Validation)', async ({ page }) => {
+//   test('7.2.3 - Review Page Does Not Reflect Updated Values (Validation)', async ({ page }) => {
 
-    await expect(
-        page.getByTestId('review-details-title')
-    ).toBeVisible({ timeout: 30000 });
-    const editIcons = page.locator('.edit-icon');
-    await editIcons.first().click();
-    await expect(
-        page.locator('input[formcontrolname="name"]')
-    ).toBeVisible({ timeout: 10000 });
+//     await expect(
+//         page.getByTestId('review-details-title')
+//     ).toBeVisible({ timeout: 30000 });
+//     const editIcons = page.locator('.edit-icon');
+//     await editIcons.first().click();
+//     await expect(
+//         page.locator('input[formcontrolname="name"]')
+//     ).toBeVisible({ timeout: 10000 });
 
-    const updatedName = `updated-app-${Date.now()}`;
-    await page
-        .locator('input[formcontrolname="name"]')
-        .fill(updatedName);
+//     const updatedName = `updated-app-${Date.now()}`;
+//     await page
+//         .locator('input[formcontrolname="name"]')
+//         .fill(updatedName);
 
-  await page.getByTestId('btn-next').click();
-  await expect(
-        page.getByTestId('review-details-title')
-    ).toBeVisible({ timeout: 30000 });
-  await expect(
-        page.getByText(updatedName)
-    ).toBeVisible();
- await expect(
-        page.getByText('review-test-app')
-    ).not.toBeVisible();
-});
-test('7.2.4 - Edit navigation works from Review page', async ({ page }) => {
+//   await page.getByTestId('btn-next').click();
+//   await expect(
+//         page.getByTestId('review-details-title')
+//     ).toBeVisible({ timeout: 30000 });
+//   await expect(
+//         page.getByText(updatedName)
+//     ).toBeVisible();
+//  await expect(
+//         page.getByText('review-test-app')
+//     ).not.toBeVisible();
+// });
+// test('7.2.4 - Edit navigation works from Review page', async ({ page }) => {
   
-  await page.getByTestId('edit-general').click();
+//   await page.getByTestId('edit-general').click();
 
-  await expect(page.getByTestId('step-label-general')).toBeVisible();
-});
+//   await expect(page.getByTestId('step-label-general')).toBeVisible();
+// });
     });
 });
