@@ -164,6 +164,30 @@
           </ng-template>
         </div>
 
+        <!-- Budget Notifications Info Panel -->
+        <div class="budget-notifications-panel mt-4">
+          <div class="panel-header">
+            <div class="panel-icon-circle">
+              <i class="bi bi-bell"></i>
+            </div>
+            <div class="panel-header-text">
+              <h5>Budget Notifications</h5>
+              <p>Recipients will receive email alerts when your daily or monthly budget is exceeded.</p>
+            </div>
+          </div>
+          <div class="panel-divider"></div>
+          <ul class="panel-points">
+            <li>
+              <i class="bi bi-check-circle"></i>
+              <span>You can add multiple email addresses.</span>
+            </li>
+            <li>
+              <i class="bi bi-check-circle"></i>
+              <span>Alerts are sent when usage exceeds the configured budget.</span>
+            </li>
+          </ul>
+        </div>
+
         <!-- Add/Edit Recipient Form -->
         <form [formGroup]="recipientForm" (ngSubmit)="onSaveRecipient()" class="add-recipient-form mt-4">
           <div class="form-group">
