@@ -91,9 +91,9 @@
           <form cForm [formGroup]="resourceQuotaForm">
             <div class="resource-grid">
               <div class="resource-card outline-blue text-format">
-                <div class="d-flex justify-content-between align-items-center">
-                  <label for="memoryMaxUserLimit" class="m-0">Max <b>RAM</b></label>
-                  <span class="badge current-usage-badge"><small>Current Usage: <b>{{ getCurrentRAMUsage()
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <label for="memoryMaxUserLimit" class="m-0 text-nowrap">Max <b>RAM</b></label>
+                  <span class="badge current-usage-badge flex-shrink-0"><small>Current Usage: <b>{{ getCurrentRAMUsage()
                         }}</b></small></span>
                 </div>
                 <div class="input-slider-container slider-row">
@@ -119,9 +119,9 @@
                 </div>
               </div>
               <div class="resource-card outline-green text-format">
-                <div class="d-flex justify-content-between align-items-center">
-                  <label for="cpuMaxUserLimit" class="m-0">Max <b>CPU</b></label>
-                  <span class="badge current-usage-badge"><small>Current Usage: <b>{{ getCurrentCPUUsage()
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <label for="cpuMaxUserLimit" class="m-0 text-nowrap">Max <b>CPU</b></label>
+                  <span class="badge current-usage-badge flex-shrink-0"><small>Current Usage: <b>{{ getCurrentCPUUsage()
                         }}</b></small></span>
                 </div>
                 <div class="input-slider-container slider-row">
@@ -144,15 +144,15 @@
                 </div>
               </div>
               <div class="resource-card outline-orange text-format">
-                <div class="d-flex justify-content-between align-items-center">
-                  <label for="pvcStorageMaxUserLimit" class="m-0">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <label for="pvcStorageMaxUserLimit" class="m-0 text-nowrap">
                     Max <b>Persistent Storage</b>
                     <span [cTooltip]="environmentResourceTooltips.persistentStorage" cTooltipPlacement="top"
                       class="text-warning cursor mx-1">
                       <i class="bi bi-info-circle"></i>
                     </span>
                   </label>
-                  <span class="badge current-usage-badge"><small>Current Usage: <b>{{ getCurrentPersistentStorageUsage()
+                  <span class="badge current-usage-badge flex-shrink-0"><small>Current Usage: <b>{{ getCurrentPersistentStorageUsage()
                         }}</b></small></span>
                 </div>
                 <div class="input-slider-container slider-row">
