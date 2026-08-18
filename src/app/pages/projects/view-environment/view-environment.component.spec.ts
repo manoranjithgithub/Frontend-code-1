@@ -490,5 +490,35 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getRAMBufferValue()).toBe('0 GB');
       expect(component.getPersistentStorageBufferValue()).toBe('0 GB');
     });
+
+    it('should calculate correct percentages for markers', () => {
+      component.resourceQuotaForm = new FormBuilder().group({
+        cpuMaxPlatformLimit: ['10'],
+        memoryMaxPlatformLimit: ['20'],
+        pvcStorageMaxPlatformLimit: ['100']
+      });
+
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU out of 10 = 10%
+          memory: '2Gi',  // 2 Gi out of 20 = 10%
+          storage: '10Gi' // 10 Gi out of 100 = 10%
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentUsagePercent('cpu')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('memory')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('pvcStorage')).toBeCloseTo(10, 2);
+
+      // min allowed = 1 + 1.1 = 2.1 vCPU out of 10 = 21%
+      expect(component.getMinAllowedLimitPercent('cpu')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('memory')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('pvcStorage')).toBeCloseTo(21, 2);
+    });
   });
 });

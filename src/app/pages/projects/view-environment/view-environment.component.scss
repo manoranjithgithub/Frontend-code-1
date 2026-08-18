@@ -151,6 +151,43 @@ label {
 }
 
 
+.custom-slider-wrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin-top: 25px;
+  min-width: 0;
+
+  input[type="range"] {
+    margin-top: 0;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    background: transparent;
+  }
+}
+
+.slider-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 3;
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
+}
+
+.marker-current-usage {
+  background-color: #0095FF;
+}
+
+.marker-min-allowed {
+  background-color: #dc3545;
+}
+
 .custom-range-blue {
   -webkit-appearance: none;
   width: 100%;
@@ -159,18 +196,16 @@ label {
   /* light grey track */
   border-radius: 4px;
   outline: none;
-  margin-top: 25px;
 }
 
 .custom-range-blue::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
-  background: lightgrey;
+  background: #adb5bd;
   /* 👈 thumb color */
   border-radius: 4px;
-  /* 👈 rounded square */
-  border: none;
+  border: 1px solid #6c757d;
   cursor: pointer;
   margin-top: -5px;
   /* aligns with track */
@@ -197,7 +232,6 @@ label {
   /* light grey track */
   border-radius: 4px;
   outline: none;
-  margin-top: 25px;
 }
 
 
@@ -205,11 +239,10 @@ label {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
-  background: lightgrey;
+  background: #adb5bd;
   /* 👈 thumb color */
   border-radius: 4px;
-  /* 👈 rounded square */
-  border: none;
+  border: 1px solid #6c757d;
   cursor: pointer;
   margin-top: -5px;
   /* aligns with track */
@@ -236,7 +269,6 @@ label {
   /* light grey track */
   border-radius: 4px;
   outline: none;
-  margin-top: 25px;
 }
 
 
@@ -244,11 +276,10 @@ label {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
-  background: lightgrey;
+  background: #adb5bd;
   /* 👈 thumb color */
   border-radius: 4px;
-  /* 👈 rounded square */
-  border: none;
+  border: 1px solid #6c757d;
   cursor: pointer;
   margin-top: -5px;
   /* aligns with track */
