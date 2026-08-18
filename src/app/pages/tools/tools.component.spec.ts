@@ -10,6 +10,8 @@ import { of, Subject, Subscription, throwError } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
+import { DeploymentsService } from '../deployments/deployment.service';
+
 describe('ToolsComponent', () => {
   let component: ToolsComponent;
   let fixture: ComponentFixture<ToolsComponent>;
@@ -19,6 +21,7 @@ describe('ToolsComponent', () => {
   let routerSpy: jasmine.SpyObj<Router>;
   let modalSpy: jasmine.SpyObj<NgbModal>;
   let toastrSpy: jasmine.SpyObj<ToastrService>;
+  let deploymentsServiceSpy: jasmine.SpyObj<DeploymentsService>;
 
   const envChange$ = new Subject<any>();
 
@@ -41,6 +44,7 @@ describe('ToolsComponent', () => {
     (routerSpy as any).url = '/tools';
     modalSpy = jasmine.createSpyObj('NgbModal', ['open']);
     toastrSpy = jasmine.createSpyObj('ToastrService', ['success']);
+    deploymentsServiceSpy = jasmine.createSpyObj('DeploymentsService', ['handleStatusReasonMouseOut']);
 
     TestBed.overrideComponent(ToolsComponent, {
       set: {
@@ -55,6 +59,7 @@ describe('ToolsComponent', () => {
         { provide: Router, useValue: routerSpy },
         { provide: NgbModal, useValue: modalSpy },
         { provide: ToastrService, useValue: toastrSpy },
+        { provide: DeploymentsService, useValue: deploymentsServiceSpy },
         PermissionService
       ],
       schemas: [NO_ERRORS_SCHEMA]
@@ -189,13 +194,13 @@ describe('ToolsComponent', () => {
 
   it('should handle environment when storedValue is undefined', () => {
     localStorage.setItem('environment', 'undefined');
-    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService));
+    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService), deploymentsServiceSpy);
     expect(comp.envId).toBe('');
   });
 
   it('should parse environment id when storedValue is valid JSON', () => {
     localStorage.setItem('environment', JSON.stringify({ id: 'test-env' }));
-    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService));
+    const comp = new ToolsComponent(toolsServiceSpy, routerSpy, sharedServiceSpy, modalSpy, toastrSpy, TestBed.inject(PermissionService), deploymentsServiceSpy);
     expect(comp.envId).toBe('test-env');
   });
 

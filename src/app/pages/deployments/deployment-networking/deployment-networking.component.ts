@@ -37,6 +37,12 @@ export class DeploymentNetworkingComponent implements OnInit {
   showAuthentication = false;
   deploymentId: string = '';
   showCustomDnsHost: boolean = false;
+  get customDnsHost(): AbstractControl {
+    return this.networkSettingsForm.get('customDnsHost') as AbstractControl;
+  }
+  shouldEnableButtons(): boolean {
+    return !!(this.networkSettingsForm?.get('customDns')?.value || this.networkSettingsForm?.get('showAuthentication')?.value);
+  }
   // deploymentdetails: any;
   isPatchedValue: boolean = true;
   submitted: boolean = false;

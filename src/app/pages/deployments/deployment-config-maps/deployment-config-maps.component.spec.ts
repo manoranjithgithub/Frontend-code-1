@@ -6,7 +6,7 @@ import { CardBodyComponent, CardComponent, CardGroupComponent, AccordionComponen
 import { FormsModule } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { DeploymentsService } from '../deployment.service';
 import { PermissionService } from '../../../shared/services/permission.service';
@@ -345,7 +345,6 @@ describe('DeploymentConfigMapsComponent', () => {
 
     it('Requirement 6: should preserve selected file and keep Update button enabled when update fails', () => {
       const deployments = TestBed.inject(DeploymentsService) as any;
-      const { throwError } = require('rxjs');
       component.deploymentdetails = { id: 'dep-123' };
       component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
       component.selectedFileName = 'app.yaml';

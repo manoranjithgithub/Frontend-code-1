@@ -493,6 +493,39 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
   }
 
+  getRAMBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.memory;
+    if (raw == null || raw === '') return `0 ${this.getMemoryDisplayUnit()}`;
+    const uiUnit = this.getMemoryUnit();
+    const usedInGi = this.parseToGi(raw);
+    const bufferInGi = usedInGi * (this.BUFFER_PERCENT / 100);
+    const value = uiUnit === 'Mi' ? bufferInGi * 1024 : bufferInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getMemoryDisplayUnit()}`;
+  }
+
+  getCPUBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.cpu;
+    if (raw == null || raw === '') return `0 ${this.getCPUUnit()}`;
+    const uiUnit = this.getCPUUnit();
+    const usedInMillicores = this.parseToMillicores(raw);
+    const bufferInMillicores = usedInMillicores * (this.BUFFER_PERCENT / 100);
+    const value = uiUnit === 'm' ? bufferInMillicores : bufferInMillicores / 1000;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${uiUnit}`;
+  }
+
+  getPersistentStorageBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.storage;
+    if (raw == null || raw === '') return `0 ${this.getPersistentStorageDisplayUnit()}`;
+    const uiUnit = this.getPersistentStorageUnit();
+    const usedInGi = this.parseToGi(raw);
+    const bufferInGi = usedInGi * (this.BUFFER_PERCENT / 100);
+    const value = uiUnit === 'Mi' ? bufferInGi * 1024 : bufferInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
+  }
+
   minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' |  'pvcStorage'): ValidatorFn => {
     return (control: AbstractControl): ValidationErrors | null => {
       if (!this.apiResourceQuotas || control.value == null || control.value === '') {

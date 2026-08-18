@@ -331,8 +331,9 @@ describe('DashboardComponent', () => {
   });
 
   it('should calculate deployment status counts', fakeAsync(() => {
-    component.currentEnvId = 'env1';
-    component.getStatusCount();
+    component.latestDeployments = [{ status: 'running' }];
+    component.latestTools = [{ status: 'paused' }, { status: 'failed' }, { status: 'pending' }];
+    component.updateCumulativeStatus();
     tick();
 
     expect(component.cards[2].value).toBe('1 / 1'); 
@@ -340,23 +341,18 @@ describe('DashboardComponent', () => {
   }));
 
   it('should handle status count with multiple statuses', fakeAsync(() => {
-    dashboardService.getDeployments.and.returnValue(of({
-      data: [
-        { status: 'running' },
-        { status: 'running' },
-        { status: 'paused' }
-      ]
-    }));
-    dashboardService.getToolsList.and.returnValue(of({
-      data: [
-        { status: 'failed' },
-        { status: 'pending' },
-        { status: 'pending' }
-      ]
-    }));
+    component.latestDeployments = [
+      { status: 'running' },
+      { status: 'running' },
+      { status: 'paused' }
+    ];
+    component.latestTools = [
+      { status: 'failed' },
+      { status: 'pending' },
+      { status: 'pending' }
+    ];
 
-    component.currentEnvId = 'env1';
-    component.getStatusCount();
+    component.updateCumulativeStatus();
     tick();
 
     expect(component.cards[2].value).toBe('2 / 1');

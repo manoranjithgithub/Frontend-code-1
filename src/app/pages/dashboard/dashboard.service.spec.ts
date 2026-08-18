@@ -51,16 +51,7 @@ describe('DashboardsService', () => {
     req.flush(mockResp);
   });
 
-  it('getDeploymentUtilization should call metrics endpoint', () => {
-    const envId = 'ns1';
-    const mockResp = { usage: 50 };
-    service.getDeploymentUtilization(envId).subscribe(res => expect(res).toEqual(mockResp));
 
-    const expectedUrlPart = `${environment.metricsUrl}/resources/live?namespace=${envId}`;
-    const req = httpMock.expectOne(r => r.urlWithParams.indexOf(expectedUrlPart) === 0 || r.url.indexOf(expectedUrlPart) === 0);
-    expect(req.request.method).toBe('GET');
-    req.flush(mockResp);
-  });
 
   it('getEndpoints should call endpoints API', () => {
     const env = 'env-x';

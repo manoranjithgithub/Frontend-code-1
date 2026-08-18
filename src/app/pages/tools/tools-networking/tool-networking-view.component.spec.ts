@@ -264,40 +264,41 @@ describe('ToolNetworkingViewComponent', () => {
         });
     });
 
-    describe('requestGenerate method', () => {
-        it('should emit generateHost event', () => {
-            spyOn(component.generateHost, 'emit');
+    describe('requestExposeHost method', () => {
+        it('should emit exposeHost event', () => {
+            spyOn(component.exposeHost, 'emit');
 
-            component.requestGenerate();
+            component.requestExposeHost();
 
-            expect(component.generateHost.emit).toHaveBeenCalled();
+            expect(component.exposeHost.emit).toHaveBeenCalledWith(true);
         });
 
-        it('should emit generateHost without parameters', () => {
-            spyOn(component.generateHost, 'emit');
+        it('should not emit exposeHost when readOnlyMode is true', () => {
+            spyOn(component.exposeHost, 'emit');
+            component.readOnlyMode = true;
 
-            component.requestGenerate();
+            component.requestExposeHost();
 
-            expect(component.generateHost.emit).toHaveBeenCalledWith();
+            expect(component.exposeHost.emit).not.toHaveBeenCalled();
         });
 
-        it('should trigger generateHost subscription', (done) => {
-            component.generateHost.subscribe(() => {
-                expect(true).toBe(true);
+        it('should trigger exposeHost subscription', (done) => {
+            component.exposeHost.subscribe((val) => {
+                expect(val).toBeTrue();
                 done();
             });
 
-            component.requestGenerate();
+            component.requestExposeHost();
         });
     });
 
-    describe('generateHost Output', () => {
-        it('should have generateHost EventEmitter defined', () => {
-            expect(component.generateHost).toBeDefined();
+    describe('exposeHost Output', () => {
+        it('should have exposeHost EventEmitter defined', () => {
+            expect(component.exposeHost).toBeDefined();
         });
 
         it('should initially have no observers', () => {
-            expect(component.generateHost.observers.length).toBe(0);
+            expect(component.exposeHost.observers.length).toBe(0);
         });
     });
 

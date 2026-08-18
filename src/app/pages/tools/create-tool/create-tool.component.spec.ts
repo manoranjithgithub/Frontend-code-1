@@ -250,11 +250,11 @@ describe('CreateToolComponent', () => {
       { instanceType: 't2', cpuVcpu: '4', memoryGb: '8Gi', instanceHourRate: 1.0 }
     ];
     const fields: any = {
-      itype: { ui: true, key: 'itype', type: 'text', label: 'Instance Type', options: ['t1', 't2'], default_value: '' }
+      itype: { ui: true, key: 'itype', type: 'text', label: 'Instance Type', function: 'resource', options: ['t1', 't2'], default_value: '' }
     };
     component.createForm(fields);
-    expect((component.selectedResource as any).instanceType).toBe('t1');
-    expect(component.selectedResource.instanceHourRate).toBe(0.5);
+    expect(component.selectedResource['Instance Type']?.instanceType).toBe('t1');
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(0.5);
   });
 
   it('should update selectedResource on field change for Instance Type', () => {
@@ -263,31 +263,31 @@ describe('CreateToolComponent', () => {
       { instanceType: 't2', cpuVcpu: '4', memoryGb: '8Gi', instanceHourRate: 1.5 }
     ];
     const event = { target: { value: 't2' } } as any;
-    component.onFieldChange(event, 'Instance Type');
-    expect((component.selectedResource as any).instanceType).toBe('t2');
-    expect(component.selectedResource.instanceHourRate).toBe(1.5);
+    component.onFieldChange(event, 'resource', 'Instance Type');
+    expect(component.selectedResource['Instance Type']?.instanceType).toBe('t2');
+    expect(component.selectedResource['Instance Type']?.instanceHourRate).toBe(1.5);
   });
 
   it('should not update selectedResource for non-Instance Type fields', () => {
     component.resources = [{ instanceType: 't1', instanceHourRate: 0.5 }];
-    component.selectedResource = { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 0.5 } as any;
+    component.selectedResource = { 'Instance Type': { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 0.5 } };
     const event = { target: { value: 'some-value' } } as any;
-    component.onFieldChange(event, 'Other Field');
-    expect((component.selectedResource as any).instanceType).toBe('t1');
+    component.onFieldChange(event, 'other', 'Other Field');
+    expect(component.selectedResource['Instance Type']?.instanceType).toBe('t1');
   });
 
   it('should calculate hourly instance rate', () => {
-    component.selectedResource = { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 2.5 } as any;
+    component.selectedResource = { 'Instance Type': { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 2.5 } };
     expect(component.hourlyInstanceRate).toBe(2.5);
   });
 
   it('should calculate monthly instance rate', () => {
-    component.selectedResource = { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 1.0 } as any;
+    component.selectedResource = { 'Instance Type': { instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 1.0 } };
     expect(component.monthlyInstanceRate).toBe(730);
   });
 
   it('should return 0 for hourly rate when selectedResource is undefined', () => {
-    component.selectedResource = { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
+    component.selectedResource = { 'Instance Type': undefined };
     expect(component.hourlyInstanceRate).toBe(0);
   });
 
@@ -598,9 +598,9 @@ describe('CreateToolComponent', () => {
     component.resources = [{ instanceType: 't1', cpuVcpu: '2', memoryGb: '4Gi', instanceHourRate: 0.5 }];
     const event = { target: { value: 'nonexistent' } } as any;
     
-    component.onFieldChange(event, 'Instance Type');
+    component.onFieldChange(event, 'resource', 'Instance Type');
     
-    expect(component.selectedResource).toBeUndefined();
+    expect(component.selectedResource['Instance Type']).toBeUndefined();
   });
 
   it('should handle empty environment in localStorage', () => {

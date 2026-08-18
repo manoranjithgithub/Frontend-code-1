@@ -54,6 +54,7 @@ export interface DeploymentOptions {
   logo: string;
 }
 export interface ResourceInfo {
+  instanceType?: string;
   cpuVcpu: string | number;
   memoryGb: string | number;
   instanceHourRate: string | number;
