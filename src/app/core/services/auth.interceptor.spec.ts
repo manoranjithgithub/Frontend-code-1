@@ -1,4 +1,4 @@
-﻿import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { AuthInterceptor } from './auth.interceptor';
@@ -26,7 +26,7 @@ describe('AuthInterceptor', () => {
     ]);
 
     toastrSpy = jasmine.createSpyObj('ToastrService', ['error']);
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+    routerSpy = jasmine.createSpyObj('Router', ['navigate'], { events: of() });
     loaderSpy = jasmine.createSpyObj('SharedService', ['show', 'hide']);
 
     TestBed.configureTestingModule({
