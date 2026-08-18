@@ -126,7 +126,7 @@
                     resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.current | number:'1.0-2' }} {{
                     resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}. Please set a value of at least {{
                     resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}.
+                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }} (Current Usage + Buffer).
                   </span>
                 </div>
               </div>
