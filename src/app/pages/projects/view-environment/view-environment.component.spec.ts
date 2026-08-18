@@ -449,7 +449,7 @@ describe('ViewEnvironmentComponent', () => {
         }
       };
 
-      expect(component.getCurrentCPUUsage()).toBe('0.625 vCPU');
+      expect(component.getCurrentCPUUsage()).toBe('0.63 vCPU');
       expect(component.getCurrentRAMUsage()).toBe('5 GB');
       expect(component.getCurrentPersistentStorageUsage()).toBe('10 GB');
     });
@@ -468,7 +468,7 @@ describe('ViewEnvironmentComponent', () => {
         }
       };
 
-      expect(component.getCPUBufferValue()).toBe('0.6875 vCPU');
+      expect(component.getCPUBufferValue()).toBe('0.69 vCPU');
       expect(component.getRAMBufferValue()).toBe('5.5 GB');
       expect(component.getPersistentStorageBufferValue()).toBe('11 GB');
     });

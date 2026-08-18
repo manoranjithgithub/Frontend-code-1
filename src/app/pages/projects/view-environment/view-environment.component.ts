@@ -552,7 +552,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
         if (controlValInMillicores < minAllowed) {
           const requiredInUIUnit = uiUnit === 'm' ? minAllowed : minAllowed / 1000;
-          return { minQuota: { required: requiredInUIUnit, unit: uiUnit } };
+          const currentInUIUnit = uiUnit === 'm' ? usedInMillicores : usedInMillicores / 1000;
+          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: uiUnit } };
         }
       } else {
         let usedVal = '';
@@ -577,7 +578,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
         if (controlValInGi < minAllowed) {
           const requiredInUIUnit = uiUnit === 'Mi' ? minAllowed * 1024 : minAllowed;
-          return { minQuota: { required: requiredInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
+          const currentInUIUnit = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
         }
       }
 

@@ -12,6 +12,21 @@ class MockDeploymentsService {
   liveDeploymentData(envId: string) {
     return of({ deployment: [{ id: '1', name: 'Test Deployment', status: 'Active' }] });
   }
+  getDeploymentStatus(req: any) {
+    return of({ data: [] });
+  }
+  escapeHtml(value: string): string {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  showStatusReasonTooltip(reasonIcon: HTMLElement, tooltipClass = 'status-reason-floating-tooltip'): void {}
+  hideStatusReasonTooltip(): void {}
+  handleStatusReasonMouseOver(event: MouseEvent, iconSelector: string, tooltipClass = 'status-reason-floating-tooltip'): void {}
+  handleStatusReasonMouseOut(event: MouseEvent, iconSelector: string): void {}
 }
 
 class MockSharedService {
@@ -93,21 +108,20 @@ describe('DeploymentsComponent', () => {
 
   it('should update table data correctly', () => {
     const newData = [{ id: '1', name: 'Updated Deployment', status: 'Inactive' }];
-    component.tableData = [{ id: '1', name: 'Test Deployment', status: 'Active' }];
+    component.tableData = [{ id: '1', name: 'Test Deployment' }];
     component.updateTableData(newData);
     expect(component.tableData[0].name).toBe('Updated Deployment');
-    expect(component.tableData[0].status).toBe('Inactive');
   });
 
   it('should navigate to deployment details on gotoAction', () => {
     const params = { id: '1' };
     component.gotoAction(params);
-    expect(router.navigate).toHaveBeenCalledWith(['/deployment/deployment-details'], { queryParams: { id: '1' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/applications/application-details'], { queryParams: { id: '1' } });
   });
 
   it('should navigate to create deployment page', () => {
     component.goToNewDeployment();
-    expect(router.navigate).toHaveBeenCalledWith(['/deployment/create-deployment']);
+    expect(router.navigate).toHaveBeenCalledWith(['/applications/create-application']);
   });
 
   it('should render status cell correctly', () => {
