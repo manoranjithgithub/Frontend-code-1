@@ -612,8 +612,8 @@ $bg-light-orange: #fff7f0;
 
 // Monthly Forecast Card (matching reference design)
 .monthly-forecast-card {
-  background: #faf8ff;
-  border: 1px solid #e2d9f8;
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
   border-radius: 14px;
   padding: 12px 14px;
   display: flex;
@@ -630,19 +630,19 @@ $bg-light-orange: #fff7f0;
   .forecast-card-title {
     font-size: 13px;
     font-weight: 600;
-    color: #6b46c1;
+    color: $brand-dark;
   }
 
   .forecast-info-icon {
     font-size: 12px;
-    color: #8b5cf6;
+    color: $brand-primary;
     cursor: pointer;
   }
 
   .forecast-amount {
     font-size: 22px;
     font-weight: 700;
-    color: #5b21b6;
+    color: $brand-dark;
     margin-top: 3px;
     line-height: 1.2;
   }

@@ -43,7 +43,7 @@
           <!-- Progress bar for Daily Usage -->
           <div class="progress-section">
             <div class="progress-info">
-              <span class="info-label">Daily Usage</span>
+              <span class="info-label">Current Daily Usage</span>
               <span class="info-value" [class.exceeded]="isDailyExceeded">
                 {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(limitsForm.get('dailyLimit')?.value || 0) }}
               </span>
@@ -75,7 +75,7 @@
           <!-- Progress bar for Monthly Usage -->
           <div class="progress-section">
             <div class="progress-info">
-              <span class="info-label">Monthly Usage</span>
+              <span class="info-label">Current Monthly Usage</span>
               <span class="info-value" [class.exceeded]="isMonthlyExceeded">
                 {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(limitsForm.get('monthlyLimit')?.value || 0) }}
               </span>
@@ -103,16 +103,16 @@
         </div>
 
         <div class="form-actions mt-4">
-          <button type="button" class="delete-btn" (click)="onDeleteBudget()"
+          <!-- <button type="button" class="delete-btn" (click)="onDeleteBudget()"
             *ngIf="hasExistingLimits" [disabled]="deletingBudget || savingLimits">
             <span *ngIf="deletingBudget">
               <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Deleting...
             </span>
             <span *ngIf="!deletingBudget">Delete Budget</span>
-          </button>
+          </button> -->
           <button type="submit" class="primary-btn"
-            [disabled]="limitsForm.invalid || savingLimits || deletingBudget || (!isEditingDaily && !isEditingMonthly)">
+            [disabled]="!canSaveBudget">
             <span *ngIf="savingLimits">
               <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
               Saving...
