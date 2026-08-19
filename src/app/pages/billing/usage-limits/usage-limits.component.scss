@@ -462,7 +462,9 @@ $bg-light-orange: #fff7f0;
 .empty-recipients-box {
   border: 1px dashed $border-orange;
   border-radius: 12px;
-  padding: 24px;
+  min-height: 200px;
+  flex: 1;
+  padding: 32px 24px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -470,7 +472,14 @@ $bg-light-orange: #fff7f0;
   justify-content: center;
 
   i {
-    font-size: 24px;
+    font-size: 32px;
+    color: #9ca3af;
+  }
+
+  p {
+    margin-top: 10px;
+    color: $text-muted;
+    font-size: 13px;
   }
 }
 
@@ -603,10 +612,10 @@ $bg-light-orange: #fff7f0;
 
 // Monthly Forecast Card (matching reference design)
 .monthly-forecast-card {
-  background: #faf8ff;
-  border: 1px solid #e2d9f8;
-  border-radius: 16px;
-  padding: 18px 20px;
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
+  border-radius: 14px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -615,44 +624,44 @@ $bg-light-orange: #fff7f0;
   .forecast-card-header {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
 
   .forecast-card-title {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
-    color: #6b46c1;
+    color: $brand-dark;
   }
 
   .forecast-info-icon {
-    font-size: 14px;
-    color: #8b5cf6;
+    font-size: 12px;
+    color: $brand-primary;
     cursor: pointer;
   }
 
   .forecast-amount {
-    font-size: 28px;
+    font-size: 22px;
     font-weight: 700;
-    color: #5b21b6;
-    margin-top: 6px;
+    color: $brand-dark;
+    margin-top: 3px;
     line-height: 1.2;
   }
 
   .forecast-subtext {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     color: #4b5563;
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .forecast-status-pill {
-    margin-top: 14px;
+    margin-top: 10px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 12px;
-    font-size: 13px;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1;
 
@@ -662,7 +671,7 @@ $bg-light-orange: #fff7f0;
 
       i {
         color: #137333;
-        font-size: 14px;
+        font-size: 12px;
       }
     }
 
@@ -672,7 +681,7 @@ $bg-light-orange: #fff7f0;
 
       i {
         color: #c5221f;
-        font-size: 14px;
+        font-size: 12px;
       }
     }
 
@@ -682,7 +691,7 @@ $bg-light-orange: #fff7f0;
 
       i {
         color: #5f6368;
-        font-size: 14px;
+        font-size: 12px;
       }
     }
   }

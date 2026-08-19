@@ -45,6 +45,22 @@ export class UsageLimitsComponent implements OnInit {
   monthlyLimitLoaded = 0;
   hasExistingLimits = false;
 
+  get canSaveBudget(): boolean {
+    if (this.limitsForm.invalid || this.savingLimits || this.deletingBudget) {
+      return false;
+    }
+    if (this.isEditingDaily || this.isEditingMonthly) {
+      return true;
+    }
+    const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
+    return (
+      (dailyLimit === 0 && this.dailyLimitLoaded !== 0) ||
+      (monthlyLimit === 0 && this.monthlyLimitLoaded !== 0) ||
+      dailyLimit !== this.dailyLimitLoaded ||
+      monthlyLimit !== this.monthlyLimitLoaded
+    );
+  }
+
   constructor(
     private fb: FormBuilder,
     private http: PricingsService,
@@ -255,11 +271,11 @@ export class UsageLimitsComponent implements OnInit {
   cancelEdit(field: 'daily' | 'monthly'): void {
     if (field === 'daily') {
       this.isEditingDaily = false;
-      this.limitsForm.get('dailyLimit')?.setValue(this.dailyLimitLoaded);
+      this.limitsForm.get('dailyLimit')?.setValue(0);
       this.limitsForm.get('dailyLimit')?.disable();
     } else {
       this.isEditingMonthly = false;
-      this.limitsForm.get('monthlyLimit')?.setValue(this.monthlyLimitLoaded);
+      this.limitsForm.get('monthlyLimit')?.setValue(0);
       this.limitsForm.get('monthlyLimit')?.disable();
     }
   }
