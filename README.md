@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.24
+1.0.25
 
 ## change log
+### 1.0.25
+implementation:
+Editsettings page fixed instancetype ui fix
+
 ### 1.0.24
 implementation:
 Code as Config Updates

@@ -8,9 +8,9 @@
         <button type="button" [class.active]="activeTopSection === 'payments'" (click)="switchTopSection('payments')">
           Payments
         </button>
-        <button type="button" [class.active]="activeTopSection === 'usage-limits'" (click)="switchTopSection('usage-limits')">
+        <!-- <button type="button" [class.active]="activeTopSection === 'usage-limits'" (click)="switchTopSection('usage-limits')">
           Budgets
-        </button>
+        </button> -->
       </div>
     </div>
     <div class="header-actions">
@@ -71,7 +71,7 @@
   </div>
 
   <!-- Monthly Budget Exceeded Alert -->
-  <div class="overdue-alert" *ngIf="monthlyUsageExceeded">
+  <!-- <div class="overdue-alert" *ngIf="monthlyUsageExceeded">
     <div class="overdue-alert-content">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
       <div>
@@ -84,10 +84,10 @@
     <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
       Review budgets
     </button>
-  </div>
+  </div> -->
 
   <!-- Daily Budget Exceeded Alert -->
-  <div class="overdue-alert" *ngIf="dailyUsageExceeded">
+  <!-- <div class="overdue-alert" *ngIf="dailyUsageExceeded">
     <div class="overdue-alert-content">
       <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
       <div>
@@ -100,7 +100,7 @@
     <button type="button" class="overdue-alert-btn" (click)="switchToUsageLimits()" *ngIf="activeTopSection !== 'usage-limits'">
       Review budgets
     </button>
-  </div>
+  </div> -->
 
   <!-- Bills Section -->
   <div *ngIf="activeTopSection === 'bill'">
