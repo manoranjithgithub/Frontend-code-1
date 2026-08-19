@@ -6,7 +6,11 @@
 ## change log
 ### 1.0.25
 implementation:
+<<<<<<< HEAD
 Budgets Feature Implementation
+=======
+Editsettings page fixed instancetype ui fix
+>>>>>>> dev
 
 ### 1.0.24
 implementation:
