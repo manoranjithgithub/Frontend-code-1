@@ -23,14 +23,16 @@
             <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
             <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
               placeholder="500" />
-            <button type="button" class="edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily"
-              title="Edit daily limit">
-              <i class="bi bi-pencil"></i>
-            </button>
-            <button type="button" class="cancel-field-btn" (click)="cancelEdit('daily')" *ngIf="isEditingDaily"
-              title="Cancel edit">
-              <i class="bi bi-x-lg"></i>
-            </button>
+            <div class="field-actions">
+              <button type="button" class="action-btn edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily"
+                title="Edit daily budget">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="action-btn clear-field-btn" (click)="clearBudget('daily')"
+                title="Clear daily budget">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
           </div>
 
           <!-- Progress bar for Daily Usage -->
@@ -55,14 +57,16 @@
             <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
             <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
               placeholder="10000" />
-            <button type="button" class="edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly"
-              title="Edit monthly limit">
-              <i class="bi bi-pencil"></i>
-            </button>
-            <button type="button" class="cancel-field-btn" (click)="cancelEdit('monthly')" *ngIf="isEditingMonthly"
-              title="Cancel edit">
-              <i class="bi bi-x-lg"></i>
-            </button>
+            <div class="field-actions">
+              <button type="button" class="action-btn edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly"
+                title="Edit monthly budget">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="action-btn clear-field-btn" (click)="clearBudget('monthly')"
+                title="Clear monthly budget">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
           </div>
 
           <!-- Progress bar for Monthly Usage -->
