@@ -213,6 +213,14 @@ $bg-light-orange: #fff7f0;
   padding: 0 12px;
   outline: none;
   transition: all 0.2s ease;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
 
   &:focus {
     border-color: $brand-primary;
