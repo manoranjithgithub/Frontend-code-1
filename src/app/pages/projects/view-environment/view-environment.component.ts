@@ -526,6 +526,38 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
   }
 
+  getUserLimitPercent(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
+    const formKeyUser = resourceType === 'cpu'
+      ? 'cpuMaxUserLimit'
+      : resourceType === 'memory'
+        ? 'memoryMaxUserLimit'
+        : 'pvcStorageMaxUserLimit';
+
+    const formKeyPlatform = resourceType === 'cpu'
+      ? 'cpuMaxPlatformLimit'
+      : resourceType === 'memory'
+        ? 'memoryMaxPlatformLimit'
+        : 'pvcStorageMaxPlatformLimit';
+
+    const userVal = parseFloat(this.resourceQuotaForm?.get(formKeyUser)?.value) || 0;
+    const maxPlatform = parseFloat(this.resourceQuotaForm?.get(formKeyPlatform)?.value) || 0;
+
+    if (maxPlatform <= 0) return 0;
+    const percent = (userVal / maxPlatform) * 100;
+    return Math.max(0, Math.min(100, percent));
+  }
+
+  getSliderTrackBackground(resourceType: 'cpu' | 'memory' | 'pvcStorage'): string {
+    const percent = this.getUserLimitPercent(resourceType);
+    const color = resourceType === 'cpu'
+      ? '#02B145'
+      : resourceType === 'memory'
+        ? '#0095FF'
+        : '#FF8F0D';
+
+    return `linear-gradient(to right, ${color} 0%, ${color} ${percent}%, #e9ecef ${percent}%, #e9ecef 100%)`;
+  }
+
   getCurrentUsagePercent(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
     if (!this.apiResourceQuotas?.usedResources) return 0;
     const bufferFactor = this.BUFFER_PERCENT / 100;
