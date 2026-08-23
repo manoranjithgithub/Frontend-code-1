@@ -387,6 +387,7 @@ describe('ViewEnvironmentComponent', () => {
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(1.3125);
+      expect(result!['minQuota'].current).toBe(0.625);
       expect(result!['minQuota'].unit).toBe('vCPU');
 
       control.value = 1.5;
@@ -406,6 +407,7 @@ describe('ViewEnvironmentComponent', () => {
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(10.5);
+      expect(result!['minQuota'].current).toBe(5);
       expect(result!['minQuota'].unit).toBe('GB');
 
       control.value = 11;
@@ -425,6 +427,7 @@ describe('ViewEnvironmentComponent', () => {
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(21);
+      expect(result!['minQuota'].current).toBe(10);
       expect(result!['minQuota'].unit).toBe('GB');
 
       control.value = 22;
@@ -446,9 +449,28 @@ describe('ViewEnvironmentComponent', () => {
         }
       };
 
-      expect(component.getCurrentCPUUsage()).toBe('0.625 vCPU');
+      expect(component.getCurrentCPUUsage()).toBe('0.63 vCPU');
       expect(component.getCurrentRAMUsage()).toBe('5 GB');
       expect(component.getCurrentPersistentStorageUsage()).toBe('10 GB');
+    });
+
+    it('should return correct buffer formatted strings', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '625m',
+          memory: '5Gi',
+          storage: '10Gi'
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCPUBufferValue()).toBe('0.69 vCPU');
+      expect(component.getRAMBufferValue()).toBe('5.5 GB');
+      expect(component.getPersistentStorageBufferValue()).toBe('11 GB');
     });
 
     it('should return fallback "0 <unit>" when current usage is not present', () => {
@@ -464,6 +486,39 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getCurrentCPUUsage()).toBe('0 vCPU');
       expect(component.getCurrentRAMUsage()).toBe('0 GB');
       expect(component.getCurrentPersistentStorageUsage()).toBe('0 GB');
+      expect(component.getCPUBufferValue()).toBe('0 vCPU');
+      expect(component.getRAMBufferValue()).toBe('0 GB');
+      expect(component.getPersistentStorageBufferValue()).toBe('0 GB');
+    });
+
+    it('should calculate correct percentages for markers', () => {
+      component.resourceQuotaForm = new FormBuilder().group({
+        cpuMaxPlatformLimit: ['10'],
+        memoryMaxPlatformLimit: ['20'],
+        pvcStorageMaxPlatformLimit: ['100']
+      });
+
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU out of 10 = 10%
+          memory: '2Gi',  // 2 Gi out of 20 = 10%
+          storage: '10Gi' // 10 Gi out of 100 = 10%
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentUsagePercent('cpu')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('memory')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('pvcStorage')).toBeCloseTo(10, 2);
+
+      // min allowed = 1 + 1.1 = 2.1 vCPU out of 10 = 21%
+      expect(component.getMinAllowedLimitPercent('cpu')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('memory')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('pvcStorage')).toBeCloseTo(21, 2);
     });
   });
 });
