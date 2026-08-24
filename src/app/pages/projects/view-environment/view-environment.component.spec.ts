@@ -345,7 +345,7 @@ describe('ViewEnvironmentComponent', () => {
           storage: '4096Mi'
         }
       };
-      expect(component.getCPUUnit()).toBe('m');
+      expect(component.getCPUUnit()).toBe('vCPU');
       expect(component.getMemoryUnit()).toBe('Mi');
       expect(component.getEphemeralStorageUnit()).toBe('Mi');
       expect(component.getPersistentStorageUnit()).toBe('Mi');
@@ -387,6 +387,7 @@ describe('ViewEnvironmentComponent', () => {
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(1.3125);
+      expect(result!['minQuota'].current).toBe(0.625);
       expect(result!['minQuota'].unit).toBe('vCPU');
 
       control.value = 1.5;
@@ -406,11 +407,167 @@ describe('ViewEnvironmentComponent', () => {
       let result = validator(control);
       expect(result).not.toBeNull();
       expect(result!['minQuota'].required).toBe(10.5);
+      expect(result!['minQuota'].current).toBe(5);
       expect(result!['minQuota'].unit).toBe('GB');
 
       control.value = 11;
       result = validator(control);
       expect(result).toBeNull();
+    });
+
+    it('should validate minimum persistent storage quota limit', () => {
+      component.apiResourceQuotas = {
+        usedResources: { storage: '10Gi' },
+        allocatedLimits: { storage: '100Gi' }
+      };
+      const control = { value: 20 } as any;
+      const validator = component.minResourceQuotaValidator('pvcStorage');
+
+      // Minimum allowed = 10 + (10 * 1.1) = 21 Gi -> display unit is GB
+      let result = validator(control);
+      expect(result).not.toBeNull();
+      expect(result!['minQuota'].required).toBe(21);
+      expect(result!['minQuota'].current).toBe(10);
+      expect(result!['minQuota'].unit).toBe('GB');
+
+      control.value = 22;
+      result = validator(control);
+      expect(result).toBeNull();
+    });
+
+    it('should return correct current usage formatted strings', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '625m',
+          memory: '5Gi',
+          storage: '10Gi'
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentCPUUsage()).toBe('0.63 vCPU');
+      expect(component.getCurrentRAMUsage()).toBe('5 GB');
+      expect(component.getCurrentPersistentStorageUsage()).toBe('10 GB');
+    });
+
+    it('should return correct buffer formatted strings', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '625m',
+          memory: '5Gi',
+          storage: '10Gi'
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCPUBufferValue()).toBe('0.69 vCPU');
+      expect(component.getRAMBufferValue()).toBe('5.5 GB');
+      expect(component.getPersistentStorageBufferValue()).toBe('11 GB');
+    });
+
+    it('should return fallback "0 <unit>" when current usage is not present', () => {
+      component.apiResourceQuotas = {
+        usedResources: {},
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentCPUUsage()).toBe('0 vCPU');
+      expect(component.getCurrentRAMUsage()).toBe('0 GB');
+      expect(component.getCurrentPersistentStorageUsage()).toBe('0 GB');
+      expect(component.getCPUBufferValue()).toBe('0 vCPU');
+      expect(component.getRAMBufferValue()).toBe('0 GB');
+      expect(component.getPersistentStorageBufferValue()).toBe('0 GB');
+    });
+
+    it('should calculate correct percentages for markers', () => {
+      component.resourceQuotaForm = new FormBuilder().group({
+        cpuMaxPlatformLimit: ['10'],
+        memoryMaxPlatformLimit: ['20'],
+        pvcStorageMaxPlatformLimit: ['100']
+      });
+
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU out of 10 = 10%
+          memory: '2Gi',  // 2 Gi out of 20 = 10%
+          storage: '10Gi' // 10 Gi out of 100 = 10%
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      expect(component.getCurrentUsagePercent('cpu')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('memory')).toBeCloseTo(10, 2);
+      expect(component.getCurrentUsagePercent('pvcStorage')).toBeCloseTo(10, 2);
+
+      // min allowed = 1 + 1.1 = 2.1 vCPU out of 10 = 21%
+      expect(component.getMinAllowedLimitPercent('cpu')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('memory')).toBeCloseTo(21, 2);
+      expect(component.getMinAllowedLimitPercent('pvcStorage')).toBeCloseTo(21, 2);
+    });
+
+    it('should calculate correct minimum allowed limit values in UI units', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU
+          memory: '2Gi',  // 2 Gi
+          storage: '10Gi' // 10 Gi
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      // min allowed = used + (used * 1.1)
+      // CPU: 1 + 1.1 = 2.1 vCPU
+      // Memory: 2 + 2.2 = 4.2 Gi
+      // PVC: 10 + 11 = 21 Gi
+      expect(component.getMinAllowedLimitValue('cpu')).toBeCloseTo(2.1, 2);
+      expect(component.getMinAllowedLimitValue('memory')).toBeCloseTo(4.2, 2);
+      expect(component.getMinAllowedLimitValue('pvcStorage')).toBeCloseTo(21, 2);
+    });
+
+    it('should clamp values below minimum and set minLimitViolated flag', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU -> min allowed = 2.1
+          memory: '2Gi',  // 2 Gi -> min allowed = 4.2
+          storage: '10Gi' // 10 Gi -> min allowed = 21
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      component.setupResourceLimitClamping();
+
+      // Attempt setting value below minimum allowed
+      component.resourceQuotaForm.get('cpuMaxUserLimit')?.setValue(1.0);
+      expect(component.minLimitViolated['cpu']).toBeTrue();
+      expect(component.resourceQuotaForm.get('cpuMaxUserLimit')?.value).toBe(2.5);
+
+      // Attempt setting value above minimum allowed
+      component.resourceQuotaForm.get('cpuMaxUserLimit')?.setValue(5.0);
+      expect(component.minLimitViolated['cpu']).toBeFalse();
     });
   });
 });
