@@ -93,10 +93,10 @@
               <div class="resource-card outline-blue text-format">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="memoryMaxUserLimit" class="m-0 text-nowrap">Max <b>RAM</b></label>
-                  <div class="text-end flex-shrink-0">
+                  <div class="text-start flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentRAMUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Current Usage + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
+                      <small>CU + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -135,10 +135,10 @@
               <div class="resource-card outline-green text-format">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="cpuMaxUserLimit" class="m-0 text-nowrap">Max <b>CPU</b></label>
-                  <div class="text-end flex-shrink-0">
+                  <div class="text-start flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentCPUUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Current Usage + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
+                      <small>CU + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -182,10 +182,10 @@
                       <i class="bi bi-info-circle"></i>
                     </span>
                   </label>
-                  <div class="text-end flex-shrink-0">
+                  <div class="text-start flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentPersistentStorageUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Current Usage + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
+                      <small>CU + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
