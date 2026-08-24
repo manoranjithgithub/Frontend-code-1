@@ -454,7 +454,7 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getCurrentPersistentStorageUsage()).toBe('10 GB');
     });
 
-    it('should return correct buffer formatted strings', () => {
+    it('should return correct Current Usage + Buffer formatted strings', () => {
       component.apiResourceQuotas = {
         usedResources: {
           cpu: '625m',

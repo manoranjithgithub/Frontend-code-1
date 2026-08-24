@@ -96,7 +96,7 @@
                   <div class="text-end flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentRAMUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Buffer ({{ BUFFER_PERCENT }}%): <b>{{ getRAMBufferValue() }}</b></small>
+                      <small>Current Usage + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -138,7 +138,7 @@
                   <div class="text-end flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentCPUUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Buffer ({{ BUFFER_PERCENT }}%): <b>{{ getCPUBufferValue() }}</b></small>
+                      <small>Current Usage + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -185,7 +185,7 @@
                   <div class="text-end flex-shrink-0">
                     <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentPersistentStorageUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>Buffer ({{ BUFFER_PERCENT }}%): <b>{{ getPersistentStorageBufferValue() }}</b></small>
+                      <small>Current Usage + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>

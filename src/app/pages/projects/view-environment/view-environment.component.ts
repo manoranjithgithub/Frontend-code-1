@@ -494,8 +494,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     if (raw == null || raw === '') return `0 ${this.getMemoryDisplayUnit()}`;
     const uiUnit = this.getMemoryUnit();
     const usedInGi = this.parseToGi(raw);
-    const bufferInGi = usedInGi * (this.BUFFER_PERCENT / 100);
-    const value = uiUnit === 'Mi' ? bufferInGi * 1024 : bufferInGi;
+    const totalInGi = usedInGi + (usedInGi * (this.BUFFER_PERCENT / 100));
+    const value = uiUnit === 'Mi' ? totalInGi * 1024 : totalInGi;
     const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
     return `${formatted} ${this.getMemoryDisplayUnit()}`;
   }
@@ -504,8 +504,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     const raw = this.apiResourceQuotas?.usedResources?.cpu;
     if (raw == null || raw === '') return '0 vCPU';
     const usedInMillicores = this.parseToMillicores(raw);
-    const bufferInMillicores = usedInMillicores * (this.BUFFER_PERCENT / 100);
-    const value = bufferInMillicores / 1000;
+    const totalInMillicores = usedInMillicores + (usedInMillicores * (this.BUFFER_PERCENT / 100));
+    const value = totalInMillicores / 1000;
     const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
     return `${formatted} vCPU`;
   }
@@ -515,8 +515,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     if (raw == null || raw === '') return `0 ${this.getPersistentStorageDisplayUnit()}`;
     const uiUnit = this.getPersistentStorageUnit();
     const usedInGi = this.parseToGi(raw);
-    const bufferInGi = usedInGi * (this.BUFFER_PERCENT / 100);
-    const value = uiUnit === 'Mi' ? bufferInGi * 1024 : bufferInGi;
+    const totalInGi = usedInGi + (usedInGi * (this.BUFFER_PERCENT / 100));
+    const value = uiUnit === 'Mi' ? totalInGi * 1024 : totalInGi;
     const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
     return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
   }
