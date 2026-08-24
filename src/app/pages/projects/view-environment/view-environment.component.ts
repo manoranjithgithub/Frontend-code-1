@@ -411,11 +411,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return parseFloat(str);
   }
 
-  getCPUUnit(): 'vCPU' | 'm' {
-    const allocatedCpu = this.apiResourceQuotas?.allocatedLimits?.cpu;
-    if (allocatedCpu && String(allocatedCpu).trim().endsWith('m')) {
-      return 'm';
-    }
+  getCPUUnit(): string {
     return 'vCPU';
   }
 
@@ -476,12 +472,11 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
   getCurrentCPUUsage(): string {
     const raw = this.apiResourceQuotas?.usedResources?.cpu;
-    if (raw == null || raw === '') return `0 ${this.getCPUUnit()}`;
-    const uiUnit = this.getCPUUnit();
+    if (raw == null || raw === '') return '0 vCPU';
     const usedInMillicores = this.parseToMillicores(raw);
-    const value = uiUnit === 'm' ? usedInMillicores : usedInMillicores / 1000;
+    const value = usedInMillicores / 1000;
     const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
-    return `${formatted} ${uiUnit}`;
+    return `${formatted} vCPU`;
   }
 
   getCurrentPersistentStorageUsage(): string {
@@ -507,13 +502,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
   getCPUBufferValue(): string {
     const raw = this.apiResourceQuotas?.usedResources?.cpu;
-    if (raw == null || raw === '') return `0 ${this.getCPUUnit()}`;
-    const uiUnit = this.getCPUUnit();
+    if (raw == null || raw === '') return '0 vCPU';
     const usedInMillicores = this.parseToMillicores(raw);
     const bufferInMillicores = usedInMillicores * (this.BUFFER_PERCENT / 100);
-    const value = uiUnit === 'm' ? bufferInMillicores : bufferInMillicores / 1000;
+    const value = bufferInMillicores / 1000;
     const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
-    return `${formatted} ${uiUnit}`;
+    return `${formatted} vCPU`;
   }
 
   getPersistentStorageBufferValue(): string {
@@ -565,8 +559,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
     if (resourceType === 'cpu') {
       const maxPlatform = parseFloat(this.resourceQuotaForm?.get('cpuMaxPlatformLimit')?.value) || 0;
-      const uiUnit = this.getCPUUnit();
-      const maxInMillicores = uiUnit === 'm' ? maxPlatform : maxPlatform * 1000;
+      const maxInMillicores = maxPlatform * 1000;
       if (maxInMillicores <= 0) return 0;
 
       const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
@@ -593,10 +586,9 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     const bufferFactor = this.BUFFER_PERCENT / 100;
 
     if (resourceType === 'cpu') {
-      const uiUnit = this.getCPUUnit();
       const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
       const minAllowedInMillicores = usedInMillicores + (usedInMillicores * bufferFactor);
-      return uiUnit === 'm' ? minAllowedInMillicores : minAllowedInMillicores / 1000;
+      return minAllowedInMillicores / 1000;
     } else {
       const uiUnit = resourceType === 'memory' ? this.getMemoryUnit() : this.getPersistentStorageUnit();
       const usedRaw = resourceType === 'memory'
@@ -614,8 +606,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
     if (resourceType === 'cpu') {
       const maxPlatform = parseFloat(this.resourceQuotaForm?.get('cpuMaxPlatformLimit')?.value) || 0;
-      const uiUnit = this.getCPUUnit();
-      const maxInMillicores = uiUnit === 'm' ? maxPlatform : maxPlatform * 1000;
+      const maxInMillicores = maxPlatform * 1000;
       if (maxInMillicores <= 0) return 0;
 
       const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
@@ -658,15 +649,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         const buffer = usedInMillicores * bufferFactor;
         const minAllowed = usedInMillicores + buffer;
 
-        const uiUnit = this.getCPUUnit();
-        const controlValInMillicores = uiUnit === 'm'
-          ? parseFloat(control.value)
-          : parseFloat(control.value) * 1000;
+        const controlValInMillicores = parseFloat(control.value) * 1000;
 
         if (controlValInMillicores < minAllowed) {
-          const requiredInUIUnit = uiUnit === 'm' ? minAllowed : minAllowed / 1000;
-          const currentInUIUnit = uiUnit === 'm' ? usedInMillicores : usedInMillicores / 1000;
-          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: uiUnit } };
+          const requiredInUIUnit = minAllowed / 1000;
+          const currentInUIUnit = usedInMillicores / 1000;
+          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: 'vCPU' } };
         }
       } else {
         let usedVal = '';

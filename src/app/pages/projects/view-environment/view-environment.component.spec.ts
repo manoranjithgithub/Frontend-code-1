@@ -345,7 +345,7 @@ describe('ViewEnvironmentComponent', () => {
           storage: '4096Mi'
         }
       };
-      expect(component.getCPUUnit()).toBe('m');
+      expect(component.getCPUUnit()).toBe('vCPU');
       expect(component.getMemoryUnit()).toBe('Mi');
       expect(component.getEphemeralStorageUnit()).toBe('Mi');
       expect(component.getPersistentStorageUnit()).toBe('Mi');
