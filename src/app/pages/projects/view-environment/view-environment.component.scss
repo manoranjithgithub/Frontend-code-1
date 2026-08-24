@@ -203,13 +203,20 @@ label {
 }
 
 .marker-min-allowed {
-  width: 3px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid #ffffff;
   background-color: #dc3545;
-  border-radius: 2px;
-  box-shadow: 0 0 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   pointer-events: auto;
   cursor: pointer;
+  z-index: 5;
+  transition: transform 0.15s ease;
+
+  &:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
 }
 
 .custom-range-blue,
