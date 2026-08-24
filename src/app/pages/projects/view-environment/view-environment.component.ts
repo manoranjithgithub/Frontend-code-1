@@ -708,6 +708,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     });
   }
 
+  minLimitViolated: { [key: string]: boolean } = {
+    memory: false,
+    cpu: false,
+    pvcStorage: false
+  };
+
   setupResourceLimitClamping() {
     const limits: Array<{ controlName: string; resourceType: 'cpu' | 'memory' | 'pvcStorage' }> = [
       { controlName: 'memoryMaxUserLimit', resourceType: 'memory' },
@@ -725,11 +731,16 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
           if (val == null || val === '') return;
           const minAllowed = this.getMinAllowedLimitValue(resourceType);
           const numVal = parseFloat(val);
-          if (!isNaN(numVal) && minAllowed > 0 && numVal < minAllowed) {
+          if (!isNaN(numVal) && minAllowed > 0 && numVal <= minAllowed) {
             const formatted = resourceType === 'cpu'
               ? Math.ceil(minAllowed * 2) / 2
               : Math.ceil(minAllowed);
-            control.setValue(formatted, { emitEvent: false });
+            if (numVal < minAllowed) {
+              this.minLimitViolated[resourceType] = true;
+              control.setValue(formatted, { emitEvent: false });
+            }
+          } else if (!isNaN(numVal) && numVal > minAllowed) {
+            this.minLimitViolated[resourceType] = false;
           }
         });
     });
@@ -737,6 +748,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
   cancelResourceEdit(){
     this.isResourceEditMode = false;
+    this.minLimitViolated = { memory: false, cpu: false, pvcStorage: false };
     this.resourceQuotaForm.disable();
     // Reset form to original values
     this.project.getEnvironmentById(this.projectId, this.envId).subscribe((res: any) => {

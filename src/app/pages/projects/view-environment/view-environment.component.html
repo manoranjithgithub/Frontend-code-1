@@ -122,14 +122,13 @@
                       }}</small></span>
                 </div>
                 <div
-                  *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched)"
+                  *ngIf="minLimitViolated['memory'] || (resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched))"
                   class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.hasError('minQuota')">
+                  <span>
                     Max limit cannot be lower than the current usage of {{
-                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.current | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}. Please set a value of at least {{
-                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }} (Current Usage + Buffer).
+                    getCurrentRAMUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('memory') | number:'1.0-2' }} {{
+                    getMemoryDisplayUnit() }} (Current Usage + Buffer).
                   </span>
                 </div>
               </div>
@@ -164,14 +163,13 @@
                   <span><small>{{ resourceQuotaForm.get('cpuMaxUserLimit')?.value }} {{ getCPUUnit() }}</small></span>
                 </div>
                 <div
-                  *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched)"
+                  *ngIf="minLimitViolated['cpu'] || (resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched))"
                   class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.hasError('minQuota')">
+                  <span>
                     Max limit cannot be lower than the current usage of {{
-                    resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.current | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.unit }}. Please set a value of at least {{
-                    resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.unit }}.
+                    getCurrentCPUUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('cpu') | number:'1.0-2' }} {{
+                    getCPUUnit() }}.
                   </span>
                 </div>
               </div>
@@ -210,17 +208,16 @@
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
                   <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{
-                      getPersistentStorageDisplayUnit() }}</small></span>
+                    getPersistentStorageDisplayUnit() }}</small></span>
                 </div>
                 <div
-                  *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched)"
+                  *ngIf="minLimitViolated['pvcStorage'] || (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched))"
                   class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.hasError('minQuota')">
+                  <span>
                     Max limit cannot be lower than the current usage of {{
-                    resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.current | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.unit }}. Please set a value of at least {{
-                    resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{
-                    resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.unit }}.
+                    getCurrentPersistentStorageUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('pvcStorage') | number:'1.0-2' }} {{
+                    getPersistentStorageDisplayUnit() }}.
                   </span>
                 </div>
               </div>

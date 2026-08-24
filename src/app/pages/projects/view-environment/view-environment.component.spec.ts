@@ -543,5 +543,31 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getMinAllowedLimitValue('memory')).toBeCloseTo(4.2, 2);
       expect(component.getMinAllowedLimitValue('pvcStorage')).toBeCloseTo(21, 2);
     });
+
+    it('should clamp values below minimum and set minLimitViolated flag', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU -> min allowed = 2.1
+          memory: '2Gi',  // 2 Gi -> min allowed = 4.2
+          storage: '10Gi' // 10 Gi -> min allowed = 21
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      component.setupResourceLimitClamping();
+
+      // Attempt setting value below minimum allowed
+      component.resourceQuotaForm.get('cpuMaxUserLimit')?.setValue(1.0);
+      expect(component.minLimitViolated['cpu']).toBeTrue();
+      expect(component.resourceQuotaForm.get('cpuMaxUserLimit')?.value).toBe(2.5);
+
+      // Attempt setting value above minimum allowed
+      component.resourceQuotaForm.get('cpuMaxUserLimit')?.setValue(5.0);
+      expect(component.minLimitViolated['cpu']).toBeFalse();
+    });
   });
 });
