@@ -520,5 +520,28 @@ describe('ViewEnvironmentComponent', () => {
       expect(component.getMinAllowedLimitPercent('memory')).toBeCloseTo(21, 2);
       expect(component.getMinAllowedLimitPercent('pvcStorage')).toBeCloseTo(21, 2);
     });
+
+    it('should calculate correct minimum allowed limit values in UI units', () => {
+      component.apiResourceQuotas = {
+        usedResources: {
+          cpu: '1000m', // 1 vCPU
+          memory: '2Gi',  // 2 Gi
+          storage: '10Gi' // 10 Gi
+        },
+        allocatedLimits: {
+          cpu: '10',
+          memory: '20Gi',
+          storage: '100Gi'
+        }
+      };
+
+      // min allowed = used + (used * 1.1)
+      // CPU: 1 + 1.1 = 2.1 vCPU
+      // Memory: 2 + 2.2 = 4.2 Gi
+      // PVC: 10 + 11 = 21 Gi
+      expect(component.getMinAllowedLimitValue('cpu')).toBeCloseTo(2.1, 2);
+      expect(component.getMinAllowedLimitValue('memory')).toBeCloseTo(4.2, 2);
+      expect(component.getMinAllowedLimitValue('pvcStorage')).toBeCloseTo(21, 2);
+    });
   });
 });
