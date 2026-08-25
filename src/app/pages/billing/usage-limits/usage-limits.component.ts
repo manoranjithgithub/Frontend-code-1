@@ -280,6 +280,18 @@ export class UsageLimitsComponent implements OnInit {
     }
   }
 
+  clearBudget(field: 'daily' | 'monthly'): void {
+    if (field === 'daily') {
+      this.isEditingDaily = false;
+      this.limitsForm.get('dailyLimit')?.setValue(0);
+      this.limitsForm.get('dailyLimit')?.disable();
+    } else {
+      this.isEditingMonthly = false;
+      this.limitsForm.get('monthlyLimit')?.setValue(0);
+      this.limitsForm.get('monthlyLimit')?.disable();
+    }
+  }
+
   onStartEdit(recipient: Recipient): void {
     this.editingRecipient = recipient;
     this.recipientForm.patchValue({
