@@ -178,6 +178,30 @@ describe('EditToolComponent', () => {
     });
   });
 
+  it('should ignore required PostgreSQL fields when SQLite is selected', () => {
+    const schema: any = {
+      database: {
+        key: 'n8n.db.type',
+        type: 'select',
+        label: 'Database',
+        ui: true,
+        options: ['sqlite', 'postgres']
+      },
+      postgresHost: {
+        key: 'n8n.postgres.host',
+        type: 'text',
+        label: 'PostgreSQL Host',
+        ui: true
+      }
+    };
+
+    component.createForm(schema);
+    component['applyToolEditState']();
+
+    expect(component.form.get('n8n.postgres.host')?.disabled).toBeTrue();
+    expect(component.form.valid).toBeTrue();
+  });
+
   it('should set hide flag for password fields', () => {
     const schema: any = {
       password: {
