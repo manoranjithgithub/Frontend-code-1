@@ -230,6 +230,22 @@ export class ViewToolComponent implements OnInit, OnDestroy {
     };
   }
 
+  isFieldVisible(field: FormField): boolean {
+    const selectedDatabase = this.form.controls['n8n.db.type']?.value;
+    if (field.key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') return false;
+    if (this.isPostgresField(field.key) && !this.isPostgresDatabase(selectedDatabase)) return false;
+    return field.ui === true;
+  }
+
+  private isPostgresField(key: string): boolean {
+    return key.startsWith('n8n.postgres.') || key.startsWith('n8n.postgresql.');
+  }
+
+  private isPostgresDatabase(value: any): boolean {
+    const databaseType = String(value || '').toLowerCase();
+    return databaseType === 'postgres' || databaseType === 'postgresdb' || databaseType === 'postgresql';
+  }
+
   showToolsTable() {
     this.route.navigate(['/tools'])
   }
