@@ -380,6 +380,31 @@ label {
   }
 }
 
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.current-usage-dot {
+  background-color: #0095FF;
+}
+
+.resource-card.outline-green .current-usage-dot {
+  background-color: #02B145;
+}
+
+.resource-card.outline-orange .current-usage-dot {
+  background-color: #FF8F0D;
+}
+
+.buffer-dot {
+  background-color: #dc3545;
+}
+
 .accordion-body {
   width: 100%;
   overflow-x: hidden;

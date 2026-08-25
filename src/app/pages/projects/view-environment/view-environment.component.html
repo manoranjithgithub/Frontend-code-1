@@ -94,9 +94,9 @@
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="memoryMaxUserLimit" class="m-0 text-nowrap">Max <b>RAM</b></label>
                   <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentRAMUsage() }}</b></small></span>
+                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentRAMUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>CU + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -136,9 +136,9 @@
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="cpuMaxUserLimit" class="m-0 text-nowrap">Max <b>CPU</b></label>
                   <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentCPUUsage() }}</b></small></span>
+                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentCPUUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>CU + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
@@ -169,7 +169,7 @@
                     Max limit cannot be lower than the current usage of {{
                     getCurrentCPUUsage() }}. Please set a value of at least {{
                     getMinAllowedLimitValue('cpu') | number:'1.0-2' }} {{
-                    getCPUUnit() }}.
+                    getCPUUnit() }} (Current Usage + Buffer).
                   </span>
                 </div>
               </div>
@@ -183,9 +183,9 @@
                     </span>
                   </label>
                   <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small>Current Usage: <b>{{ getCurrentPersistentStorageUsage() }}</b></small></span>
+                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentPersistentStorageUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small>CU + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
                       <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
