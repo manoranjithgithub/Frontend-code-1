@@ -432,6 +432,15 @@ label {
   min-width: 0;
   overflow: hidden;
   box-sizing: border-box;
+
+  .resource-card-title {
+    font-family: 'plusFont', sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+    word-break: normal;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
 }
 
 .input-slider-container {
