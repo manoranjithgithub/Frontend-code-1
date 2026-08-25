@@ -1,0 +1,202 @@
+<div class="usage-limits-container">
+  <div class="usage-limits-grid" *ngIf="!loading">
+    <!-- Card 1: Account Usage Limits Configuration -->
+    <section class="limits-card">
+      <header class="card-header-section">
+        <div class="icon-circle">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <div class="header-text">
+          <h3>Account Budget</h3>
+          <p class="desc-text">
+            Configure account level budgets. You'll receive email notifications when usage exceeds the
+            configured budgets.
+          </p>
+        </div>
+      </header>
+
+      <form [formGroup]="limitsForm" (ngSubmit)="onSaveLimits()" class="limits-form">
+        <!-- Daily Limit field -->
+        <div class="form-group">
+          <label for="dailyLimit" class="field-label">Daily Budget ($)</label>
+          <div class="input-wrapper">
+            <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
+            <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
+              placeholder="500" />
+            <div class="field-actions">
+              <button type="button" class="action-btn edit-field-btn" (click)="enableEdit('daily')" *ngIf="!isEditingDaily"
+                title="Edit daily budget">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="action-btn clear-field-btn" (click)="clearBudget('daily')"
+                title="Clear daily budget">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress bar for Daily Usage -->
+          <div class="progress-section">
+            <div class="progress-info">
+              <span class="info-label">Current Daily Usage</span>
+              <span class="info-value" [class.exceeded]="isDailyExceeded">
+                {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(limitsForm.get('dailyLimit')?.value || 0) }}
+              </span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" [style.width.%]="dailyProgressPercent" [class.exceeded]="isDailyExceeded">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Limit field -->
+        <div class="form-group mt-4">
+          <label for="monthlyLimit" class="field-label">Monthly Budget ($)</label>
+          <div class="input-wrapper">
+            <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
+            <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
+              placeholder="10000" />
+            <div class="field-actions">
+              <button type="button" class="action-btn edit-field-btn" (click)="enableEdit('monthly')" *ngIf="!isEditingMonthly"
+                title="Edit monthly budget">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button type="button" class="action-btn clear-field-btn" (click)="clearBudget('monthly')"
+                title="Clear monthly budget">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress bar for Monthly Usage -->
+          <div class="progress-section">
+            <div class="progress-info">
+              <span class="info-label">Current Monthly Usage</span>
+              <span class="info-value" [class.exceeded]="isMonthlyExceeded">
+                {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(limitsForm.get('monthlyLimit')?.value || 0) }}
+              </span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" [style.width.%]="monthlyProgressPercent"
+                [class.exceeded]="isMonthlyExceeded"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Forecast Card -->
+        <div class="monthly-forecast-card mt-4">
+          <div class="forecast-card-header">
+            <span class="forecast-card-title">Monthly Budget Forecast</span>
+            <i class="bi bi-info-circle forecast-info-icon"
+              title="Estimated cost by the end of month based on current usage."></i>
+          </div>
+          <div class="forecast-amount">{{ formatMoney(projectedMonthlySpend) }}</div>
+          <div class="forecast-subtext">Estimated usage by end of month</div>
+          <div class="forecast-status-pill" [ngClass]="forecastPillClass">
+            <i [class]="forecastPillIcon"></i>
+            <span>{{ forecastPillText }}</span>
+          </div>
+        </div>
+
+        <div class="form-actions mt-4">
+          <!-- <button type="button" class="delete-btn" (click)="onDeleteBudget()"
+            *ngIf="hasExistingLimits" [disabled]="deletingBudget || savingLimits">
+            <span *ngIf="deletingBudget">
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Deleting...
+            </span>
+            <span *ngIf="!deletingBudget">Delete Budget</span>
+          </button> -->
+          <button type="submit" class="primary-btn"
+            [disabled]="!canSaveBudget">
+            <span *ngIf="savingLimits">
+              <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              Saving...
+            </span>
+            <span *ngIf="!savingLimits">Set Budget</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Card 2: Notification Recipients -->
+    <section class="recipients-card">
+      <header class="card-header-section">
+        <div class="icon-circle">
+          <i class="bi bi-envelope-at"></i>
+        </div>
+        <div class="header-text">
+          <h3>Notification Recipients</h3>
+          <p class="desc-text">
+            Email addresses that will receive alerts when budgets are exceeded.
+          </p>
+        </div>
+      </header>
+
+      <div class="recipients-content">
+        <div class="recipients-list-section">
+          <h4>Active Recipients</h4>
+
+          <div class="recipients-list" *ngIf="recipients.length > 0; else noRecipients">
+            <div class="recipient-row" *ngFor="let recipient of recipients">
+              <span class="recipient-email">{{ recipient.email }}</span>
+              <div class="action-buttons">
+                <button type="button" class="edit-btn" (click)="onStartEdit(recipient)" title="Edit recipient">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="delete-btn" (click)="onDeleteRecipient(recipient.email)"
+                  title="Remove recipient">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #noRecipients>
+            <div class="empty-recipients-box">
+              <i class="bi bi-envelope-open text-muted"></i>
+              <p class="mt-2 text-muted small">No custom notification recipients added</p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Add/Edit Recipient Form -->
+        <form [formGroup]="recipientForm" (ngSubmit)="onSaveRecipient()" class="add-recipient-form mt-4">
+          <div class="form-group">
+            <label for="newEmail" class="field-label">
+              {{ editingRecipient ? 'Edit Email Address' : 'Email Address' }}
+            </label>
+            <input id="newEmail" type="email" formControlName="newEmail" class="form-control-custom"
+              placeholder="alerts@example.com" />
+            <div *ngIf="recipientForm.get('newEmail')?.touched && recipientForm.get('newEmail')?.invalid"
+              class="error-feedback">
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['required']">Email is required.</span>
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['email']">Invalid email format.</span>
+              <span *ngIf="recipientForm.get('newEmail')?.errors?.['duplicate']">This email is already a
+                recipient.</span>
+            </div>
+          </div>
+
+          <div class="form-actions mt-3">
+            <button *ngIf="editingRecipient" type="button" class="cancel-btn" (click)="onCancelEdit()">
+              Cancel
+            </button>
+
+            <button type="submit" class="secondary-btn"
+              [disabled]="recipientForm.invalid || addingRecipient || savingRecipient">
+              <span *ngIf="addingRecipient || savingRecipient">
+                <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                {{ editingRecipient ? 'Saving...' : 'Adding...' }}
+              </span>
+              <span *ngIf="!addingRecipient && !savingRecipient">
+                <i [class]="editingRecipient ? 'bi bi-check-lg me-1' : 'bi bi-plus-lg me-1'"></i>
+                {{ editingRecipient ? 'Save Changes' : 'Add Recipient' }}
+              </span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>

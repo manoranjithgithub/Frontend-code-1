@@ -207,6 +207,7 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         this.resourceQuotaForm.get('cpuMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('memoryMaxUserLimit')?.updateValueAndValidity();
         this.resourceQuotaForm.get('pvcStorageMaxUserLimit')?.updateValueAndValidity();
+        this.setupResourceLimitClamping();
         // this.getPlanLimits(res.data);
       }
     });
@@ -410,17 +411,21 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return parseFloat(str);
   }
 
-  getCPUUnit(): 'vCPU' | 'm' {
-    const allocatedCpu = this.apiResourceQuotas?.allocatedLimits?.cpu;
-    if (allocatedCpu && String(allocatedCpu).trim().endsWith('m')) {
-      return 'm';
-    }
+  getCPUUnit(): string {
     return 'vCPU';
   }
 
   getMemoryUnit(): 'Gi' | 'Mi' {
     const allocatedMemory = this.apiResourceQuotas?.allocatedLimits?.memory;
     if (allocatedMemory && String(allocatedMemory).trim().endsWith('Mi')) {
+      return 'Mi';
+    }
+    return 'Gi';
+  }
+
+  getEphemeralStorageUnit(): 'Gi' | 'Mi' {
+    const allocatedStorage = this.apiResourceQuotas?.allocatedLimits?.['ephemeral-storage'];
+    if (allocatedStorage && String(allocatedStorage).trim().endsWith('Mi')) {
       return 'Mi';
     }
     return 'Gi';
@@ -447,9 +452,182 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     return this.toDisplayUnit(this.getMemoryUnit());
   }
 
- 
+  getEphemeralStorageDisplayUnit(): string {
+    return this.toDisplayUnit(this.getEphemeralStorageUnit());
+  }
+
   getPersistentStorageDisplayUnit(): string {
     return this.toDisplayUnit(this.getPersistentStorageUnit());
+  }
+
+  getCurrentRAMUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.memory;
+    if (raw == null || raw === '') return `0 ${this.getMemoryDisplayUnit()}`;
+    const uiUnit = this.getMemoryUnit();
+    const usedInGi = this.parseToGi(raw);
+    const value = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getMemoryDisplayUnit()}`;
+  }
+
+  getCurrentCPUUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.cpu;
+    if (raw == null || raw === '') return '0 vCPU';
+    const usedInMillicores = this.parseToMillicores(raw);
+    const value = usedInMillicores / 1000;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} vCPU`;
+  }
+
+  getCurrentPersistentStorageUsage(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.storage;
+    if (raw == null || raw === '') return `0 ${this.getPersistentStorageDisplayUnit()}`;
+    const uiUnit = this.getPersistentStorageUnit();
+    const usedInGi = this.parseToGi(raw);
+    const value = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
+  }
+
+  getRAMBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.memory;
+    if (raw == null || raw === '') return `0 ${this.getMemoryDisplayUnit()}`;
+    const uiUnit = this.getMemoryUnit();
+    const usedInGi = this.parseToGi(raw);
+    const totalInGi = usedInGi + (usedInGi * (this.BUFFER_PERCENT / 100));
+    const value = uiUnit === 'Mi' ? totalInGi * 1024 : totalInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getMemoryDisplayUnit()}`;
+  }
+
+  getCPUBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.cpu;
+    if (raw == null || raw === '') return '0 vCPU';
+    const usedInMillicores = this.parseToMillicores(raw);
+    const totalInMillicores = usedInMillicores + (usedInMillicores * (this.BUFFER_PERCENT / 100));
+    const value = totalInMillicores / 1000;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} vCPU`;
+  }
+
+  getPersistentStorageBufferValue(): string {
+    const raw = this.apiResourceQuotas?.usedResources?.storage;
+    if (raw == null || raw === '') return `0 ${this.getPersistentStorageDisplayUnit()}`;
+    const uiUnit = this.getPersistentStorageUnit();
+    const usedInGi = this.parseToGi(raw);
+    const totalInGi = usedInGi + (usedInGi * (this.BUFFER_PERCENT / 100));
+    const value = uiUnit === 'Mi' ? totalInGi * 1024 : totalInGi;
+    const formatted = Number.isInteger(value) ? value.toString() : parseFloat(value.toFixed(2)).toString();
+    return `${formatted} ${this.getPersistentStorageDisplayUnit()}`;
+  }
+
+  getUserLimitPercent(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
+    const formKeyUser = resourceType === 'cpu'
+      ? 'cpuMaxUserLimit'
+      : resourceType === 'memory'
+        ? 'memoryMaxUserLimit'
+        : 'pvcStorageMaxUserLimit';
+
+    const formKeyPlatform = resourceType === 'cpu'
+      ? 'cpuMaxPlatformLimit'
+      : resourceType === 'memory'
+        ? 'memoryMaxPlatformLimit'
+        : 'pvcStorageMaxPlatformLimit';
+
+    const userVal = parseFloat(this.resourceQuotaForm?.get(formKeyUser)?.value) || 0;
+    const maxPlatform = parseFloat(this.resourceQuotaForm?.get(formKeyPlatform)?.value) || 0;
+
+    if (maxPlatform <= 0) return 0;
+    const percent = (userVal / maxPlatform) * 100;
+    return Math.max(0, Math.min(100, percent));
+  }
+
+  getSliderTrackBackground(resourceType: 'cpu' | 'memory' | 'pvcStorage'): string {
+    const percent = this.getUserLimitPercent(resourceType);
+    const color = resourceType === 'cpu'
+      ? '#02B145'
+      : resourceType === 'memory'
+        ? '#0095FF'
+        : '#FF8F0D';
+
+    return `linear-gradient(to right, ${color} 0%, ${color} ${percent}%, #e9ecef ${percent}%, #e9ecef 100%)`;
+  }
+
+  getCurrentUsagePercent(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
+    if (!this.apiResourceQuotas?.usedResources) return 0;
+    const bufferFactor = this.BUFFER_PERCENT / 100;
+
+    if (resourceType === 'cpu') {
+      const maxPlatform = parseFloat(this.resourceQuotaForm?.get('cpuMaxPlatformLimit')?.value) || 0;
+      const maxInMillicores = maxPlatform * 1000;
+      if (maxInMillicores <= 0) return 0;
+
+      const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
+      const percent = (usedInMillicores / maxInMillicores) * 100;
+      return Math.max(0, Math.min(100, percent));
+    } else {
+      const formKey = resourceType === 'memory' ? 'memoryMaxPlatformLimit' : 'pvcStorageMaxPlatformLimit';
+      const maxPlatform = parseFloat(this.resourceQuotaForm?.get(formKey)?.value) || 0;
+      const uiUnit = resourceType === 'memory' ? this.getMemoryUnit() : this.getPersistentStorageUnit();
+      const maxInGi = uiUnit === 'Mi' ? maxPlatform / 1024 : maxPlatform;
+      if (maxInGi <= 0) return 0;
+
+      const usedRaw = resourceType === 'memory'
+        ? this.apiResourceQuotas.usedResources.memory
+        : this.apiResourceQuotas.usedResources.storage;
+      const usedInGi = this.parseToGi(usedRaw);
+      const percent = (usedInGi / maxInGi) * 100;
+      return Math.max(0, Math.min(100, percent));
+    }
+  }
+
+  getMinAllowedLimitValue(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
+    if (!this.apiResourceQuotas?.usedResources) return 0;
+    const bufferFactor = this.BUFFER_PERCENT / 100;
+
+    if (resourceType === 'cpu') {
+      const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
+      const minAllowedInMillicores = usedInMillicores + (usedInMillicores * bufferFactor);
+      return minAllowedInMillicores / 1000;
+    } else {
+      const uiUnit = resourceType === 'memory' ? this.getMemoryUnit() : this.getPersistentStorageUnit();
+      const usedRaw = resourceType === 'memory'
+        ? this.apiResourceQuotas.usedResources.memory
+        : this.apiResourceQuotas.usedResources.storage;
+      const usedInGi = this.parseToGi(usedRaw);
+      const minAllowedInGi = usedInGi + (usedInGi * bufferFactor);
+      return uiUnit === 'Mi' ? minAllowedInGi * 1024 : minAllowedInGi;
+    }
+  }
+
+  getMinAllowedLimitPercent(resourceType: 'cpu' | 'memory' | 'pvcStorage'): number {
+    if (!this.apiResourceQuotas?.usedResources) return 0;
+    const bufferFactor = this.BUFFER_PERCENT / 100;
+
+    if (resourceType === 'cpu') {
+      const maxPlatform = parseFloat(this.resourceQuotaForm?.get('cpuMaxPlatformLimit')?.value) || 0;
+      const maxInMillicores = maxPlatform * 1000;
+      if (maxInMillicores <= 0) return 0;
+
+      const usedInMillicores = this.parseToMillicores(this.apiResourceQuotas.usedResources.cpu);
+      const minAllowedInMillicores = usedInMillicores + (usedInMillicores * bufferFactor);
+      const percent = (minAllowedInMillicores / maxInMillicores) * 100;
+      return Math.max(0, Math.min(100, percent));
+    } else {
+      const formKey = resourceType === 'memory' ? 'memoryMaxPlatformLimit' : 'pvcStorageMaxPlatformLimit';
+      const maxPlatform = parseFloat(this.resourceQuotaForm?.get(formKey)?.value) || 0;
+      const uiUnit = resourceType === 'memory' ? this.getMemoryUnit() : this.getPersistentStorageUnit();
+      const maxInGi = uiUnit === 'Mi' ? maxPlatform / 1024 : maxPlatform;
+      if (maxInGi <= 0) return 0;
+
+      const usedRaw = resourceType === 'memory'
+        ? this.apiResourceQuotas.usedResources.memory
+        : this.apiResourceQuotas.usedResources.storage;
+      const usedInGi = this.parseToGi(usedRaw);
+      const minAllowedInGi = usedInGi + (usedInGi * bufferFactor);
+      const percent = (minAllowedInGi / maxInGi) * 100;
+      return Math.max(0, Math.min(100, percent));
+    }
   }
 
   minResourceQuotaValidator = (resourceType: 'cpu' | 'memory' |  'pvcStorage'): ValidatorFn => {
@@ -471,14 +649,12 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
         const buffer = usedInMillicores * bufferFactor;
         const minAllowed = usedInMillicores + buffer;
 
-        const uiUnit = this.getCPUUnit();
-        const controlValInMillicores = uiUnit === 'm'
-          ? parseFloat(control.value)
-          : parseFloat(control.value) * 1000;
+        const controlValInMillicores = parseFloat(control.value) * 1000;
 
         if (controlValInMillicores < minAllowed) {
-          const requiredInUIUnit = uiUnit === 'm' ? minAllowed : minAllowed / 1000;
-          return { minQuota: { required: requiredInUIUnit, unit: uiUnit } };
+          const requiredInUIUnit = minAllowed / 1000;
+          const currentInUIUnit = usedInMillicores / 1000;
+          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: 'vCPU' } };
         }
       } else {
         let usedVal = '';
@@ -503,7 +679,8 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
 
         if (controlValInGi < minAllowed) {
           const requiredInUIUnit = uiUnit === 'Mi' ? minAllowed * 1024 : minAllowed;
-          return { minQuota: { required: requiredInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
+          const currentInUIUnit = uiUnit === 'Mi' ? usedInGi * 1024 : usedInGi;
+          return { minQuota: { required: requiredInUIUnit, current: currentInUIUnit, unit: this.toDisplayUnit(uiUnit) } };
         }
       }
 
@@ -519,8 +696,47 @@ export class ViewEnvironmentComponent implements OnInit, OnDestroy {
     });
   }
 
+  minLimitViolated: { [key: string]: boolean } = {
+    memory: false,
+    cpu: false,
+    pvcStorage: false
+  };
+
+  setupResourceLimitClamping() {
+    const limits: Array<{ controlName: string; resourceType: 'cpu' | 'memory' | 'pvcStorage' }> = [
+      { controlName: 'memoryMaxUserLimit', resourceType: 'memory' },
+      { controlName: 'cpuMaxUserLimit', resourceType: 'cpu' },
+      { controlName: 'pvcStorageMaxUserLimit', resourceType: 'pvcStorage' }
+    ];
+
+    limits.forEach(({ controlName, resourceType }) => {
+      const control = this.resourceQuotaForm.get(controlName);
+      if (!control) return;
+
+      control.valueChanges
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((val) => {
+          if (val == null || val === '') return;
+          const minAllowed = this.getMinAllowedLimitValue(resourceType);
+          const numVal = parseFloat(val);
+          if (!isNaN(numVal) && minAllowed > 0 && numVal <= minAllowed) {
+            const formatted = resourceType === 'cpu'
+              ? Math.ceil(minAllowed * 2) / 2
+              : Math.ceil(minAllowed);
+            if (numVal < minAllowed) {
+              this.minLimitViolated[resourceType] = true;
+              control.setValue(formatted, { emitEvent: false });
+            }
+          } else if (!isNaN(numVal) && numVal > minAllowed) {
+            this.minLimitViolated[resourceType] = false;
+          }
+        });
+    });
+  }
+
   cancelResourceEdit(){
     this.isResourceEditMode = false;
+    this.minLimitViolated = { memory: false, cpu: false, pvcStorage: false };
     this.resourceQuotaForm.disable();
     // Reset form to original values
     this.project.getEnvironmentById(this.projectId, this.envId).subscribe((res: any) => {
