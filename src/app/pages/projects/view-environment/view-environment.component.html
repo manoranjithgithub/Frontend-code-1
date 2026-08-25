@@ -93,11 +93,16 @@
               <div class="resource-card outline-blue text-format">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="memoryMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>RAM</b></label>
-                  <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentRAMUsage() }}</b></small></span>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentRAMUsage()
+                          }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getRAMBufferValue() }}</b></small>
-                      <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getRAMBufferValue()
+                          }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
                     </span>
@@ -107,8 +112,7 @@
                   <div class="custom-slider-wrapper">
                     <input id="memoryMaxUserLimit" type="range" class="custom-range-blue" [min]="0"
                       [max]="resourceQuotaForm.get('memoryMaxPlatformLimit')?.value"
-                      [style.background]="getSliderTrackBackground('memory')"
-                      formControlName="memoryMaxUserLimit" />
+                      [style.background]="getSliderTrackBackground('memory')" formControlName="memoryMaxUserLimit" />
                     <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('memory')"
                       [cTooltip]="'Current Usage: ' + getCurrentRAMUsage()" cTooltipPlacement="top"></div>
                     <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('memory')"
@@ -135,11 +139,16 @@
               <div class="resource-card outline-green text-format">
                 <div class="d-flex justify-content-between align-items-start gap-2">
                   <label for="cpuMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>CPU</b></label>
-                  <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentCPUUsage() }}</b></small></span>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentCPUUsage()
+                          }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getCPUBufferValue() }}</b></small>
-                      <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getCPUBufferValue()
+                          }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
                     </span>
@@ -149,8 +158,7 @@
                   <div class="custom-slider-wrapper">
                     <input id="cpuMaxUserLimit" type="range" step="0.5" class="custom-range-green" [min]="0"
                       [max]="resourceQuotaForm.get('cpuMaxPlatformLimit')?.value"
-                      [style.background]="getSliderTrackBackground('cpu')"
-                      formControlName="cpuMaxUserLimit" />
+                      [style.background]="getSliderTrackBackground('cpu')" formControlName="cpuMaxUserLimit" />
                     <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('cpu')"
                       [cTooltip]="'Current Usage: ' + getCurrentCPUUsage()" cTooltipPlacement="top"></div>
                     <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('cpu')"
@@ -178,15 +186,20 @@
                   <label for="pvcStorageMaxUserLimit" class="m-0 resource-card-title">
                     Max <b>Persistent Storage</b>
                     <span [cTooltip]="environmentResourceTooltips.persistentStorage" cTooltipPlacement="top"
-                      class="text-warning cursor mx-1 text-nowrap">
+                      class="text-warning cursor ms-1 text-nowrap">
                       <i class="bi bi-info-circle"></i>
                     </span>
                   </label>
-                  <div class="text-start flex-shrink-0">
-                    <span class="badge current-usage-badge d-block"><small><span class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentPersistentStorageUsage() }}</b></small></span>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{
+                          getCurrentPersistentStorageUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
-                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getPersistentStorageBufferValue() }}</b></small>
-                      <span cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades." cTooltipPlacement="top" class="text-info cursor ms-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{
+                          getPersistentStorageBufferValue() }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
                         <i class="bi bi-info-circle"></i>
                       </span>
                     </span>
@@ -198,17 +211,19 @@
                       [max]="resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value"
                       [style.background]="getSliderTrackBackground('pvcStorage')"
                       formControlName="pvcStorageMaxUserLimit" />
-                    <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('pvcStorage')"
+                    <div class="slider-marker marker-current-usage"
+                      [style.left.%]="getCurrentUsagePercent('pvcStorage')"
                       [cTooltip]="'Current Usage: ' + getCurrentPersistentStorageUsage()" cTooltipPlacement="top"></div>
-                    <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('pvcStorage')"
-                      cTooltip="Current Usage + Buffer" cTooltipPlacement="top"></div>
+                    <div class="slider-marker marker-min-allowed"
+                      [style.left.%]="getMinAllowedLimitPercent('pvcStorage')" cTooltip="Current Usage + Buffer"
+                      cTooltipPlacement="top"></div>
                   </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value }}
                     {{ getPersistentStorageDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
                   <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{
-                    getPersistentStorageDisplayUnit() }}</small></span>
+                      getPersistentStorageDisplayUnit() }}</small></span>
                 </div>
                 <div
                   *ngIf="minLimitViolated['pvcStorage'] || (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched))"
