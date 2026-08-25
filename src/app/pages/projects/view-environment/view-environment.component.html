@@ -95,7 +95,7 @@
                   <label for="memoryMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>RAM</b></label>
                   <div class="text-start flex-shrink-0 usage-legend-group">
                     <span class="badge current-usage-badge d-block"><small><span
-                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentRAMUsage()
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{ getCurrentRAMUsage()
                           }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
                       <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getRAMBufferValue()
@@ -141,7 +141,7 @@
                   <label for="cpuMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>CPU</b></label>
                   <div class="text-start flex-shrink-0 usage-legend-group">
                     <span class="badge current-usage-badge d-block"><small><span
-                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{ getCurrentCPUUsage()
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{ getCurrentCPUUsage()
                           }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
                       <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getCPUBufferValue()
@@ -192,7 +192,7 @@
                   </label>
                   <div class="text-start flex-shrink-0 usage-legend-group">
                     <span class="badge current-usage-badge d-block"><small><span
-                          class="legend-dot current-usage-dot"></span>Current Usage: <b>{{
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{
                           getCurrentPersistentStorageUsage() }}</b></small></span>
                     <span class="badge current-usage-badge d-block mt-1">
                       <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{
