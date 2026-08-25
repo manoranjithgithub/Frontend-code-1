@@ -47,8 +47,8 @@
                   (click)="permissionService.canWriteForCurrentUser(projectId, envId) && toggleGeneralEditMode()">
                   <i class="bi bi-pencil-square edit-icon"></i> edit
                 </button>
-                <button *ngIf="isGeneralEditMode" class="btn btn-edit p-0"
-                  (click)="saveEnvChanges()" [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId)">
+                <button *ngIf="isGeneralEditMode" class="btn btn-edit p-0" (click)="saveEnvChanges()"
+                  [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId)">
                   Save
                 </button>
                 <button *ngIf="isGeneralEditMode" class="btn btn-edit p-0 mx-2" (click)="cancelGeneralEdit()">
@@ -80,8 +80,8 @@
               [attr.title]="!permissionService.canWriteForCurrentUser(projectId, envId) ? 'You are not authorized to perform this action.' : null">
               <i class="bi bi-pencil-square edit-icon"></i> edit
             </button>
-            <button *ngIf="isResourceEditMode" class="btn btn-edit p-0"
-              (click)="saveResourceChanges()" [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId) || resourceQuotaForm.invalid">
+            <button *ngIf="isResourceEditMode" class="btn btn-edit p-0" (click)="saveResourceChanges()"
+              [disabled]="!permissionService.canWriteForCurrentUser(projectId, envId) || resourceQuotaForm.invalid">
               Save
             </button>
             <button *ngIf="isResourceEditMode" class="btn btn-edit p-0 mx-2" (click)="cancelResourceEdit()">
@@ -91,61 +91,148 @@
           <form cForm [formGroup]="resourceQuotaForm">
             <div class="resource-grid">
               <div class="resource-card outline-blue text-format">
-                <label for="memoryMaxUserLimit">Max <b>RAM</b></label>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <label for="memoryMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>RAM</b></label>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{ getCurrentRAMUsage()
+                          }}</b></small></span>
+                    <span class="badge current-usage-badge d-block mt-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getRAMBufferValue()
+                          }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
+                        <i class="bi bi-info-circle"></i>
+                      </span>
+                    </span>
+                  </div>
+                </div>
                 <div class="input-slider-container slider-row">
-                  <input id="memoryMaxUserLimit" type="range" class="custom-range-blue" [min]="0"
-                    [max]="resourceQuotaForm.get('memoryMaxPlatformLimit')?.value"
-                    formControlName="memoryMaxUserLimit" />
+                  <div class="custom-slider-wrapper">
+                    <input id="memoryMaxUserLimit" type="range" class="custom-range-blue" [min]="0"
+                      [max]="resourceQuotaForm.get('memoryMaxPlatformLimit')?.value"
+                      [style.background]="getSliderTrackBackground('memory')" formControlName="memoryMaxUserLimit" />
+                    <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('memory')"
+                      [cTooltip]="'Current Usage: ' + getCurrentRAMUsage()" cTooltipPlacement="top"></div>
+                    <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('memory')"
+                      cTooltip="Current Usage + Buffer" cTooltipPlacement="top"></div>
+                  </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('memoryMaxPlatformLimit')?.value }}
                     {{ getMemoryDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-ram-label align-items-center">
-                  <span><small>{{ resourceQuotaForm.get('memoryMaxUserLimit')?.value }} {{ getMemoryDisplayUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('memoryMaxUserLimit')?.value }} {{ getMemoryDisplayUnit()
+                      }}</small></span>
                 </div>
-                <div *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('memoryMaxUserLimit')?.hasError('minQuota')">
-                    Limit must be at least {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('memoryMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
+                <div
+                  *ngIf="minLimitViolated['memory'] || (resourceQuotaForm.get('memoryMaxUserLimit')?.invalid && (resourceQuotaForm.get('memoryMaxUserLimit')?.dirty || resourceQuotaForm.get('memoryMaxUserLimit')?.touched))"
+                  class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span>
+                    Max limit cannot be lower than the current usage of {{
+                    getCurrentRAMUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('memory') | number:'1.0-2' }} {{
+                    getMemoryDisplayUnit() }} (Current Usage + Buffer).
                   </span>
                 </div>
               </div>
               <div class="resource-card outline-green text-format">
-                <label for="cpuMaxUserLimit">Max <b>CPU</b></label>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <label for="cpuMaxUserLimit" class="m-0 resource-card-title text-nowrap">Max <b>CPU</b></label>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{ getCurrentCPUUsage()
+                          }}</b></small></span>
+                    <span class="badge current-usage-badge d-block mt-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{ getCPUBufferValue()
+                          }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
+                        <i class="bi bi-info-circle"></i>
+                      </span>
+                    </span>
+                  </div>
+                </div>
                 <div class="input-slider-container slider-row">
-                  <input id="cpuMaxUserLimit" type="range" step="0.5" class="custom-range-green" [min]="0"
-                    [max]="resourceQuotaForm.get('cpuMaxPlatformLimit')?.value" formControlName="cpuMaxUserLimit" />
-                  <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} {{ getCPUUnit() }}</span>
+                  <div class="custom-slider-wrapper">
+                    <input id="cpuMaxUserLimit" type="range" step="0.5" class="custom-range-green" [min]="0"
+                      [max]="resourceQuotaForm.get('cpuMaxPlatformLimit')?.value"
+                      [style.background]="getSliderTrackBackground('cpu')" formControlName="cpuMaxUserLimit" />
+                    <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('cpu')"
+                      [cTooltip]="'Current Usage: ' + getCurrentCPUUsage()" cTooltipPlacement="top"></div>
+                    <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('cpu')"
+                      cTooltip="Current Usage + Buffer" cTooltipPlacement="top"></div>
+                  </div>
+                  <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} {{
+                    getCPUUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-cpu-label align-items-center">
                   <span><small>{{ resourceQuotaForm.get('cpuMaxUserLimit')?.value }} {{ getCPUUnit() }}</small></span>
                 </div>
-                <div *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('cpuMaxUserLimit')?.hasError('minQuota')">
-                    Limit must be at least {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('cpuMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom  buffer for updates.
+                <div
+                  *ngIf="minLimitViolated['cpu'] || (resourceQuotaForm.get('cpuMaxUserLimit')?.invalid && (resourceQuotaForm.get('cpuMaxUserLimit')?.dirty || resourceQuotaForm.get('cpuMaxUserLimit')?.touched))"
+                  class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span>
+                    Max limit cannot be lower than the current usage of {{
+                    getCurrentCPUUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('cpu') | number:'1.0-2' }} {{
+                    getCPUUnit() }} (Current Usage + Buffer).
                   </span>
                 </div>
               </div>
-               <div class="resource-card outline-orange text-format">
-                <label for="pvcStorageMaxUserLimit">
-                  Max <b>Persistent Storage</b>
-                  <span
-                    [cTooltip]="environmentResourceTooltips.persistentStorage"
-                    cTooltipPlacement="top" class="text-warning cursor mx-1">
-                    <i class="bi bi-info-circle"></i>
-                  </span>
-                </label>
+              <div class="resource-card outline-orange text-format">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <label for="pvcStorageMaxUserLimit" class="m-0 resource-card-title">
+                    Max <b>Persistent Storage</b>
+                    <span [cTooltip]="environmentResourceTooltips.persistentStorage" cTooltipPlacement="top"
+                      class="text-warning cursor ms-1 text-nowrap">
+                      <i class="bi bi-info-circle"></i>
+                    </span>
+                  </label>
+                  <div class="text-start flex-shrink-0 usage-legend-group">
+                    <span class="badge current-usage-badge d-block"><small><span
+                          class="legend-dot current-usage-dot"></span>Current Usage(CU): <b>{{
+                          getCurrentPersistentStorageUsage() }}</b></small></span>
+                    <span class="badge current-usage-badge d-block mt-1">
+                      <small><span class="legend-dot buffer-dot"></span>CU + Buffer: <b>{{
+                          getPersistentStorageBufferValue() }}</b></small>
+                      <span
+                        cTooltip="A {{ BUFFER_PERCENT }}% buffer is maintained to ensure sufficient capacity and prevent any impact during rolling upgrades."
+                        cTooltipPlacement="top" class="text-info cursor ms-1">
+                        <i class="bi bi-info-circle"></i>
+                      </span>
+                    </span>
+                  </div>
+                </div>
                 <div class="input-slider-container slider-row">
-                  <input id="pvcStorageMaxUserLimit" type="range" class="custom-range-orange" [min]="0"
-                    [max]="resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value"
-                    formControlName="pvcStorageMaxUserLimit" />
+                  <div class="custom-slider-wrapper">
+                    <input id="pvcStorageMaxUserLimit" type="range" class="custom-range-orange" [min]="0"
+                      [max]="resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value"
+                      [style.background]="getSliderTrackBackground('pvcStorage')"
+                      formControlName="pvcStorageMaxUserLimit" />
+                    <div class="slider-marker marker-current-usage"
+                      [style.left.%]="getCurrentUsagePercent('pvcStorage')"
+                      [cTooltip]="'Current Usage: ' + getCurrentPersistentStorageUsage()" cTooltipPlacement="top"></div>
+                    <div class="slider-marker marker-min-allowed"
+                      [style.left.%]="getMinAllowedLimitPercent('pvcStorage')" cTooltip="Current Usage + Buffer"
+                      cTooltipPlacement="top"></div>
+                  </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value }}
                     {{ getPersistentStorageDisplayUnit() }}</span>
                 </div>
                 <div class="d-flex justify-content-between mt-4 mb-2 custom-storage-label align-items-center">
-                  <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{ getPersistentStorageDisplayUnit() }}</small></span>
+                  <span><small>{{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.value }} {{
+                      getPersistentStorageDisplayUnit() }}</small></span>
                 </div>
-                <div *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched)" class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
-                  <span *ngIf="resourceQuotaForm.get('pvcStorageMaxUserLimit')?.hasError('minQuota')">
-                    Limit must be at least {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.required | number:'1.0-2' }} {{ resourceQuotaForm.get('pvcStorageMaxUserLimit')?.getError('minQuota')?.unit }}. This keeps your active applications running and leaves enough safety headroom buffer for updates.
+                <div
+                  *ngIf="minLimitViolated['pvcStorage'] || (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.invalid && (resourceQuotaForm.get('pvcStorageMaxUserLimit')?.dirty || resourceQuotaForm.get('pvcStorageMaxUserLimit')?.touched))"
+                  class="text-danger mt-1" style="font-size: 0.8rem; white-space: normal;">
+                  <span>
+                    Max limit cannot be lower than the current usage of {{
+                    getCurrentPersistentStorageUsage() }}. Please set a value of at least {{
+                    getMinAllowedLimitValue('pvcStorage') | number:'1.0-2' }} {{
+                    getPersistentStorageDisplayUnit() }}.
                   </span>
                 </div>
               </div>
@@ -153,9 +240,9 @@
           </form>
 
           <div class="d-flex justify-content-center mt-5" *ngIf="!isBusiness">
-            <a class="link">
+            <!-- <a class="link">
               Upgrade to Nimbuz Business to enable the resource limits.
-            </a>
+            </a> -->
           </div>
           <div class="row">
             <div class="col-md-6 col-lg-4 mb-4" *ngFor="let item of resourceQuotas">
