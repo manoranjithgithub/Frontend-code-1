@@ -35,7 +35,7 @@
             </div>
             <hr class="mb-2" />
             <div class="row mt-4">
-                <div *ngFor="let field of formStructure" class="col-md-6 mt-2" [hidden]="!isFieldVisible(field)">
+                <div *ngFor="let field of formStructure" class="col-md-6 mt-2" [hidden]="!isFieldVisible(field) || field.ui === false">
                     <label class="form-label text-capitalize d-flex justify-content-between" [for]="field.key">
                         <span class="field-label-wrap">
                             <span>{{ field.label }}</span><span class="text-danger">*</span>
