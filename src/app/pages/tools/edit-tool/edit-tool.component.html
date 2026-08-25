@@ -30,7 +30,7 @@
                 </div>
                 <hr class="mb-2" /> -->
                 <div class="row">
-                    <div *ngFor="let field of formStructure" class="col-md-6 mt-2">
+                    <div *ngFor="let field of formStructure" class="col-md-6 mt-2" [hidden]="field.ui === false || !isFieldVisible(field)">
                         <label class="form-label text-capitalize d-flex justify-content-between" [for]="field.key">
                             <span>{{ field.label }}<span class="text-danger">*</span></span>
                             <span class="text-gray ml-auto text-nowrap"
@@ -61,7 +61,7 @@
 
                             <div class="position-relative" *ngSwitchCase="'select'">
                                 <select class="form-select" [formControlName]="field.key" [id]="field.key"
-                                    (change)="onFieldChange($event,field.function, field.label)" [disabled]="!field.update || isToolStopped">
+                                    (change)="onFieldChange($event,field.function, field.label)">
                                     <option *ngFor="let option of field.options" [value]="option">{{ option }}</option>
                                 </select>
                                 <span class=" d-flex  justify-content-end align-items-end" style="font-size: 12px;"

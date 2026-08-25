@@ -32,7 +32,7 @@ export interface FormField {
   type: string;
   label: string;
   children: any;
-  depends_on: string | null;
+  depends_on: string | string[] | { [key: string]: any } | null;
   default_value: any;
   value: string;
   showPassword?: boolean;
