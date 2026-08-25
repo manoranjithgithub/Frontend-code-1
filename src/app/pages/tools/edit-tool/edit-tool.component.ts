@@ -362,7 +362,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
       this.form.disable({ emitEvent: false });
     } else {
       this.form.enable({ emitEvent: false });
-      this.disableSchemaDisabledFields();
+      this.updateDependentFields();
     }
   }
 
