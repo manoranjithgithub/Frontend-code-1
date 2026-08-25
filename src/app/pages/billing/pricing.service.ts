@@ -178,7 +178,7 @@ export class PricingsService {
     );
   }
 
-  addNotificationRecipient(accountId: string, email: string, notificationType: string = 'limit_alerts'): Observable<any> {
+  addNotificationRecipient(accountId: string, email: string, notificationType: string = 'budget_limit_alerts'): Observable<any> {
     const payload = {
       email,
       notification_type: notificationType
@@ -190,7 +190,7 @@ export class PricingsService {
     );
   }
 
-  updateNotificationRecipient(recipientId: string, email: string, notificationType: string = 'limit_alerts'): Observable<any> {
+  updateNotificationRecipient(recipientId: string, email: string, notificationType: string = 'budget_limit_alerts'): Observable<any> {
     const payload = {
       email,
       notification_type: notificationType
