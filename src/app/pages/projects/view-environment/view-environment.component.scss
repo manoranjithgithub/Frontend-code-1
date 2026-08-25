@@ -182,7 +182,7 @@ label {
   height: 14px;
   border-radius: 50%;
   border: 2.5px solid #ffffff;
-  background-color: #0095FF;
+  background-color: #6f42c1;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   pointer-events: auto;
   cursor: pointer;
@@ -195,11 +195,11 @@ label {
 }
 
 .resource-card.outline-green .marker-current-usage {
-  background-color: #02B145;
+  background-color: #6f42c1;
 }
 
 .resource-card.outline-orange .marker-current-usage {
-  background-color: #FF8F0D;
+  background-color: #6f42c1;
 }
 
 .marker-min-allowed {
@@ -390,15 +390,15 @@ label {
 }
 
 .current-usage-dot {
-  background-color: #0095FF;
+  background-color: #6f42c1;
 }
 
 .resource-card.outline-green .current-usage-dot {
-  background-color: #02B145;
+  background-color: #6f42c1;
 }
 
 .resource-card.outline-orange .current-usage-dot {
-  background-color: #FF8F0D;
+  background-color: #6f42c1;
 }
 
 .buffer-dot {
