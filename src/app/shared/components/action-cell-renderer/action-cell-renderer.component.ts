@@ -141,7 +141,63 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
   get pauseResumeLabel(): string {
     return this.params?.data?.status?.toLowerCase() === 'stopped' ? 'Resume' : 'Pause';
   }
+  get isRedeployDisabled(): boolean {
+  if (this.additionalParam !== 'deployment') {
+    return false;
+  }
 
+  const releaseStatus = String(
+    this.params?.data?.lastReleaseStatus ||
+    this.params?.data?.releaseStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  const applicationStatus = String(
+    this.params?.data?.status ||
+    this.params?.data?.state ||
+    this.params?.data?.applicationStatus ||
+    ''
+  ).trim().toLowerCase();
+ return this.typeofDeployment === 'file' ||
+         releaseStatus === 'building' ||
+         releaseStatus === 'deploying' ||
+         applicationStatus === 'paused' ||
+         applicationStatus === 'stopped';
+}
+
+ get redeployDisabledTooltip(): string | null {
+  if (this.typeofDeployment === 'file') {
+    return 'Redeploy is not available for Compressed file uploads.';
+  }
+  const releaseStatus = String(
+    this.params?.data?.lastReleaseStatus ||
+    this.params?.data?.releaseStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  const applicationStatus = String(
+    this.params?.data?.status ||
+    this.params?.data?.state ||
+    this.params?.data?.applicationStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  // Paused / Stopped application
+  if (
+    applicationStatus === 'paused' ||
+    applicationStatus === 'stopped'
+  ) {
+    return 'Resume the application to redeploy';
+  }
+
+  // Build already in progress
+  if (releaseStatus === 'building' || releaseStatus === 'deploying') {
+
+    return 'Release is already in progress. Please wait.';
+  }
+
+  return null;
+}
   get toolStartStopLabel(): string {
     return this.isToolStopped() ? 'Start' : 'Stop';
   }
@@ -155,7 +211,52 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
 
     return this.isToolInstalling();
   }
+get isRestartDisabled(): boolean {
+  if (this.additionalParam !== 'deployment') {
+    return false;
+  }
 
+  const releaseStatus = String(
+    this.params?.data?.lastReleaseStatus ||
+    this.params?.data?.releaseStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  const applicationStatus = String(
+    this.params?.data?.status ||
+    this.params?.data?.state ||
+    this.params?.data?.applicationStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  return releaseStatus === 'building' ||
+       releaseStatus === 'deploying' ||
+       applicationStatus === 'not available' ||
+       applicationStatus === 'stopped';
+}
+
+get restartDisabledTooltip(): string | null {
+  const applicationStatus = String(
+    this.params?.data?.status ||
+    this.params?.data?.state ||
+    this.params?.data?.applicationStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  if (applicationStatus === 'not available') {
+    return 'Restart is not available while the application is not available.';
+  }
+
+  if (applicationStatus === 'stopped') {
+    return 'Restart is not available while the application is stopped.';
+  }
+
+  if (this.isRestartDisabled) {
+    return 'Release is already in progress. Please wait.';
+  }
+
+  return null;
+}
   get toolDisabledTooltip(): string | null {
     return this.isToolActionDisabled ? 'Tool is deploying. Please wait until it is up.' : null;
   }
@@ -230,10 +331,19 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     this.isDropdownOpen = false;
     this.onActionSelected(action);
   }
+ onRedeploySelected(): void {
+  if (this.typeofDeployment === 'file' || this.isRedeployDisabled) {
+    return;
+  }
+
+  this.onOptionSelected('redeploy');
+}
 
   onActionSelected(action: string): void {
     if (this.isToolActionDisabled) return;
-
+    if (action === 'redeploy' && this.isRedeployDisabled) {
+      return;
+  }
     if (this.additionalParam === 'llm-models') {
       if (this.params?.onActionClick) {
         this.params.onActionClick(action, this.params?.data);
@@ -259,6 +369,10 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         break;
       case 'redeploy':
         this.restart(this.params.data);
+        break;
+        case 'restart':
+            this.restartApplication(this.params.data);
+
         break;
       case 'Pause':
         this.pause(this.params.data, 'Pause');
@@ -411,7 +525,11 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
           if (result) {
             this.http.updateDeployment(req.id, { sourceCode: req?.sourceCode }).subscribe((res: any) => {
               if (res.status.toLowerCase() === "success") {
-                this.toaster.success('Redeploy initiated');
+                if (this.additionalParam === "deployment") {
+                this.toaster.success('Re-deploy initiated successfully.');
+                } else {
+    this.toaster.success('Redeploy initiated');
+  }
                 this.route.navigate(['/applications/application-details'], { queryParams: { id: req.id} });
 
               }
@@ -423,7 +541,48 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
         });
     }
   }
+  
 
+  restartApplication(data: any): void {
+    const req = {
+      action: 'restart'
+    };
+
+    const modalRef = this.modalService.open(DeployConfirmationComponent);
+    modalRef.componentInstance.message =
+      'Are you sure you want to restart this application?';
+
+    modalRef.result.then((result) => {
+      if (!result) return;
+
+      this.http.updateDeployment(data.id, req).subscribe({
+        next: (res: any) => {
+          if (String(res?.status || '').toLowerCase() === 'success') {
+            this.toaster.success('Restart initiated successfully.');
+
+            this.route.navigate(
+              ['/applications/application-details'],
+              {
+                queryParams: {
+                  id: data.id,
+                  tabIndex: 0
+                }
+              }
+            );
+          } else {
+            this.toaster.error(
+              res?.message || 'Unable to restart application.'
+            );
+          }
+        },
+        error: () => {
+          this.toaster.error('Unable to restart application.');
+        }
+      });
+    });
+  }
+
+  
   openConfirmationDialog() {
     const modalRef = this.modalService.open(ConfirmationModalComponent);
     modalRef.componentInstance.selectedItem = '';
