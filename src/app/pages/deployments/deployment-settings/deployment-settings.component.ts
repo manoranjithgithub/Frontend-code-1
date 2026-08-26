@@ -755,7 +755,11 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
 
     const application = this.getChangedFields({
       replicas: formValue.replicas,
-      
+      instanceType:
+  typeof formValue.instanceType === 'object'
+    ? formValue.instanceType?.instanceType
+    : formValue.instanceType,
+
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,
@@ -828,7 +832,10 @@ console.log('Network', network);
   });
         this.generalSettingsForm.patchValue({
           name: res.data.name,
-          instanceType: res.data.application?.instanceType,
+           instanceType: this.resources.find(
+  resource =>
+    resource.instanceType === res.data.application?.instanceType
+),
           region: 'ap-south-1a',
           replicas: res.data.application?.replicas,
           hpaMinReplicas: res.data.hpa?.hpaMinReplicas,
