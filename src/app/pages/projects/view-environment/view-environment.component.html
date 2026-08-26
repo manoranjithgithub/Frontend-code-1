@@ -114,9 +114,9 @@
                       [max]="resourceQuotaForm.get('memoryMaxPlatformLimit')?.value"
                       [style.background]="getSliderTrackBackground('memory')" formControlName="memoryMaxUserLimit" />
                     <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('memory')"
-                      [cTooltip]="'Current Usage: ' + getCurrentRAMUsage()" cTooltipPlacement="top"></div>
+                      [cTooltip]="getCurrentRAMUsage()" cTooltipPlacement="top"></div>
                     <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('memory')"
-                      cTooltip="Current Usage + Buffer" cTooltipPlacement="top"></div>
+                      [cTooltip]="getRAMBufferValue()" cTooltipPlacement="top"></div>
                   </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('memoryMaxPlatformLimit')?.value }}
                     {{ getMemoryDisplayUnit() }}</span>
@@ -160,9 +160,9 @@
                       [max]="resourceQuotaForm.get('cpuMaxPlatformLimit')?.value"
                       [style.background]="getSliderTrackBackground('cpu')" formControlName="cpuMaxUserLimit" />
                     <div class="slider-marker marker-current-usage" [style.left.%]="getCurrentUsagePercent('cpu')"
-                      [cTooltip]="'Current Usage: ' + getCurrentCPUUsage()" cTooltipPlacement="top"></div>
+                      [cTooltip]="getCurrentCPUUsage()" cTooltipPlacement="top"></div>
                     <div class="slider-marker marker-min-allowed" [style.left.%]="getMinAllowedLimitPercent('cpu')"
-                      cTooltip="Current Usage + Buffer" cTooltipPlacement="top"></div>
+                      [cTooltip]="getCPUBufferValue()" cTooltipPlacement="top"></div>
                   </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('cpuMaxPlatformLimit')?.value }} {{
                     getCPUUnit() }}</span>
@@ -213,9 +213,9 @@
                       formControlName="pvcStorageMaxUserLimit" />
                     <div class="slider-marker marker-current-usage"
                       [style.left.%]="getCurrentUsagePercent('pvcStorage')"
-                      [cTooltip]="'Current Usage: ' + getCurrentPersistentStorageUsage()" cTooltipPlacement="top"></div>
+                      [cTooltip]="getCurrentPersistentStorageUsage()" cTooltipPlacement="top"></div>
                     <div class="slider-marker marker-min-allowed"
-                      [style.left.%]="getMinAllowedLimitPercent('pvcStorage')" cTooltip="Current Usage + Buffer"
+                      [style.left.%]="getMinAllowedLimitPercent('pvcStorage')" [cTooltip]="getPersistentStorageBufferValue()"
                       cTooltipPlacement="top"></div>
                   </div>
                   <span class="mx-2 value-display">{{ resourceQuotaForm.get('pvcStorageMaxPlatformLimit')?.value }}
