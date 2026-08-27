@@ -77,11 +77,27 @@
     <li>
       <a class="custom-dropdown-item" (click)="viewLogs()">View Logs</a>
     </li>
-    <li>
-      <a class="custom-dropdown-item" (click)="onOptionSelected('redeploy')"
-        [class.disabled]="typeofDeployment === 'file'" [attr.aria-disabled]="typeofDeployment === 'file'"
-        data-testid="deployment-action-redeploy">Redeploy</a>
-    </li>
+  <li>
+  <a class="custom-dropdown-item" 
+    (click)="onRedeploySelected()" 
+    [class.disabled]="typeofDeployment === 'file' || isRedeployDisabled" 
+    [attr.aria-disabled]="typeofDeployment === 'file' || isRedeployDisabled" 
+    [attr.title]="redeployDisabledTooltip" 
+    data-testid="deployment-action-redeploy"> 
+    Redeploy 
+  </a>
+</li>
+<li>
+  <a class="custom-dropdown-item"
+     (click)="!isRestartDisabled && onOptionSelected('restart')"
+     [class.disabled]="isRestartDisabled"
+     [attr.aria-disabled]="isRestartDisabled"
+     [attr.title]="restartDisabledTooltip"
+     data-testid="deployment-action-restart">
+    Restart
+  </a>
+</li>
+
     <li>
       <a class="custom-dropdown-item" [class.disabled]="isPauseResumeDisabled"
         [attr.aria-disabled]="isPauseResumeDisabled"
