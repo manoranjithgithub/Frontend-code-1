@@ -418,7 +418,6 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       }
     });
 
-    // this.getDeployments();
 
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
