@@ -35,7 +35,8 @@
             </div>
             <hr class="mb-2" />
             <div class="row mt-4">
-                <div *ngFor="let field of formStructure" class="col-md-6 mt-2" [hidden]="!isFieldVisible(field) || field.ui === false">
+                <ng-container *ngFor="let field of formStructure">
+                <div *ngIf="isFieldVisible(field) && form.contains(field.key) && field.ui !== false" class="col-md-6 mt-2">
                     <label class="form-label text-capitalize d-flex justify-content-between" [for]="field.key">
                         <span class="field-label-wrap">
                             <span>{{ field.label }}</span><span class="text-danger">*</span>
@@ -116,6 +117,7 @@
                         Maximum 30 characters allowed.
                     </div>
                 </div>
+                </ng-container>
             </div>
 
             <hr class="my-4" />

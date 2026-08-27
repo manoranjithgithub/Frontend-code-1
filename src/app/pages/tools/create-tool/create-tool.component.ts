@@ -34,6 +34,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toolName: string = '';
   private subscription: Subscription = new Subscription();
   private dependencySubscriptions: Subscription[] = [];
+  private fieldControls: { [key: string]: FormControl } = {};
+  private fieldValidators: { [key: string]: ValidatorFn[] } = {};
   allFieldKeyValues: any = [];
   markdownText: string = '';
   selectedTool: string = '';
@@ -101,6 +103,8 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
     this.dependencySubscriptions.forEach(subscription => subscription.unsubscribe());
     this.dependencySubscriptions = [];
+    this.fieldControls = {};
+    this.fieldValidators = {};
     this.formStructure = [];
 
     for (const key in fields) {
@@ -108,6 +112,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
         if (fields[key].ui || fields[key].depends_on || key === 'n8n.db.type') {
           const field = fields[key];
           field.key = field.key ?? key;
+          if (this.isN8nEnabledField(field.key)) continue;
 
           const validators = [Validators.required];
           if (field.key === 'name') {
@@ -144,6 +149,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
             field.default_value = field.options[0];
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === field.options[0]) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }
+          this.fieldValidators[field.key] = validators;
           const defaultValue = field.key === 'n8n.db.type'
             ? field.default_value || field.options?.find((option: any) => option === 'sqlite') || field.options?.[0] || ''
             : field.default_value || '';
@@ -153,11 +159,19 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           }, validators);
 
           group[field.key] = control;
+          this.fieldControls[field.key] = control;
           this.formStructure.push(field);
         }
       }
     }
     this.form = this.fb.group(group);
+
+    const databaseControl = this.form.controls['n8n.db.type'];
+    if (this.isN8nTool() && databaseControl) {
+      this.dependencySubscriptions.push(
+        databaseControl.valueChanges.subscribe(() => this.updateDependentFields())
+      );
+    }
 
     this.formStructure
       .filter(field => field.depends_on)
@@ -175,8 +189,10 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   isFieldVisible(field: FormField): boolean {
     const selectedDatabase = this.form.controls['n8n.db.type']?.value;
-    if (field.key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') return false;
-    if (field.key.startsWith('n8n.postgresql.') && !this.isPostgresDatabase(selectedDatabase)) return false;
+    if (this.isN8nTool()) {
+      if (field.key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') return false;
+      if (field.key.startsWith('n8n.postgresql.') && !this.isPostgresDatabase(selectedDatabase)) return false;
+    }
 
     const dependency = this.getDependency(field.depends_on);
     if (!dependency) return true;
@@ -239,19 +255,54 @@ export class CreateToolComponent implements OnInit, OnDestroy {
     return databaseType === 'postgres' || databaseType === 'postgresdb' || databaseType === 'postgresql';
   }
 
+  private isN8nTool(): boolean {
+    const toolName = String(this.selectedTool || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return toolName === 'n8n' || toolName.startsWith('n8n');
+  }
+
+  private isN8nEnabledField(fieldKey: string): boolean {
+    return this.isN8nTool() &&
+      (fieldKey === 'n8n.main.enabled' || fieldKey === 'n8n.postgresql.enabled');
+  }
+
   private updateDependentFields(): void {
     this.formStructure
-      .filter(field => field.depends_on || field.key.startsWith('n8n.main.') || field.key.startsWith('n8n.postgresql.'))
+      .filter(field => field.depends_on || (this.isN8nTool() &&
+        (field.key.startsWith('n8n.main.') || field.key.startsWith('n8n.postgresql.'))))
       .forEach(field => {
-        const control = this.form.controls[field.key];
+        const control = this.form.controls[field.key] || this.fieldControls[field.key];
         if (!control) return;
-        if (this.isFieldVisible(field)) {
+        const isVisible = this.isFieldVisible(field);
+        if (this.isN8nDatabaseField(field)) {
+          if (isVisible) {
+            control.setValidators(this.fieldValidators[field.key] || []);
+            if (!this.form.contains(field.key)) {
+              this.form.addControl(field.key, control);
+            }
+          } else {
+            control.reset('', { emitEvent: false });
+            control.clearValidators();
+            control.setErrors(null);
+            if (this.form.contains(field.key)) {
+              this.form.removeControl(field.key);
+            }
+            return;
+          }
+        }
+        if (isVisible) {
           control.enable({ emitEvent: false });
+          control.updateValueAndValidity({ emitEvent: false });
         } else {
           control.reset('', { emitEvent: false });
+          control.setErrors(null);
           control.disable({ emitEvent: false });
         }
       });
+  }
+
+  private isN8nDatabaseField(field: FormField): boolean {
+    return this.isN8nTool() &&
+      (field.key.startsWith('n8n.main.') || field.key.startsWith('n8n.postgresql.'));
   }
   onFieldBlur(fieldKey: string) {
     if (fieldKey === 'name') {
@@ -283,6 +334,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    this.updateDependentFields();
     const { name, ...formValues } = this.form.getRawValue();
 
     if (this.form.valid) {
@@ -296,14 +348,16 @@ export class CreateToolComponent implements OnInit, OnDestroy {
       });
       const selectedDatabase = formValues['n8n.db.type'];
 
-      Object.keys(formValues).forEach(key => {
-        const isSqliteField = key.startsWith('n8n.main.');
-        const isPostgresField = key.startsWith('n8n.postgresql.');
-        if ((isSqliteField && selectedDatabase !== 'sqlite') ||
-          (isPostgresField && !this.isPostgresDatabase(selectedDatabase))) {
-          delete formValues[key];
-        }
-      });
+      if (this.isN8nTool()) {
+        Object.keys(formValues).forEach(key => {
+          const isSqliteField = key.startsWith('n8n.main.');
+          const isPostgresField = key.startsWith('n8n.postgresql.');
+          if ((isSqliteField && selectedDatabase !== 'sqlite') ||
+            (isPostgresField && !this.isPostgresDatabase(selectedDatabase))) {
+            delete formValues[key];
+          }
+        });
+      }
 
       const req = {
         name: name,
@@ -331,6 +385,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   }
 
   onImageClick(value: any) {
+    this.selectedTool = value.name;
     this.isInstall = true;
     this.isShowForm = false;
     this.http.getFormDetailsByTool(value.id).subscribe((res: any) => {
