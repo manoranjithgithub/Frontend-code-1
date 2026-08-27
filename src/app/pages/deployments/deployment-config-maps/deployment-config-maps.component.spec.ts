@@ -148,9 +148,37 @@ describe('DeploymentConfigMapsComponent', () => {
     expect(component.isUpdateButtonDisabled).toBeTrue();
   });
 
+  it('updateConfigFile should show error when neither file nor data exists (11.2.4)', () => {
+    const deployments = TestBed.inject(DeploymentsService) as any;
+    const toaster = TestBed.inject(ToastrService) as any;
+    component.selectedFileName = '';
+    component.parsedConfigData = null;
+    component.updateConfigFile();
+    expect(toaster.error).toHaveBeenCalledWith('Configuration file is required.');
+    expect(deployments.updateDeployment).not.toHaveBeenCalled();
+  });
+
+  it('updateConfigFile should show info when no changes detected (11.2.7)', () => {
+    const deployments = TestBed.inject(DeploymentsService) as any;
+    const toaster = TestBed.inject(ToastrService) as any;
+    component.deploymentdetails = {
+      id: 'd1',
+      config: { path: '/path', name: 'cfg.yaml', data: 'DATA' }
+    };
+    component.ngOnInit();
+    component.fileUploadForm.get('filePath')?.setValue('/path');
+    component.selectedFileName = 'cfg.yaml';
+    component.parsedConfigData = 'DATA';
+
+    component.updateConfigFile();
+
+    expect(toaster.info).toHaveBeenCalledWith('No changes detected.');
+    expect(deployments.updateDeployment).not.toHaveBeenCalled();
+  });
+
   it('updateConfigFile should not call updateDeployment when Update button is disabled', () => {
     const deployments = TestBed.inject(DeploymentsService) as any;
-    component.newFileSelected = false;
+    component.fileUploadForm.disable();
     component.updateConfigFile();
     expect(deployments.updateDeployment).not.toHaveBeenCalled();
   });
@@ -221,22 +249,20 @@ describe('DeploymentConfigMapsComponent', () => {
       expect(button.disabled).toBeFalse();
     });
 
-    it('Requirement 3: should keep Update button disabled when selected file matches initial config', () => {
+    it('Requirement 3: should show no changes detected when selected file matches initial config (11.2.7)', () => {
+      const toaster = TestBed.inject(ToastrService) as any;
       component.deploymentdetails = {
         config: { path: '/etc/app.yaml', name: 'app.yaml', data: 'dGVzdA==' }
       };
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.isUpdateButtonDisabled).toBeTrue();
-
       component.fileUploadForm.get('filePath')?.setValue('/etc/app.yaml');
       component.selectedFileName = 'app.yaml';
       component.parsedConfigData = 'dGVzdA==';
-      component.newFileSelected = true;
-      fixture.detectChanges();
 
-      expect(component.isUpdateButtonDisabled).toBeTrue();
+      component.updateConfigFile();
+      expect(toaster.info).toHaveBeenCalledWith('No changes detected.');
     });
 
     it('Requirement 4: should reset form state and disable Update button after successful update', () => {

@@ -184,7 +184,7 @@ export class ToolsComponent implements OnInit, OnDestroy {
       field: 'privateHost',
       tooltipValueGetter: (params: any) => this.getToolHoverMessage(params.data),
       cellRenderer: (params: any) => {
-        const privateUrl = params.data?.privateHost || '';
+        const privateUrl = params.data?.private ? params.data.privateHost || '' : '';
         const publicUrl = params.data?.publicHost || '';
         const parts: string[] = [];
 
@@ -292,9 +292,11 @@ export class ToolsComponent implements OnInit, OnDestroy {
             </div>`;
         };
 
-        const privatePorts = portItems
-          .map((port: any) => port?.privatePort)
-          .filter((value: any) => value !== undefined && value !== null && value !== '');
+        const privatePorts = params.data?.private
+          ? portItems
+            .map((port: any) => port?.privatePort)
+            .filter((value: any) => value !== undefined && value !== null && value !== '')
+          : [];
         const publicPorts = portItems
           .map((port: any) => port?.publicPort)
           .filter((value: any) => value !== undefined && value !== null && value !== '');

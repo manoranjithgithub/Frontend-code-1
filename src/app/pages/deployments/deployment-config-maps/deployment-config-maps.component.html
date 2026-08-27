@@ -1,7 +1,7 @@
 <c-alert color="warning" *ngIf="isBuilding" data-testid="config-warning-alert">
   <div class="warn-text">
     <i class="bi bi-exclamation-triangle-fill"></i>
-    Config as File cannot be edited while the application is building.
+    Config as file cannot be edited while the application is building.
   </div>
 </c-alert>
 
@@ -27,7 +27,7 @@
             <button (click)="item0.toggleItem()" [collapsed]="!item0.visible" cAccordionButton
               data-testid="config-as-code-toggle">
               <i class="bi bi-file-earmark-text mx-1"></i>
-              Config-as-code
+              Config-as-file
             </button>
           </ng-template>
 
@@ -40,18 +40,24 @@
                 <form [formGroup]="fileUploadForm" data-testid="config-form">
 
                   <!-- FILE PATH -->
-                  <div class="my-2 w-100">
+                  <div class="my-2 w-100" [attr.title]="disabledTooltip">
                     <label class="custom-label my-1" data-testid="label-file-path">
                       <b>File Path</b>
+                      <span *ngIf="disabledTooltip" class="text-warning cursor mx-1" [attr.title]="disabledTooltip">
+                        <i class="bi bi-info-circle"></i>
+                      </span>
                     </label>
                     <input type="text" formControlName="filePath" class="form-control" [attr.title]="disabledTooltip"
                       data-testid="input-file-path" />
                   </div>
 
                   <!-- FILE INPUT -->
-                  <div class="my-2 w-50">
+                  <div class="my-2 w-50" [attr.title]="disabledTooltip">
                     <label class="custom-label my-1" data-testid="label-file-upload">
                       <b>Select a file to upload</b>
+                      <span *ngIf="disabledTooltip" class="text-warning cursor mx-1" [attr.title]="disabledTooltip">
+                        <i class="bi bi-info-circle"></i>
+                      </span>
                     </label>
                     <input type="file" id="fileInput" formControlName="fileInput" class="form-control"
                       (change)="onFileSelect($event)" accept=".json,.yml,.yaml" [attr.title]="disabledTooltip"
@@ -72,7 +78,7 @@
                     <button type="button" class="btn button-format-solid custom-label mt-2" (click)="updateConfigFile()"
                       [disabled]="isUpdateButtonDisabled" [attr.title]="disabledTooltip"
                       data-testid="btn-upload-config">
-                      <i class="bi bi-upload"></i> {{ selectedFileName ? 'Upload' : 'Update' }}
+                      <i class="bi bi-upload"></i> Submit
                     </button>
                   </div>
 

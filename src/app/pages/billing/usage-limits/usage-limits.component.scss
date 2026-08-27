@@ -1,0 +1,710 @@
+// Colors matching Nimbuz design system
+$brand-primary: #ff6600;
+$brand-dark: #e05500;
+$brand-soft: #fff3e8;
+$text-dark: #232323;
+$text-muted: #6c757d;
+$border-light: #e9ecef;
+$border-orange: #ffd8bc;
+$bg-light-orange: #fff7f0;
+
+.usage-limits-container {
+  position: relative;
+  min-height: 250px;
+  animation: fadeIn 0.4s ease-out;
+
+  &.loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+.loading-overlay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
+  width: 100%;
+}
+
+.usage-limits-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 16px;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.limits-card,
+.recipients-card {
+  background: #ffffff;
+  border: 1px solid $border-orange;
+  border-top: 4px solid $brand-primary;
+  border-radius: 16px;
+  box-shadow: 0 6px 18px rgba(255, 102, 0, 0.03);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: 0 10px 28px rgba(255, 102, 0, 0.08);
+    transform: translateY(-3px);
+  }
+}
+
+.card-header-section {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  .icon-circle {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #ff8c42, $brand-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(255, 102, 0, 0.15);
+
+    i {
+      color: #ffffff;
+      font-size: 20px;
+    }
+  }
+
+  .header-text {
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: $text-dark;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .desc-text {
+      font-size: 12px;
+      color: $text-muted;
+      margin: 4px 0 0 0;
+      line-height: 1.5;
+    }
+  }
+}
+
+.badge-business {
+  background: $brand-soft;
+  color: $brand-primary;
+  border: 1px solid $border-orange;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  text-transform: uppercase;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+
+  .currency-prefix {
+    position: absolute;
+    left: 12px;
+    color: $brand-primary;
+    font-weight: 700;
+    font-size: 14px;
+    pointer-events: none;
+    transition: color 0.2s ease;
+    z-index: 2;
+
+    &.disabled {
+      color: #9ca3af;
+    }
+  }
+
+  .form-control-custom {
+    padding-left: 26px;
+    padding-right: 68px;
+  }
+
+  .field-actions {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 2;
+  }
+
+  .action-btn {
+    background: transparent;
+    border: none;
+    color: $text-muted;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 4px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &.edit-field-btn:hover {
+      background-color: rgba(255, 102, 0, 0.08);
+      color: $brand-primary;
+      transform: scale(1.1);
+    }
+
+    &.clear-field-btn:hover {
+      background-color: rgba(220, 38, 38, 0.08);
+      color: #dc2626;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  &:hover {
+    .field-actions {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+}
+
+.form-control-custom {
+  width: 100%;
+  height: 40px;
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
+  border-radius: 8px;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 12px;
+  outline: none;
+  transition: all 0.2s ease;
+  -moz-appearance: textfield;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  &:focus {
+    border-color: $brand-primary;
+    box-shadow: 0 0 0 3px rgba(255, 102, 0, 0.12);
+  }
+
+  &::placeholder {
+    color: #a0aec0;
+    font-weight: 400;
+  }
+
+  &:disabled {
+    background-color: #fafafa;
+    border-color: #e5e7eb;
+    color: #6b7280;
+    cursor: not-allowed;
+    -webkit-text-fill-color: #6b7280;
+    opacity: 1;
+  }
+}
+
+.error-feedback {
+  color: #dc2626;
+  font-size: 11px;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+// Progress bars styling
+.progress-section {
+  margin-top: 10px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  margin-bottom: 5px;
+
+  .info-label {
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  .info-value {
+    font-weight: 700;
+    color: #2f200f;
+
+    &.exceeded {
+      color: #dc2626;
+    }
+  }
+}
+
+.progress-bar-track {
+  height: 8px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.exceeded {
+    background: linear-gradient(90deg, #ef4444, #dc2626);
+    animation: pulseGlow 2s infinite alternate;
+  }
+}
+
+// Buttons
+.primary-btn {
+  background: linear-gradient(135deg, #ff9d4d, $brand-primary);
+  border: none;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 0 24px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(255, 102, 0, 0.15);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(255, 102, 0, 0.25);
+    background: linear-gradient(135deg, #ffa85c, $brand-dark);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    background: #e5e7eb;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+.secondary-btn {
+  background: #ffffff;
+  border: 1px solid $brand-primary;
+  border-radius: 999px;
+  color: $brand-primary;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: $brand-soft;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    border-color: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+}
+
+// Notification Recipients Card Specifics
+.recipients-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.recipients-list-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $text-muted;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+}
+
+.recipients-list {
+  border: 1px solid #ebf1f6;
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.recipient-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  border-left: 3px solid transparent;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: #fff9f5;
+    border-left-color: $brand-primary;
+    padding-left: 20px;
+  }
+
+  .recipient-email {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .edit-btn {
+    background: transparent;
+    border: none;
+    color: #4b5563;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #f3f4f6;
+      color: $brand-primary;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: #fee2e2;
+      transform: scale(1.1);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+}
+
+.empty-recipients-box {
+  border: 1px dashed $border-orange;
+  border-radius: 12px;
+  min-height: 200px;
+  flex: 1;
+  padding: 32px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  i {
+    font-size: 32px;
+    color: #9ca3af;
+  }
+
+  p {
+    margin-top: 10px;
+    color: $text-muted;
+    font-size: 13px;
+  }
+}
+
+// Individual placeholder view
+.individual-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  flex: 1;
+
+  .placeholder-icon {
+    width: 60px;
+    height: 60px;
+    background: #f3f4f6;
+    color: #9ca3af;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+
+    i {
+      font-size: 28px;
+    }
+  }
+
+  h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-dark;
+    margin-bottom: 6px;
+  }
+
+  p {
+    max-width: 260px;
+    line-height: 1.4;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  from {
+    box-shadow: 0 0 2px rgba(239, 68, 68, 0.4);
+  }
+  to {
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+  }
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cancel-btn {
+  background: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #f3f4f6;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.delete-btn {
+  background: #ffffff;
+  border: 1px solid #fca5a5;
+  border-radius: 999px;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 38px;
+  padding: 0 20px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:disabled {
+    background: #f9fafb;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+}
+
+// Monthly Forecast Card (matching reference design)
+.monthly-forecast-card {
+  background: $bg-light-orange;
+  border: 1px solid $border-orange;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: all 0.2s ease;
+
+  .forecast-card-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .forecast-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: $brand-dark;
+  }
+
+  .forecast-info-icon {
+    font-size: 12px;
+    color: $brand-primary;
+    cursor: pointer;
+  }
+
+  .forecast-amount {
+    font-size: 22px;
+    font-weight: 700;
+    color: $brand-dark;
+    margin-top: 3px;
+    line-height: 1.2;
+  }
+
+  .forecast-subtext {
+    font-size: 11px;
+    font-weight: 500;
+    color: #4b5563;
+    margin-top: 2px;
+  }
+
+  .forecast-status-pill {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+
+    &.pill-within {
+      background-color: #e6f4ea;
+      color: #137333;
+
+      i {
+        color: #137333;
+        font-size: 12px;
+      }
+    }
+
+    &.pill-exceeded {
+      background-color: #fce8e6;
+      color: #c5221f;
+
+      i {
+        color: #c5221f;
+        font-size: 12px;
+      }
+    }
+
+    &.pill-unset {
+      background-color: #f3f4f6;
+      color: #5f6368;
+
+      i {
+        color: #5f6368;
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+

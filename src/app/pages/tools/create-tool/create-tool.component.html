@@ -35,7 +35,8 @@
             </div>
             <hr class="mb-2" />
             <div class="row mt-4">
-                <div *ngFor="let field of formStructure" class="col-md-6 mt-2">
+                <ng-container *ngFor="let field of formStructure">
+                <div *ngIf="isFieldVisible(field) && form.contains(field.key) && field.ui !== false" class="col-md-6 mt-2">
                     <label class="form-label text-capitalize d-flex justify-content-between" [for]="field.key">
                         <span class="field-label-wrap">
                             <span>{{ field.label }}</span><span class="text-danger">*</span>
@@ -73,10 +74,19 @@
                             </span>
                         </div>
                         <div class="position-relative" *ngSwitchCase="'select'">
-                            <select class="form-select" [formControlName]="field.key" [id]="field.key"
+                            <ng-container *ngIf="field.key === 'n8n.db.type';else otherSelect">
+                                <select class="form-select" [formControlName]="field.key" [id]="field.key"
+                                    (change)="getSelectedDBtype($event)">
+                                    <option *ngFor="let option of field.options" [value]="option">{{ option }}
+                                    </option>
+                                </select>
+                            </ng-container>
+                            <ng-template #otherSelect>
+                                <select class="form-select" [formControlName]="field.key" [id]="field.key"
                                 (change)="onFieldChange($event, field.function, field.label)" >
                                 <option *ngFor="let option of getInstanceTypes(field.options)" [value]="option.instanceType">{{option.instanceType}}</option>
                             </select>
+                            </ng-template>
                             <span class=" d-flex  justify-content-end align-items-end" style="font-size: 12px;"
                                 *ngIf="field.function === 'resource' && selectedResource">
                                 <span class="me-2"><b>Instance Price : </b></span>
@@ -107,6 +117,7 @@
                         Maximum 30 characters allowed.
                     </div>
                 </div>
+                </ng-container>
             </div>
 
             <hr class="my-4" />

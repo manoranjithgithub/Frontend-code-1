@@ -33,6 +33,9 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   isInstall: boolean = true;
   toolName: string = '';
   private subscription: Subscription = new Subscription();
+  private dependencySubscriptions: Subscription[] = [];
+  private fieldControls: { [key: string]: FormControl } = {};
+  private fieldValidators: { [key: string]: ValidatorFn[] } = {};
   allFieldKeyValues: any = [];
   markdownText: string = '';
   selectedTool: string = '';
@@ -98,13 +101,18 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   createForm(fields: { [key: string]: FormField }): void {
     const group: { [key: string]: FormControl } = {};
 
+    this.dependencySubscriptions.forEach(subscription => subscription.unsubscribe());
+    this.dependencySubscriptions = [];
+    this.fieldControls = {};
+    this.fieldValidators = {};
     this.formStructure = [];
 
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
-        if (fields[key].ui) {
+        if (fields[key].ui || fields[key].depends_on || key === 'n8n.db.type') {
           const field = fields[key];
           field.key = field.key ?? key;
+          if (this.isN8nEnabledField(field.key)) continue;
 
           const validators = [Validators.required];
           if (field.key === 'name') {
@@ -141,14 +149,160 @@ export class CreateToolComponent implements OnInit, OnDestroy {
             field.default_value = field.options[0];
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === field.options[0]) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }
-          const control = new FormControl({ value: field.default_value || '', disabled: !!field.disabled }, validators);
+          this.fieldValidators[field.key] = validators;
+          const defaultValue = field.key === 'n8n.db.type'
+            ? field.default_value || field.options?.find((option: any) => option === 'sqlite') || field.options?.[0] || ''
+            : field.default_value || '';
+          const control = new FormControl({
+            value: defaultValue,
+            disabled: !!field.disabled || !!field.depends_on && !this.hasDependencyValue(field.depends_on, group)
+          }, validators);
 
           group[field.key] = control;
+          this.fieldControls[field.key] = control;
           this.formStructure.push(field);
         }
       }
     }
     this.form = this.fb.group(group);
+
+    const databaseControl = this.form.controls['n8n.db.type'];
+    if (this.isN8nTool() && databaseControl) {
+      this.dependencySubscriptions.push(
+        databaseControl.valueChanges.subscribe(() => this.updateDependentFields())
+      );
+    }
+
+    this.formStructure
+      .filter(field => field.depends_on)
+      .forEach(field => {
+        const dependencyKey = this.getDependencyKey(field.depends_on);
+        const dependencyControl = dependencyKey ? this.form.controls[dependencyKey] : null;
+        if (dependencyControl) {
+          this.dependencySubscriptions.push(
+            dependencyControl.valueChanges.subscribe(() => this.updateDependentFields())
+          );
+        }
+      });
+    this.updateDependentFields();
+  }
+
+  isFieldVisible(field: FormField): boolean {
+    const selectedDatabase = this.form.controls['n8n.db.type']?.value;
+    if (this.isN8nTool()) {
+      if (field.key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') return false;
+      if (field.key.startsWith('n8n.postgresql.') && !this.isPostgresDatabase(selectedDatabase)) return false;
+    }
+
+    const dependency = this.getDependency(field.depends_on);
+    if (!dependency) return true;
+
+    const value = this.form.controls[dependency.key]?.value;
+    return value !== undefined && value !== null && value !== '' &&
+      (dependency.expectedValue === undefined || this.matchesDependencyValue(value, dependency.expectedValue));
+  }
+
+  private hasDependencyValue(dependency: FormField['depends_on'], controls: { [key: string]: FormControl }): boolean {
+    const dependencyInfo = this.getDependency(dependency);
+    if (!dependencyInfo) return false;
+
+    const value = controls[dependencyInfo.key]?.value;
+    return value !== undefined && value !== null && value !== '' &&
+      (dependencyInfo.expectedValue === undefined || this.matchesDependencyValue(value, dependencyInfo.expectedValue));
+  }
+
+  private getDependency(dependency: FormField['depends_on']): { key: string; expectedValue?: any } | null {
+    if (typeof dependency === 'string') {
+      const [key, expectedValue] = dependency.split('=').map(value => value.trim());
+      return key ? { key, ...(expectedValue ? { expectedValue } : {}) } : null;
+    }
+    if (Array.isArray(dependency)) {
+      const key = dependency.find(value => typeof value === 'string');
+      if (typeof key !== 'string') return null;
+      const expectedValue = dependency.find(value => value !== key && typeof value !== 'object');
+      return { key, ...(expectedValue !== undefined ? { expectedValue } : {}) };
+    }
+    if (dependency && typeof dependency === 'object') {
+      const dependencyObject = dependency as any;
+      const key = dependencyObject.key || dependencyObject.field || dependencyObject.name;
+      if (typeof key === 'string') {
+        return { key, expectedValue: dependencyObject.value ?? dependencyObject.expectedValue ?? dependencyObject.values };
+      }
+      const objectKey = Object.keys(dependencyObject)[0];
+      if (objectKey) return { key: objectKey, expectedValue: dependencyObject[objectKey] };
+      const nestedDependency = Object.values(dependencyObject).find(value =>
+        typeof value === 'string' || Array.isArray(value) || (value && typeof value === 'object')
+      );
+      if (nestedDependency && nestedDependency !== dependency) {
+        return this.getDependency(nestedDependency as FormField['depends_on']);
+      }
+    }
+    return null;
+  }
+
+  private getDependencyKey(dependency: FormField['depends_on']): string | null {
+    return this.getDependency(dependency)?.key || null;
+  }
+
+  private matchesDependencyValue(value: any, expectedValue: any): boolean {
+    return Array.isArray(expectedValue)
+      ? expectedValue.includes(value)
+      : String(value).toLowerCase() === String(expectedValue).toLowerCase();
+  }
+
+  private isPostgresDatabase(value: any): boolean {
+    const databaseType = String(value || '').toLowerCase();
+    return databaseType === 'postgres' || databaseType === 'postgresdb' || databaseType === 'postgresql';
+  }
+
+  private isN8nTool(): boolean {
+    const toolName = String(this.selectedTool || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return toolName === 'n8n' || toolName.startsWith('n8n');
+  }
+
+  private isN8nEnabledField(fieldKey: string): boolean {
+    return this.isN8nTool() &&
+      (fieldKey === 'n8n.main.enabled' || fieldKey === 'n8n.postgresql.enabled');
+  }
+
+  private updateDependentFields(): void {
+    this.formStructure
+      .filter(field => field.depends_on || (this.isN8nTool() &&
+        (field.key.startsWith('n8n.main.') || field.key.startsWith('n8n.postgresql.'))))
+      .forEach(field => {
+        const control = this.form.controls[field.key] || this.fieldControls[field.key];
+        if (!control) return;
+        const isVisible = this.isFieldVisible(field);
+        if (this.isN8nDatabaseField(field)) {
+          if (isVisible) {
+            control.setValidators(this.fieldValidators[field.key] || []);
+            if (!this.form.contains(field.key)) {
+              this.form.addControl(field.key, control);
+            }
+          } else {
+            control.reset('', { emitEvent: false });
+            control.clearValidators();
+            control.setErrors(null);
+            if (this.form.contains(field.key)) {
+              this.form.removeControl(field.key);
+            }
+            return;
+          }
+        }
+        if (isVisible) {
+          control.enable({ emitEvent: false });
+          control.updateValueAndValidity({ emitEvent: false });
+        } else {
+          control.reset('', { emitEvent: false });
+          control.setErrors(null);
+          control.disable({ emitEvent: false });
+        }
+      });
+  }
+
+  private isN8nDatabaseField(field: FormField): boolean {
+    return this.isN8nTool() &&
+      (field.key.startsWith('n8n.main.') || field.key.startsWith('n8n.postgresql.'));
   }
   onFieldBlur(fieldKey: string) {
     if (fieldKey === 'name') {
@@ -180,6 +334,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    this.updateDependentFields();
     const { name, ...formValues } = this.form.getRawValue();
 
     if (this.form.valid) {
@@ -191,6 +346,18 @@ export class CreateToolComponent implements OnInit, OnDestroy {
           formValues[field.key] = formValues[field.key] + field.append;
         }
       });
+      const selectedDatabase = formValues['n8n.db.type'];
+
+      if (this.isN8nTool()) {
+        Object.keys(formValues).forEach(key => {
+          const isSqliteField = key.startsWith('n8n.main.');
+          const isPostgresField = key.startsWith('n8n.postgresql.');
+          if ((isSqliteField && selectedDatabase !== 'sqlite') ||
+            (isPostgresField && !this.isPostgresDatabase(selectedDatabase))) {
+            delete formValues[key];
+          }
+        });
+      }
 
       const req = {
         name: name,
@@ -218,6 +385,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   }
 
   onImageClick(value: any) {
+    this.selectedTool = value.name;
     this.isInstall = true;
     this.isShowForm = false;
     this.http.getFormDetailsByTool(value.id).subscribe((res: any) => {
@@ -246,6 +414,7 @@ export class CreateToolComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription?.unsubscribe();
+    this.dependencySubscriptions.forEach(subscription => subscription.unsubscribe());
   }
 
   toolsListBack() {
@@ -271,6 +440,11 @@ export class CreateToolComponent implements OnInit, OnDestroy {
   toggleVisibility(key: string): void {
     this.hide[key] = !this.hide[key];
   }
+
+  getSelectedDBtype(_event: Event): void {
+    this.updateDependentFields();
+  }
+
   onFieldChange(event: Event, field: any, key: string): void {
     const value = (event.target as HTMLSelectElement).value;
     if (field === 'resource') {

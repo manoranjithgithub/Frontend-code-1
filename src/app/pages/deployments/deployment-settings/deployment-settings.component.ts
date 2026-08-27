@@ -418,7 +418,6 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       }
     });
 
-    // this.getDeployments();
 
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const cpuResource = resourceUsage.find(
@@ -759,7 +758,6 @@ console.log('deploymentdetails.status:', this.deploymentdetails?.status);
   typeof formValue.instanceType === 'object'
     ? formValue.instanceType?.instanceType
     : formValue.instanceType,
-
       installCommand: formValue.installCommand,
       buildCommand: formValue.buildCommand,
       startCommand: formValue.startCommand,
@@ -832,7 +830,7 @@ console.log('Network', network);
   });
         this.generalSettingsForm.patchValue({
           name: res.data.name,
-           instanceType: this.resources.find(
+          instanceType: this.resources.find(
   resource =>
     resource.instanceType === res.data.application?.instanceType
 ),

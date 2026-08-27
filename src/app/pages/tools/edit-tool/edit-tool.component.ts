@@ -34,6 +34,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
   env: string = '';
   toolDetails: any;
   private subscription: Subscription = new Subscription();
+  private dependencySubscriptions: Subscription[] = [];
   viewdata: any;
   toolViewName: any;
   paramsEdit: any;
@@ -136,10 +137,12 @@ export class EditToolComponent implements OnInit, OnDestroy {
 
   createForm(fields: { [key: string]: FormField }): void {
     const group: { [key: string]: FormControl } = {};
+    this.dependencySubscriptions.forEach(subscription => subscription.unsubscribe());
+    this.dependencySubscriptions = [];
     this.formStructure = [];
     for (const key in fields) {
       if (fields.hasOwnProperty(key)) {
-        if (fields[key].ui) {
+        if (fields[key].ui === true) {
           const field = fields[key];
           field.key = field.key ?? key;
           const validators = [Validators.required];
@@ -161,7 +164,8 @@ export class EditToolComponent implements OnInit, OnDestroy {
             validators.push(this.gigabyteValidator);
           }
 
-          const initialValue = field.value || field.default_value || '';
+          const initialValue = field.value || field.default_value ||
+            (field.key === 'n8n.db.type' ? field.options?.find((option: any) => option === 'sqlite') || field.options?.[0] || '' : '');
           if (field.function === 'resource') {
             this.selectedResource[field.label] = this.resources.find(resource => resource.instanceType === initialValue) || { cpuVcpu: '', memoryGb: '', instanceHourRate: 0 };
           }
@@ -172,6 +176,18 @@ export class EditToolComponent implements OnInit, OnDestroy {
       }
     }
     this.form = this.fb.group(group);
+    this.formStructure
+      .filter(field => field.depends_on)
+      .forEach(field => {
+        const dependencyKey = this.getDependencyKey(field.depends_on);
+        const dependencyControl = dependencyKey ? this.form.controls[dependencyKey] : null;
+        if (dependencyControl) {
+          this.dependencySubscriptions.push(
+            dependencyControl.valueChanges.subscribe(() => this.updateDependentFields())
+          );
+        }
+      });
+    this.updateDependentFields();
     this.initialFormValues = this.form.getRawValue();
   }
 
@@ -346,14 +362,94 @@ export class EditToolComponent implements OnInit, OnDestroy {
       this.form.disable({ emitEvent: false });
     } else {
       this.form.enable({ emitEvent: false });
-      this.disableSchemaDisabledFields();
+      this.updateDependentFields();
     }
   }
 
   private disableSchemaDisabledFields(): void {
     this.formStructure
-      .filter(field => field.disabled)
-      .forEach(field => this.form.get(field.key)?.disable({ emitEvent: false }));
+      .filter(field => field.disabled || field.update === false)
+      .forEach(field => this.form.controls[field.key]?.disable({ emitEvent: false }));
+  }
+
+  isFieldVisible(field: FormField): boolean {
+    const selectedDatabase = this.form.controls['n8n.db.type']?.value;
+    if (field.key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') return false;
+    if (this.isPostgresField(field.key) && !this.isPostgresDatabase(selectedDatabase)) return false;
+
+    const dependency = this.getDependency(field.depends_on);
+    if (!dependency) return true;
+    const value = this.form.controls[dependency.key]?.value;
+    return value !== undefined && value !== null && value !== '' &&
+      (dependency.expectedValue === undefined || this.matchesDependencyValue(value, dependency.expectedValue));
+  }
+
+  private updateDependentFields(): void {
+    this.formStructure
+      .filter(field => field.depends_on || field.key.startsWith('n8n.main.') || this.isPostgresField(field.key))
+      .forEach(field => {
+        const control = this.form.controls[field.key];
+        if (!control) return;
+        if (this.isFieldVisible(field)) {
+          control.enable({ emitEvent: false });
+        } else {
+          control.reset('', { emitEvent: false });
+          control.disable({ emitEvent: false });
+        }
+      });
+    this.disableSchemaDisabledFields();
+  }
+
+  private getDependency(dependency: FormField['depends_on']): { key: string; expectedValue?: any } | null {
+    if (typeof dependency === 'string') {
+      const [key, expectedValue] = dependency.split('=').map(value => value.trim());
+      return key ? { key, ...(expectedValue ? { expectedValue } : {}) } : null;
+    }
+    if (Array.isArray(dependency)) {
+      const key = dependency.find(value => typeof value === 'string');
+      if (typeof key !== 'string') return null;
+      const expectedValue = dependency.find(value => value !== key && typeof value !== 'object');
+      return { key, ...(expectedValue !== undefined ? { expectedValue } : {}) };
+    }
+    if (dependency && typeof dependency === 'object') {
+      const dependencyObject = dependency as any;
+      const key = dependencyObject.key || dependencyObject.field || dependencyObject.name;
+      if (typeof key === 'string') {
+        return { key, expectedValue: dependencyObject.value ?? dependencyObject.expectedValue ?? dependencyObject.values };
+      }
+      const objectKey = Object.keys(dependencyObject)[0];
+      if (objectKey) return { key: objectKey, expectedValue: dependencyObject[objectKey] };
+    }
+    return null;
+  }
+
+  private getDependencyKey(dependency: FormField['depends_on']): string | null {
+    return this.getDependency(dependency)?.key || null;
+  }
+
+  private matchesDependencyValue(value: any, expectedValue: any): boolean {
+    return Array.isArray(expectedValue)
+      ? expectedValue.includes(value)
+      : String(value).toLowerCase() === String(expectedValue).toLowerCase();
+  }
+
+  private isPostgresField(key: string): boolean {
+    return key.startsWith('n8n.postgres.') || key.startsWith('n8n.postgresql.');
+  }
+
+  private isPostgresDatabase(value: any): boolean {
+    const databaseType = String(value || '').toLowerCase();
+    return databaseType === 'postgres' || databaseType === 'postgresdb' || databaseType === 'postgresql';
+  }
+
+  private filterDatabaseValues(values: { [key: string]: any }): void {
+    const selectedDatabase = values['n8n.db.type'];
+    Object.keys(values).forEach(key => {
+      if ((key.startsWith('n8n.main.') && selectedDatabase !== 'sqlite') ||
+        (this.isPostgresField(key) && !this.isPostgresDatabase(selectedDatabase))) {
+        delete values[key];
+      }
+    });
   }
 
   showToolsTable() {
