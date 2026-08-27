@@ -73,6 +73,58 @@ export class UsageLimitsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadData();
+    if (this.sharedService?.currencyChange$) {
+      this.sharedService.currencyChange$.subscribe(() => {
+        this.updateFormForActiveCurrency();
+      });
+    }
+  }
+
+  get currencySymbol(): string {
+    return this.activeCurrency === 'INR' ? '₹' : '$';
+  }
+
+  get activeCurrency(): string {
+    return (this.sharedService && typeof this.sharedService.getCurrency === 'function')
+      ? (this.sharedService.getCurrency() || 'USD')
+      : 'USD';
+  }
+
+  toTargetCurrency(usdAmount: number): number {
+    if (usdAmount == null || isNaN(usdAmount)) return 0;
+    if (!this.sharedService || typeof this.sharedService.convertAmount !== 'function') {
+      return usdAmount;
+    }
+    const converted = this.sharedService.convertAmount(usdAmount, 'USD', this.activeCurrency);
+    return Number(Number(converted || 0).toFixed(2));
+  }
+
+  toUsdCurrency(targetAmount: number): number {
+    if (targetAmount == null || isNaN(targetAmount)) return 0;
+    if (!this.sharedService || typeof this.sharedService.convertAmount !== 'function') {
+      return targetAmount;
+    }
+    const converted = this.sharedService.convertAmount(targetAmount, this.activeCurrency, 'USD');
+    return Number(Number(converted || 0).toFixed(2));
+  }
+
+  get displayDailyLimitUsd(): number {
+    const formVal = Number(this.limitsForm?.get('dailyLimit')?.value) || 0;
+    return this.toUsdCurrency(formVal);
+  }
+
+  get displayMonthlyLimitUsd(): number {
+    const formVal = Number(this.limitsForm?.get('monthlyLimit')?.value) || 0;
+    return this.toUsdCurrency(formVal);
+  }
+
+  private updateFormForActiveCurrency(): void {
+    if (!this.isEditingDaily) {
+      this.limitsForm.get('dailyLimit')?.setValue(this.toTargetCurrency(this.dailyLimitLoaded), { emitEvent: false });
+    }
+    if (!this.isEditingMonthly) {
+      this.limitsForm.get('monthlyLimit')?.setValue(this.toTargetCurrency(this.monthlyLimitLoaded), { emitEvent: false });
+    }
   }
 
   private initForms(): void {
@@ -128,8 +180,8 @@ export class UsageLimitsComponent implements OnInit {
         }
 
         this.limitsForm.patchValue({
-          dailyLimit: this.dailyLimitLoaded,
-          monthlyLimit: this.monthlyLimitLoaded
+          dailyLimit: this.toTargetCurrency(this.dailyLimitLoaded),
+          monthlyLimit: this.toTargetCurrency(this.monthlyLimitLoaded)
         });
 
         const dailyCost = dailyCostRes?.data?.totalCost ?? dailyCostRes?.data?.total_cost ?? dailyCostRes?.totalCost ?? 0;
@@ -171,10 +223,12 @@ export class UsageLimitsComponent implements OnInit {
 
     this.savingLimits = true;
     const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
+    const dailyLimitUsd = this.toUsdCurrency(dailyLimit);
+    const monthlyLimitUsd = this.toUsdCurrency(monthlyLimit);
 
     const apiCall = this.hasExistingLimits
-      ? this.http.updateAccountBudget(accountId, dailyLimit, monthlyLimit)
-      : this.http.createAccountBudget(accountId, dailyLimit, monthlyLimit);
+      ? this.http.updateAccountBudget(accountId, dailyLimitUsd, monthlyLimitUsd)
+      : this.http.createAccountBudget(accountId, dailyLimitUsd, monthlyLimitUsd);
 
     apiCall.subscribe({
       next: (res: any) => {
@@ -182,11 +236,17 @@ export class UsageLimitsComponent implements OnInit {
         if (res?.status === 'success' || res?.success || res) {
           this.toastr.success(res?.message || 'Account budget limits updated successfully');
           this.hasExistingLimits = true;
-          this.dailyLimitLoaded = Number(responseData.dailyBudget) || dailyLimit;
-          this.monthlyLimitLoaded = Number(responseData.monthlyBudget) || monthlyLimit;
+          const returnedDaily = responseData.dailyBudget ?? responseData.daily_budget;
+          const returnedMonthly = responseData.monthlyBudget ?? responseData.monthly_budget;
+          this.dailyLimitLoaded = returnedDaily != null && !isNaN(Number(returnedDaily))
+            ? Number(returnedDaily)
+            : dailyLimitUsd;
+          this.monthlyLimitLoaded = returnedMonthly != null && !isNaN(Number(returnedMonthly))
+            ? Number(returnedMonthly)
+            : monthlyLimitUsd;
           this.limitsForm.patchValue({
-            dailyLimit: this.dailyLimitLoaded,
-            monthlyLimit: this.monthlyLimitLoaded
+            dailyLimit: this.toTargetCurrency(this.dailyLimitLoaded),
+            monthlyLimit: this.toTargetCurrency(this.monthlyLimitLoaded)
           });
           this.isEditingDaily = false;
           this.isEditingMonthly = false;
@@ -426,28 +486,28 @@ export class UsageLimitsComponent implements OnInit {
 
   get dailyProgressPercent(): number {
     if (!this.hasExistingLimits) return 0;
-    const limit = this.limitsForm.get('dailyLimit')?.value || 0;
-    if (limit <= 0) return 0;
-    return Math.min(100, (this.currentDailyUsage / limit) * 100);
+    const limitUsd = this.displayDailyLimitUsd;
+    if (limitUsd <= 0) return 0;
+    return Math.min(100, (this.currentDailyUsage / limitUsd) * 100);
   }
 
   get isDailyExceeded(): boolean {
     if (!this.hasExistingLimits) return false;
-    const limit = this.limitsForm.get('dailyLimit')?.value || 0;
-    return limit > 0 && this.currentDailyUsage > limit;
+    const limitUsd = this.displayDailyLimitUsd;
+    return limitUsd > 0 && this.currentDailyUsage > limitUsd;
   }
 
   get monthlyProgressPercent(): number {
     if (!this.hasExistingLimits) return 0;
-    const limit = this.limitsForm.get('monthlyLimit')?.value || 0;
-    if (limit <= 0) return 0;
-    return Math.min(100, (this.currentMonthlyUsage / limit) * 100);
+    const limitUsd = this.displayMonthlyLimitUsd;
+    if (limitUsd <= 0) return 0;
+    return Math.min(100, (this.currentMonthlyUsage / limitUsd) * 100);
   }
 
   get isMonthlyExceeded(): boolean {
     if (!this.hasExistingLimits) return false;
-    const limit = this.limitsForm.get('monthlyLimit')?.value || 0;
-    return limit > 0 && this.currentMonthlyUsage > limit;
+    const limitUsd = this.displayMonthlyLimitUsd;
+    return limitUsd > 0 && this.currentMonthlyUsage > limitUsd;
   }
 
   formatMoney(amount: number): string {
@@ -458,11 +518,11 @@ export class UsageLimitsComponent implements OnInit {
     if (!this.hasExistingLimits) {
       return 'Budget not set';
     }
-    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
-    if (monthlyLimit <= 0) {
+    const monthlyLimitUsd = this.displayMonthlyLimitUsd || this.monthlyLimitLoaded || 0;
+    if (monthlyLimitUsd <= 0) {
       return 'Budget not set';
     }
-    if (this.projectedMonthlySpend > monthlyLimit) {
+    if (this.projectedMonthlySpend > monthlyLimitUsd) {
       return 'Exceeds budget';
     }
     return 'Within budget';
@@ -472,11 +532,11 @@ export class UsageLimitsComponent implements OnInit {
     if (!this.hasExistingLimits) {
       return 'pill-unset';
     }
-    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
-    if (monthlyLimit <= 0) {
+    const monthlyLimitUsd = this.displayMonthlyLimitUsd || this.monthlyLimitLoaded || 0;
+    if (monthlyLimitUsd <= 0) {
       return 'pill-unset';
     }
-    if (this.projectedMonthlySpend > monthlyLimit) {
+    if (this.projectedMonthlySpend > monthlyLimitUsd) {
       return 'pill-exceeded';
     }
     return 'pill-within';
@@ -486,11 +546,11 @@ export class UsageLimitsComponent implements OnInit {
     if (!this.hasExistingLimits) {
       return 'bi bi-info-circle';
     }
-    const monthlyLimit = this.limitsForm.get('monthlyLimit')?.value || this.monthlyLimitLoaded || 0;
-    if (monthlyLimit <= 0) {
+    const monthlyLimitUsd = this.displayMonthlyLimitUsd || this.monthlyLimitLoaded || 0;
+    if (monthlyLimitUsd <= 0) {
       return 'bi bi-info-circle';
     }
-    if (this.projectedMonthlySpend > monthlyLimit) {
+    if (this.projectedMonthlySpend > monthlyLimitUsd) {
       return 'bi bi-exclamation-triangle-fill';
     }
     return 'bi bi-check-circle';

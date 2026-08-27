@@ -18,9 +18,9 @@
       <form [formGroup]="limitsForm" (ngSubmit)="onSaveLimits()" class="limits-form">
         <!-- Daily Limit field -->
         <div class="form-group">
-          <label for="dailyLimit" class="field-label">Daily Budget ($)</label>
+          <label for="dailyLimit" class="field-label">Daily Budget ({{ currencySymbol }})</label>
           <div class="input-wrapper">
-            <span class="currency-prefix" [class.disabled]="!isEditingDaily">$</span>
+            <span class="currency-prefix" [class.disabled]="!isEditingDaily">{{ currencySymbol }}</span>
             <input id="dailyLimit" type="number" formControlName="dailyLimit" class="form-control-custom"
               placeholder="500" />
             <div class="field-actions">
@@ -40,7 +40,7 @@
             <div class="progress-info">
               <span class="info-label">Current Daily Usage</span>
               <span class="info-value" [class.exceeded]="isDailyExceeded">
-                {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(limitsForm.get('dailyLimit')?.value || 0) }}
+                {{ formatMoney(currentDailyUsage) }} / {{ formatMoney(displayDailyLimitUsd) }}
               </span>
             </div>
             <div class="progress-bar-track">
@@ -52,9 +52,9 @@
 
         <!-- Monthly Limit field -->
         <div class="form-group mt-4">
-          <label for="monthlyLimit" class="field-label">Monthly Budget ($)</label>
+          <label for="monthlyLimit" class="field-label">Monthly Budget ({{ currencySymbol }})</label>
           <div class="input-wrapper">
-            <span class="currency-prefix" [class.disabled]="!isEditingMonthly">$</span>
+            <span class="currency-prefix" [class.disabled]="!isEditingMonthly">{{ currencySymbol }}</span>
             <input id="monthlyLimit" type="number" formControlName="monthlyLimit" class="form-control-custom"
               placeholder="10000" />
             <div class="field-actions">
@@ -74,7 +74,7 @@
             <div class="progress-info">
               <span class="info-label">Current Monthly Usage</span>
               <span class="info-value" [class.exceeded]="isMonthlyExceeded">
-                {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(limitsForm.get('monthlyLimit')?.value || 0) }}
+                {{ formatMoney(currentMonthlyUsage) }} / {{ formatMoney(displayMonthlyLimitUsd) }}
               </span>
             </div>
             <div class="progress-bar-track">

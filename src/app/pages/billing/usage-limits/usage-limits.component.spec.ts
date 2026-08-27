@@ -32,7 +32,9 @@ describe('UsageLimitsComponent', () => {
 
     mockSharedService = {
       user$: of({ owner: 'nimbuz' }),
-      formatMoney: (amount: number) => `$${Number(amount || 0).toFixed(2)}`
+      formatMoney: (amount: number) => `$${Number(amount || 0).toFixed(2)}`,
+      getCurrency: () => 'USD',
+      convertAmount: (val: number) => val
     };
 
     mockToastr = jasmine.createSpyObj('ToastrService', ['success', 'error']);
