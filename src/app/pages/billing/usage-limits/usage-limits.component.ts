@@ -49,16 +49,18 @@ export class UsageLimitsComponent implements OnInit {
     if (this.limitsForm.invalid || this.savingLimits || this.deletingBudget) {
       return false;
     }
-    if (this.isEditingDaily || this.isEditingMonthly) {
-      return true;
-    }
     const { dailyLimit, monthlyLimit } = this.limitsForm.getRawValue();
-    return (
-      (dailyLimit === 0 && this.dailyLimitLoaded !== 0) ||
-      (monthlyLimit === 0 && this.monthlyLimitLoaded !== 0) ||
-      dailyLimit !== this.dailyLimitLoaded ||
-      monthlyLimit !== this.monthlyLimitLoaded
-    );
+    const currentDaily = dailyLimit !== null && dailyLimit !== '' && !isNaN(Number(dailyLimit)) ? Number(dailyLimit) : null;
+    const currentMonthly = monthlyLimit !== null && monthlyLimit !== '' && !isNaN(Number(monthlyLimit)) ? Number(monthlyLimit) : null;
+
+    if (currentDaily === null || currentMonthly === null) {
+      return false;
+    }
+
+    const isDailyChanged = currentDaily !== this.dailyLimitLoaded;
+    const isMonthlyChanged = currentMonthly !== this.monthlyLimitLoaded;
+
+    return isDailyChanged || isMonthlyChanged;
   }
 
   constructor(
