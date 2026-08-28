@@ -263,12 +263,7 @@ export class EditToolComponent implements OnInit, OnDestroy {
           if (res.status) {
             this.initialFormValues = this.form.getRawValue();
             this.toastr.success('Updated successfully!');
-            this.route.navigate(['/tools/view-tool'], {
-              queryParams: {
-                selectedView: this.paramsEdit || this.toolViewName,
-                id: this.deploymentId
-              }
-            });
+            this.route.navigate(['/tools']);
           }
         })
       }

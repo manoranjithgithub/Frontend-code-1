@@ -235,7 +235,7 @@ describe('EditToolComponent', () => {
     expect(control?.errors).toEqual({ regex: 'Only lowercase allowed' });
   });
 
-  it('should submit valid form and navigate to view-tool on success', fakeAsync(() => {
+  it('should submit valid form and navigate to tools list on success', fakeAsync(() => {
     component.toolDetails = {
       data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
     };
@@ -251,15 +251,10 @@ describe('EditToolComponent', () => {
     tick();
     expect(mockToolsService.updateTools).toHaveBeenCalled();
     expect(mockToastr.success).toHaveBeenCalledWith('Updated successfully!');
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools/view-tool'], {
-      queryParams: {
-        selectedView: 'edit1',
-        id: 'dep123'
-      }
-    });
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/tools']);
   }));
 
-  it('should not navigate to view-tool if update status is false', fakeAsync(() => {
+  it('should not navigate to tools list if update status is false', fakeAsync(() => {
     component.toolDetails = {
       data: { name: 'tool1', chart: 'chart1', version: '1', repository: 'repo1' }
     };
@@ -273,7 +268,7 @@ describe('EditToolComponent', () => {
     component.onSubmit();
     tick();
     expect(mockToolsService.updateTools).toHaveBeenCalled();
-    expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/tools/view-tool'], jasmine.any(Object));
+    expect(mockRouter.navigate).not.toHaveBeenCalledWith(['/tools']);
   }));
 
   it('should not submit invalid form', () => {
