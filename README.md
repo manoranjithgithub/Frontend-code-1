@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.25
+1.0.26
 
 ## change log
+### 1.0.26
+implementation:
+Edit Tools(Update button) - navigate the user to the Tools List page, budgets updates
+
 ### 1.0.25
 implementation:
 Budgets Feature Implementation
