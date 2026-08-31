@@ -127,6 +127,48 @@ describe('UsageLimitsComponent', () => {
     expect(component.forecastPillIcon).toBe('bi bi-check-circle');
   });
 
+  describe('canSaveBudget button state logic', () => {
+    beforeEach(() => {
+      component.dailyLimitLoaded = 20;
+      component.monthlyLimitLoaded = 10;
+      component.hasExistingLimits = true;
+      component.limitsForm.setValue({ dailyLimit: 20, monthlyLimit: 10 });
+    });
+
+    it('should be disabled when input values match currently saved values even if edit mode is active', () => {
+      component.enableEdit('daily');
+      expect(component.limitsForm.getRawValue()).toEqual({ dailyLimit: 20, monthlyLimit: 10 });
+      expect(component.canSaveBudget).toBeFalse();
+    });
+
+    it('should be enabled when daily budget input value is changed from saved value', () => {
+      component.enableEdit('daily');
+      component.limitsForm.patchValue({ dailyLimit: 25 });
+      expect(component.canSaveBudget).toBeTrue();
+    });
+
+    it('should become disabled again when input value is changed back to the original saved value', () => {
+      component.enableEdit('daily');
+      component.limitsForm.patchValue({ dailyLimit: 25 });
+      expect(component.canSaveBudget).toBeTrue();
+
+      component.limitsForm.patchValue({ dailyLimit: 20 });
+      expect(component.canSaveBudget).toBeFalse();
+    });
+
+    it('should be disabled when input value is cleared (empty)', () => {
+      component.enableEdit('daily');
+      component.limitsForm.patchValue({ dailyLimit: null });
+      expect(component.canSaveBudget).toBeFalse();
+    });
+
+    it('should be disabled when input value is invalid (negative number)', () => {
+      component.enableEdit('daily');
+      component.limitsForm.patchValue({ dailyLimit: -5 });
+      expect(component.canSaveBudget).toBeFalse();
+    });
+  });
+
   it('should call createAccountBudget when saving limits if no existing limits exist', fakeAsync(() => {
     localStorage.setItem('accountId', 'acc-123');
     component.hasExistingLimits = false;
