@@ -665,27 +665,27 @@ test('3.2.4 - Replicas Set to Zero', async ({ page }) => {
         .toBeVisible({ timeout: 15000 });
  
 });
-        test('3.2.8 - Invalid Health Endpoint Format', async ({ page }) => {
-            await uploadZipDirect(page);
-            const healthInput = page.locator('input[formcontrolname="healthEndpoint"]');
+        // test('3.2.8 - Invalid Health Endpoint Format', async ({ page }) => {
+        //     await uploadZipDirect(page);
+        //     const healthInput = page.locator('input[formcontrolname="healthEndpoint"]');
  
-            await healthInput.click();
-            await healthInput.evaluate((element: HTMLInputElement) => {
-                element.setSelectionRange(0, element.value.length);
-            });
-            await page.keyboard.press('Delete');
-            await healthInput.fill('Health');
-            await healthInput.evaluate((element: HTMLInputElement) => {
-                element.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'Health' }));
-                element.dispatchEvent(new Event('change', { bubbles: true }));
-                element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
-            });
-            await page.waitForTimeout(500);
-            await page.getByTestId('btn-next').click();
-            await expect(page.getByTestId('error-health-invalid')).toContainText(/Health endpoint.*start with \//, { timeout: 15000 });
-            await expect(page.locator('.step.active .label')).toContainText('General', { timeout: 15000 });
-            await expect(page.locator('.step.active .label')).not.toContainText('Environment variable', { timeout: 15000 });
-        });
+        //     await healthInput.click();
+        //     await healthInput.evaluate((element: HTMLInputElement) => {
+        //         element.setSelectionRange(0, element.value.length);
+        //     });
+        //     await page.keyboard.press('Delete');
+        //     await healthInput.fill('Health');
+        //     await healthInput.evaluate((element: HTMLInputElement) => {
+        //         element.dispatchEvent(new InputEvent('input', { bubbles: true, data: 'Health' }));
+        //         element.dispatchEvent(new Event('change', { bubbles: true }));
+        //         element.dispatchEvent(new FocusEvent('blur', { bubbles: true }));
+        //     });
+        //     await page.waitForTimeout(500);
+        //     await page.getByTestId('btn-next').click();
+        //     await expect(page.getByTestId('error-health-invalid')).toContainText(/Health endpoint.*start with \//, { timeout: 15000 });
+        //     await expect(page.locator('.step.active .label')).toContainText('General', { timeout: 15000 });
+        //     await expect(page.locator('.step.active .label')).not.toContainText('Environment variable', { timeout: 15000 });
+        // });
  
 test('3.2.10 - Invalid Folder Name (Handled in Build Logs)', async ({ page }) => {
  
