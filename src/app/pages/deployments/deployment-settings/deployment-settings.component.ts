@@ -205,46 +205,57 @@ editBlockedMessage = '';
   }
 }
 private updateEditBlockedFields(): void {
-
   // Build-related fields in Source section
   const buildSourceFields = [
     'type',
     'provider',
     'branchName',
     'repoUrl',
-    'fileInput',
     'fileName'
   ];
-
+ 
   // Build-related fields in General section
   const buildGeneralFields = [
     'folderPath',
     'dockerFileName'
   ];
-
+ 
   buildSourceFields.forEach(fieldName => {
     const control = this.sourceSettingsForm?.get(fieldName);
-
+ 
     if (control) {
       control.enable({ emitEvent: false });
-
+ 
       if (this.isEditBlocked) {
         control.disable({ emitEvent: false });
       }
     }
   });
-
+ 
   buildGeneralFields.forEach(fieldName => {
     const control = this.generalSettingsForm?.get(fieldName);
-
+ 
     if (control) {
       control.enable({ emitEvent: false });
-
+ 
       if (this.isEditBlocked) {
         control.disable({ emitEvent: false });
       }
     }
   });
+ 
+  // IMPORTANT:
+  // When Application = Not Available and Last Release = Failed,
+  // allow ZIP/TAR re-upload only for file-based applications.
+  const sourceType = String(
+    this.sourceSettingsForm?.get('type')?.value || ''
+  ).trim().toLowerCase();
+ 
+  const fileInput = this.sourceSettingsForm?.get('fileInput');
+ 
+  if (this.isEditBlocked && sourceType === 'file') {
+    fileInput?.enable({ emitEvent: false });
+  }
 }
 ngOnChanges(changes: SimpleChanges): void {
 
