@@ -1,9 +1,13 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.26
+1.0.27
 
 ## change log
+### 1.0.27
+implementation:
+UI automation - create environment variables, create secrets
+
 ### 1.0.26
 implementation:
 Edit Tools(Update button) - navigate the user to the Tools List page, budgets updates
