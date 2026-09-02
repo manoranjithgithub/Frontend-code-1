@@ -66,7 +66,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   lastReleaseData: any = null;
   forceDisableInputs = false;
   isPauseResumeDisabled = false;
-
+  isRestartDisabled = false;
   private destroy$ = new Subject<void>();
   private subscription?: Subscription;
 
@@ -146,7 +146,10 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
           case 'pauseresume':
             this.pauseResumeApplication();
             return;
-          default:
+            case 'restart':
+        this.restartApplication();
+        return;
+             default:
             this.onLayoutButtonClick();
         }
       });
@@ -351,11 +354,12 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
     );
 
   this.layoutActionService.setActionState({
-    sourceType: this.deploymentdetails?.sourceCode?.type || '',
-    pauseResumeDisabled:
-      this.isPauseResumeDisabled || pauseResumeBlockedForFailedRelease,
-    releaseStatus: this.lastReleaseData?.[0]?.status || ''
-  });
+  sourceType: this.deploymentdetails?.sourceCode?.type || '',
+  pauseResumeDisabled:
+    this.isPauseResumeDisabled || pauseResumeBlockedForFailedRelease,
+  releaseStatus: this.lastReleaseData?.[0]?.status || '',
+  applicationStatus: this.deploymentdetails?.status || ''
+});
 }
  
 
@@ -376,8 +380,7 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
         .subscribe({
           next: (res: any) => {
             if (res.status?.toLowerCase() === 'success') {
-              this.toastr.success('Redeploy initiated');
-            }
+            this.toastr.success('Re-deploy initiated successfully.');            }
           },
           error: () => {
             this.toastr.error('Error redeploying application');
@@ -423,6 +426,34 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
       });
     });
   }
+  restartApplication(): void {
+  if (!this.deploymentdetails?.id) return;
+    if (this.isRestartDisabled) {
+    return;
+  }
+
+  const modalRef = this.modalService.open(DeployConfirmationComponent);
+
+  modalRef.componentInstance.message =
+    'Are you sure you want to restart this Application?';
+
+  modalRef.result.then(result => {
+    if (!result) return;
+
+    this.sharedDeploymentService
+      .updateDeployment(this.deploymentdetails.id, { action: 'restart' })
+      .subscribe({
+        next: (res: any) => {
+          if (res.status?.toLowerCase() === 'success') {
+            this.toastr.success('Restart initiated successfully');
+          }
+        },
+        error: () => {
+          this.toastr.error('Error restarting application');
+        }
+      });
+  });
+}
 
   ngOnDestroy(): void {
     this.stopSSE();

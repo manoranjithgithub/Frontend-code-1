@@ -106,28 +106,57 @@
                 <i class="bi bi-caret-down-fill action-caret"></i>
               </button>
               <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
+
+  <li *ngIf="isApplicationDetailsPage()"
+    [attr.title]="!canPerformApplicationRedeploy() ? getApplicationRedeployDisabledTitle() : null">
+
+    <a class="dropdown-item"
+      role="button"
+      (click)="canPerformApplicationRedeploy() && onPageActionClick('redeploy')"
+      [class.disabled]="!canPerformApplicationRedeploy()"
+      [attr.aria-disabled]="!canPerformApplicationRedeploy()"
+      [attr.title]="!canPerformApplicationRedeploy() ? getApplicationRedeployDisabledTitle() : null">
+
+      <i class="bi bi-arrow-clockwise"></i>
+      Redeploy
+
+    </a>
+  </li>
               <li *ngIf="isApplicationDetailsPage()"
-                [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
-                <a class="dropdown-item" role="button"
-                  (click)="canPerformApplicationRedeploy() && onPageActionClick('redeploy')"
-                  [class.disabled]="!canPerformApplicationRedeploy()"
-                  [attr.aria-disabled]="!canPerformApplicationRedeploy()"
-                  [attr.title]="!canPerformApplicationRedeploy() ? (pageActionState?.sourceType === 'file' ? 'Redeploy is not available for zip/tar deployments.' : 'You are not authorized to perform this action.') : null">
-                  <i class="bi bi-arrow-clockwise"></i>
-                  Redeploy
-                </a>
-              </li>
-              <li *ngIf="isApplicationDetailsPage()"
-                [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
-                <a class="dropdown-item" role="button"
-                  (click)="canPerformApplicationPauseResume() && onPageActionClick('pauseResume')"
-                  [class.disabled]="!canPerformApplicationPauseResume()"
-                  [attr.aria-disabled]="!canPerformApplicationPauseResume()"
-                  [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
-                  <i class="bi" [ngClass]="getApplicationPauseResumeLabel() === 'Resume' ? 'bi-play-fill' : 'bi-pause-fill'"></i>
-                  {{ getApplicationPauseResumeLabel() }}
-                </a>
-              </li>
+  [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
+
+  <a class="dropdown-item"
+    role="button"
+    (click)="canPerformApplicationPauseResume() && onPageActionClick('pauseResume')"
+    [class.disabled]="!canPerformApplicationPauseResume()"
+    [attr.aria-disabled]="!canPerformApplicationPauseResume()"
+    [attr.title]="!canPerformApplicationPauseResume() ? 'You are not authorized to perform this action.' : null">
+
+    <i class="bi"
+      [ngClass]="getApplicationPauseResumeLabel() === 'Resume' ? 'bi-play-fill' : 'bi-pause-fill'">
+    </i>
+
+    {{ getApplicationPauseResumeLabel() }}
+  </a>
+
+</li>
+
+<li *ngIf="isApplicationDetailsPage()"
+  [attr.title]="!canPerformApplicationRestart() ? getApplicationRestartDisabledTitle() : null">
+
+  <a class="dropdown-item"
+    role="button"
+    (click)="canPerformApplicationRestart() && onPageActionClick('restart')"
+    [class.disabled]="!canPerformApplicationRestart()"
+    [attr.aria-disabled]="!canPerformApplicationRestart()"
+    [attr.title]="!canPerformApplicationRestart() ? getApplicationRestartDisabledTitle() : null">
+
+    <i class="bi bi-arrow-repeat"></i>
+    Restart
+
+  </a>
+
+</li>
               <li *ngIf="isViewToolPage()"
                 [attr.title]="!canPerformToolStartStop() ? 'You are not authorized to perform this action.' : null">
                 <a class="dropdown-item" role="button"
