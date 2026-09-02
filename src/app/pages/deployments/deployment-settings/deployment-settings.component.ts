@@ -204,7 +204,46 @@ editBlockedMessage = '';
     return;
   }
 }
-private updateEditBlockedFields(): void {
+  get isFailedZipDeployment(): boolean {
+    const appStatus = String(this.currentStatus || this.deploymentdetails?.status || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    const releaseStatus = String(this.lastReleaseStatus || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[_-]/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    const isZipSource = this.zipUpload || this.sourceSettingsForm?.get('type')?.value === 'file';
+    const isAppNotAvailable = appStatus === 'not available' || appStatus === 'notavailable';
+
+    const failedStatuses = [
+      String(DeploymentReleaseStatus.DeployFailed).toLowerCase(),
+      String(DeploymentReleaseStatus.DeployTimeout).toLowerCase(),
+      String(DeploymentReleaseStatus.CreateJobFailed).toLowerCase(),
+      String(DeploymentReleaseStatus.BuildFailed).toLowerCase(),
+      String(DeploymentReleaseStatus.BuildTimeout).toLowerCase(),
+      String(DeploymentReleaseStatus.Cancelled).toLowerCase(),
+      String(DeploymentReleaseStatus.Failed).toLowerCase(),
+      'deploy failed',
+      'deploy timeout',
+      'create job failed',
+      'deployfailed',
+      'build failed',
+      'build timeout',
+      'cancelled',
+      'failed'
+    ].map(s => s.trim().toLowerCase().replace(/[_-]/g, ' ').replace(/\s+/g, ' '));
+
+    const isReleaseFailed = failedStatuses.includes(releaseStatus);
+
+    return isZipSource && isAppNotAvailable && isReleaseFailed;
+  }
+
+  private updateEditBlockedFields(): void {
 
   // Build-related fields in Source section
   const buildSourceFields = [
@@ -222,6 +261,14 @@ private updateEditBlockedFields(): void {
     'dockerFileName'
   ];
 
+  this.sourceSettingsForm
+    ?.get('type')
+    ?.disable({ emitEvent: false });
+ 
+  this.sourceSettingsForm
+    ?.get('fileName')
+    ?.disable({ emitEvent: false });
+    
   buildSourceFields.forEach(fieldName => {
     const control = this.sourceSettingsForm?.get(fieldName);
 
@@ -229,7 +276,11 @@ private updateEditBlockedFields(): void {
       control.enable({ emitEvent: false });
 
       if (this.isEditBlocked) {
-        control.disable({ emitEvent: false });
+        if (this.isFailedZipDeployment && (fieldName === 'fileInput' || fieldName === 'fileName')) {
+          control.enable({ emitEvent: false });
+        } else {
+          control.disable({ emitEvent: false });
+        }
       }
     }
   });

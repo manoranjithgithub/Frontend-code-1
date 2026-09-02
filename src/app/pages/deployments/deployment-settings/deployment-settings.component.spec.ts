@@ -225,6 +225,30 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.vcsDeploy).toBeFalse();
   });
 
+  describe('Failed ZIP deployment re-upload behavior', () => {
+    it('should identify failed ZIP deployment and keep fileInput enabled when app is NotAvailable and release failed', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'NotAvailable';
+      component.lastReleaseStatus = 'DeployFailed';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'NotAvailable' } as any,
+        lastReleaseStatus: { currentValue: 'DeployFailed' } as any
+      });
+
+      expect(component.isFailedZipDeployment).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.enabled).toBeTrue();
+    });
+
+    it('should return false for isFailedZipDeployment if deployment is running successfully', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'RUNNING';
+      component.lastReleaseStatus = 'SUCCESS';
+
+      expect(component.isFailedZipDeployment).toBeFalse();
+    });
+  });
+
   it('should set vcsDeploy when source type is vcs', () => {
     (deploymentService as any).getDeploymentById.and.returnValue(
       of({ status: 'success', data: { sourceCode: { type: 'vcs', gitUrl: 'https://github.com/user/repo.git -b main' }, application: {} } })
