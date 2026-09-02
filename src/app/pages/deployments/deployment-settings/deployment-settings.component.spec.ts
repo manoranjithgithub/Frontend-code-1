@@ -225,8 +225,8 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.vcsDeploy).toBeFalse();
   });
 
-  describe('Re-upload ZIP Availability based on Build Phase', () => {
-    it('should disable Re-upload ZIP controls when Build Phase = Building', () => {
+  describe('Re-upload ZIP Availability based on Build Phase & Independent Source States', () => {
+    it('should disable fileInput when Build Phase = Building while Type and Zip Filename remain disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'building';
       component.lastReleaseStatus = 'building';
@@ -235,11 +235,12 @@ describe('DeploymentSettingsComponent', () => {
       });
 
       expect(component.isBuildPhaseBuilding).toBeTrue();
-      expect(component.formDisabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
       expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
     });
 
-    it('should enable Re-upload ZIP controls when Build Phase is NOT Building regardless of Deploy Phase (Deploy Failed)', () => {
+    it('should enable fileInput when Build Phase is NOT Building (Deploy Failed) while Type and Zip Filename REMAIN disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'NotAvailable';
       component.lastReleaseStatus = 'DeployFailed';
@@ -250,10 +251,12 @@ describe('DeploymentSettingsComponent', () => {
 
       expect(component.isBuildPhaseBuilding).toBeFalse();
       expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
-      expect(component.sourceSettingsForm.get('fileName')?.enabled).toBeTrue();
+      // Type and Zip Filename MUST REMAIN DISABLED
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
     });
 
-    it('should enable Re-upload ZIP controls when Build Phase is NOT Building and Deploy Phase is Deploying', () => {
+    it('should enable fileInput when Deploy Phase is Deploying while Type and Zip Filename REMAIN disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'RUNNING';
       component.lastReleaseStatus = 'deploying';
@@ -264,10 +267,11 @@ describe('DeploymentSettingsComponent', () => {
 
       expect(component.isBuildPhaseBuilding).toBeFalse();
       expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
-      expect(component.sourceSettingsForm.get('fileName')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
     });
 
-    it('should enable Re-upload ZIP controls when Build Phase = Failed and Deploy Phase = Passed', () => {
+    it('should enable fileInput when Build Phase = Failed and Deploy Phase = Passed while Type and Zip Filename REMAIN disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'NotAvailable';
       component.lastReleaseStatus = 'BuildFailed';
@@ -278,6 +282,8 @@ describe('DeploymentSettingsComponent', () => {
 
       expect(component.isBuildPhaseBuilding).toBeFalse();
       expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
     });
   });
 

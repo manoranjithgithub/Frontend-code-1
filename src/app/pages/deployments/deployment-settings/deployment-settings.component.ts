@@ -218,6 +218,26 @@ editBlockedMessage = '';
     );
   }
 
+  private applySourceControlStates(): void {
+    if (!this.sourceSettingsForm) return;
+
+    // 1. Type, Zip Filename, Provider, and Repo URL must ALWAYS remain disabled for all application and deployment states
+    this.sourceSettingsForm.get('type')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('fileName')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('provider')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('repoUrl')?.disable({ emitEvent: false });
+
+    // 2. Re-upload ZIP / File Selection (fileInput) is conditional ONLY on Build Phase
+    const isZipSource = this.zipUpload || this.sourceSettingsForm.get('type')?.value === 'file';
+    if (isZipSource) {
+      if (this.isBuildPhaseBuilding || this.formDisabled) {
+        this.sourceSettingsForm.get('fileInput')?.disable({ emitEvent: false });
+      } else {
+        this.sourceSettingsForm.get('fileInput')?.enable({ emitEvent: false });
+      }
+    }
+  }
+
   private updateEditBlockedFields(): void {
 
   // Build-related fields in Source section
@@ -243,12 +263,7 @@ editBlockedMessage = '';
       control.enable({ emitEvent: false });
 
       if (this.isEditBlocked) {
-        const isZipSource = this.zipUpload || this.sourceSettingsForm?.get('type')?.value === 'file';
-        if (isZipSource && !this.isBuildPhaseBuilding && (fieldName === 'fileInput' || fieldName === 'fileName')) {
-          control.enable({ emitEvent: false });
-        } else {
-          control.disable({ emitEvent: false });
-        }
+        control.disable({ emitEvent: false });
       }
     }
   });
@@ -264,6 +279,8 @@ editBlockedMessage = '';
       }
     }
   });
+
+  this.applySourceControlStates();
 }
 
   private checkBuildingState(): void {
@@ -320,6 +337,7 @@ editBlockedMessage = '';
           this.updateEditBlockedFields();
         }
       }
+      this.applySourceControlStates();
     }
 
   if (
@@ -614,6 +632,8 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
           this.zipUpload = true;
           this.vcsDeploy = false;
         }
+
+        this.applySourceControlStates();
 
         const loadingValues = this.sourceSettingsForm.value;
 
