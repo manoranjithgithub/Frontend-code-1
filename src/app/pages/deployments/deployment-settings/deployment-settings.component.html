@@ -82,7 +82,7 @@
                 </div>
               </ng-container>
               <div *ngIf="zipUpload && !vcsDeploy" class="d-flex gap-2">
-                <div class="flex-fill mb-3" [attr.title]="(isEditBlocked && isBuildPhaseBuilding) ? editBlockedMessage : null">
+                <div class="flex-fill mb-3" [attr.title]="(isEditBlocked && isDeployingPhase) ? editBlockedMessage : null">
                   <label for="fileInput" class="custom-label">Select a file to upload (.zip, .tar):</label>
                   <input type="file" id="fileInput" formControlName="fileInput" class="form-control custom-label"
                     [accept]="'.zip,.tar'" (change)="onFileSelect($event)" />

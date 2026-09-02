@@ -225,62 +225,58 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.vcsDeploy).toBeFalse();
   });
 
-  describe('Re-upload ZIP Availability based on Build Phase & Independent Source States', () => {
-    it('should disable fileInput when Build Phase = Building while Type and Zip Filename remain disabled', () => {
-      component.zipUpload = true;
-      component.currentStatus = 'building';
-      component.lastReleaseStatus = 'building';
-      component.ngOnChanges({
-        currentStatus: { currentValue: 'building' } as any
-      });
-
-      expect(component.isBuildPhaseBuilding).toBeTrue();
-      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
-      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
-      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
-    });
-
-    it('should enable fileInput when Build Phase is NOT Building (Deploy Failed) while Type and Zip Filename REMAIN disabled', () => {
-      component.zipUpload = true;
-      component.currentStatus = 'NotAvailable';
-      component.lastReleaseStatus = 'DeployFailed';
-      component.ngOnChanges({
-        currentStatus: { currentValue: 'NotAvailable' } as any,
-        lastReleaseStatus: { currentValue: 'DeployFailed' } as any
-      });
-
-      expect(component.isBuildPhaseBuilding).toBeFalse();
-      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
-      // Type and Zip Filename MUST REMAIN DISABLED
-      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
-      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
-    });
-
-    it('should enable fileInput when Deploy Phase is Deploying while Type and Zip Filename REMAIN disabled', () => {
+  describe('Re-upload ZIP Availability based on Deploy Phase & Independent Source States', () => {
+    it('should disable fileInput when Deploy Phase = Deploying while Type and Zip Filename remain disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'RUNNING';
       component.lastReleaseStatus = 'deploying';
       component.ngOnChanges({
-        currentStatus: { currentValue: 'RUNNING' } as any,
         lastReleaseStatus: { currentValue: 'deploying' } as any
       });
 
-      expect(component.isBuildPhaseBuilding).toBeFalse();
+      expect(component.isDeployingPhase).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
+    });
+
+    it('should enable fileInput when Deploy Phase = Passed while Type and Zip Filename REMAIN disabled', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'RUNNING';
+      component.lastReleaseStatus = 'success';
+      component.ngOnChanges({
+        lastReleaseStatus: { currentValue: 'success' } as any
+      });
+
+      expect(component.isDeployingPhase).toBeFalse();
       expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
       expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
       expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
     });
 
-    it('should enable fileInput when Build Phase = Failed and Deploy Phase = Passed while Type and Zip Filename REMAIN disabled', () => {
+    it('should enable fileInput when Deploy Phase = Failed while Type and Zip Filename REMAIN disabled', () => {
       component.zipUpload = true;
       component.currentStatus = 'NotAvailable';
-      component.lastReleaseStatus = 'BuildFailed';
+      component.lastReleaseStatus = 'DeployFailed';
       component.ngOnChanges({
-        currentStatus: { currentValue: 'NotAvailable' } as any,
-        lastReleaseStatus: { currentValue: 'BuildFailed' } as any
+        lastReleaseStatus: { currentValue: 'DeployFailed' } as any
       });
 
-      expect(component.isBuildPhaseBuilding).toBeFalse();
+      expect(component.isDeployingPhase).toBeFalse();
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();
+    });
+
+    it('should enable fileInput when Deploy Phase = Cancelled while Type and Zip Filename REMAIN disabled', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'NotAvailable';
+      component.lastReleaseStatus = 'cancelled';
+      component.ngOnChanges({
+        lastReleaseStatus: { currentValue: 'cancelled' } as any
+      });
+
+      expect(component.isDeployingPhase).toBeFalse();
       expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
       expect(component.sourceSettingsForm.get('type')?.disabled).toBeTrue();
       expect(component.sourceSettingsForm.get('fileName')?.disabled).toBeTrue();

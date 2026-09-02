@@ -204,18 +204,9 @@ editBlockedMessage = '';
     return;
   }
 }
-  get isBuildPhaseBuilding(): boolean {
-    const status = (this.currentStatus || '').toLowerCase().trim();
-    const release = (this.lastReleaseStatus || '').toLowerCase().trim();
-    const depStatus = (this.deploymentdetails?.status || '').toLowerCase().trim();
-
-    const buildingStatuses = ['building', 'updating', 'initiated', 'in-process'];
-
-    return (
-      buildingStatuses.includes(status) ||
-      buildingStatuses.includes(release) ||
-      buildingStatuses.includes(depStatus)
-    );
+  get isDeployingPhase(): boolean {
+    const status = (this.lastReleaseStatus || this.currentStatus || this.deploymentdetails?.status || '').toLowerCase().trim();
+    return status === 'deploying' || status === 'deploy_in_progress';
   }
 
   private applySourceControlStates(): void {
@@ -227,10 +218,10 @@ editBlockedMessage = '';
     this.sourceSettingsForm.get('provider')?.disable({ emitEvent: false });
     this.sourceSettingsForm.get('repoUrl')?.disable({ emitEvent: false });
 
-    // 2. Re-upload ZIP / File Selection (fileInput) is conditional ONLY on Build Phase
+    // 2. Re-upload ZIP / File Selection (fileInput) is Disabled during Deploying, Enabled for all other states
     const isZipSource = this.zipUpload || this.sourceSettingsForm.get('type')?.value === 'file';
     if (isZipSource) {
-      if (this.isBuildPhaseBuilding || this.formDisabled) {
+      if (this.isDeployingPhase || this.formDisabled) {
         this.sourceSettingsForm.get('fileInput')?.disable({ emitEvent: false });
       } else {
         this.sourceSettingsForm.get('fileInput')?.enable({ emitEvent: false });
