@@ -26,6 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 import { concatMap, tap } from 'rxjs';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { buildVcsGitUrl } from '../../../core/constants/vcs.constant';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -556,8 +557,8 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
           const projectId = this.getCurrentProjectId();
           if (projectId) {
             const repoPath = repoUrl.replace(/^(https?:\/\/)?(www\.)?[^/]+\//, '');
-            if (provider === 'github') {
-              this.loadBranches(projectId, 'github', repoPath, branchName);
+            if (provider === 'github' || provider === 'bitbucket') {
+              this.loadBranches(projectId, provider, repoPath, branchName);
             } else if (provider === 'gitlab') {
               this.deploymentService.getAvailableRepos('gitlab', projectId).subscribe({
                 next: (repoRes: any) => {
@@ -1081,13 +1082,7 @@ hpaMaxReplicasValidator(): ValidatorFn {
     const repo = this.sourceSettingsForm.get('repoUrl')?.value.replace(/^(https?:\/\/)?(www\.)?[^/]+\//, '') || '';
     const branch = this.sourceSettingsForm.get('branchName')?.value || 'main';
 
-    if (this.sourceSettingsForm.get('provider')?.value === 'github') {
-      return `https://token@github.com/${repo}.git -b ${branch}`;
-    }
-    if (this.sourceSettingsForm.get('provider')?.value === 'gitlab') {
-      return `https://${repo}:token@gitlab.com/${repo}.git -b ${branch}`;
-    }
-    return '';
+    return buildVcsGitUrl(this.sourceSettingsForm.get('provider')?.value, repo, branch);
   }
 
   public getCurrentProjectId(): string | undefined {

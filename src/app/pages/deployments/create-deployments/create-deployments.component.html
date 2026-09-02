@@ -43,7 +43,7 @@
                 Please choose a valid zip or tar file
               </div>
             </div>
-            <div class="col-md-8" *ngIf=" selectedVCS && (selectedVCS === 'github' || selectedVCS === 'gitlab')">
+            <div class="col-md-8" *ngIf="isVcsSelected">
               <div class="d-flex justify-content-between gap-2">
                 <div class="w-100">
                   <label class="form-label" data-testid="label-repo">Select {{selectedVCS | lowercase}} repo</label>
@@ -57,7 +57,7 @@
                     </option>
                   </select>
                   <div class="text-danger my-1" data-testid="error-repo-required"
-                    *ngIf="isError('selectedRepo', 'required') || (selectedVCS && (selectedVCS === 'github' || selectedVCS === 'gitlab') && (!reposList || reposList.length === 0))">
+                    *ngIf="isError('selectedRepo', 'required') || (isVcsSelected && (!reposList || reposList.length === 0))">
                     Please select a repository.
                   </div>
                 </div>
@@ -86,7 +86,7 @@
                       {{ option }}
                     </option>
                   </select>
-                  <div class="text-danger my-1" data-testid="error-branch-required" *ngIf="isError('branchName', 'required') || (selectedVCS && (selectedVCS === 'github' || selectedVCS === 'gitlab') && (!branches || branches.length === 0))">
+                  <div class="text-danger my-1" data-testid="error-branch-required" *ngIf="isError('branchName', 'required') || (isVcsSelected && (!branches || branches.length === 0))">
                     Please select a branch.
                   </div>
                 </div>

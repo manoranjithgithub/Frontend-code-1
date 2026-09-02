@@ -7,6 +7,7 @@ import { CronjobsService } from '../cronjobs.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import { DeploymentsService } from '../../deployments/deployment.service';
 import { VALIDATION_REGEX } from '../../../core/constants/validation-regex.constant';
+import { VcsProvider, buildVcsGitUrl, isVcsProvider } from '../../../core/constants/vcs.constant';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { ModalConfig } from '../../../shared/components/model/modal.config';
 import { catchError, concatMap, of, tap } from 'rxjs';
@@ -28,6 +29,7 @@ export class CreateCronjobComponent implements OnInit {
     sourceOptions = [
         { logo: 'assets/images/logos/github.png', name: 'Deploy from GitHub repo', value: 'github' },
         { logo: 'assets/images/logos/gitlab.png', name: 'Deploy from GitLab repo', value: 'gitlab' },
+        { logo: 'assets/images/logos/bitbucket.svg', name: 'Deploy from Bitbucket repo', value: 'bitbucket' },
         { logo: 'assets/images/logos/zip.png', name: 'Deploy zip/tar', value: 'zip' },
     ];
     reposList: any[] = [];
@@ -128,13 +130,17 @@ export class CreateCronjobComponent implements OnInit {
         return this.currentStep === this.steps.length - 1;
     }
 
+    get isVcsSourceSelected(): boolean {
+        return isVcsProvider(this.cronjobForm.get('sourceType')?.value);
+    }
+
     onSourceTypeChange(): void {
         const sourceType = this.cronjobForm.get('sourceType')?.value;
         this.reposList = [];
         this.branches = [];
         this.cronjobForm.patchValue({ selectedRepo: null, branchName: null }, { emitEvent: false });
 
-        if (sourceType === 'github' || sourceType === 'gitlab') {
+        if (isVcsProvider(sourceType)) {
             this.loadRepositories(sourceType);
         } else if (sourceType === 'zip') {
             this.openArchiveUploadModal();
@@ -253,7 +259,7 @@ export class CreateCronjobComponent implements OnInit {
         controlsToValidate.forEach((key) => this.cronjobForm.get(key)?.markAsTouched());
 
         if (this.currentStep === 0) {
-            if (sourceType === 'github' || sourceType === 'gitlab') {
+            if (isVcsProvider(sourceType)) {
                 this.cronjobForm.get('selectedRepo')?.setValidators([Validators.required]);
                 this.cronjobForm.get('branchName')?.setValidators([Validators.required]);
             } else if (sourceType === 'zip') {
@@ -332,7 +338,7 @@ export class CreateCronjobComponent implements OnInit {
             this.toastr.error('Please select a deployment type.');
             return null;
         }
-        if ((sourceType === 'github' || sourceType === 'gitlab') && (!value.selectedRepo || !value.branchName)) {
+        if (isVcsProvider(sourceType) && (!value.selectedRepo || !value.branchName)) {
             this.toastr.error('Please select a repository and branch.');
             return null;
         }
@@ -351,7 +357,7 @@ export class CreateCronjobComponent implements OnInit {
                 type: sourceType === 'zip' ? 'file' : 'git',
                 gitUrl: sourceType === 'zip'
                     ? undefined
-                    : this.buildGitUrl(sourceType as 'github' | 'gitlab', value.selectedRepo!, value.branchName!),
+                    : this.buildGitUrl(sourceType as VcsProvider, value.selectedRepo!, value.branchName!),
                 s3FileKey: sourceType === 'zip' ? this.archiveS3Key || undefined : undefined,
                 folderPath: value.folderPath?.trim() || undefined,
                 dockerFileName: value.dockerFileName?.trim() || undefined,
@@ -413,7 +419,7 @@ export class CreateCronjobComponent implements OnInit {
         });
     }
 
-    private loadRepositories(provider: 'github' | 'gitlab'): void {
+    private loadRepositories(provider: VcsProvider): void {
         if (!this.currentProjectId) {
             this.toastr.error('Please select a project before choosing a repository.');
             return;
@@ -422,9 +428,13 @@ export class CreateCronjobComponent implements OnInit {
         this.deploymentsService.getAvailableRepos(provider, this.currentProjectId).subscribe({
             next: (response: any) => {
                 const repositories = Array.isArray(response?.data) ? response.data : [];
-                this.reposList = provider === 'gitlab'
+                this.reposList = (provider === 'gitlab'
                     ? repositories.filter((repository: any) => repository.permission === true)
-                    : repositories;
+                    : repositories
+                ).map((repository: any) => ({
+                    ...repository,
+                    id: repository.id ?? repository.uuid ?? repository.full_name,
+                }));
                 if (!this.reposList.length) {
                     this.toastr.error('No repositories are available for the selected account.');
                     return;
@@ -437,10 +447,10 @@ export class CreateCronjobComponent implements OnInit {
 
     private loadBranches(repositoryId: string | number): void {
         const provider = this.cronjobForm.get('sourceType')?.value;
-        if ((provider !== 'github' && provider !== 'gitlab') || !this.currentProjectId) return;
+        if (!isVcsProvider(provider) || !this.currentProjectId) return;
 
         const repository = this.reposList.find((item: any) => String(item.id) === String(repositoryId));
-        const repoIdOrName = provider === 'github' ? repository?.full_name : repository?.id;
+        const repoIdOrName = provider === 'gitlab' ? repository?.id : repository?.full_name;
         if (!repoIdOrName) return;
 
         this.deploymentsService.getAvailableBranches(this.currentProjectId, provider, repoIdOrName).subscribe({
@@ -455,14 +465,12 @@ export class CreateCronjobComponent implements OnInit {
         });
     }
 
-    private buildGitUrl(provider: 'github' | 'gitlab', repositoryId: string | number, branchName: string): string {
+    private buildGitUrl(provider: VcsProvider, repositoryId: string | number, branchName: string): string {
         const repository = this.reposList.find((item: any) => String(item.id) === String(repositoryId));
-        const repositoryPath = provider === 'github' ? repository?.full_name : repository?.path_with_namespace;
+        const repositoryPath = provider === 'gitlab' ? repository?.path_with_namespace : repository?.full_name;
         if (!repositoryPath || !branchName) return '';
 
-        return provider === 'github'
-            ? `https://token@github.com/${repositoryPath}.git -b ${branchName}`
-            : `https://${repositoryPath}:token@gitlab.com/${repositoryPath}.git -b ${branchName}`;
+        return buildVcsGitUrl(provider, repositoryPath, branchName);
     }
 
     private toKeyValueMap(items: Array<{ EnvVariable: string; Value: string }>): Record<string, string> {

@@ -15,6 +15,7 @@ import {
 } from '@coreui/angular';
 import { currentUsageFields, estimatedUsageFields, userList } from '../../../core//constants/app.constants'
 import { Integrations } from '../../../core/constants/integrations.constant';
+import { VCS_OAUTH_CONFIG, VcsProvider, isVcsProvider } from '../../../core/constants/vcs.constant';
 import { Preferencedata } from '../../../core/constants/preference-data.constant';
 import { ProjectsService } from '../projects.service';
 import { ToastrService } from 'ngx-toastr';
@@ -126,6 +127,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
       if (res.status === "Success") {
         this.updateIntegrationStatus('github', res.data.github);
         this.updateIntegrationStatus('gitlab', res.data.gitlab);
+        this.updateIntegrationStatus('bitbucket', res.data.bitbucket);
         // this.checkIntegrationStatus('github');
         // this.checkIntegrationStatus('gitlab');
         this.projectDetails = res.data;
@@ -477,20 +479,17 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
 
     }
   }
-  connectProfile(provider: 'github' | 'gitlab') {
+  connectProfile(provider: VcsProvider) {
     if (provider) {
       const { clientId = '', redirectUri = '' } = environment[provider] || {};
       const state = {
         state: this.getState(),
         provider: provider
       }
-      const scope = provider === 'gitlab' ? 'api' : 'repo,user,email';
-      const baseUrl =
-        provider === 'github'
-          ? 'https://github.com/login/oauth/authorize'
-          : 'https://gitlab.com/oauth/authorize';
+      const { authUrl: baseUrl, scope } = VCS_OAUTH_CONFIG[provider];
       const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}` +
-        `&response_type=code&state=${btoa(JSON.stringify(state))}&scope=${encodeURIComponent(scope)}`;
+        `&response_type=code&state=${btoa(JSON.stringify(state))}` +
+        (scope ? `&scope=${encodeURIComponent(scope)}` : '');
       window.location.href = authUrl;
       this.updateIntegrationStatus(provider, true);
       // this.deploymentsService.integrateWithVCS(provider.toLowerCase()).subscribe({
@@ -575,7 +574,7 @@ export class ProjectPreferenceComponent implements OnInit, OnDestroy {
   }
 
   getProfile(provider: string) {
-    if (provider === 'github' || provider === 'gitlab') {
+    if (isVcsProvider(provider)) {
       this.connectProfile(provider);
     } else {
       console.error('Invalid provider:', provider);
