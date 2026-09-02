@@ -225,6 +225,62 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.vcsDeploy).toBeFalse();
   });
 
+  describe('Re-upload ZIP Availability based on Build Phase', () => {
+    it('should disable Re-upload ZIP controls when Build Phase = Building', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'building';
+      component.lastReleaseStatus = 'building';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'building' } as any
+      });
+
+      expect(component.isBuildPhaseBuilding).toBeTrue();
+      expect(component.formDisabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
+    });
+
+    it('should enable Re-upload ZIP controls when Build Phase is NOT Building regardless of Deploy Phase (Deploy Failed)', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'NotAvailable';
+      component.lastReleaseStatus = 'DeployFailed';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'NotAvailable' } as any,
+        lastReleaseStatus: { currentValue: 'DeployFailed' } as any
+      });
+
+      expect(component.isBuildPhaseBuilding).toBeFalse();
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.enabled).toBeTrue();
+    });
+
+    it('should enable Re-upload ZIP controls when Build Phase is NOT Building and Deploy Phase is Deploying', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'RUNNING';
+      component.lastReleaseStatus = 'deploying';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'RUNNING' } as any,
+        lastReleaseStatus: { currentValue: 'deploying' } as any
+      });
+
+      expect(component.isBuildPhaseBuilding).toBeFalse();
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+      expect(component.sourceSettingsForm.get('fileName')?.enabled).toBeTrue();
+    });
+
+    it('should enable Re-upload ZIP controls when Build Phase = Failed and Deploy Phase = Passed', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'NotAvailable';
+      component.lastReleaseStatus = 'BuildFailed';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'NotAvailable' } as any,
+        lastReleaseStatus: { currentValue: 'BuildFailed' } as any
+      });
+
+      expect(component.isBuildPhaseBuilding).toBeFalse();
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+    });
+  });
+
   it('should set vcsDeploy when source type is vcs', () => {
     (deploymentService as any).getDeploymentById.and.returnValue(
       of({ status: 'success', data: { sourceCode: { type: 'vcs', gitUrl: 'https://github.com/user/repo.git -b main' }, application: {} } })

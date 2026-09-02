@@ -204,7 +204,21 @@ editBlockedMessage = '';
     return;
   }
 }
-private updateEditBlockedFields(): void {
+  get isBuildPhaseBuilding(): boolean {
+    const status = (this.currentStatus || '').toLowerCase().trim();
+    const release = (this.lastReleaseStatus || '').toLowerCase().trim();
+    const depStatus = (this.deploymentdetails?.status || '').toLowerCase().trim();
+
+    const buildingStatuses = ['building', 'updating', 'initiated', 'in-process'];
+
+    return (
+      buildingStatuses.includes(status) ||
+      buildingStatuses.includes(release) ||
+      buildingStatuses.includes(depStatus)
+    );
+  }
+
+  private updateEditBlockedFields(): void {
 
   // Build-related fields in Source section
   const buildSourceFields = [
@@ -229,7 +243,12 @@ private updateEditBlockedFields(): void {
       control.enable({ emitEvent: false });
 
       if (this.isEditBlocked) {
-        control.disable({ emitEvent: false });
+        const isZipSource = this.zipUpload || this.sourceSettingsForm?.get('type')?.value === 'file';
+        if (isZipSource && !this.isBuildPhaseBuilding && (fieldName === 'fileInput' || fieldName === 'fileName')) {
+          control.enable({ emitEvent: false });
+        } else {
+          control.disable({ emitEvent: false });
+        }
       }
     }
   });
