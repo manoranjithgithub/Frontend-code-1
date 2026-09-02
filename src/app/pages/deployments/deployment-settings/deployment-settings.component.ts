@@ -246,51 +246,62 @@ private updateEditBlockedFields(): void {
     }
   });
 }
-ngOnChanges(changes: SimpleChanges): void {
 
-  if (
-    changes['currentStatus'] ||
-    changes['lastReleaseStatus'] ||
-    changes['forceDisable']
-  ) {
+  private checkBuildingState(): void {
+    const current = (this.currentStatus || '').toLowerCase().trim();
+    const release = (this.lastReleaseStatus || '').toLowerCase().trim();
+    const depStatus = (this.deploymentdetails?.status || '').toLowerCase().trim();
 
-    this.checkEditBlockedState();
+    const buildingStatuses = ['building', 'updating', 'initiated', 'in-process'];
 
-    this.freezeAddNewData = Boolean(
-      this.forceDisable ||
-      this.currentStatus?.toLowerCase() === 'building'
-    );
+    const building =
+      buildingStatuses.includes(current) ||
+      buildingStatuses.includes(release) ||
+      buildingStatuses.includes(depStatus);
 
-    this.isBuilding =
-      this.currentStatus?.toLowerCase() === 'building';
+    this.isBuilding = building;
+    this.freezeAddNewData = Boolean(this.forceDisable || building);
+  }
 
-    this.formDisabled =
-      this.freezeAddNewData ||
-      !(
-        this.permissionService.canWriteGlobal() ||
-        this.permissionService.canAdminGlobal() ||
-        this.permissionService.canDeleteForCurrentUser(null, null)
-      );
+  ngOnChanges(changes: SimpleChanges): void {
 
-    if (this.formDisabled) {
+    if (
+      changes['currentStatus'] ||
+      changes['lastReleaseStatus'] ||
+      changes['deploymentdetails'] ||
+      changes['forceDisable']
+    ) {
 
-      // Keep your existing behavior for normal global/build restrictions
-      this.generalSettingsForm?.disable?.();
-      this.sourceSettingsForm?.disable?.();
+      this.checkEditBlockedState();
+      this.checkBuildingState();
 
-    } else {
+      this.formDisabled =
+        this.freezeAddNewData ||
+        !(
+          this.permissionService.canWriteGlobal() ||
+          this.permissionService.canAdminGlobal() ||
+          this.permissionService.canDeleteForCurrentUser(null, null)
+        );
 
-      // Enable normal fields
-      this.generalSettingsForm?.enable?.();
-      this.sourceSettingsForm?.enable?.();
+      if (this.formDisabled) {
 
-      // ONLY for 12.2.8 / 12.2.9 / 12.2.10
-      // disable build fields
-      if (this.isEditBlocked) {
-        this.updateEditBlockedFields();
+        // Keep your existing behavior for normal global/build restrictions
+        this.generalSettingsForm?.disable?.();
+        this.sourceSettingsForm?.disable?.();
+
+      } else {
+
+        // Enable normal fields
+        this.generalSettingsForm?.enable?.();
+        this.sourceSettingsForm?.enable?.();
+
+        // ONLY for 12.2.8 / 12.2.9 / 12.2.10
+        // disable build fields
+        if (this.isEditBlocked) {
+          this.updateEditBlockedFields();
+        }
       }
     }
-  }
 
   if (
     changes['deploymentdetails'] &&
@@ -380,11 +391,10 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       vcsAutoDeploy: [false],
     });
     this.updateEditBlockedFields();
-    this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
+    this.checkBuildingState();
 
     const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
     this.formDisabled = shouldDisable;
-    this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
     this.isStopped =
   (this.deploymentdetails?.status || '').toLowerCase() === 'stopped';
     if (shouldDisable) {
@@ -398,9 +408,8 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       const depolyementId = params['id'];
       // Use deploymentdetails passed from parent
       if (this.deploymentdetails) {
-        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
-        const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = freezeAddNewData;
+        this.checkBuildingState();
+        const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.formDisabled = shouldDisable;
         this.sourceSettingsForm?.enable?.();
        
