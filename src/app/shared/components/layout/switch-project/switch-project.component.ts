@@ -192,7 +192,8 @@ export class SwitchProjectComponent implements OnInit {
       this.projectService.getProjectDetailsById(projectId).subscribe((res: any) => {
         this.vcsProfileInfo = {
           github: res.data.github,
-          gitlab: res.data.gitlab
+          gitlab: res.data.gitlab,
+          bitbucket: res.data.bitbucket
         }
       });
     }

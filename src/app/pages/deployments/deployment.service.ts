@@ -165,7 +165,7 @@ export class DeploymentsService {
     if (provider === 'gitlab') {
       url += `&repoId=${repoId}`;
     }
-    if (provider === 'github') {
+    if (provider === 'github' || provider === 'bitbucket') {
       url += `&repoName=${repoId}`;
     }
     return this.http.get(url).pipe(

@@ -165,7 +165,8 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.projectService.getProjectDetailsById(project.id).subscribe((res: any) => {
       this.vcsProfileInfo = {
         github: res.data.github,
-        gitlab: res.data.gitlab
+        gitlab: res.data.gitlab,
+        bitbucket: res.data.bitbucket
       }
     })
     this.environmentList = this.getEnvironmentsByProjectId(this.selectedProjectId)

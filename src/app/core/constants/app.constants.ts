@@ -78,6 +78,13 @@ export const Integrations = [
         status: 'connected',
         selected: false,
         provider: 'gitlab',
+    },
+    {
+        name: 'Bitbucket',
+        logo: 'assets/images/logos/bitbucket.svg',
+        status: 'connected',
+        selected: false,
+        provider: 'bitbucket',
     }
 ];
 

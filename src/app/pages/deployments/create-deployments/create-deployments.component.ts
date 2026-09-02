@@ -38,6 +38,7 @@ import { ProjectsService } from '../../projects/projects.service';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { DEPLOY_OPTIONS, DEPLOYMENT_STEPS } from '../../../shared/constants/nimbuz.constant';
 import { VALIDATION_REGEX } from '../../../core/constants/validation-regex.constant';
+import { VCS_OAUTH_CONFIG, VcsProvider, buildVcsGitUrl, isVcsProvider } from '../../../core/constants/vcs.constant';
 import { PermissionService } from '../../../shared/services/permission.service';
 import { SharedService } from '../../../shared/services/shared.service';
 import * as yaml from 'js-yaml';
@@ -218,7 +219,8 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       this.projectService.getProjectDetailsById(this.currentProjectId).subscribe((res: any) => {
         this.vcsProfileInfo = {
           github: res.data.github,
-          gitlab: res.data.gitlab
+          gitlab: res.data.gitlab,
+          bitbucket: res.data.bitbucket
         }
       });
     }
@@ -254,7 +256,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         this.selectedRepoDetails.repoUrl =
           this.selectedVCS === 'gitlab'
             ? repoDetails.path_with_namespace
-            : this.selectedVCS === 'github'
+            : this.selectedVCS === 'github' || this.selectedVCS === 'bitbucket'
               ? repoDetails.full_name
               : null;
         this.selectedRepoDetails.gitRepoId = selectedValue?.toString();
@@ -344,19 +346,16 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
   //   if (!selectedResource) return;
   //   this.selectedResource = selectedResource;
   // }
-  private redirectToOAuth(provider: 'github' | 'gitlab') {
+  private redirectToOAuth(provider: VcsProvider) {
     const { clientId = '', redirectUri = '' } = environment[provider] || {};
     const state = {
       state: this.getState(),
       provider: provider
     }
-    const scope = provider === 'gitlab' ? 'api' : 'repo,user,email';
-    const baseUrl =
-      provider === 'github'
-        ? 'https://github.com/login/oauth/authorize'
-        : 'https://gitlab.com/oauth/authorize';
+    const { authUrl: baseUrl, scope } = VCS_OAUTH_CONFIG[provider];
     const authUrl = `${baseUrl}?client_id=${clientId}&redirect_uri=${redirectUri}` +
-      `&response_type=code&state=${btoa(JSON.stringify(state))}&scope=${encodeURIComponent(scope)}`;
+      `&response_type=code&state=${btoa(JSON.stringify(state))}` +
+      (scope ? `&scope=${encodeURIComponent(scope)}` : '');
     window.location.href = authUrl;
   }
   getState(): string {
@@ -628,7 +627,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
       this.selectedHubRepo = event;
       const repo = this.reposList.find((r: any) => r.id == this.selectedHubRepo?.id);
       if (!repo) {
-        console.error('Selected GitHub repo not found.');
+        console.error(`Selected ${vcs} repo not found.`);
         return;
       }
       repoIdOrName = repo.full_name;
@@ -797,6 +796,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
     const handlers: any = {
       github: () => this.handleVCS('github'),
       gitlab: () => this.handleVCS('gitlab'),
+      bitbucket: () => this.handleVCS('bitbucket'),
       zip: () => {
         this.zipDeploymentModel.open();
         this.zipUploadForm.reset();
@@ -813,7 +813,11 @@ this.savedSelectedRepoName = this.selectedRepoName;
     handlers[this.selectedVCS]?.();
   }
 
-  handleVCS(type: 'github' | 'gitlab') {
+  get isVcsSelected(): boolean {
+    return isVcsProvider(this.selectedVCS);
+  }
+
+  handleVCS(type: VcsProvider) {
     const isAuthenticated = this.vcsProfileInfo?.[type];
 
     if (isAuthenticated) {
@@ -837,7 +841,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
     this.stepOneForm.get('branchName')?.updateValueAndValidity();
   }
 
-  private fetchRepos(type: 'github' | 'gitlab') {
+  private fetchRepos(type: VcsProvider) {
     this.vcsLoadError = '';
     this.deploymentsService.getAvailableRepos(type, this.currentProjectId).subscribe({
       next: (data: any) => {
@@ -886,17 +890,18 @@ this.savedSelectedRepoName = this.selectedRepoName;
     this.stepOneForm.get('branchName')?.markAsTouched();
     this.stepOneForm.get('branchName')?.updateValueAndValidity();
   }
-  private normalizeRepos(type: 'github' | 'gitlab', repos: any[]) {
+  private normalizeRepos(type: VcsProvider, repos: any[]) {
     const visibleRepos = type === 'gitlab'
       ? repos.filter((repo: any) => repo.permission === true)
       : repos;
 
     return visibleRepos.map((repo: any) => ({
       ...repo,
+      id: repo.id ?? repo.uuid ?? repo.full_name,
       webhook:
-        type === 'github'
-          ? repo.webhook || false
-          : repo.permission || false
+        type === 'gitlab'
+          ? repo.permission || false
+          : repo.webhook || false
     }));
   }
   canNavigateToStep(index: number): boolean {
@@ -1120,13 +1125,7 @@ this.savedSelectedRepoName = this.selectedRepoName;
     const repo = this.selectedRepoDetails?.repoUrl;
     const branch = this.selectedRepoDetails?.branchName;
 
-    if (this.selectedVCS === 'github') {
-      return `https://token@github.com/${repo}.git -b ${branch}`;
-    }
-    if (this.selectedVCS === 'gitlab') {
-      return `https://${repo}:token@gitlab.com/${repo}.git -b ${branch}`;
-    }
-    return '';
+    return buildVcsGitUrl(this.selectedVCS, repo ?? '', branch ?? '');
   }
 
   private buildRequest(fileName: string | null, filePath: string | null): any {

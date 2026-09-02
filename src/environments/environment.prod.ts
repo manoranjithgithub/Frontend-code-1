@@ -15,6 +15,10 @@ export const environment = {
     clientId: 'Ov23liIFW74APX3INF2N',
     redirectUri: 'https://app.nimbuz.tech/vcs/callback'
   },
+  bitbucket: {
+    clientId: 'elK7ZGt7kdGXpoVYBQY9AXvA6m7pQksR',
+    redirectUri: 'https://app.nimbuz.tech/vcs/callback'
+  },
   domain: 'nimbuz.tech',
   wss: 'wss://api.nimbuz.tech/deployment',
 
