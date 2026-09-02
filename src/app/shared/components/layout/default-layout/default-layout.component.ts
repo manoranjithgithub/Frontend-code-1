@@ -435,13 +435,119 @@ getItemStatus(): string {
   }
 
   canPerformApplicationRedeploy(): boolean {
-    return this.canPerformApplicationAction() && this.pageActionState?.sourceType !== 'file';
+  const applicationStatus = String(
+    this.pageActionState?.applicationStatus || ''
+  ).trim().toLowerCase();
+
+  const releaseStatus = String(
+    this.pageActionState?.releaseStatus || ''
+  ).trim().toLowerCase();
+
+  return (
+    this.canPerformApplicationAction() &&
+    this.pageActionState?.sourceType !== 'file' &&
+    applicationStatus !== 'paused' &&
+    applicationStatus !== 'stopped' &&
+    releaseStatus !== 'building' &&
+    releaseStatus !== 'deploying'
+  );
+}
+getApplicationRedeployDisabledTitle(): string {
+  const applicationStatus = String(
+    this.pageActionState?.applicationStatus || ''
+  ).trim().toLowerCase();
+
+  const releaseStatus = String(
+    this.pageActionState?.releaseStatus || ''
+  ).trim().toLowerCase();
+
+  if (
+    releaseStatus === 'building' ||
+    releaseStatus === 'deploying'
+  ) {
+    return 'Release is already in progress. Please wait.';
   }
 
+  if (
+    applicationStatus === 'paused' ||
+    applicationStatus === 'stopped'
+  ) {
+    return 'Resume the application to redeploy';
+  }
+
+  if (this.pageActionState?.sourceType === 'file') {
+   return 'Redeploy is not available for Compressed file uploads.';
+  }
+
+  if (!this.canPerformApplicationAction()) {
+    return 'You are not authorized to perform this action.';
+  }
+
+  return '';
+}
   canPerformApplicationPauseResume(): boolean {
     return this.canPerformApplicationAction() && !this.pageActionState?.pauseResumeDisabled;
   }
+  canPerformApplicationRestart(): boolean {
+  if (!this.canPerformApplicationAction()) {
+    return false;
+  }
 
+  const applicationStatus = String(
+    this.pageActionState?.applicationStatus || ''
+  ).trim().toLowerCase();
+
+  const releaseStatus = String(
+    this.pageActionState?.releaseStatus || ''
+  ).trim().toLowerCase();
+
+  if (
+    applicationStatus === 'not available' ||
+    applicationStatus === 'stopped'
+  ) {
+    return false;
+  }
+
+  if (
+    releaseStatus === 'building' ||
+    releaseStatus === 'deploying'
+  ) {
+    return false;
+  }
+
+  return true;
+}
+getApplicationRestartDisabledTitle(): string {
+  const applicationStatus = String(
+    this.pageActionState?.applicationStatus || ''
+  ).trim().toLowerCase();
+
+  const releaseStatus = String(
+    this.pageActionState?.releaseStatus || ''
+  ).trim().toLowerCase();
+
+  // Release in progress should take priority
+  if (
+    releaseStatus === 'building' ||
+    releaseStatus === 'deploying'
+  ) {
+    return 'Release is already in progress. Please wait.';
+  }
+
+  if (applicationStatus === 'not available') {
+    return 'Restart is not available while the application is not available.';
+  }
+
+  if (applicationStatus === 'stopped') {
+    return 'Restart is not available while the application is stopped.';
+  }
+
+  if (!this.canPerformApplicationAction()) {
+    return 'You are not authorized to perform this action.';
+  }
+
+  return '';
+}
   getToolStartStopLabel(): string {
     const status = this.getItemStatus().toLowerCase();
     return ['stopped', 'stop', 'paused'].includes(status) ? 'Start' : 'Stop';

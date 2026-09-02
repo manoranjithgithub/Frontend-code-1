@@ -212,6 +212,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     return this.isToolInstalling();
   }
 get isRestartDisabled(): boolean {
+
   if (this.additionalParam !== 'deployment') {
     return false;
   }
@@ -222,20 +223,12 @@ get isRestartDisabled(): boolean {
     ''
   ).trim().toLowerCase();
 
-  const applicationStatus = String(
-    this.params?.data?.status ||
-    this.params?.data?.state ||
-    this.params?.data?.applicationStatus ||
-    ''
-  ).trim().toLowerCase();
-
   return releaseStatus === 'building' ||
-       releaseStatus === 'deploying' ||
-       applicationStatus === 'not available' ||
-       applicationStatus === 'stopped';
+         releaseStatus === 'deploying';
 }
 
 get restartDisabledTooltip(): string | null {
+
   const applicationStatus = String(
     this.params?.data?.status ||
     this.params?.data?.state ||
@@ -243,16 +236,19 @@ get restartDisabledTooltip(): string | null {
     ''
   ).trim().toLowerCase();
 
+  // Build / Deploy in progress
+  if (this.isRestartDisabled) {
+    return 'Release is already in progress. Please wait.';
+  }
+
+  // Application is Not Available
   if (applicationStatus === 'not available') {
     return 'Restart is not available while the application is not available.';
   }
 
+  // Application is Stopped
   if (applicationStatus === 'stopped') {
     return 'Restart is not available while the application is stopped.';
-  }
-
-  if (this.isRestartDisabled) {
-    return 'Release is already in progress. Please wait.';
   }
 
   return null;
