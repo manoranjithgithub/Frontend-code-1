@@ -280,29 +280,69 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.ramExhausted).toBeFalse();
   });
 
-  describe('checkBuildingState building status detection', () => {
-    it('should set isBuilding = true when currentStatus is UPDATING', () => {
-      component.currentStatus = 'UPDATING';
-      component.ngOnChanges({
-        currentStatus: { currentValue: 'UPDATING' } as any
-      });
-      expect(component.isBuilding).toBeTrue();
-    });
-
-    it('should set isBuilding = true when status is building', () => {
-      component.currentStatus = 'building';
-      component.ngOnChanges({
-        currentStatus: { currentValue: 'building' } as any
-      });
-      expect(component.isBuilding).toBeTrue();
-    });
-
-    it('should set isBuilding = false when status is RUNNING', () => {
+  describe('Zip Upload Enable/Disable Status Logic', () => {
+    it('should enable fileInput for Running + Success', () => {
+      component.zipUpload = true;
       component.currentStatus = 'RUNNING';
-      component.ngOnChanges({
-        currentStatus: { currentValue: 'RUNNING' } as any
-      });
-      expect(component.isBuilding).toBeFalse();
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'RUNNING' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+    });
+
+    it('should enable fileInput for Degraded + Success', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'DEGRADED';
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'DEGRADED' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+    });
+
+    it('should enable fileInput for Not Available + Success', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'Not Available';
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'Not Available' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+    });
+
+    it('should enable fileInput for Not Available + DeployFailed', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'Not Available';
+      component.lastReleaseStatus = 'DeployFailed';
+      component.ngOnChanges({ currentStatus: { currentValue: 'Not Available' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.enabled).toBeTrue();
+    });
+
+    it('should disable fileInput when currentStatus is Building', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'Building';
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'Building' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
+    });
+
+    it('should disable fileInput when currentStatus is Updating', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'Updating';
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'Updating' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
+    });
+
+    it('should disable fileInput when currentStatus is Stopped', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'Stopped';
+      component.lastReleaseStatus = 'SUCCESS';
+      component.ngOnChanges({ currentStatus: { currentValue: 'Stopped' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
+    });
+
+    it('should disable fileInput when lastReleaseStatus is Building', () => {
+      component.zipUpload = true;
+      component.currentStatus = 'RUNNING';
+      component.lastReleaseStatus = 'Building';
+      component.ngOnChanges({ lastReleaseStatus: { currentValue: 'Building' } as any });
+      expect(component.sourceSettingsForm.get('fileInput')?.disabled).toBeTrue();
     });
   });
 

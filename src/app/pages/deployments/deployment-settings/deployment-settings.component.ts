@@ -205,7 +205,36 @@ editBlockedMessage = '';
     return;
   }
 }
-private updateEditBlockedFields(): void {
+  private applySourceControlStates(): void {
+    if (!this.sourceSettingsForm) return;
+
+    this.sourceSettingsForm.get('type')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('fileName')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('provider')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('repoUrl')?.disable({ emitEvent: false });
+
+    const isZipSource = this.zipUpload || this.sourceSettingsForm.get('type')?.value === 'file';
+    if (isZipSource) {
+      const appStatus = (this.currentStatus || this.deploymentdetails?.status || '').toLowerCase().trim();
+      const releaseStatus = (this.lastReleaseStatus || '').toLowerCase().trim();
+
+      const blockedAppStatuses = ['building', 'updating', 'initiated', 'in-process', 'stopped'];
+      const buildingReleaseStatuses = ['building', 'updating', 'initiated', 'in-process'];
+
+      const isAppBlocked = blockedAppStatuses.includes(appStatus);
+      const isReleaseBuilding = buildingReleaseStatuses.includes(releaseStatus);
+
+      const isZipDisabled = isAppBlocked || isReleaseBuilding || this.forceDisable;
+
+      if (isZipDisabled) {
+        this.sourceSettingsForm.get('fileInput')?.disable({ emitEvent: false });
+      } else {
+        this.sourceSettingsForm.get('fileInput')?.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private updateEditBlockedFields(): void {
 
   // Build-related fields in Source section
   const buildSourceFields = [
@@ -246,6 +275,8 @@ private updateEditBlockedFields(): void {
       }
     }
   });
+
+  this.applySourceControlStates();
 }
   private checkBuildingState(): void {
     const current = (this.currentStatus || '').toLowerCase().trim();
@@ -301,6 +332,7 @@ private updateEditBlockedFields(): void {
         this.updateEditBlockedFields();
       }
     }
+    this.applySourceControlStates();
   }
 
   if (
