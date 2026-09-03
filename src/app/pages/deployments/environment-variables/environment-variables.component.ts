@@ -283,6 +283,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
 
   createEnvironmentVariable() {
     if (!this.updatedReq) {
+      this.toaster.error('No changes detected.');
       return
     }
     const req: any = {
