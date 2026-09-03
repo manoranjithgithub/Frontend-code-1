@@ -223,10 +223,34 @@ get isRestartDisabled(): boolean {
     ''
   ).trim().toLowerCase();
 
-  return releaseStatus === 'building' ||
-         releaseStatus === 'deploying';
-}
+  const applicationStatus = String(
+    this.params?.data?.status ||
+    this.params?.data?.state ||
+    this.params?.data?.applicationStatus ||
+    ''
+  ).trim().toLowerCase();
 
+  // Release is already in progress
+  if (
+    releaseStatus === 'building' ||
+    releaseStatus === 'deploying'
+  ) {
+    return true;
+  }
+
+  // Restart is not allowed when application is Not Available
+  if (applicationStatus === 'not available') {
+    return true;
+  }
+
+  // Restart is not allowed when application is Stopped
+  if (applicationStatus === 'stopped') {
+    return true;
+  }
+
+  // Running + Cancelled should remain enabled
+  return false;
+}
 get restartDisabledTooltip(): string | null {
 
   const applicationStatus = String(
@@ -236,8 +260,14 @@ get restartDisabledTooltip(): string | null {
     ''
   ).trim().toLowerCase();
 
-  // Build / Deploy in progress
-  if (this.isRestartDisabled) {
+  const releaseStatus = String(
+    this.params?.data?.lastReleaseStatus ||
+    this.params?.data?.releaseStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  // Release is already in progress
+  if (releaseStatus === 'building' || releaseStatus === 'deploying') {
     return 'Release is already in progress. Please wait.';
   }
 
