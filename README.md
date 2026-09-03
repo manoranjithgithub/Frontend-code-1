@@ -7,6 +7,7 @@
 ### 1.0.27
 implementation:
 UI automation - create environment variables, create secrets
+UI Bug fix - Application Setting Section
 
 ### 1.0.26
 implementation:
