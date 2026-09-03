@@ -280,6 +280,32 @@ describe('DeploymentSettingsComponent', () => {
     expect(component.ramExhausted).toBeFalse();
   });
 
+  describe('checkBuildingState building status detection', () => {
+    it('should set isBuilding = true when currentStatus is UPDATING', () => {
+      component.currentStatus = 'UPDATING';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'UPDATING' } as any
+      });
+      expect(component.isBuilding).toBeTrue();
+    });
+
+    it('should set isBuilding = true when status is building', () => {
+      component.currentStatus = 'building';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'building' } as any
+      });
+      expect(component.isBuilding).toBeTrue();
+    });
+
+    it('should set isBuilding = false when status is RUNNING', () => {
+      component.currentStatus = 'RUNNING';
+      component.ngOnChanges({
+        currentStatus: { currentValue: 'RUNNING' } as any
+      });
+      expect(component.isBuilding).toBeFalse();
+    });
+  });
+
   it('should handle file too large error', () => {
     const largeFile = new File(['a'], 'large.zip', { type: 'application/zip' });
     Object.defineProperty(largeFile, 'size', { value: 500_000_001 });
