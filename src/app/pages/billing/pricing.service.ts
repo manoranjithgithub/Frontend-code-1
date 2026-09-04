@@ -31,8 +31,8 @@ export class PricingsService {
       );
   }
 
-  paynow(invoiceId: string): Observable<any> {
-    return this.http.post<any>(`${this.pricingManagement}/pay`, { invoiceId })
+  paynow(invoiceId: string, gateway: 'cashfree' | 'razorpay'): Observable<any> {
+    return this.http.post<any>(`${this.pricingManagement}/pay`, { invoiceId, gateway })
       .pipe(
         catchError(this.handleError.bind(this))
       );
