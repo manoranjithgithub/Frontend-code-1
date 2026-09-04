@@ -10,9 +10,11 @@ import { FormsModule } from '@angular/forms';
 import { environment } from '../../../../environments/environment';
 
 declare const Cashfree: any;
+declare const Razorpay: any;
 
 type StatusFilterOption = 'all' | 'paid' | 'draft' | 'unpaid';
 type TimeRangeOption = '30d' | '3m' | '6m' | 'current-month' | 'all';
+type PaymentMethod = 'cashfree' | 'razorpay';
 
 @Component({
   selector: 'app-payments',
@@ -57,6 +59,9 @@ export class PaymentsComponent implements OnInit {
   accountId: string | null = null;
   billingDetailsLoading = false;
   cashfree: any;
+  selectedPaymentMethod: PaymentMethod = 'cashfree';
+  paymentInvoice: InvoiceRow | null = null;
+  paymentLoading = false;
   limit = 10;
   offset = 0;
   totalRecords = 0;
@@ -361,25 +366,112 @@ export class PaymentsComponent implements OnInit {
     });
   }
 
-  openPayNow(data: any): void {
-    this.http.paynow(data.id).subscribe({
+  openPayNow(data: InvoiceRow): void {
+    this.paymentInvoice = data;
+    this.selectedPaymentMethod = 'cashfree';
+  }
+
+  closePaymentOptions(): void {
+    if (!this.paymentLoading) {
+      this.paymentInvoice = null;
+    }
+  }
+
+  selectPaymentMethod(method: PaymentMethod): void {
+    if (!this.paymentLoading) {
+      this.selectedPaymentMethod = method;
+    }
+  }
+
+  onPaymentMethodKeydown(event: KeyboardEvent, method: PaymentMethod): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.selectPaymentMethod(method);
+    }
+  }
+
+  proceedWithPayment(): void {
+    if (!this.paymentInvoice?.id || this.paymentLoading) {
+      return;
+    }
+
+    this.paymentLoading = true;
+    this.http.paynow(String(this.paymentInvoice.id), this.selectedPaymentMethod).subscribe({
       next: (data: any) => {
-        const sessionId = data.order.payment_session_id;
-        const checkoutOptions = {
-          paymentSessionId: sessionId,
-          redirectTarget: '_modal',
-        };
-        this.cashfree.checkout(checkoutOptions).then((res: any) => {
-          const message = res?.paymentDetails?.paymentMessage;
-          if (message === 'Payment finished. Check status.') {
-            this.getInvoiceList();
-            this.billingDataRefresh.emit();
-          }
-        }, (error: any) => {
-          this.toastr.error('Payment Dismissed');
-        });
+        if (this.selectedPaymentMethod === 'cashfree') {
+          this.startCashfreeCheckout(data);
+        } else {
+          this.startRazorpayCheckout(data);
+        }
+      },
+      error: () => {
+        this.paymentLoading = false;
+        this.toastr.error('Unable to start payment');
       }
     });
+  }
+
+  private startCashfreeCheckout(data: any): void {
+    const sessionId = data?.order?.payment_session_id;
+    if (!sessionId || !this.cashfree) {
+      this.paymentLoading = false;
+      this.toastr.error('Cashfree payment is unavailable');
+      return;
+    }
+
+    this.cashfree.checkout({ paymentSessionId: sessionId, redirectTarget: '_modal' }).then((res: any) => {
+      this.paymentLoading = false;
+      this.paymentInvoice = null;
+      if (res?.paymentDetails?.paymentMessage === 'Payment finished. Check status.') {
+        this.getInvoiceList();
+        this.billingDataRefresh.emit();
+      }
+    }, () => {
+      this.paymentLoading = false;
+      this.toastr.error('Payment dismissed');
+    });
+  }
+
+  private startRazorpayCheckout(data: any): void {
+    const order = data?.order;
+    // if (!order?.order_id || !order?.key_id) {
+    //   this.paymentLoading = false;
+    //   this.toastr.error('Razorpay payment is unavailable');
+    //   return;
+    // }
+
+    const checkout = new Razorpay({
+      key: order.key_id,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'Nimbuz',
+      order_id: order.order_id,
+      image: 'https://nimbuz.tech/assets/images/logo.png',
+      "prefill": { 
+            "name": "<name>", 
+            "email": "<email>",
+            "contact": "<phone>" 
+        },
+        "notes": {
+            "address": "Razorpay Corporate Office"
+        },
+        "theme": {
+            "color": "#ff7942"
+        },
+      handler: () => {
+        this.paymentLoading = false;
+        this.paymentInvoice = null;
+        this.getInvoiceList();
+        this.billingDataRefresh.emit();
+      },
+      modal: {
+        ondismiss: () => {
+          this.paymentLoading = false;
+          this.toastr.error('Payment dismissed');
+        }
+      }
+    });
+    checkout.open();
   }
 
   viewPdf(data: any): void {
