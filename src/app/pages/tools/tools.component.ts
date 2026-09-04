@@ -480,6 +480,12 @@ export class ToolsComponent implements OnInit, OnDestroy {
     if (name.includes('rabbitmq')) {
       return 'assets/images/icons/rabbitmq.png';
     }
+    if (name.includes('wordpress')) {
+      return 'assets/images/icons/wordpress.png';
+    }
+    if (name.includes('metabase')) {
+      return 'assets/images/icons/metabase.png';
+    }
     return 'assets/images/icons/default-tool.png';
   }
 
