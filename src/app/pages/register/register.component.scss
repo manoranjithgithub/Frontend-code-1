@@ -106,3 +106,45 @@ p {
     color: #d65c17;
   }
 }
+
+::ng-deep ngx-material-intl-tel-input .number-form-field mat-icon {
+  display: none;
+}
+
+::ng-deep ngx-material-intl-tel-input .prefix-form-field {
+  min-width: 100px !important;
+  width: 100px !important;
+}
+
+::ng-deep ngx-material-intl-tel-input .number-form-field .mat-mdc-form-field-infix {
+  position: relative;
+}
+::ng-deep ngx-material-intl-tel-input .tel-form.is-focused {
+  border-color: rgba(234, 113, 49, 0.1) !important;
+  outline: none !important;
+  box-shadow: 0 0 0 0.25rem rgba(234, 113, 49, 0.25) !important;
+}
+
+::ng-deep ngx-material-intl-tel-input .number-form-field .mat-mdc-form-field-infix:has(input:placeholder-shown)::after {
+  content: 'Phone number';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  color: var(--cui-input-placeholder-color, var(--cui-secondary-color));
+  font-family: var(--cui-body-font-family);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  pointer-events: none;
+  transform: translateY(calc(-50% - 8px));
+}
+
+::ng-deep ngx-material-intl-tel-input .number-form-field input::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+  -webkit-text-fill-color: transparent;
+}
+
+::ng-deep .tel-mat-select-panel {
+  max-height: 220px !important;
+}

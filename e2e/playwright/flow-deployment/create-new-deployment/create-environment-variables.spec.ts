@@ -45,7 +45,7 @@ test.describe('4.1 - Positive Create Environment variables', () => {
         await navigateToEnvironmentVariables(page);
     });
 
-    test('4.1.1 – Add Single or Multiple Environment Variables Using Key–Value Fields', async ({ page }) => {
+    test('4.1.1 - Add Single or Multiple Environment Variables Using Key-Value Fields', async ({ page }) => {
         await page.getByTestId('btn-env-new').click();
         await page.locator('input[formcontrolname="name"]').fill('NODE_ENV');
         await page.locator('input[formcontrolname="value"]').fill('production');
