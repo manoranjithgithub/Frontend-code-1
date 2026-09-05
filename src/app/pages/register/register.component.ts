@@ -1,21 +1,22 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet, Router, ActivatedRoute } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UserService } from '../../core/services/user.service';
 import { ToastrService } from 'ngx-toastr';
 import { VALIDATION_REGEX } from '../../core/constants/validation-regex.constant';
 import { togglePasswordField } from '../../shared/helpers/password.helper';
+import { NgxMaterialIntlTelInputComponent } from 'ngx-material-intl-tel-input';
 
 @Component({
   selector: 'app-register',
   standalone: true,
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.scss'],
-  imports: [RouterLink, RouterOutlet, CommonModule, ReactiveFormsModule]
+  imports: [RouterLink, RouterOutlet, CommonModule, ReactiveFormsModule,NgxMaterialIntlTelInputComponent]
 })
 
-export class RegisterComponent implements OnInit {
+export class RegisterComponent implements OnInit, AfterViewInit {
 
   registrationForm !: FormGroup;
   submitted: boolean = false;
@@ -27,6 +28,19 @@ export class RegisterComponent implements OnInit {
   visiblePasswordFields = new Set<string>();
   createdBy: string | null = null;
   businessLeadFormMessage: string = 'Business account required\nPlease submit the lead form to request a business account.';
+  phoneControl = new FormControl<string>('');
+  phoneTextLabels = {
+    mainLabel: '',
+    codePlaceholder: '',
+    searchPlaceholderLabel: 'Search',
+    noEntriesFoundLabel: 'No countries found',
+    nationalNumberLabel: '',
+    hintLabel: '',
+    invalidNumberError: '',
+    requiredError: ''
+  };
+  @ViewChild(NgxMaterialIntlTelInputComponent)
+  phoneInputComponent!: NgxMaterialIntlTelInputComponent;
 
 
   constructor(
@@ -38,7 +52,8 @@ export class RegisterComponent implements OnInit {
   ) {
     this.registrationForm = this.fb.group({
       type: ['individual', Validators.required],
-      orgName: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
+      phone: this.phoneControl,
+      orgName: ['nimbuz', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
       username: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.USERNAME)]],
       password: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
       email: ['', [Validators.required, Validators.email]],
@@ -86,6 +101,32 @@ export class RegisterComponent implements OnInit {
     }
   }
 
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      const phoneInput = this.phoneInputComponent;
+      phoneInput.allCountries.forEach((country) => {
+        country.name = country.name.replace(/\s*\([^)]*\)\s*/g, '');
+      });
+      phoneInput.filteredCountries.next(phoneInput.allCountries);
+
+      this.phoneControl.addValidators((control) => {
+        if (!control.value) {
+          return null;
+        }
+
+        try {
+          const parsedNumber = phoneInput.phoneNumberUtil.parse(control.value);
+          return phoneInput.phoneNumberUtil.isValidNumber(parsedNumber)
+            ? null
+            : { invalidNumber: true };
+        } catch {
+          return { invalidNumber: true };
+        }
+      });
+      this.phoneControl.updateValueAndValidity();
+    });
+  }
+
   onSubmit(): void {
     this.submitted = true;
 
@@ -96,10 +137,21 @@ export class RegisterComponent implements OnInit {
 
     if (this.registrationForm.invalid) return;
     this.loading = true;
-    const { terms, ...finalPayload } = this.registrationForm.value;
+    const { terms, ...formPayload } = this.registrationForm.value;
+    delete formPayload.phone;
+    const phoneNumber = this.phoneInputComponent.telForm.controls.numberControl.value || '';
+    const selectedCountry = phoneNumber
+      ? this.phoneInputComponent.prefixCtrl.value?.iso2?.toUpperCase() || 'IN'
+      : '';
+    const finalPayload = {
+      ...formPayload,
+      phoneNumber,
+      country: selectedCountry
+    };
     // const apiCall = this.isPasswordReset
     //   ? this.http.forgotPassword(finalPayload)
     //   : this.http.register(finalPayload);
+
 
     this.http.register(finalPayload).subscribe({
       next: () => {
