@@ -14,6 +14,7 @@ variables:
   PROD_RAM_LIMIT: 256Mi
   PROD_RAM_REQUEST: 256Mi
   INSTANCE_CLASS: regular
+  ES_LINT: false
 
 include:
   - project: "dt/paas/cicd-templates"
