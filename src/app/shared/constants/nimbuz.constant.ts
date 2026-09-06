@@ -58,6 +58,11 @@ export const DEPLOY_OPTIONS = [
     value: 'gitlab',
   },
   {
+    logo: 'assets/images/logos/bitbucket.svg',
+    name: 'Deploy from Bitbucket repo',
+    value: 'bitbucket',
+  },
+  {
     logo: 'assets/images/logos/zip.png',
     name: 'Deploy zip/tar',
     value: 'zip',

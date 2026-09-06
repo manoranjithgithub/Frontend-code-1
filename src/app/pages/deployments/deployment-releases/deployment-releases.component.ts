@@ -129,6 +129,7 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
       const urlLower = gitUrl.toLowerCase();
       if (urlLower.includes('github.com')) return 'GitHub';
       if (urlLower.includes('gitlab.com')) return 'GitLab';
+      if (urlLower.includes('bitbucket.org')) return 'Bitbucket';
       return 'vcs';
     } catch {
       return 'vcs';

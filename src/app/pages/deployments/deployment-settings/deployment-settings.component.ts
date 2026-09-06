@@ -26,6 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
 import { concatMap, tap } from 'rxjs';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { buildVcsGitUrl } from '../../../core/constants/vcs.constant';
 @Component({
   selector: 'app-deployment-settings',
   standalone: true,
@@ -204,7 +205,36 @@ editBlockedMessage = '';
     return;
   }
 }
-private updateEditBlockedFields(): void {
+  private applySourceControlStates(): void {
+    if (!this.sourceSettingsForm) return;
+
+    this.sourceSettingsForm.get('type')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('fileName')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('provider')?.disable({ emitEvent: false });
+    this.sourceSettingsForm.get('repoUrl')?.disable({ emitEvent: false });
+
+    const isZipSource = this.zipUpload || this.sourceSettingsForm.get('type')?.value === 'file';
+    if (isZipSource) {
+      const appStatus = (this.currentStatus || this.deploymentdetails?.status || '').toLowerCase().trim();
+      const releaseStatus = (this.lastReleaseStatus || '').toLowerCase().trim();
+
+      const blockedAppStatuses = ['building', 'updating', 'initiated', 'in-process', 'stopped'];
+      const buildingReleaseStatuses = ['building', 'updating', 'initiated', 'in-process'];
+
+      const isAppBlocked = blockedAppStatuses.includes(appStatus);
+      const isReleaseBuilding = buildingReleaseStatuses.includes(releaseStatus);
+
+      const isZipDisabled = isAppBlocked || isReleaseBuilding || this.forceDisable;
+
+      if (isZipDisabled) {
+        this.sourceSettingsForm.get('fileInput')?.disable({ emitEvent: false });
+      } else {
+        this.sourceSettingsForm.get('fileInput')?.enable({ emitEvent: false });
+      }
+    }
+  }
+
+  private updateEditBlockedFields(): void {
 
   // Build-related fields in Source section
   const buildSourceFields = [
@@ -245,32 +275,44 @@ private updateEditBlockedFields(): void {
       }
     }
   });
+
+  this.applySourceControlStates();
 }
-ngOnChanges(changes: SimpleChanges): void {
+  private checkBuildingState(): void {
+    const current = (this.currentStatus || '').toLowerCase().trim();
+    const release = (this.lastReleaseStatus || '').toLowerCase().trim();
+    const depStatus = (this.deploymentdetails?.status || '').toLowerCase().trim();
 
-  if (
-    changes['currentStatus'] ||
-    changes['lastReleaseStatus'] ||
-    changes['forceDisable']
-  ) {
+    const buildingStatuses = ['building', 'updating', 'initiated', 'in-process'];
 
-    this.checkEditBlockedState();
+    const building =
+      buildingStatuses.includes(current) ||
+      buildingStatuses.includes(release) ||
+      buildingStatuses.includes(depStatus);
 
-    this.freezeAddNewData = Boolean(
-      this.forceDisable ||
-      this.currentStatus?.toLowerCase() === 'building'
-    );
+    this.isBuilding = building;
+    this.freezeAddNewData = Boolean(this.forceDisable || building);
+  }
 
-    this.isBuilding =
-      this.currentStatus?.toLowerCase() === 'building';
+  ngOnChanges(changes: SimpleChanges): void {
 
-    this.formDisabled =
-      this.freezeAddNewData ||
-      !(
-        this.permissionService.canWriteGlobal() ||
-        this.permissionService.canAdminGlobal() ||
-        this.permissionService.canDeleteForCurrentUser(null, null)
-      );
+    if (
+      changes['currentStatus'] ||
+      changes['lastReleaseStatus'] ||
+      changes['deploymentdetails'] ||
+      changes['forceDisable']
+    ) {
+
+      this.checkEditBlockedState();
+      this.checkBuildingState();
+
+      this.formDisabled =
+        this.freezeAddNewData ||
+        !(
+          this.permissionService.canWriteGlobal() ||
+          this.permissionService.canAdminGlobal() ||
+          this.permissionService.canDeleteForCurrentUser(null, null)
+        );
 
     if (this.formDisabled) {
 
@@ -290,6 +332,7 @@ ngOnChanges(changes: SimpleChanges): void {
         this.updateEditBlockedFields();
       }
     }
+    this.applySourceControlStates();
   }
 
   if (
@@ -380,11 +423,10 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       vcsAutoDeploy: [false],
     });
     this.updateEditBlockedFields();
-    this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
+    this.checkBuildingState();
 
     const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
     this.formDisabled = shouldDisable;
-    this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
     this.isStopped =
   (this.deploymentdetails?.status || '').toLowerCase() === 'stopped';
     if (shouldDisable) {
@@ -398,9 +440,8 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
       const depolyementId = params['id'];
       // Use deploymentdetails passed from parent
       if (this.deploymentdetails) {
-        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
-        const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = freezeAddNewData;
+        this.checkBuildingState();
+        const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
         this.formDisabled = shouldDisable;
         this.sourceSettingsForm?.enable?.();
        
@@ -556,8 +597,8 @@ formatCurrency(value: number | undefined, fromCurrency?: string): string {
           const projectId = this.getCurrentProjectId();
           if (projectId) {
             const repoPath = repoUrl.replace(/^(https?:\/\/)?(www\.)?[^/]+\//, '');
-            if (provider === 'github') {
-              this.loadBranches(projectId, 'github', repoPath, branchName);
+            if (provider === 'github' || provider === 'bitbucket') {
+              this.loadBranches(projectId, provider, repoPath, branchName);
             } else if (provider === 'gitlab') {
               this.deploymentService.getAvailableRepos('gitlab', projectId).subscribe({
                 next: (repoRes: any) => {
@@ -1081,13 +1122,7 @@ hpaMaxReplicasValidator(): ValidatorFn {
     const repo = this.sourceSettingsForm.get('repoUrl')?.value.replace(/^(https?:\/\/)?(www\.)?[^/]+\//, '') || '';
     const branch = this.sourceSettingsForm.get('branchName')?.value || 'main';
 
-    if (this.sourceSettingsForm.get('provider')?.value === 'github') {
-      return `https://token@github.com/${repo}.git -b ${branch}`;
-    }
-    if (this.sourceSettingsForm.get('provider')?.value === 'gitlab') {
-      return `https://${repo}:token@gitlab.com/${repo}.git -b ${branch}`;
-    }
-    return '';
+    return buildVcsGitUrl(this.sourceSettingsForm.get('provider')?.value, repo, branch);
   }
 
   public getCurrentProjectId(): string | undefined {

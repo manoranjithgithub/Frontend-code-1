@@ -168,3 +168,34 @@
     </div>
   </article>
 </ng-container>
+
+<div class="payment-options-backdrop" *ngIf="paymentInvoice" (click)="closePaymentOptions()">
+  <section class="payment-options-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-options-title" (click)="$event.stopPropagation()">
+    <div class="payment-options-header">
+      <div>
+        <p class="dialog-eyebrow">Secure checkout</p>
+        <h2 id="payment-options-title">Choose a payment method</h2>
+      </div>
+      <button type="button" class="dialog-close" aria-label="Close payment options" (click)="closePaymentOptions()" [disabled]="paymentLoading">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <p class="payment-dialog-description">Select how you would like to pay your invoice.</p>
+    <div class="payment-method-options">
+      <div class="payment-method-option" role="radio" tabindex="0" [attr.aria-checked]="selectedPaymentMethod === 'razorpay'" [class.selected]="selectedPaymentMethod === 'razorpay'" (click)="selectPaymentMethod('razorpay')" (keydown)="onPaymentMethodKeydown($event, 'razorpay')">
+        <span class="gateway-icon razorpay-icon"><img src="../../../../assets/images/razorpay.png" alt="Razorpay logo"></span>
+        <span class="payment-method-copy"><strong>Razorpay</strong><small>Cards, UPI and net banking</small></span>
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+      <div class="payment-method-option" role="radio" tabindex="0" [attr.aria-checked]="selectedPaymentMethod === 'cashfree'" [class.selected]="selectedPaymentMethod === 'cashfree'" (click)="selectPaymentMethod('cashfree')" (keydown)="onPaymentMethodKeydown($event, 'cashfree')">
+        <span class="gateway-icon cashfree-icon"><img src="../../../../assets/images/cashfree.png" alt="Cashfree logo"></span>
+        <span class="payment-method-copy"><strong>Cashfree</strong><small>Cards, UPI and net banking</small></span>
+        <i class="bi bi-check-circle-fill"></i>
+      </div>
+    </div>
+    <button type="button" class="continue-payment-btn" (click)="proceedWithPayment()" [disabled]="paymentLoading">
+      <span *ngIf="!paymentLoading">Continue to payment</span>
+      <span *ngIf="paymentLoading"><i class="bi bi-arrow-repeat spin"></i> Starting payment...</span>
+    </button>
+  </section>
+</div>

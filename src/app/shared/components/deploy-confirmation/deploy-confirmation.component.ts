@@ -20,6 +20,11 @@ export class DeployConfirmationComponent {
     if (normalizedMessage.includes('redeploy')) {
       return 'Redeploying will start a new deployment using your current source configuration.';
     }
+    if (normalizedMessage.includes('restart')) {
+      return 'Restarting the application will temporarily stop and start the application again.';
+    }
+
+
 
     if (normalizedMessage.includes('tool') && normalizedMessage.includes('start')) {
       return 'The tool service will start running again and become available shortly.';

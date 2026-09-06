@@ -212,6 +212,7 @@ export class ActionCellRendererComponent implements ICellRendererAngularComp {
     return this.isToolInstalling();
   }
 get isRestartDisabled(): boolean {
+
   if (this.additionalParam !== 'deployment') {
     return false;
   }
@@ -229,13 +230,29 @@ get isRestartDisabled(): boolean {
     ''
   ).trim().toLowerCase();
 
-  return releaseStatus === 'building' ||
-       releaseStatus === 'deploying' ||
-       applicationStatus === 'not available' ||
-       applicationStatus === 'stopped';
-}
+  // Release is already in progress
+  if (
+    releaseStatus === 'building' ||
+    releaseStatus === 'deploying'
+  ) {
+    return true;
+  }
 
+  // Restart is not allowed when application is Not Available
+  if (applicationStatus === 'not available') {
+    return true;
+  }
+
+  // Restart is not allowed when application is Stopped
+  if (applicationStatus === 'stopped') {
+    return true;
+  }
+
+  // Running + Cancelled should remain enabled
+  return false;
+}
 get restartDisabledTooltip(): string | null {
+
   const applicationStatus = String(
     this.params?.data?.status ||
     this.params?.data?.state ||
@@ -243,16 +260,25 @@ get restartDisabledTooltip(): string | null {
     ''
   ).trim().toLowerCase();
 
+  const releaseStatus = String(
+    this.params?.data?.lastReleaseStatus ||
+    this.params?.data?.releaseStatus ||
+    ''
+  ).trim().toLowerCase();
+
+  // Release is already in progress
+  if (releaseStatus === 'building' || releaseStatus === 'deploying') {
+    return 'Release is already in progress. Please wait.';
+  }
+
+  // Application is Not Available
   if (applicationStatus === 'not available') {
     return 'Restart is not available while the application is not available.';
   }
 
+  // Application is Stopped
   if (applicationStatus === 'stopped') {
     return 'Restart is not available while the application is stopped.';
-  }
-
-  if (this.isRestartDisabled) {
-    return 'Release is already in progress. Please wait.';
   }
 
   return null;

@@ -11,6 +11,10 @@ export const environment = {
         authUrl: 'https://gitlab.com/oauth/authorize',
         tokenUrl: 'https://gitlab.com/oauth/token',
     },
+    bitbucket: {
+        clientId: 'elK7ZGt7kdGXpoVYBQY9AXvA6m7pQksR',
+        redirectUri: 'http://localhost:4200/vcs/callback'
+    },
     domain: 'dev.nimbuz.tech',
     wss: 'wss://api.dev.nimbuz.tech/job-executor',
 
