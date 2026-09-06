@@ -6,19 +6,30 @@
 # profile matching $ENV over assets/config/env.js, which index.html loads before
 # the app bundle.
 #
-# ENV is set by the Helm chart (--set env=dev). APP_ENV is accepted as an alias.
+# ENV must be supplied by the deployment (Helm/docker run); APP_ENV is accepted
+# as an alias. There is deliberately NO default: defaulting to dev meant a prod
+# pod with a missing env var served dev API endpoints silently. Failing here
+# turns that into a crashloop you notice at deploy time.
 set -eu
 
 HTML_DIR="${NIMBUZ_HTML_DIR:-/usr/share/nginx/html}"
 CONFIG_DIR="$HTML_DIR/assets/config"
 
-APP_ENV="${ENV:-${APP_ENV:-dev}}"
+APP_ENV="${ENV:-${APP_ENV:-}}"
+
+if [ -z "$APP_ENV" ]; then
+  echo "[nimbuz-env] FATAL: neither ENV nor APP_ENV is set." >&2
+  echo "[nimbuz-env] Set it in the deployment, e.g. ENV=prod. Available profiles:" >&2
+  ls "$CONFIG_DIR" 2>/dev/null | grep '^env\..*\.js$' | sed 's/^/[nimbuz-env]   /' >&2
+  exit 1
+fi
+
 SOURCE="$CONFIG_DIR/env.$APP_ENV.js"
 
 if [ ! -f "$SOURCE" ]; then
   echo "[nimbuz-env] FATAL: no runtime config for ENV='$APP_ENV' ($SOURCE not found)." >&2
   echo "[nimbuz-env] Available profiles:" >&2
-  ls "$CONFIG_DIR" 2>/dev/null | sed 's/^/[nimbuz-env]   /' >&2
+  ls "$CONFIG_DIR" 2>/dev/null | grep '^env\..*\.js$' | sed 's/^/[nimbuz-env]   /' >&2
   exit 1
 fi
 

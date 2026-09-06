@@ -20,5 +20,7 @@ COPY --from=build --chown=101:101 /app/dist/nimbuz/browser /usr/share/nginx/html
 COPY --chown=101:101 docker/40-nimbuz-env.sh /docker-entrypoint.d/40-nimbuz-env.sh
 RUN chmod +x /docker-entrypoint.d/40-nimbuz-env.sh
 
-# Override at run time: docker run -e ENV=prod ... / helm --set env=prod
-ENV ENV=dev
+# NOTE: no default ENV on purpose. The deployment must set it (docker run
+# -e ENV=prod, or the Helm values that map to a container env var named ENV);
+# the container refuses to start otherwise, so a missing value can never be
+# mistaken for "dev".
