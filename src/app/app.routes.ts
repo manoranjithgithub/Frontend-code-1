@@ -82,6 +82,11 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'health',
+    loadComponent: () =>
+      import('./pages/health/health.component').then((m) => m.HealthComponent),
+  },
+  {
     path: 'callback',
     loadComponent: () =>
       import('./shared/components/redirect/redirect.component').then(
