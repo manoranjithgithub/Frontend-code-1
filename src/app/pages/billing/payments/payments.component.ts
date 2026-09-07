@@ -434,30 +434,36 @@ export class PaymentsComponent implements OnInit {
 
   private startRazorpayCheckout(data: any): void {
     const order = data?.order;
-    // if (!order?.order_id || !order?.key_id) {
-    //   this.paymentLoading = false;
-    //   this.toastr.error('Razorpay payment is unavailable');
-    //   return;
-    // }
+    const orderId = order?.id;
+    const keyId = order?.key_id;
+
+    if (!orderId || !keyId || typeof Razorpay === 'undefined') {
+      this.paymentLoading = false;
+      this.toastr.error('Razorpay payment is unavailable');
+      return;
+    }
+
+    const notes = order?.notes || {};
 
     const checkout = new Razorpay({
-      key: order.key_id,
+      key: keyId,
       amount: order.amount,
-      currency: order.currency,
+      currency: order.currency || 'INR',
       name: 'Nimbuz',
-      order_id: order.order_id,
+      description: order.description || `Invoice ${notes.invoiceId || order.receipt || ''}`.trim(),
+      order_id: orderId,
       image: 'https://nimbuz.tech/assets/images/logo.png',
-      "prefill": { 
-            "name": "<name>", 
-            "email": "<email>",
-            "contact": "<phone>" 
-        },
-        "notes": {
-            "address": "Razorpay Corporate Office"
-        },
-        "theme": {
-            "color": "#ff7942"
-        },
+      prefill: {
+        name: notes.customerName || '',
+        email: notes.customerEmail || ''
+      },
+      notes: {
+        invoiceId: notes.invoiceId || '',
+        accountId: notes.accountId || ''
+      },
+      theme: {
+        color: '#ff7942'
+      },
       handler: () => {
         this.paymentLoading = false;
         this.paymentInvoice = null;
