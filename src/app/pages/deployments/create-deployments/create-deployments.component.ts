@@ -414,7 +414,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         finalize(() => { }),
         catchError((err) => {
           console.error('Deployment Error:', err);
-          this.toaster.error('Error during deployment process');
+          this.toaster.error('Unable to create application. Please try again.');
           return of(null);
         })
       )
