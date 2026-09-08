@@ -11,6 +11,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { getDisabledTooltip } from '../../../shared/helpers/disabled-tooltip.helper';
 
 @Component({
   selector: 'app-environment-variables',
@@ -44,6 +45,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   @Input() canAddVariables: boolean = false;
   @Input({ required: false }) envDataFromParent: any;
   @Input() forceDisable: boolean = false;
+  @Input() lastReleaseStatus: string = '';
   deploymentResourceExhausted: boolean = false;
   editIndex: number | null = null;
   updatedReq: any
@@ -53,6 +55,23 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   isBuilding: boolean = false;
   deploymentId: string = '';
 
+ get disabledTooltip(): string | null {
+    return getDisabledTooltip(
+      this.lastReleaseStatus,
+      this.currentStatus,
+      'Environment variables'
+    );
+  }
+
+  private checkFormDisabledState(): void {
+  const status = (this.lastReleaseStatus || this.currentStatus || '').toLowerCase();
+    this.isBuilding = status === 'building';
+    const isLockedState = ['cancelled', 'failed', 'buildfailed', 'deployfailed', 'deploymentfailed', 'building'].includes(status);
+    this.freezeAddNewData = this.forceDisable || isLockedState;
+    const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
+     this.freezeAddNewData = shouldDisable; 
+  }
+
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService,
    private toaster: ToastrService, private modalService: NgbModal,
     private ac: ActivatedRoute, public permissionService: PermissionService
@@ -61,8 +80,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
-    this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+    this.checkFormDisabledState();
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
 
     this.newVariableForm = this.fb.group({
@@ -75,10 +93,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
       if (deploymentId && this.deploymentdetails) {
         this.isEditEnv = true;
         // Use deploymentdetails passed from parent
-        const freezeAddNewData = this.forceDisable || this.currentStatus?.toLowerCase() === 'building' ? true : false;
-        const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = shouldDisable;
-        this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        this.checkFormDisabledState();
         this.loadEnvironmentVariables();
       } else {
         this.isEditEnv = false;
@@ -96,6 +111,7 @@ export class EnvironmentVariablesComponent implements OnInit, OnChanges {
   ) {
     this.loadEnvironmentVariables();
   }
+  this.checkFormDisabledState();
 }
 
   get rulesFormArray(): FormArray {
