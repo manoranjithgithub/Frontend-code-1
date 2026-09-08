@@ -1,9 +1,26 @@
 # nimbuz-portal-fe
 
 ## latest version
-1.0.25
+1.0.28
 
 ## change log
+### 1.0.28
+implementation:
+Application Creation UI changes
+
+### 1.1.5
+Git Branching version changes
+
+### 1.0.27
+implementation:
+UI automation - create environment variables, create secrets
+UI Bug fix - Application Setting Section
+Phone number changes in register page
+
+### 1.0.26
+implementation:
+Edit Tools(Update button) - navigate the user to the Tools List page, budgets updates
+
 ### 1.0.25
 implementation:
 Budgets Feature Implementation
