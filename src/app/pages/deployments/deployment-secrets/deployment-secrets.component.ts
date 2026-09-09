@@ -11,6 +11,7 @@ import { ConfirmationModalComponent } from '../../../shared/components/modal/con
 import { ActivatedRoute } from '@angular/router';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { PermissionService } from '../../../shared/services/permission.service';
+import { getDisabledTooltip } from '../../../shared/helpers/disabled-tooltip.helper';
 
 @Component({
   selector: 'app-deployment-secrets',
@@ -35,6 +36,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   @Input() canAddVariables: boolean = false;
   @Input({ required: false }) secretDataFromParent: any;
   @Input() forceDisable: boolean = false;
+  @Input() lastReleaseStatus: string = '';
   @Output() secretDetails = new EventEmitter<any>();
   @Output() saveSuccess = new EventEmitter<void>();
 
@@ -56,6 +58,24 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   freezeAddNewData: boolean = false;
   isBuilding: boolean = false;
 
+ get disabledTooltip(): string | null {
+    return getDisabledTooltip(
+      this.lastReleaseStatus,
+      this.currentStatus,
+      'Secrets'
+    );
+  }
+
+  private checkFormDisabledState(): void {
+   const status = (this.lastReleaseStatus || this.currentStatus || '').toLowerCase();
+    this.isBuilding = status === 'building';
+    const isLockedState = ['cancelled', 'failed', 'buildfailed', 'deployfailed', 'deploymentfailed', 'building'].includes(status);
+    this.freezeAddNewData = this.forceDisable || isLockedState;
+    const shouldDisable = this.freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
+    this.freezeAddNewData = shouldDisable; 
+  }
+
+
   constructor(private fb: FormBuilder, private deploymentsService: DeploymentsService, 
     private toaster: ToastrService, private modalService: NgbModal,
     private ac: ActivatedRoute, public permissionService: PermissionService
@@ -64,8 +84,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   }
 
   ngOnInit() {
-    this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
-    this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+    this.checkFormDisabledState();
     const resourceUsage = JSON.parse(localStorage.getItem('resourceUsage') || '[]');
     const deploymentResource = resourceUsage.find(
       (res: any) => res.resource_type === 'secrets'
@@ -83,13 +102,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
       if (deploymentId) {
         this.isEditSecret = true;
         // Use deploymentdetails passed from parent
-        const isStopped = this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-        const freezeAddNewData =
-  this.forceDisable ||
-  this.currentStatus?.toLowerCase() === 'building';
-        const shouldDisable = freezeAddNewData || !(this.permissionService.canWriteGlobal() || this.permissionService.canAdminGlobal() || this.permissionService.canDeleteForCurrentUser(null, null));
-        this.freezeAddNewData = isStopped ? false : shouldDisable;
-        this.isBuilding = this.currentStatus?.toLowerCase() === 'building' ? true : false;
+        this.checkFormDisabledState();
         this.handleSecretListLoading();
       } else {
         if (this.deploymentData) {
@@ -109,17 +122,7 @@ export class DeploymentSecretsComponent implements OnInit, OnChanges {
   ) {
     this.handleSecretListLoading();
   }
-  const isStopped =
-  this.deploymentdetails?.status?.toLowerCase() === 'stopped';
-
-const shouldDisable =
-  this.forceDisable ||
-  this.currentStatus?.toLowerCase() === 'building';
-
-this.freezeAddNewData = isStopped ? false : shouldDisable;
-
-  this.isBuilding =
-    this.currentStatus?.toLowerCase() === 'building';
+  this.checkFormDisabledState();
 }
 
   get rulesFormArray(): FormArray {

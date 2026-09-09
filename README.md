@@ -2,9 +2,12 @@
 
 ## latest version
 
-1.1.5
+1.1.6
 
 ## change log
+
+### 1.1.6
+QB Fix - Edit Environment variables & secrets
 
 ### 1.1.5
 Git Branching version changes 

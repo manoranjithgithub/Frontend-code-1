@@ -32,6 +32,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SharedService } from '../../../shared/services/shared.service';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { DeployConfirmationComponent } from '../../../shared/components/deploy-confirmation/deploy-confirmation.component';
+import { getDisabledTooltip } from '../../../shared/helpers/disabled-tooltip.helper';
 
 @Component({
   selector: 'app-deployment-details',
@@ -67,6 +68,15 @@ export class DeploymentDetailsComponent implements OnInit, OnDestroy {
   forceDisableInputs = false;
   isPauseResumeDisabled = false;
   isRestartDisabled = false;
+  
+get disabledTooltip(): string | null {
+    const resourceName = this.selectedTabIndex === 1
+      ? 'Environment variables'
+      : this.selectedTabIndex === 2
+        ? 'Secrets'
+        : '';
+    return getDisabledTooltip(this.lastReleaseData?.[0]?.status, '', resourceName);
+  }
   private destroy$ = new Subject<void>();
   private subscription?: Subscription;
 

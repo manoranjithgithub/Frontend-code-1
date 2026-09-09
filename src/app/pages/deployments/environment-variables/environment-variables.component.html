@@ -14,7 +14,7 @@
 
 <form [formGroup]="newVariableForm">
   <div class="card-child">
-    <fieldset [disabled]="freezeAddNewData" class="mb-2">
+    <fieldset [disabled]="freezeAddNewData" [attr.title]="disabledTooltip" class="mb-2">
       <div class="d-flex justify-content-end mb-2 gap-3" *ngIf="!showNewVariableForm && !deploymentResourceExhausted && (permissionService.canWriteGlobal() || permissionService.canAdminGlobal() || permissionService.canDeleteForCurrentUser(null, null))">
         <button class="btn button-format-solid custom-label mt-2" data-testid="btn-env-new" (click)="cancelVariableForm()">
           <i class="bi bi-plus mx-1"></i> New Variables
@@ -29,7 +29,7 @@
               <!-- Variable Name -->
               <div class="flex-fill w-100">
                 <label class="custom-label mb-2">Variable Name</label>
-                <input type="text" formControlName="name" data-testid="input-env-name" class="form-control custom-values"
+                <input type="text" formControlName="name" data-testid="input-env-name" class="form-control custom-values" [attr.title]="disabledTooltip"
                   placeholder="VARIABLE_NAME">
                 <div class="ps-1  my-1" style="min-height: 1.25rem;">
                   <small
@@ -58,7 +58,7 @@
               <!-- Value -->
               <div class="flex-fill w-100">
                 <label class="custom-label mb-2">Value</label>
-                <input type="text" formControlName="value" data-testid="input-env-value" class="form-control custom-values" placeholder="VALUE">
+                <input type="text" formControlName="value" data-testid="input-env-value" class="form-control custom-values" [attr.title]="disabledTooltip" placeholder="VALUE">
                 <div class="ps-1 my-1" style="min-height: 1.25rem;">
                   <small *ngIf="rule.get('value')?.invalid && rule.get('value')?.dirty && rule.get('value')?.errors?.['required']" class="text-danger">
                     Variable value is required.
@@ -112,10 +112,10 @@
                 </button>
                 <ul cDropdownMenu class="dropdown-menu dropdown-menu-end">
                   <li>
-                    <a class="dropdown-item" [attr.data-testid]="'env-action-edit-' + i" (click)="(permissionService.canWriteGlobal() || permissionService.canAdminGlobal()) && editDetails(i)" [class.disabled]="!(permissionService.canWriteGlobal() || permissionService.canAdminGlobal())" [attr.aria-disabled]="!(permissionService.canWriteGlobal() || permissionService.canAdminGlobal())">Edit</a>
+                    <a class="dropdown-item" [attr.title]="disabledTooltip" [attr.data-testid]="'env-action-edit-' + i" (click)="!freezeAddNewData && (permissionService.canWriteGlobal() || permissionService.canAdminGlobal()) && editDetails(i)" [class.disabled]="freezeAddNewData || !(permissionService.canWriteGlobal() || permissionService.canAdminGlobal())" [attr.aria-disabled]="freezeAddNewData || !(permissionService.canWriteGlobal() || permissionService.canAdminGlobal())">Edit</a>
                   </li>
                   <li>
-                    <a class="dropdown-item" [attr.data-testid]="'env-action-delete-' + i" (click)="(permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal()) && deleteDetails(i)" [class.disabled]="!(permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal())" [attr.aria-disabled]="!(permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal())">Delete</a>
+                    <a class="dropdown-item" [attr.title]="disabledTooltip" [attr.data-testid]="'env-action-delete-' + i" (click)="!freezeAddNewData && (permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal()) && deleteDetails(i)" [class.disabled]="freezeAddNewData || !(permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal())" [attr.aria-disabled]="freezeAddNewData || !(permissionService.canDeleteForCurrentUser(null, null) || permissionService.canAdminGlobal())">Delete</a>
                   </li>
                 </ul>
               </c-dropdown>

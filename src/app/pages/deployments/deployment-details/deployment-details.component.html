@@ -50,6 +50,7 @@
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 1">
         <app-environment-variables [canAddVariables]="true" [currentStatus]="lastReleaseData[0]?.status"
+          [lastReleaseStatus]="lastReleaseData[0]?.status"
           [forceDisable]="forceDisableInputs" [deploymentdetails]="deploymentdetails"
           (saveSuccess)="onTabChange(0)"></app-environment-variables>
       </ng-container>
@@ -58,6 +59,7 @@
     <c-tab-pane class="p-3 preview" role="tabpanel">
       <ng-container *ngIf="selectedTabIndex === 2">
         <app-deployment-secrets [canAddVariables]="true" [currentStatus]="lastReleaseData[0]?.status"
+          [lastReleaseStatus]="lastReleaseData[0]?.status"
           [forceDisable]="forceDisableInputs" [deploymentdetails]="deploymentdetails"
           (saveSuccess)="onTabChange(0)"></app-deployment-secrets>
       </ng-container>
@@ -105,8 +107,8 @@
   <button class="btn button-format-outline  mt-3" (click)="goBack()"> <i class="bi bi-arrow-left"></i>
     Applications</button>
   <button class="btn button-format-solid mt-3" (click)="goToNextTab()" *ngIf="selectedTabIndex < 3"
-    [disabled]="lastReleaseData[0]?.status === 'Building' "
-    [attr.title]="(lastReleaseData[0]?.status === 'Building') ? 'You are not authorized to view that page.' : null"
+    [disabled]="disabledTooltip"
+    [attr.title]="disabledTooltip"
     data-testid="btn-deployment-save-changes">Save
     Changes</button>
 </div>
