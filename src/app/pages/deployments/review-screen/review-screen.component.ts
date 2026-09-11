@@ -5,12 +5,10 @@ import { Router } from '@angular/router';
 import { SharedService } from '../../../shared/services/shared.service';
 import { ToastrService } from 'ngx-toastr';
 import { PermissionService } from '../../../shared/services/permission.service';
-import { MaskPasswordPipe } from '../../../shared/pipes/mask-password.pipe';
-
 @Component({
   selector: 'app-review-screen',
   standalone: true,
-  imports: [CommonModule, MaskPasswordPipe],
+  imports: [CommonModule],
   templateUrl: './review-screen.component.html',
   styleUrl: './review-screen.component.scss',
   providers: [DeploymentsService],
@@ -26,7 +24,6 @@ export class ReviewScreenComponent implements OnInit {
   @Output() editSelectedStep = new EventEmitter<{ step: number, fromReview: boolean }>();
   @Input() selectedRepoName: string = '';
   @Input() isAutoScaleEnabled: boolean = false;
-  showPasswordSet = new Set<number>();
 
   constructor(private deploymentsService: DeploymentsService, private router: Router,
     private location: Location, private shared: SharedService, private toaster: ToastrService,
@@ -40,18 +37,54 @@ export class ReviewScreenComponent implements OnInit {
     this.location.back();
   }
 
-  togglePassword(index: number): void {
-    if (this.showPasswordSet.has(index)) {
-      this.showPasswordSet.delete(index);
-    } else {
-      this.showPasswordSet.add(index);
-    }
-  }
+  submitChanges() {
+    // const environment = this.shared.getCookie('environment');
+    const environment = localStorage.getItem('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
 
-  isPasswordVisible(index: number): boolean {
-    return this.showPasswordSet.has(index);
-  }
+    const {
+      buildCommand,
+      healthEndpoint,
+      instanceType,
+      name,
+      replicas,
+      startCommand,
+      installCommand,
+      type,
+      port,
+      zipFilename,
+    } = this.review.stepOne;
 
+    const req = {
+      envId,
+      name,
+      type,
+      repoUrl: this.review.repoUrl,
+      branchName: this.review.stepOne.selectedBranch,
+      replicas,
+      instanceType: instanceType,
+      buildCommand: buildCommand ?? null,
+      startCommand: startCommand ?? null,
+      installCommand: installCommand ?? null,
+      healthEndpoint: healthEndpoint ?? null,
+      port,
+      zipFileName: this.review.stepOne.zipFilename ?? null,
+    };
+
+
+    this.deploymentsService.createDeployement(req).subscribe({
+      next: (res: any) => {
+        if (res.status?.toLowerCase() === 'success') {
+          this.toaster.success('Application submitted successfully');
+          // this.websocketService.sendMessage({ messages: 'new message' });
+          this.router.navigate(['/applications']);
+        }
+      },
+      error: (err) => {
+        this.toaster.error(err);
+      }
+    });
+  }
   objectKeys(obj: object) {
     return Object.keys(obj);
   }

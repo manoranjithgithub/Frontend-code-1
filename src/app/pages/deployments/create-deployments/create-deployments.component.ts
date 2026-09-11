@@ -413,7 +413,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         finalize(() => { }),
         catchError((err) => {
           console.error('Deployment Error:', err);
-          this.toaster.error('Unable to create application. Please try again.');
+          this.toaster.error('Error during deployment process');
           return of(null);
         })
       )
@@ -421,14 +421,7 @@ export class CreateDeploymentsComponent implements OnInit, AfterViewInit {
         this.submitted = false;
         if (!results) return;
         this.toaster.success('Application submitted successfully');
-        const newAppId = results?.data?.id || results?.data?._id || results?.id;
-        if (newAppId) {
-          this.router.navigate(['/applications/application-details'], {
-            queryParams: { id: newAppId, tabIndex: 0 }
-          });
-        } else {
-          this.router.navigate(['/applications']);
-        }
+        this.router.navigate(['/applications']);
       });
   }
   isError(controlName: string, errorType: string): boolean {

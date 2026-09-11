@@ -210,7 +210,7 @@
 
             <div
                 class="col-md-12"
-                *ngFor="let secret of secretData.data; let i = index">
+                *ngFor="let secret of secretData.data">
 
                 <div class="env-row">
 
@@ -218,17 +218,13 @@
                         {{ secret.EnvVariable }} :
                     </label>
 
-                    <div class="env-value d-flex align-items-center gap-2">
+                    <span
+                        class="env-value"
+                        [title]="secret.Value">
 
-                        <span>
-                            {{ isPasswordVisible(i) ? secret.Value : (secret.Value | maskPassword) }}
-                        </span>
+                        {{ secret.Value }}
 
-                        <button type="button" class="btn btn-sm p-0 border-0" (click)="togglePassword(i)" [attr.title]="isPasswordVisible(i) ? 'Hide Secret' : 'Reveal Secret'">
-                            <i [ngClass]="isPasswordVisible(i) ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
-                        </button>
-
-                    </div>
+                    </span>
 
                 </div>
 

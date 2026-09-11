@@ -150,25 +150,20 @@ export class DeploymentReleasesComponent implements OnInit, OnDestroy {
       limit: this.pageSize,
     };
     if (type && this.realeseId) {
-      this.deploymentService.getSelectedDeploymentLogs(req).subscribe({
-        next: (res: any) => {
-          if (res.status?.toLowerCase() === 'success') {
-            this.deploymentLogs = res.data?.logs.map((line: any) => {
-              const splitIndex = line.indexOf(' ');
-              return {
-                timestamp: line.slice(0, splitIndex),
-                message: line.slice(splitIndex + 1)
-              };
-            });
-            this.totalPages = res.data?.totalPages ?? 0;
-          } else {
-            this.toaster.error('Unable to load build logs. Please try again.');
-          }
-        },
-        error: () => {
-          this.toaster.error('Unable to load build logs. Please try again.');
+      this.deploymentService.getSelectedDeploymentLogs(req).subscribe((res: any) => {
+        if (res.status.toLowerCase() === 'success') {
+          this.deploymentLogs = res.data?.logs.map((line: any) => {
+            const splitIndex = line.indexOf(' ');
+            return {
+              timestamp: line.slice(0, splitIndex),
+              message: line.slice(splitIndex + 1)
+            };
+          });
+          this.totalPages = res.data?.totalPages ?? 0;
+        } else {
+          this.toaster.error(res.message);
         }
-      });
+      })
 
     } else {
       this.toaster.error('Invalid release ID or type');
