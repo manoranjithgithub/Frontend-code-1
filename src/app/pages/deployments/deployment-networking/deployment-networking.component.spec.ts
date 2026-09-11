@@ -796,5 +796,74 @@ describe('DeploymentNetworkingComponent', () => {
       expect(authGroup.get('username')?.hasError('required')).toBeFalse();
       expect(authGroup.get('password')?.hasError('required')).toBeFalse();
     });
+
+    it('should add multiple custom domains successfully', () => {
+      component.networkSettingsForm.get('customDnsHost')?.setValue('app.example.com');
+      component.onCustomDnsSubmit();
+      expect(component.configuredDomains).toContain('app.example.com');
+
+      component.networkSettingsForm.get('customDnsHost')?.setValue('api.example.com');
+      component.onCustomDnsSubmit();
+      expect(component.configuredDomains).toEqual(['app.example.com', 'api.example.com']);
+    });
+
+    it('should prevent adding duplicate custom domain', () => {
+      component.configuredDomains = ['app.example.com'];
+      component.networkSettingsForm.get('customDnsHost')?.setValue('app.example.com');
+      component.onCustomDnsSubmit();
+
+      expect(component.isDuplicateDomainError).toBeTrue();
+      expect(component.configuredDomains.length).toBe(1);
+    });
+
+    it('should open edit domain modal and update domain on save', () => {
+      const modalService = TestBed.inject(NgbModal);
+      spyOn(modalService, 'open').and.returnValue({ close: () => {} } as any);
+      const successSpy = spyOn(toastr, 'success');
+
+      component.configuredDomains = ['app.example.com', 'api.example.com'];
+      component.openEditDomainModal(1, 'api.example.com');
+
+      expect(component.editingDomainIndex).toBe(1);
+      expect(component.editDomainValue).toBe('api.example.com');
+
+      component.editDomainValue = 'v2-api.example.com';
+      const mockModal = { close: jasmine.createSpy('close') };
+      component.onSaveEditDomain(mockModal);
+
+      expect(component.configuredDomains[1]).toBe('v2-api.example.com');
+      expect(successSpy).toHaveBeenCalledWith('Domain updated successfully');
+      expect(mockModal.close).toHaveBeenCalled();
+    });
+
+    it('should prevent saving duplicate domain on edit', () => {
+      component.configuredDomains = ['app.example.com', 'api.example.com'];
+      component.editingDomainIndex = 1;
+      component.editDomainValue = 'app.example.com';
+
+      const mockModal = { close: jasmine.createSpy('close') };
+      component.onSaveEditDomain(mockModal);
+
+      expect(component.editDomainError).toBe('Domain name is already configured.');
+      expect(mockModal.close).not.toHaveBeenCalled();
+    });
+
+    it('should delete domain after user confirmation', (done) => {
+      const modalService = TestBed.inject(NgbModal);
+      const modalRef = { result: Promise.resolve(true), componentInstance: {} } as any;
+      spyOn(modalService, 'open').and.returnValue(modalRef);
+      const successSpy = spyOn(toastr, 'success');
+
+      component.configuredDomains = ['app.example.com', 'api.example.com'];
+      component.confirmDeleteDomain(0, 'app.example.com');
+
+      modalRef.result.then(() => {
+        setTimeout(() => {
+          expect(component.configuredDomains).toEqual(['api.example.com']);
+          expect(successSpy).toHaveBeenCalledWith('Domain deleted successfully');
+          done();
+        }, 100);
+      });
+    });
   });
 });

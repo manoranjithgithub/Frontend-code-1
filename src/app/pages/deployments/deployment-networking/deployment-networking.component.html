@@ -151,18 +151,21 @@
                       *ngIf="networkSettingsForm.get('customDns')?.value">
                       <div class="custom-dns-layout">
                         <div class="custom-dns-left">
-                          <div class="mb-2">
+                          <div class="mb-3">
                             <label class="form-label fs-7 mb-1">Domain Name</label>
 
                             <div class="input-group">
                               <input type="text" class="form-control custom-values" name="customDnsHost"
-                                placeholder="example.com" formControlName="customDnsHost">
-                              <button class="btn btn-primary ms-1" (click)="onCustomDnsSubmit()"
-                                [disabled]=" formDisabled || !networkSettingsForm.get('customDnsHost')?.dirty || networkSettingsForm.get('customDnsHost')?.invalid">Add
+                                placeholder="example.com" formControlName="customDnsHost" (keyup.enter)="onCustomDnsSubmit()">
+                              <button class="btn btn-primary ms-1" type="button" (click)="onCustomDnsSubmit()"
+                                [disabled]="formDisabled || !networkSettingsForm.get('customDnsHost')?.value || networkSettingsForm.get('customDnsHost')?.invalid">Add
                                 Domain</button>
                             </div>
                             <div *ngIf="iscustomDnsHostError" class="text-danger small mt-1">
                               Domain name is required.
+                            </div>
+                            <div *ngIf="isDuplicateDomainError" class="text-danger small mt-1">
+                              Domain name is already configured.
                             </div>
                             <div
                               *ngIf="networkSettingsForm.get('customDnsHost')?.hasError('protocolNotAllowed') && networkSettingsForm.get('customDnsHost')?.dirty"
@@ -170,7 +173,38 @@
                               Please remove https:// or http:// from the domain name.
                             </div>
                           </div>
-                          <div *ngIf="dnsInfo.dnsName" class="mb-2 row g-2">
+
+                          <div class="mt-4 mb-3">
+                            <h6 class="fs-7 fw-bold mb-2 text-dark">Configured Domains</h6>
+
+                            <div *ngIf="configuredDomains.length > 0" class="domain-list card border">
+                              <div *ngFor="let domain of configuredDomains; let i = index" class="domain-row d-flex align-items-center justify-content-between p-2 border-bottom">
+                                <div class="domain-left d-flex align-items-center gap-2">
+                                  <i class="bi bi-globe domain-icon text-muted"></i>
+                                  <span class="domain-host fw-medium fs-7">{{ domain }}</span>
+                                  <button class="btn btn-sm btn-link text-secondary p-0 ms-1" type="button" title="Copy domain" (click)="copyDomain(domain, 'domain-copy-' + i)">
+                                    <i class="bi bi-clipboard"></i>
+                                  </button>
+                                  <small *ngIf="copiedButtonId === 'domain-copy-' + i" class="badge badge-success border border-success text-success ms-1 badge-copied fw-light">Copied!</small>
+                                </div>
+                                <div class="domain-actions d-flex align-items-center gap-2">
+                                  <button class="btn btn-sm btn-outline-secondary" type="button" (click)="openEditDomainModal(i, domain)" [disabled]="formDisabled" title="Edit domain">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                  </button>
+                                  <button class="btn btn-sm btn-outline-danger" type="button" (click)="confirmDeleteDomain(i, domain)" [disabled]="formDisabled" title="Delete domain">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div *ngIf="configuredDomains.length === 0" class="domain-empty-state text-center p-4 border rounded bg-light">
+                              <p class="mb-1 text-muted fs-7">No custom domains configured yet.</p>
+                              <small class="text-muted">Add a domain to get started.</small>
+                            </div>
+                          </div>
+
+                          <div *ngIf="configuredDomains.length > 0 && dnsInfo.dnsName" class="mb-2 row g-2">
                             <div class="col-6">
                               <div class="bg-light p-2 rounded h-100">
                                 <small class="fw-bold d-block mb-1 fs-7">CName</small>
@@ -211,15 +245,6 @@
                             </div>
                           </div>
                         </div>
-                        <!-- <div class="custom-dns-right">
-                          <p class="dns-guide-title">DNS Setup Guide</p>
-                          <div class="dns-method-block mb-2" *ngFor="let method of dnsSetupContent.methods">
-                            <p class="dns-method-title mb-0">{{ method.title }}</p>
-                            <ol class="dns-step-list mb-0">
-                              <li *ngFor="let instruction of method.instructions">{{ instruction }}</li>
-                            </ol>
-                          </div>
-                        </div> -->
                       </div>
                     </fieldset>
                   </div>
@@ -411,4 +436,24 @@
     <span class="dns-step-label">{{ dnsSetupContent.step3.label }}:</span>
     {{ dnsSetupContent.step3.description }}
   </p>
+</ng-template>
+
+<ng-template #editDomainModal let-modal>
+  <div class="modal-header border-bottom p-3">
+    <h5 class="modal-title fs-6 fw-bold mb-0">Edit Domain</h5>
+    <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss('close')"></button>
+  </div>
+  <div class="modal-body p-3">
+    <div class="mb-3">
+      <label class="form-label fs-7 mb-1">Domain Name</label>
+      <input type="text" class="form-control custom-values" [(ngModel)]="editDomainValue" [ngModelOptions]="{standalone: true}" (keyup.enter)="onSaveEditDomain(modal)">
+      <div *ngIf="editDomainError" class="text-danger small mt-1">
+        {{ editDomainError }}
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer border-top p-2 d-flex justify-content-end gap-2">
+    <button type="button" class="btn button-format-outline btn-sm" (click)="modal.dismiss('cancel')">Cancel</button>
+    <button type="button" class="btn button-format-solid btn-sm" (click)="onSaveEditDomain(modal)">Save</button>
+  </div>
 </ng-template>

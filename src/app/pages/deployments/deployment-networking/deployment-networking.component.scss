@@ -282,6 +282,13 @@
   justify-content: flex-end;
 }
 
+.domain-empty-state {
+  border-color: #E8E4DF !important;
+  border-radius: 8px;
+  background-color: #FAF9F7 !important;
+  color: #7C6F64;
+}
+
 @media (max-width: 768px) {
   .domain-row {
     flex-direction: column;

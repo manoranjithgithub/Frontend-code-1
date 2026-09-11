@@ -24,6 +24,7 @@ export class DeploymentNetworkingComponent implements OnInit {
   @Input() currentStatus: string = '';
   @Input() forceDisable: boolean = false;
   @ViewChild('dnsSetupModal') dnsSetupModal!: TemplateRef<any>;
+  @ViewChild('editDomainModal') editDomainModal!: TemplateRef<any>;
   networkSettingsForm !: FormGroup;
   public formDisabled: boolean = false;
   @Input() deploymentdetails: any;
@@ -42,10 +43,35 @@ export class DeploymentNetworkingComponent implements OnInit {
   submitted: boolean = false;
   showPasswordIcon = false;
   iscustomDnsHostError: boolean = false;
+  isDuplicateDomainError: boolean = false;
+  configuredDomains: string[] = [];
+  editingDomainIndex: number = -1;
+  editDomainValue: string = '';
+  editDomainError: string = '';
   dnsInfo: any = {
     dnsName: '',
     ipAddress: ''
   };
+
+  get customDnsHost(): AbstractControl {
+    return this.networkSettingsForm.get('customDnsHost')!;
+  }
+
+  populateConfiguredDomains(customDomain: string | string[] | null | undefined): void {
+    if (!customDomain) {
+      this.configuredDomains = [];
+      return;
+    }
+    if (Array.isArray(customDomain)) {
+      this.configuredDomains = customDomain.filter(d => !!d && d.trim() !== '');
+    } else if (typeof customDomain === 'string') {
+      this.configuredDomains = customDomain
+        .split(',')
+        .map(d => d.trim())
+        .filter(d => d.length > 0);
+    }
+    this.showCustomDnsHost = this.configuredDomains.length > 0;
+  }
   copiedButtonId: string = '';
   ipAddresses = [
     { ip: '13.207.144.189', id: 'ip-1-copy' },
@@ -133,9 +159,10 @@ export class DeploymentNetworkingComponent implements OnInit {
       this.deploymentService.getDeploymentById(depolyementId).subscribe((res: any) => {
         // Use deploymentdetails passed from parent
         this.networkSettingsForm.get('service')?.setValue(this.deploymentdetails?.name, { emitEvent: false });
-        this.networkSettingsForm.get('customDnsHost')?.setValue(this.deploymentdetails?.network?.customDomain, { emitEvent: false });
+        this.populateConfiguredDomains(this.deploymentdetails?.network?.customDomain);
+        this.networkSettingsForm.get('customDnsHost')?.setValue('', { emitEvent: false });
         this.dnsInfo = {
-          dnsName: this.deploymentdetails?.network?.customDomain || '',
+          dnsName: (this.configuredDomains.length > 0 ? this.configuredDomains[0] : ''),
           ipAddress: this.deploymentdetails?.ipAddress || '13.207.144.189'
         };
         this.getDeploymentById();
@@ -168,6 +195,7 @@ export class DeploymentNetworkingComponent implements OnInit {
     });
     this.networkSettingsForm.get('customDnsHost')?.valueChanges.subscribe(value => {
       this.iscustomDnsHostError = false;
+      this.isDuplicateDomainError = false;
       if (!this.isPatchedValue) {
         this.networkSettingsForm.markAsDirty();
       }
@@ -178,10 +206,11 @@ export class DeploymentNetworkingComponent implements OnInit {
       this.endpointStatus = res.data?.status;
       const customDomain = res.data?.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
-      // this.enableAuth = !!authentication;
 
-      if (customDomain) { this.isHostDisabled = true; }
-      this.networkSettingsForm.get('customDnsHost')?.setValue(customDomain, { emitEvent: false });
+      if (customDomain) {
+        this.isHostDisabled = true;
+        this.populateConfiguredDomains(customDomain);
+      }
       this.networkSettingsForm.get('showAuthentication')?.setValue(!!authentication, { emitEvent: false });
       const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
       if (authGroup && authentication?.username && authentication.password) {
@@ -220,20 +249,16 @@ export class DeploymentNetworkingComponent implements OnInit {
         }
       });
     });
-    // this.networkSettingsForm.get('showAuthentication')?.valueChanges.subscribe(value => {
-    //   this.enableAuth = !!value;
-    // })
   }
 
   getDeploymentById(): void {
     this.deploymentService.getDeploymentById(this.deploymentdetails?.id).subscribe((res: any) => {
       if (res.status.toLowerCase() === "success") {
         this.ingressDomain = res.data?.network?.appIngressDomain;
-        this.showCustomDnsHost = !!res.data.network?.customDomain;
-        // this.enableCustomDns = !!res.data.network?.customDomain;
+        const customDomain = res.data.network?.customDomain;
+        this.populateConfiguredDomains(customDomain);
 
-        this.networkSettingsForm.get('customDns')?.setValue(!!res.data.network?.customDomain, { emitEvent: false });
-        this.networkSettingsForm.get('customDnsHost')?.setValue(res.data.network?.customDomain, { emitEvent: false });
+        this.networkSettingsForm.get('customDns')?.setValue(this.configuredDomains.length > 0, { emitEvent: false });
         this.networkSettingsForm.markAsPristine();
       }
     });
@@ -248,7 +273,7 @@ export class DeploymentNetworkingComponent implements OnInit {
     const hostControl = this.networkSettingsForm.get('host');
     if (this.isHostDisabled) {
       // Show confirmation modal only if they have already added a domain
-      if (this.showCustomDnsHost) {
+      if (this.showCustomDnsHost || this.configuredDomains.length > 0) {
         const modalRef = this.modalService.open(ConfirmationModalComponent);
         modalRef.componentInstance.selectedItem = 'Custom DNS';
         modalRef.componentInstance.message = 'Are you sure you want to disable custom DNS? This will remove your custom domain settings.';
@@ -258,10 +283,12 @@ export class DeploymentNetworkingComponent implements OnInit {
             if (result) {
               // User confirmed
               hostControl?.disable();
-              this.networkSettingsForm.get('customDnsHost')?.setValue('')
+              this.configuredDomains = [];
+              this.showCustomDnsHost = false;
+              this.networkSettingsForm.get('customDnsHost')?.setValue('');
               this.networkSettingsForm.markAsPristine();
               this.dnsInfo = { dnsName: '', ipAddress: '' };
-              this.onNetworkingSubmit()
+              this.onNetworkingSubmit();
             } else {
               // User cancelled - revert the checkbox state
               this.isHostDisabled = false;
@@ -274,10 +301,11 @@ export class DeploymentNetworkingComponent implements OnInit {
       } else {
         // No domain added yet, proceed directly
         hostControl?.disable();
-        this.networkSettingsForm.get('customDnsHost')?.setValue('')
+        this.configuredDomains = [];
+        this.showCustomDnsHost = false;
+        this.networkSettingsForm.get('customDnsHost')?.setValue('');
         this.networkSettingsForm.markAsPristine();
         this.dnsInfo = { dnsName: '', ipAddress: '' };
-        // this.onNetworkingSubmit()
       }
     } else {
       hostControl?.enable();
@@ -288,8 +316,8 @@ export class DeploymentNetworkingComponent implements OnInit {
     this.isGenerateDomain = false;
     const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
-    const formValue = this.networkSettingsForm.value
-    if (formValue.customDns && (formValue.customDnsHost == '' || formValue.customDnsHost == null)) {
+    const formValue = { ...this.networkSettingsForm.value };
+    if (formValue.customDns && this.configuredDomains.length === 0 && (!formValue.customDnsHost || formValue.customDnsHost.trim() === '')) {
       this.iscustomDnsHostError = true;
       return;
     } else {
@@ -298,7 +326,11 @@ export class DeploymentNetworkingComponent implements OnInit {
     if (!formValue.showAuthentication) delete formValue.authentication;
     delete formValue.showAuthentication;
     delete formValue.host;
-    if (!formValue.customDns) delete formValue.customDnsHost;
+    if (formValue.customDns) {
+      formValue.customDnsHost = this.configuredDomains.join(',');
+    } else {
+      delete formValue.customDnsHost;
+    }
     if (this.networkSettingsForm.invalid) {
       this.submitted = true;
       return;
@@ -307,8 +339,7 @@ export class DeploymentNetworkingComponent implements OnInit {
     this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
       if (res && res.status.toLowerCase() === 'success') {
         if (res.data?.customDomain) {
-          this.showCustomDnsHost = true;
-          this.networkSettingsForm.get('customDnsHost')?.setValue(res.data.customDomain);
+          this.populateConfiguredDomains(res.data.customDomain);
         } else {
           this.ingressDomain = res.data?.domain;
         }
@@ -317,27 +348,45 @@ export class DeploymentNetworkingComponent implements OnInit {
         this.fetchCustomDnsHost();
       } else {
         this.showCustomDnsHost = false;
-        this.closeModal()
+        this.closeModal();
       }
       this.networkSettingsForm.markAsPristine();
-    })
+    });
   }
 
   onCustomDnsSubmit(): void {
-    const hostname = this.networkSettingsForm.get('customDnsHost')?.value;
+    const rawHostname = this.networkSettingsForm.get('customDnsHost')?.value;
+    const hostname = rawHostname ? rawHostname.trim() : '';
     if (!hostname) {
       this.iscustomDnsHostError = true;
+      this.isDuplicateDomainError = false;
       return;
     }
     this.iscustomDnsHostError = false;
 
+    if (this.networkSettingsForm.get('customDnsHost')?.invalid) {
+      return;
+    }
+
+    // Check duplicate
+    if (this.configuredDomains.some(d => d.toLowerCase() === hostname.toLowerCase())) {
+      this.isDuplicateDomainError = true;
+      return;
+    }
+    this.isDuplicateDomainError = false;
+
+    const updatedDomains = [...this.configuredDomains, hostname];
+    const payloadHost = updatedDomains.join(',');
+
     const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentService.createEndpoint(envId, { customDnsHost: hostname, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
+    this.deploymentService.createEndpoint(envId, { customDnsHost: payloadHost, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
       if (res && res.status.toLowerCase() === 'success') {
         this.toaster.success('Custom DNS updated successfully');
+        this.configuredDomains = updatedDomains;
         this.showCustomDnsHost = true;
-        this.networkSettingsForm.get('customDnsHost')?.setValue(hostname);
+        this.networkSettingsForm.get('customDnsHost')?.setValue('');
+        this.networkSettingsForm.get('customDnsHost')?.markAsPristine();
         this.networkSettingsForm.markAsPristine();
         const domainSuffix = `${hostname}.${this.getEnvId()}.nimbuz.tech`;
         this.dnsInfo = {
@@ -352,8 +401,88 @@ export class DeploymentNetworkingComponent implements OnInit {
     }, error => {
       this.toaster.error('Error updating Custom DNS');
     });
-    // API call to get DNS and IP information
+  }
 
+  openEditDomainModal(index: number, domain: string): void {
+    this.editingDomainIndex = index;
+    this.editDomainValue = domain;
+    this.editDomainError = '';
+    this.modalService.open(this.editDomainModal, {
+      centered: true,
+      size: 'md'
+    });
+  }
+
+  onSaveEditDomain(modal: any): void {
+    const newDomain = (this.editDomainValue || '').trim();
+    if (!newDomain) {
+      this.editDomainError = 'Domain name is required.';
+      return;
+    }
+    if (newDomain.includes('http://') || newDomain.includes('https://')) {
+      this.editDomainError = 'Please remove https:// or http:// from the domain name.';
+      return;
+    }
+    const isDuplicate = this.configuredDomains.some((d, idx) => idx !== this.editingDomainIndex && d.toLowerCase() === newDomain.toLowerCase());
+    if (isDuplicate) {
+      this.editDomainError = 'Domain name is already configured.';
+      return;
+    }
+    this.editDomainError = '';
+
+    const updatedDomains = [...this.configuredDomains];
+    updatedDomains[this.editingDomainIndex] = newDomain;
+    const payloadHost = updatedDomains.join(',');
+
+    const environment = localStorage.getItem('environment');
+    const envId = environment ? JSON.parse(environment).id : null;
+
+    this.deploymentService.createEndpoint(envId, { customDnsHost: payloadHost, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
+      if (res && res.status.toLowerCase() === 'success') {
+        this.configuredDomains = updatedDomains;
+        this.toaster.success('Domain updated successfully');
+        modal.close();
+        this.fetchCustomDnsHost();
+      } else {
+        this.toaster.error('Failed to update domain');
+      }
+    }, error => {
+      this.toaster.error('Error updating domain');
+    });
+  }
+
+  confirmDeleteDomain(index: number, domain: string): void {
+    const modalRef = this.modalService.open(ConfirmationModalComponent);
+    modalRef.componentInstance.selectedItem = 'Custom Domain';
+    modalRef.componentInstance.message = `Are you sure you want to delete ${domain}?`;
+
+    modalRef.result.then((result) => {
+      if (result) {
+        const updatedDomains = [...this.configuredDomains];
+        updatedDomains.splice(index, 1);
+        const payloadHost = updatedDomains.join(',');
+        const customDnsActive = updatedDomains.length > 0;
+
+        const environment = localStorage.getItem('environment');
+        const envId = environment ? JSON.parse(environment).id : null;
+
+        this.deploymentService.createEndpoint(envId, { customDnsHost: payloadHost, customDns: customDnsActive, service: this.deploymentdetails?.name }).subscribe((res: any) => {
+          if (res && res.status.toLowerCase() === 'success') {
+            this.configuredDomains = updatedDomains;
+            if (updatedDomains.length === 0) {
+              this.showCustomDnsHost = false;
+              this.dnsInfo = { dnsName: '', ipAddress: '' };
+            }
+            this.toaster.success('Domain deleted successfully');
+            this.fetchCustomDnsHost();
+          } else {
+            this.toaster.error('Failed to delete domain');
+          }
+        }, error => {
+          this.toaster.error('Error deleting domain');
+        });
+      }
+    });
   }
 
   onAuthenticationSubmit(): void {
@@ -440,8 +569,10 @@ export class DeploymentNetworkingComponent implements OnInit {
       const customDomain = res.data?.customDomain || '';
       const authentication = this.showAuthenticationData?.authentication || null;
 
-      if (customDomain) { this.isHostDisabled = true; }
-      // this.customDnsHost.setValue(customDomain);
+      if (customDomain) {
+        this.isHostDisabled = true;
+        this.populateConfiguredDomains(customDomain);
+      }
 
       this.networkSettingsForm.get('showAuthentication')?.setValue(!!authentication, { emitEvent: false });
 
@@ -459,11 +590,11 @@ export class DeploymentNetworkingComponent implements OnInit {
   }
 
   closeModal() {
-    this.networkSettingsForm.get('customDns')?.setValue(false)
+    this.networkSettingsForm.get('customDns')?.setValue(false);
     this.networkSettingsForm.get('customDnsHost')?.setValue('');
+    this.configuredDomains = [];
     this.showCustomDnsHost = false;
     this.dnsInfo = { dnsName: '', ipAddress: '' };
-    // this.confirmationModel.close()
   }
 
   toggleAuthentication(event: Event): void {
