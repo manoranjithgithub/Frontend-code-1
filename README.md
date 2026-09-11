@@ -2,12 +2,9 @@
 
 ## latest version
 
-1.1.7
+1.1.6
 
 ## change log
-
-### 1.1.7
-QB UI Fix - Application Creation
 
 ### 1.1.6
 QB Fix - Edit Environment variables & secrets

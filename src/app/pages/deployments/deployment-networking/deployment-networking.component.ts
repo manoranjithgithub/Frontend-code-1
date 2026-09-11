@@ -304,29 +304,23 @@ export class DeploymentNetworkingComponent implements OnInit {
       return;
     }
 
-    this.deploymentService.createEndpoint(envId, formValue).subscribe({
-      next: (res: any) => {
-        if (res && res.status.toLowerCase() === 'success') {
-          if (res.data?.customDomain) {
-            this.showCustomDnsHost = true;
-            this.networkSettingsForm.get('customDnsHost')?.setValue(res.data.customDomain);
-          } else {
-            this.ingressDomain = res.data?.domain;
-          }
-          this.submitted = false;
-          this.toaster.success(res.message);
-          this.fetchCustomDnsHost();
+    this.deploymentService.createEndpoint(envId, formValue).subscribe((res: any) => {
+      if (res && res.status.toLowerCase() === 'success') {
+        if (res.data?.customDomain) {
+          this.showCustomDnsHost = true;
+          this.networkSettingsForm.get('customDnsHost')?.setValue(res.data.customDomain);
         } else {
-          this.showCustomDnsHost = false;
-          this.closeModal();
-          this.toaster.error('Unable to generate the application endpoint. Please try again.');
+          this.ingressDomain = res.data?.domain;
         }
-        this.networkSettingsForm.markAsPristine();
-      },
-      error: () => {
-        this.toaster.error('Unable to generate the application endpoint. Please try again.');
+        this.submitted = false;
+        this.toaster.success(res.message);
+        this.fetchCustomDnsHost();
+      } else {
+        this.showCustomDnsHost = false;
+        this.closeModal()
       }
-    });
+      this.networkSettingsForm.markAsPristine();
+    })
   }
 
   onCustomDnsSubmit(): void {
@@ -339,28 +333,27 @@ export class DeploymentNetworkingComponent implements OnInit {
 
     const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentService.createEndpoint(envId, { customDnsHost: hostname, customDns: true, service: this.deploymentdetails?.name }).subscribe({
-      next: (res: any) => {
-        if (res && res.status.toLowerCase() === 'success') {
-          this.toaster.success('Custom DNS configured successfully.');
-          this.showCustomDnsHost = true;
-          this.networkSettingsForm.get('customDnsHost')?.setValue(hostname);
-          this.networkSettingsForm.markAsPristine();
-          const domainSuffix = `${hostname}.${this.getEnvId()}.nimbuz.tech`;
-          this.dnsInfo = {
-            dnsName: domainSuffix,
-            ipAddress: res.data?.ipAddress || '13.207.144.189'
-          };
-          this.fetchCustomDnsHost();
-          this.openDnsSetupModal();
-        } else {
-          this.toaster.error('Unable to configure Custom DNS. Please try again.');
-        }
-      },
-      error: () => {
-        this.toaster.error('Unable to configure Custom DNS. Please try again.');
+    this.deploymentService.createEndpoint(envId, { customDnsHost: hostname, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
+      if (res && res.status.toLowerCase() === 'success') {
+        this.toaster.success('Custom DNS updated successfully');
+        this.showCustomDnsHost = true;
+        this.networkSettingsForm.get('customDnsHost')?.setValue(hostname);
+        this.networkSettingsForm.markAsPristine();
+        const domainSuffix = `${hostname}.${this.getEnvId()}.nimbuz.tech`;
+        this.dnsInfo = {
+          dnsName: domainSuffix,
+          ipAddress: res.data?.ipAddress || '13.207.144.189'
+        };
+        this.fetchCustomDnsHost();
+        this.openDnsSetupModal();
+      } else {
+        this.toaster.error('Failed to update Custom DNS');
       }
+    }, error => {
+      this.toaster.error('Error updating Custom DNS');
     });
+    // API call to get DNS and IP information
+
   }
 
   onAuthenticationSubmit(): void {
@@ -369,11 +362,11 @@ export class DeploymentNetworkingComponent implements OnInit {
     const password = authGroup.get('password')?.value;
 
     if (!username) {
-      this.toaster.error('Username is required.');
+      this.toaster.error('Username is required');
       return;
     }
     if (!password || password === '') {
-      this.toaster.error('Password is required.');
+      this.toaster.error('Password is required');
       return;
     }
 
@@ -385,21 +378,16 @@ export class DeploymentNetworkingComponent implements OnInit {
       password: password
     };
 
-    const isUpdating = !!(this.showAuthenticationData?.authentication?.username);
-
     // Save authentication
-    this.deploymentService.createEndpoint(envId, { authentication: authData, service: this.deploymentdetails?.name, customDns: this.networkSettingsForm.get('customDns')?.value }).subscribe({
-      next: (res: any) => {
-        if (res && res.status.toLowerCase() === 'success') {
-          this.toaster.success(isUpdating ? 'Authentication updated successfully.' : 'Authentication configured successfully.');
-          authGroup.markAsPristine();
-        } else {
-          this.toaster.error('Unable to configure authentication. Please try again.');
-        }
-      },
-      error: () => {
-        this.toaster.error('Unable to configure authentication. Please try again.');
+    this.deploymentService.createEndpoint(envId, { authentication: authData, service: this.deploymentdetails?.name, customDns: this.networkSettingsForm.get('customDns')?.value }).subscribe((res: any) => {
+      if (res && res.status.toLowerCase() === 'success') {
+        this.toaster.success('Authentication configured successfully');
+        authGroup.markAsPristine();
+      } else {
+        this.toaster.error('Failed to configure authentication');
       }
+    }, error => {
+      this.toaster.error('Error configuring authentication');
     });
   }
 
@@ -409,19 +397,7 @@ export class DeploymentNetworkingComponent implements OnInit {
     this.networkSettingsForm.get('showAuthentication')?.setValue(false, { emitEvent: false });
     this.showAuthentication = false;
     this.showPasswordIcon = false;
-
-    const environment = localStorage.getItem('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-
-    this.deploymentService.createEndpoint(envId, { authentication: null, service: this.deploymentdetails?.name, customDns: this.networkSettingsForm.get('customDns')?.value }).subscribe({
-      next: (res: any) => {
-        this.toaster.success('Authentication disabled successfully.');
-        authGroup.markAsPristine();
-      },
-      error: () => {
-        this.toaster.error('Unable to disable authentication. Please try again.');
-      }
-    });
+    this.toaster.info('Authentication cancelled');
   }
 
   getEnvId(): string {
@@ -439,20 +415,15 @@ export class DeploymentNetworkingComponent implements OnInit {
         if (result) {
           const environment = localStorage.getItem('environment');
           const envId = environment ? JSON.parse(environment).id : null;
-          this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe({
-            next: (res: any) => {
-              if (res.status.toLowerCase() === "success") {
-                this.toaster.success('Custom DNS removed successfully.');
-                this.ingressDomain = '';
-                scrollTo(0, 0);
-              } else {
-                this.toaster.error('Unable to remove Custom DNS. Please try again.');
-              }
-            },
-            error: () => {
+          this.deploymentService.deleteEndpoint(envId, this.deploymentdetails?.name).subscribe((res: any) => {
+            if (res.status.toLowerCase() === "success") {
+              this.toaster.success(res.message);
+              this.ingressDomain = '';
               scrollTo(0, 0);
-              this.toaster.error('Unable to remove Custom DNS. Please try again.');
             }
+          }, error => {
+            scrollTo(0, 0);
+
           });
         } else {
           console.log('Cancelled delete endpoint!');
@@ -463,31 +434,27 @@ export class DeploymentNetworkingComponent implements OnInit {
   fetchCustomDnsHost() {
     const environment = localStorage.getItem('environment');
     const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe({
-      next: (res: any) => {
-        this.showAuthenticationData = res.data;
-        this.endpointStatus = res.data?.status;
-        const customDomain = res.data?.customDomain || '';
-        const authentication = this.showAuthenticationData?.authentication || null;
+    this.deploymentService.getAuthenticatedresponse(envId, this.deploymentId).subscribe((res: any) => {
+      this.showAuthenticationData = res.data;
+      this.endpointStatus = res.data?.status;
+      const customDomain = res.data?.customDomain || '';
+      const authentication = this.showAuthenticationData?.authentication || null;
 
-        if (customDomain) { this.isHostDisabled = true; }
+      if (customDomain) { this.isHostDisabled = true; }
+      // this.customDnsHost.setValue(customDomain);
 
-        this.networkSettingsForm.get('showAuthentication')?.setValue(!!authentication, { emitEvent: false });
+      this.networkSettingsForm.get('showAuthentication')?.setValue(!!authentication, { emitEvent: false });
 
-        const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
-        if (authGroup && authentication?.username && authentication?.password) {
-          authGroup.patchValue({
-            username: authentication.username,
-            password: '********'
-          }, { emitEvent: false });
-        } else {
-          authGroup.reset('', { emitEvent: false });
-        }
-        this.showPasswordIcon = false;
-      },
-      error: () => {
-        this.toaster.error('Unable to load authentication configuration. Please try again.');
+      const authGroup = this.networkSettingsForm.get('authentication') as FormGroup;
+      if (authGroup && authentication?.username && authentication?.password) {
+        authGroup.patchValue({
+          username: authentication.username,
+          password: '********'
+        }, { emitEvent: false });
+      } else {
+        authGroup.reset('', { emitEvent: false });
       }
+      this.showPasswordIcon = false;
     });
   }
 
