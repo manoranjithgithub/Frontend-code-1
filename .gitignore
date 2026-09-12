@@ -44,10 +44,11 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# Playwright
+# UI automation (Playwright) — everything it produces stays in its own folder
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
+/ui-automation/.artifacts/
+/ui-automation/.auth/
+/ui-automation/.cache/
+
+# UI automation credentials (never commit)
+/ui-automation/.env.e2e
