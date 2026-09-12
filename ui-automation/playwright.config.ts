@@ -28,13 +28,19 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   forbidOnly: !!process.env.CI,
 
+  // env-banner first: it announces the target environment above everything else.
   reporter: process.env.CI
     ? [
+        ['./env-banner.reporter.ts'],
         ['list'],
         ['junit', { outputFile: '.artifacts/junit.xml' }],
         ['html', { outputFolder: '.artifacts/report', open: 'never' }],
       ]
-    : [['list'], ['html', { outputFolder: '.artifacts/report', open: 'never' }]],
+    : [
+        ['./env-banner.reporter.ts'],
+        ['list'],
+        ['html', { outputFolder: '.artifacts/report', open: 'never' }],
+      ],
 
   use: {
     baseURL,
