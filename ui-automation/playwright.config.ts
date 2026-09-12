@@ -45,7 +45,17 @@ export default defineConfig({
     // enough evidence to diagnose it from the first run.
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+
+    /**
+     * Video is the largest artifact by a wide margin and the least useful:
+     * a trace carries the same timeline plus DOM snapshots, the network log
+     * and the console, and you can step through it. A run with dozens of
+     * failures pushed the job's artifact upload past the size the GitLab
+     * instance accepts (413, "too large"), which loses the report entirely —
+     * so in CI the video goes and the trace stays. Locally, where nothing is
+     * uploaded, keep it.
+     */
+    video: process.env.CI ? 'off' : 'retain-on-failure',
   },
 
   projects: [

@@ -66,6 +66,21 @@ module.exports = {
       },
     },
     {
+      // Plain CommonJS run by node, like karma.conf.js and sonar.js above —
+      // not part of the Angular build, so it needs the same node env and a
+      // parser version rather than the TypeScript defaults.
+      files: ['ui-automation/run-list.js'],
+      env: {
+        node: true,
+      },
+      rules: {
+        'no-undef': 'off',
+      },
+      parserOptions: {
+        ecmaVersion: 2020,
+      },
+    },
+    {
       files: ['cypress/**/*.js', 'cypress/**/*.ts', '**/*.cy.js', '**/*.cy.ts'],
       extends: ['plugin:cypress/recommended'],
       plugins: ['cypress'],

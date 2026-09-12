@@ -15,6 +15,8 @@ ui-automation/
   .auth/user.json         session written by auth.setup.ts, git-ignored
   .artifacts/             report, traces, screenshots, videos, git-ignored
   auth.setup.ts  env.ts  fixtures.ts  helpers/  test-data/
+  run-list.js             runs one named list (see "Running part of it")
+  suites/                 the named lists, one spec path per line
   specs/
     project/             create, edit, delete
     environment/         create, edit, delete
@@ -61,6 +63,46 @@ dev.
 Those scripts pass `-c ui-automation/playwright.config.ts`. Running
 `npx playwright test` from inside `ui-automation/` works too — Playwright finds
 the config next to it.
+
+## Running part of it
+
+The full suite is 290 tests and runs serially against a live backend, which is
+a long wait when you only changed one screen. `suites/` holds named lists of
+specs, and `test:ui:list` runs one of them:
+
+```
+npm run test:ui:list -- smoke
+npm run test:ui:list -- smoke --headed
+npm run test:ui:list                    # no list -> whole suite
+```
+
+A list is a plain text file — `suites/smoke.txt` — with one spec file or folder
+per line, relative to `ui-automation/`, and `#` for comments. The filename is
+the name. Add a file to define a new subset and it becomes selectable
+everywhere, including from CI.
+
+Lists are the only way to select tests; there is no ad-hoc path argument. That
+is on purpose: a run is then always reproducible by name, the same name works
+locally and in GitLab, and the CI variable stays one short word. If you need
+something the lists do not cover, add a list.
+
+Extra flags go through to Playwright, so `--headed`, `--list` and the rest
+behave as you would expect.
+
+An unknown name is a hard error, and so is a list naming a path that no longer
+exists. Both would otherwise reach Playwright as a filter matching nothing,
+which exits 0 — a typo must not look like a pass.
+
+One thing the runner does for you: `auth.setup.ts` is appended to every
+list. Playwright applies a positional filter to *all* projects, including
+the `setup` project, so filtering to `specs/project` by hand with plain
+`npx playwright test` also filters out the login — and every spec then fails on
+a signed-out page. The `chromium` project ignores `auth.setup.ts`, so including
+it restores the login without adding a test.
+
+The same names work in CI through the `UI_AUTOMATION_TESTS` variable, which the
+runner reads when no name is given on the command line. See the
+`cicd-templates` README, "Scheduled UI automation".
 
 ## How authentication works
 
