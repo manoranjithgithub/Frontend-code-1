@@ -1,6 +1,6 @@
 {
   "name": "nimbuz",
-  "version": "1.1.8",
+  "version": "1.1.9",
   "copyright": "Copyright 2024 creativeLabs Łukasz Holeczek",
   "license": "MIT",
   "author": "The CoreUI Team (https://github.com/orgs/coreui/people) and contributors",
@@ -19,11 +19,15 @@
     "build-prod": "ng build -c production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "test:ui": "playwright test -c ui-automation/playwright.config.ts",
+    "test:ui:headed": "playwright test -c ui-automation/playwright.config.ts --headed",
+    "test:ui:runner": "playwright test -c ui-automation/playwright.config.ts --ui",
+    "test:ui:report": "playwright show-report ui-automation/.artifacts/report",
+    "test:ui:install": "playwright install chromium",
     "cy:open": "ng serve & npx cypress open",
     "cy:run": "ng serve & npx cypress run",
     "lint": "npx eslint .",
-    "lint:fix": "npx eslint . --fix",
-    "test:playwright": "npx playwright test"
+    "lint:fix": "npx eslint . --fix"
   },
   "private": true,
   "dependencies": {

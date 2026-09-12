@@ -21,3 +21,10 @@ include:
   - project: "dt/paas/cicd-templates"
     ref: master
     file: "ci-cd.yaml"
+  # Nightly Playwright runs against dev and prod, summarised into Teams. Adds
+  # no jobs to the normal MR or master pipeline — the two jobs it defines only
+  # appear in a scheduled pipeline that sets UI_AUTOMATION_TARGET. See the
+  # template's README -> "Scheduled UI automation" for schedules and variables.
+  - project: "dt/paas/cicd-templates"
+    ref: master
+    file: "ui-automation.yaml"
