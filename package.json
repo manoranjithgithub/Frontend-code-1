@@ -20,6 +20,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ui": "playwright test -c ui-automation/playwright.config.ts",
+    "test:ui:list": "node ui-automation/run-list.js",
     "test:ui:headed": "playwright test -c ui-automation/playwright.config.ts --headed",
     "test:ui:runner": "playwright test -c ui-automation/playwright.config.ts --ui",
     "test:ui:report": "playwright show-report ui-automation/.artifacts/report",
