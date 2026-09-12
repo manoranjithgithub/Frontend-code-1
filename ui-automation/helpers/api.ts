@@ -75,13 +75,13 @@ export async function createProject(
   api: APIRequestContext,
   options: { name?: string; description?: string; envName?: string; region?: string } = {}
 ): Promise<CreatedProject> {
-  const name = options.name ?? uniqueName('e2e-project');
+  const name = options.name ?? uniqueName('ui-automation-project');
   const envName = options.envName ?? 'default';
 
   const response = await api.post('/project/v1/projects/', {
     data: {
       name,
-      description: options.description ?? 'Created by the Playwright e2e suite',
+      description: options.description ?? 'Created by the Playwright UI automation suite',
       envName,
       region: options.region ?? 'ap-south-1',
     },
@@ -123,7 +123,7 @@ export async function createEnvironment(
   api: APIRequestContext,
   options: { projectId: string; name?: string; region?: string }
 ): Promise<{ id: string; name: string }> {
-  const name = options.name ?? uniqueName('e2e-env');
+  const name = options.name ?? uniqueName('ui-automation-env');
 
   const response = await api.post('/project/v1/environments', {
     data: {

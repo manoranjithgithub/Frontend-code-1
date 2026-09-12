@@ -44,7 +44,7 @@ async function gotoSecretsStep(page: Page, project: CreatedProject) {
   const zipInput = page.getByTestId('input-zip-file');
   await expect(zipInput).toBeVisible();
   await zipInput.setInputFiles({
-    name: `e2e-app-${Date.now()}.zip`,
+    name: `ui-automation-app-${Date.now()}.zip`,
     mimeType: 'application/zip',
     buffer: Buffer.from('not-a-real-zip-but-valid-for-extension-check'),
   });
@@ -56,7 +56,7 @@ async function gotoSecretsStep(page: Page, project: CreatedProject) {
 
   const nameInput = page.getByTestId('input-name');
   await expect(nameInput).toBeVisible({ timeout: 30000 });
-  await nameInput.fill(`create-secrets-e2e-${Date.now()}`);
+  await nameInput.fill(`ui-automation-sec-${Date.now()}`);
 
   const instanceSelect = page.getByTestId('select-instance-type');
   await expect(instanceSelect).toBeVisible();

@@ -51,4 +51,4 @@ node_modules/
 /ui-automation/.cache/
 
 # UI automation credentials (never commit)
-/ui-automation/.env.e2e
+/ui-automation/.env.ui-automation

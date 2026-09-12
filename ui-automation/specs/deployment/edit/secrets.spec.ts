@@ -106,7 +106,7 @@ test.describe('10.1 - Edit Secrets by Application Status', () => {
 
   test.beforeEach(async ({ page, project }) => {
     test.setTimeout(120000);
-    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-e2e-secrets-'));
+    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-ui-automation-secrets-'));
     await openSecretsStep(page, project);
   });
 

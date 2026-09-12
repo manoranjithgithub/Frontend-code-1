@@ -162,7 +162,7 @@ bugfix: <https://gitlab.dilligentech.com/dt/paas/nimbuz-ops-hub/-/issues/3066>
 
 ### 1.0.5
 
-implementation: playwright e2e implementation
+implementation: playwright UI automation implementation
 
 ### 1.0.4
 

@@ -68,7 +68,7 @@ test.describe('Create New Deployment - ZIP Upload (Vue.js App)', () => {
 
     const nameInput = page.locator('input[formcontrolname="name"]');
     await expect(nameInput).toBeVisible({ timeout: 30000 });
-    await nameInput.fill(`vuejs-app-e2e-${Date.now()}`);
+    await nameInput.fill(`ui-automation-vue-${Date.now()}`);
 
     await page.locator('input[formcontrolname="port"]').fill('8080');
     await expect(page.locator('select[formcontrolname="instanceType"]')).not.toHaveValue('');

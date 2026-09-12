@@ -15,7 +15,7 @@ let doomedEnvironment: { id: string; name: string } | undefined;
 test.beforeEach(async ({ api, project }) => {
   doomedEnvironment = await createEnvironment(api, {
     projectId: project.id,
-    name: uniqueName('e2e-doomed'),
+    name: uniqueName('ui-automation-doomed'),
   });
 });
 

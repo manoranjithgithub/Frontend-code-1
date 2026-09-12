@@ -9,10 +9,11 @@ root:
 
 ```
 ui-automation/
-  playwright.config.ts   the only config; paths inside it are relative to here
-  .env.e2e               credentials, git-ignored (copy .env.e2e.example)
-  .auth/user.json        session written by auth.setup.ts, git-ignored
-  .artifacts/            report, traces, screenshots, videos, git-ignored
+  playwright.config.ts    the only config; paths inside it are relative to here
+  .env.ui-automation      credentials, git-ignored
+                          (copy .env.ui-automation.example)
+  .auth/user.json         session written by auth.setup.ts, git-ignored
+  .artifacts/             report, traces, screenshots, videos, git-ignored
   auth.setup.ts  env.ts  fixtures.ts  helpers/  test-data/
   specs/
     project/             create, edit, delete
@@ -43,8 +44,9 @@ fresh clone or a Playwright upgrade:
 npx playwright install chromium
 ```
 
-Then copy `ui-automation/.env.e2e.example` to `ui-automation/.env.e2e`, fill in
-`E2E_USERNAME` and `E2E_PASSWORD`, and run from the repo root:
+Then copy `ui-automation/.env.ui-automation.example` to
+`ui-automation/.env.ui-automation`, fill in `UI_AUTOMATION_USERNAME` and
+`UI_AUTOMATION_PASSWORD`, and run from the repo root:
 
 ```
 npm run test:ui             # whole suite

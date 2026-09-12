@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as dotenv from 'dotenv';
 
-// Credentials live outside the repo. .env.e2e is git-ignored; CI supplies the
-// same variables from its secret store.
-dotenv.config({ path: resolve(__dirname, '.env.e2e') });
+// Credentials live outside the repo. .env.ui-automation is git-ignored; CI
+// supplies the same variables from its secret store.
+dotenv.config({ path: resolve(__dirname, '.env.ui-automation') });
 
 export type TestEnv = 'dev' | 'prod';
 
@@ -42,12 +42,15 @@ function readProfileValue(env: TestEnv, key: string): string {
 
 export const domain = readProfileValue(TEST_ENV, 'domain');
 
-/** Override with E2E_BASE_URL to point the suite at a preview or local build. */
-export const baseURL = process.env.E2E_BASE_URL ?? `https://app.${domain}`;
+/**
+ * Override with UI_AUTOMATION_BASE_URL to point the suite at a preview
+ * deployment or a local build.
+ */
+export const baseURL = process.env.UI_AUTOMATION_BASE_URL ?? `https://app.${domain}`;
 
 /** API gateway root, used by the helpers that seed and clean up test data. */
 export const apiBaseURL =
-  process.env.E2E_API_BASE_URL ?? readProfileValue(TEST_ENV, 'baseUrl');
+  process.env.UI_AUTOMATION_API_BASE_URL ?? readProfileValue(TEST_ENV, 'baseUrl');
 
 function required(name: string): string {
   const value = process.env[name];
@@ -55,7 +58,8 @@ function required(name: string): string {
   if (!value) {
     throw new Error(
       `Missing ${name}. The suite signs in for real, so it needs credentials. ` +
-        `Set ${name} in your environment or in ui-automation/.env.e2e. ` +
+        `Set ${name} in your environment or in ` +
+        `ui-automation/.env.ui-automation. ` +
         `See ui-automation/README.md.`
     );
   }
@@ -70,9 +74,9 @@ function required(name: string): string {
  */
 export const credentials = {
   get username(): string {
-    return required('E2E_USERNAME');
+    return required('UI_AUTOMATION_USERNAME');
   },
   get password(): string {
-    return required('E2E_PASSWORD');
+    return required('UI_AUTOMATION_PASSWORD');
   },
 };

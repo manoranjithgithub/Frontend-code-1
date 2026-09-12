@@ -122,7 +122,7 @@ test.describe('9.1 - Edit Environment Variables by Application Status', () => {
 
   test.beforeEach(async ({ page, project }) => {
     test.setTimeout(120000);
-    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-e2e-env-'));
+    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-ui-automation-env-'));
     await openEnvironmentVariablesStep(page, project);
   });
 

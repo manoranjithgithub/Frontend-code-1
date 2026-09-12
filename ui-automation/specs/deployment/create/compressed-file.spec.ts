@@ -94,7 +94,7 @@ test.describe('Compressed File (ZIP/TAR) Deployment Flow', () => {
 
   test.beforeEach(async ({ page, project }) => {
     test.setTimeout(120000);
-    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-e2e-'));
+    scratchDir = mkdtempSync(join(tmpdir(), 'nimbuz-ui-automation-'));
     await openCreateApplication(page, project);
   });
 
@@ -200,7 +200,7 @@ test.describe('Compressed File (ZIP/TAR) Deployment Flow', () => {
 
       // The second project is created here rather than via a fixture because
       // only this test needs one; it is removed in the finally block.
-      const otherProject = await createProject(api, { name: uniqueName('e2e-zip-project') });
+      const otherProject = await createProject(api, { name: uniqueName('ui-automation-zip') });
 
       try {
         await createCompletedDeployment(page, appName1, 'zip');

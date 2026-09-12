@@ -14,7 +14,7 @@ let environment: { id: string; name: string };
 test.beforeEach(async ({ api, project }) => {
   environment = await createEnvironment(api, {
     projectId: project.id,
-    name: uniqueName('e2e-env'),
+    name: uniqueName('ui-automation-env'),
   });
 });
 
@@ -210,7 +210,7 @@ test.describe('2.2 - Negative Edit Environment', () => {
   });
 
   // The "Upgrade to Nimbuz Business" prompt is commented out in
-  // view-environment.component.html, and the e2e account is not on a
+  // view-environment.component.html, and the UI automation account is not on a
   // non-business plan, so there is nothing real to assert against yet.
   test.fixme('2.2.9 – Resource Limits Accessed by Non-Business User', async ({ page, project }) => {
     await openEnvironmentPreferences(page, project.id);
