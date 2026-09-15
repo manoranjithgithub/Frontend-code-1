@@ -17,7 +17,7 @@ export default defineConfig({
   retries: 1,
 
   use: {
-    baseURL: `https://app.${envConfig.domain}`,
+    baseURL: process.env.BASE_URL || `https://app.${envConfig.domain}`,
     headless: true,
     viewport: { width: 1280, height: 800 },
     ignoreHTTPSErrors: true,

@@ -1,7 +1,7 @@
 /// <reference types="node" />
 
 import { environment as dev } from '../../src/environments/environment';
-import { environment as prod } from '../../src/environments/environment.prod';
+import { environment as prod } from '../../src/environments/environment';
 
 export type TestEnv = 'dev' | 'prod';
 

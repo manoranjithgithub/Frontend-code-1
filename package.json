@@ -23,7 +23,8 @@
     "cy:run": "ng serve & npx cypress run",
     "lint": "npx eslint .",
     "lint:fix": "npx eslint . --fix",
-    "test:playwright": "npx playwright test"
+    "test:playwright": "npx playwright test",
+    "test:env-var": "npx playwright test e2e/playwright/edit-deployment/environment-variable.spec.ts"
   },
   "private": true,
   "dependencies": {
