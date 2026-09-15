@@ -144,26 +144,43 @@
                     <fieldset class="custom-domain-section">
                       <div class="custom-dns-layout">
                         <div class="custom-dns-left">
-                          <div class="mb-3">
-                            <label class="form-label fs-7 mb-1">Domain Name</label>
+                          <div class="mb-3" formArrayName="domainRows">
+                            <label class="form-label fs-7 mb-2 fw-bold">Domain Name</label>
 
-                            <div class="input-group">
-                              <input type="text" class="form-control custom-values" name="customDnsHost"
-                                placeholder="example.com" formControlName="customDnsHost" (keyup.enter)="onCustomDnsSubmit()">
-                              <button class="btn btn-primary ms-1" type="button" (click)="onCustomDnsSubmit()"
-                                [disabled]="formDisabled || !networkSettingsForm.get('customDnsHost')?.value || networkSettingsForm.get('customDnsHost')?.invalid">Add
-                                Domain</button>
+                            <div *ngFor="let rule of domainRowsFormArray.controls; let i = index; let isLast = last" [formGroupName]="i" class="mb-2">
+                              <div class="d-flex align-items-start gap-2">
+                                <div class="flex-fill">
+                                  <input type="text" formControlName="domainName" class="form-control custom-values" placeholder="example.com" (keyup.enter)="onCustomDnsSubmit()">
+                                  <div class="ps-1 my-1" style="min-height: 1.25rem;">
+                                    <small *ngIf="rule.get('domainName')?.invalid && rule.get('domainName')?.dirty && rule.get('domainName')?.errors?.['required']" class="text-danger">
+                                      Domain name is required.
+                                    </small>
+                                    <small *ngIf="rule.get('domainName')?.invalid && rule.get('domainName')?.dirty && rule.get('domainName')?.errors?.['protocolNotAllowed']" class="text-danger">
+                                      Please remove https:// or http:// from the domain name.
+                                    </small>
+                                    <small *ngIf="rule.get('domainName')?.invalid && rule.get('domainName')?.errors?.['duplicateDomain']" class="text-danger">
+                                      Domain name is already configured.
+                                    </small>
+                                  </div>
+                                </div>
+                                <div class="icon-group d-flex align-items-center gap-1 mt-1">
+                                  <button type="button" class="btn btn-outline-secondary btn-sm p-1" *ngIf="isLast" (click)="addDomainRow()" title="Add row">
+                                    <i class="bi bi-plus fs-6"></i>
+                                  </button>
+                                  <button type="button" class="btn btn-outline-danger btn-sm p-1" *ngIf="domainRowsFormArray.length > 1" (click)="removeDomainRow(i)" title="Remove row">
+                                    <i class="bi bi-dash fs-6"></i>
+                                  </button>
+                                </div>
+                              </div>
                             </div>
-                            <div *ngIf="iscustomDnsHostError" class="text-danger small mt-1">
-                              Domain name is required.
-                            </div>
-                            <div *ngIf="isDuplicateDomainError" class="text-danger small mt-1">
-                              Domain name is already configured.
-                            </div>
-                            <div
-                              *ngIf="networkSettingsForm.get('customDnsHost')?.hasError('protocolNotAllowed') && networkSettingsForm.get('customDnsHost')?.dirty"
-                              class="text-danger small mt-1">
-                              Please remove https:// or http:// from the domain name.
+
+                            <div class="d-flex justify-content-end gap-2 mt-2">
+                              <button type="button" class="btn button-format-solid custom-label" (click)="onCustomDnsSubmit()" [disabled]="formDisabled || domainRowsFormArray.invalid">
+                                Add Custom Domains
+                              </button>
+                              <button type="button" class="btn btn-light btn-sm" (click)="resetDomainForm()">
+                                Cancel
+                              </button>
                             </div>
                           </div>
 

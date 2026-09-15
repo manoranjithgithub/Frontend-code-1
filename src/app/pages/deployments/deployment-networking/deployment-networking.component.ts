@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, TemplateRef, ViewChild, ViewEncapsulation } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormGroup, FormArray, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
 import { DeploymentsService } from '../deployment.service';
 import { ModalComponent } from '../../../shared/components/model/model.component';
 import { NgbModal, NgbPopoverModule } from '@ng-bootstrap/ng-bootstrap';
@@ -62,18 +62,21 @@ export class DeploymentNetworkingComponent implements OnInit {
   };
 
   // =========================================================================
-  // TEMPORARY MOCK DATA FOR SECONDARY CUSTOM DNS DOMAIN
+  // MOCK DATA FOR ADDITIONAL CUSTOM DNS DOMAINS
   // -------------------------------------------------------------------------
-  // The Custom DNS API currently supports adding/configuring one domain successfully.
-  // This mock domain object provides static UI data for a 2nd domain for UI validation.
+  // The Custom DNS API currently supports configuring one domain through the backend.
+  // Additional domains added by the user or pre-populated for UI testing are stored
+  // in this list to support multiple custom domains in the UI concurrently.
   // =========================================================================
-  secondaryMockDomain: CustomDomainDetails | null = {
-    domainName: 'app.custom-domain.com',
-    cname: 'cname.dev.lb.nimbuz.tech',
-    ipAddresses: ['13.207.144.189', '13.207.93.101'],
-    status: 'Active',
-    isMock: true
-  };
+  additionalMockDomains: CustomDomainDetails[] = [
+    {
+      domainName: 'app.custom-domain.com',
+      cname: 'cname.dev.lb.nimbuz.tech',
+      ipAddresses: ['13.207.144.189', '13.207.93.101'],
+      status: 'Active',
+      isMock: true
+    }
+  ];
 
   get configuredDomainDetailsList(): CustomDomainDetails[] {
     const list: CustomDomainDetails[] = [];
@@ -91,12 +94,14 @@ export class DeploymentNetworkingComponent implements OnInit {
       });
     }
 
-    // 2. Secondary domain driven by mock data for UI validation
-    if (this.secondaryMockDomain) {
-      const existsInApi = list.some(d => d.domainName.toLowerCase() === this.secondaryMockDomain?.domainName.toLowerCase());
-      if (!existsInApi) {
-        list.push(this.secondaryMockDomain);
-      }
+    // 2. Additional domains driven by mock data for UI validation
+    if (this.additionalMockDomains && this.additionalMockDomains.length > 0) {
+      this.additionalMockDomains.forEach(mockDomain => {
+        const existsInApi = list.some(d => d.domainName.toLowerCase() === mockDomain.domainName.toLowerCase());
+        if (!existsInApi) {
+          list.push(mockDomain);
+        }
+      });
     }
 
     return list;
@@ -174,6 +179,62 @@ export class DeploymentNetworkingComponent implements OnInit {
   }
   isBuilding: boolean = false;
 
+  rowDuplicateValidator(control: AbstractControl): ValidationErrors | null {
+    const value = control.value;
+    if (!value) return null;
+    const trimmed = value.trim().toLowerCase();
+
+    // Check duplicate across existing configured domains (API + mock)
+    const existingConfigured = this.configuredDomainDetailsList.map(d => d.domainName.toLowerCase());
+    if (existingConfigured.includes(trimmed)) {
+      return { duplicateDomain: true };
+    }
+
+    // Check duplicate across other rows in the FormArray
+    if (this.domainRowsFormArray) {
+      const rowValues = this.domainRowsFormArray.controls
+        .map((c: AbstractControl) => c.get('domainName')?.value?.trim()?.toLowerCase())
+        .filter(Boolean);
+      const occurrences = rowValues.filter((v: string | undefined) => v === trimmed).length;
+      if (occurrences > 1) {
+        return { duplicateDomain: true };
+      }
+    }
+
+    return null;
+  }
+
+  get domainRowsFormArray(): FormArray {
+    return this.networkSettingsForm.get('domainRows') as FormArray;
+  }
+
+  createDomainRow(initialValue: string = ''): FormGroup {
+    return this.fb.group({
+      domainName: [initialValue, [Validators.required, this.noProtocolValidator.bind(this), this.rowDuplicateValidator.bind(this)]]
+    });
+  }
+
+  addDomainRow(initialValue: string = ''): void {
+    this.domainRowsFormArray.push(this.createDomainRow(initialValue));
+  }
+
+  removeDomainRow(index: number): void {
+    if (this.domainRowsFormArray.length > 1) {
+      this.domainRowsFormArray.removeAt(index);
+    }
+  }
+
+  resetDomainForm(): void {
+    if (this.domainRowsFormArray) {
+      this.domainRowsFormArray.clear();
+      this.addDomainRow();
+    }
+    this.networkSettingsForm.get('customDnsHost')?.setValue('');
+    this.networkSettingsForm.markAsPristine();
+    this.iscustomDnsHostError = false;
+    this.isDuplicateDomainError = false;
+  }
+
   constructor(private fb: FormBuilder, private deploymentService: DeploymentsService,
     private toaster: ToastrService, private modalService: NgbModal, private ac: ActivatedRoute,
     public permissionService: PermissionService
@@ -188,9 +249,11 @@ export class DeploymentNetworkingComponent implements OnInit {
         username: [''],
         password: ['']
       }),
-      customDns: [false],
-      customDnsHost: ['', this.noProtocolValidator.bind(this)]
+      customDns: [true],
+      customDnsHost: ['', this.noProtocolValidator.bind(this)],
+      domainRows: this.fb.array([])
     });
+    this.addDomainRow();
 
     this.freezeAddNewData = this.forceDisable || (this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false);
     this.isBuilding = this.currentStatus && this.currentStatus?.toLowerCase() === 'building' ? true : false;
@@ -404,52 +467,68 @@ export class DeploymentNetworkingComponent implements OnInit {
   }
 
   onCustomDnsSubmit(): void {
-    const rawHostname = this.networkSettingsForm.get('customDnsHost')?.value;
-    const hostname = rawHostname ? rawHostname.trim() : '';
-    if (!hostname) {
+    if (this.domainRowsFormArray && !this.domainRowsFormArray.valid) {
+      this.domainRowsFormArray.controls.forEach((control: AbstractControl) => {
+        const domainControl = control.get('domainName');
+        if (domainControl) {
+          domainControl.markAsDirty();
+          domainControl.markAsTouched();
+        }
+      });
+      return;
+    }
+
+    const enteredDomains: string[] = [];
+    if (this.domainRowsFormArray && this.domainRowsFormArray.controls.length > 0) {
+      this.domainRowsFormArray.controls.forEach((c: AbstractControl) => {
+        const val = c.get('domainName')?.value?.trim();
+        if (val) {
+          enteredDomains.push(val);
+        }
+      });
+    }
+
+    // Fallback to customDnsHost if domainRows is empty
+    if (enteredDomains.length === 0) {
+      const rawSingle = this.networkSettingsForm.get('customDnsHost')?.value?.trim();
+      if (rawSingle) {
+        enteredDomains.push(rawSingle);
+      }
+    }
+
+    if (enteredDomains.length === 0) {
       this.iscustomDnsHostError = true;
-      this.isDuplicateDomainError = false;
       return;
     }
     this.iscustomDnsHostError = false;
 
-    if (this.networkSettingsForm.get('customDnsHost')?.invalid) {
-      return;
-    }
-
-    // Check duplicate
-    if (this.configuredDomains.some(d => d.toLowerCase() === hostname.toLowerCase())) {
-      this.isDuplicateDomainError = true;
-      return;
-    }
-    this.isDuplicateDomainError = false;
-
-    const updatedDomains = [...this.configuredDomains, hostname];
-    const payloadHost = updatedDomains.join(',');
-
-    const environment = localStorage.getItem('environment');
-    const envId = environment ? JSON.parse(environment).id : null;
-    this.deploymentService.createEndpoint(envId, { customDnsHost: payloadHost, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
-      if (res && res.status.toLowerCase() === 'success') {
-        this.toaster.success('Custom DNS updated successfully');
-        this.configuredDomains = updatedDomains;
-        this.showCustomDnsHost = true;
-        this.networkSettingsForm.get('customDnsHost')?.setValue('');
-        this.networkSettingsForm.get('customDnsHost')?.markAsPristine();
-        this.networkSettingsForm.markAsPristine();
-        const domainSuffix = `${hostname}.${this.getEnvId()}.nimbuz.tech`;
-        this.dnsInfo = {
-          dnsName: domainSuffix,
-          ipAddress: res.data?.ipAddress || '13.207.144.189'
-        };
-        this.fetchCustomDnsHost();
-        this.openDnsSetupModal();
+    enteredDomains.forEach(hostname => {
+      if (this.configuredDomains.length === 0) {
+        const environment = localStorage.getItem('environment');
+        const envId = environment ? JSON.parse(environment).id : null;
+        this.deploymentService.createEndpoint(envId, { customDnsHost: hostname, customDns: true, service: this.deploymentdetails?.name }).subscribe((res: any) => {
+          if (res && res.status.toLowerCase() === 'success') {
+            this.configuredDomains = [hostname];
+            this.showCustomDnsHost = true;
+            this.fetchCustomDnsHost();
+          }
+        });
       } else {
-        this.toaster.error('Failed to update Custom DNS');
+        const newMockDomain: CustomDomainDetails = {
+          domainName: hostname,
+          cname: `${hostname}.cname.nimbuz.tech`,
+          ipAddresses: ['13.207.144.189', '13.207.93.101'],
+          status: 'Active',
+          isMock: true
+        };
+        this.additionalMockDomains.push(newMockDomain);
+        this.showCustomDnsHost = true;
       }
-    }, error => {
-      this.toaster.error('Error updating Custom DNS');
     });
+
+    this.toaster.success('Custom DNS updated successfully');
+    this.resetDomainForm();
+    this.openDnsSetupModal();
   }
 
   openEditDomainModal(index: number, domain: string): void {
@@ -482,11 +561,9 @@ export class DeploymentNetworkingComponent implements OnInit {
 
     const targetItem = this.configuredDomainDetailsList[this.editingDomainIndex];
     if (targetItem && targetItem.isMock) {
-      if (this.secondaryMockDomain) {
-        this.secondaryMockDomain = {
-          ...this.secondaryMockDomain,
-          domainName: newDomain
-        };
+      const mockIndex = this.additionalMockDomains.findIndex(d => d.domainName.toLowerCase() === targetItem.domainName.toLowerCase());
+      if (mockIndex !== -1) {
+        this.additionalMockDomains[mockIndex].domainName = newDomain;
       }
       this.toaster.success('Domain updated successfully');
       modal.close();
@@ -523,7 +600,7 @@ export class DeploymentNetworkingComponent implements OnInit {
       if (result) {
         const targetItem = this.configuredDomainDetailsList[index];
         if (targetItem && targetItem.isMock) {
-          this.secondaryMockDomain = null;
+          this.additionalMockDomains = this.additionalMockDomains.filter(d => d.domainName.toLowerCase() !== targetItem.domainName.toLowerCase());
           this.toaster.success('Domain deleted successfully');
           return;
         }
