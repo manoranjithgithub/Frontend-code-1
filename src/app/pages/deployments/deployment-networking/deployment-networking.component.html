@@ -137,18 +137,11 @@
                             <i class="bi bi-info-circle"></i>
                           </button>
                         </h6>
-                        <small class="text-muted d-block fs-7 mt-1">Enable custom domain configuration</small>
+                        <small class="text-muted d-block fs-7 mt-1">Configure custom domain settings</small>
                       </div>
-                      <label class="svg-toggle">
-                        <input type="checkbox" formControlName="customDns" (change)="toggleHost($event)" />
-                        <span class="track">
-                          <span class="knob"></span>
-                        </span>
-                      </label>
                     </div>
 
-                    <fieldset [disabled]="!networkSettingsForm.get('customDns')?.value" class="custom-domain-section"
-                      *ngIf="networkSettingsForm.get('customDns')?.value">
+                    <fieldset class="custom-domain-section">
                       <div class="custom-dns-layout">
                         <div class="custom-dns-left">
                           <div class="mb-3">
@@ -177,42 +170,42 @@
                           <div class="mt-4 mb-3">
                             <h6 class="fs-7 fw-bold mb-2 text-dark">Configured Domains</h6>
 
-                            <div *ngIf="configuredDomains.length > 0" class="domain-list card border">
-                              <div *ngFor="let domain of configuredDomains; let i = index" class="domain-row d-flex align-items-center justify-content-between p-2 border-bottom">
+                            <div *ngIf="configuredDomainDetailsList.length > 0" class="domain-list card border">
+                              <div *ngFor="let item of configuredDomainDetailsList; let i = index" class="domain-row d-flex align-items-center justify-content-between p-2 border-bottom">
                                 <div class="domain-left d-flex align-items-center gap-2">
                                   <i class="bi bi-globe domain-icon text-muted"></i>
-                                  <span class="domain-host fw-medium fs-7">{{ domain }}</span>
-                                  <button class="btn btn-sm btn-link text-secondary p-0 ms-1" type="button" title="Copy domain" (click)="copyDomain(domain, 'domain-copy-' + i)">
+                                  <span class="domain-host fw-medium fs-7">{{ item.domainName }}</span>
+                                  <button class="btn btn-sm btn-link text-secondary p-0 ms-1" type="button" title="Copy domain" (click)="copyDomain(item.domainName, 'domain-copy-' + i)">
                                     <i class="bi bi-clipboard"></i>
                                   </button>
                                   <small *ngIf="copiedButtonId === 'domain-copy-' + i" class="badge badge-success border border-success text-success ms-1 badge-copied fw-light">Copied!</small>
                                 </div>
                                 <div class="domain-actions d-flex align-items-center gap-2">
-                                  <button class="btn btn-sm btn-outline-secondary" type="button" (click)="openEditDomainModal(i, domain)" [disabled]="formDisabled" title="Edit domain">
+                                  <button class="btn btn-sm btn-outline-secondary" type="button" (click)="openEditDomainModal(i, item.domainName)" [disabled]="formDisabled" title="Edit domain">
                                     <i class="bi bi-pencil me-1"></i> Edit
                                   </button>
-                                  <button class="btn btn-sm btn-outline-danger" type="button" (click)="confirmDeleteDomain(i, domain)" [disabled]="formDisabled" title="Delete domain">
+                                  <button class="btn btn-sm btn-outline-danger" type="button" (click)="confirmDeleteDomain(i, item.domainName)" [disabled]="formDisabled" title="Delete domain">
                                     <i class="bi bi-trash me-1"></i> Delete
                                   </button>
                                 </div>
                               </div>
                             </div>
 
-                            <div *ngIf="configuredDomains.length === 0" class="domain-empty-state text-center p-4 border rounded bg-light">
+                            <div *ngIf="configuredDomainDetailsList.length === 0" class="domain-empty-state text-center p-4 border rounded bg-light">
                               <p class="mb-1 text-muted fs-7">No custom domains configured yet.</p>
                               <small class="text-muted">Add a domain to get started.</small>
                             </div>
                           </div>
 
-                          <div *ngIf="configuredDomains.length > 0 && dnsInfo.dnsName" class="mb-2 row g-2">
+                          <div *ngIf="configuredDomainDetailsList.length > 0" class="mb-2 row g-2">
                             <div class="col-6">
                               <div class="bg-light p-2 rounded h-100">
                                 <small class="fw-bold d-block mb-1 fs-7">CName</small>
                                 <div class="d-flex align-items-center">
-                                  <p class="mb-0 small text-break dns-text">{{ ingressDomain }}</p>
+                                  <p class="mb-0 small text-break dns-text">{{ ingressDomain || 'cname.dev.lb.nimbuz.tech' }}</p>
                                   <div class="position-relative">
                                     <button class="btn btn-sm btn-outline-secondary border-0" type="button"
-                                      title="Copy DNS" (click)="copyDomain(ingressDomain, 'dns-copy')">
+                                      title="Copy DNS" (click)="copyDomain(ingressDomain || 'cname.dev.lb.nimbuz.tech', 'dns-copy')">
                                       <i class="bi bi-clipboard mx-1"></i>
                                     </button>
                                     <small *ngIf="copiedButtonId === 'dns-copy'"

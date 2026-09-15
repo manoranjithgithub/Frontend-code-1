@@ -8,6 +8,14 @@ import { ActivatedRoute } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
 import { PermissionService } from '../../../shared/services/permission.service';
+export interface CustomDomainDetails {
+  domainName: string;
+  cname: string;
+  ipAddresses: string[];
+  status: string;
+  isMock?: boolean;
+}
+
 @Component({
   selector: 'app-deployment-networking',
   standalone: true,
@@ -52,6 +60,47 @@ export class DeploymentNetworkingComponent implements OnInit {
     dnsName: '',
     ipAddress: ''
   };
+
+  // =========================================================================
+  // TEMPORARY MOCK DATA FOR SECONDARY CUSTOM DNS DOMAIN
+  // -------------------------------------------------------------------------
+  // The Custom DNS API currently supports adding/configuring one domain successfully.
+  // This mock domain object provides static UI data for a 2nd domain for UI validation.
+  // =========================================================================
+  secondaryMockDomain: CustomDomainDetails | null = {
+    domainName: 'app.custom-domain.com',
+    cname: 'cname.dev.lb.nimbuz.tech',
+    ipAddresses: ['13.207.144.189', '13.207.93.101'],
+    status: 'Active',
+    isMock: true
+  };
+
+  get configuredDomainDetailsList(): CustomDomainDetails[] {
+    const list: CustomDomainDetails[] = [];
+
+    // 1. Primary domain(s) from real API integration
+    if (this.configuredDomains && this.configuredDomains.length > 0) {
+      this.configuredDomains.forEach((domain) => {
+        list.push({
+          domainName: domain,
+          cname: this.ingressDomain || `${domain}.dev.lb.nimbuz.tech`,
+          ipAddresses: this.ipAddresses.map(i => i.ip),
+          status: 'Active',
+          isMock: false
+        });
+      });
+    }
+
+    // 2. Secondary domain driven by mock data for UI validation
+    if (this.secondaryMockDomain) {
+      const existsInApi = list.some(d => d.domainName.toLowerCase() === this.secondaryMockDomain?.domainName.toLowerCase());
+      if (!existsInApi) {
+        list.push(this.secondaryMockDomain);
+      }
+    }
+
+    return list;
+  }
 
   get customDnsHost(): AbstractControl {
     return this.networkSettingsForm.get('customDnsHost')!;
@@ -423,12 +472,26 @@ export class DeploymentNetworkingComponent implements OnInit {
       this.editDomainError = 'Please remove https:// or http:// from the domain name.';
       return;
     }
-    const isDuplicate = this.configuredDomains.some((d, idx) => idx !== this.editingDomainIndex && d.toLowerCase() === newDomain.toLowerCase());
+    const allDomains = this.configuredDomainDetailsList.map(d => d.domainName);
+    const isDuplicate = allDomains.some((d, idx) => idx !== this.editingDomainIndex && d.toLowerCase() === newDomain.toLowerCase());
     if (isDuplicate) {
       this.editDomainError = 'Domain name is already configured.';
       return;
     }
     this.editDomainError = '';
+
+    const targetItem = this.configuredDomainDetailsList[this.editingDomainIndex];
+    if (targetItem && targetItem.isMock) {
+      if (this.secondaryMockDomain) {
+        this.secondaryMockDomain = {
+          ...this.secondaryMockDomain,
+          domainName: newDomain
+        };
+      }
+      this.toaster.success('Domain updated successfully');
+      modal.close();
+      return;
+    }
 
     const updatedDomains = [...this.configuredDomains];
     updatedDomains[this.editingDomainIndex] = newDomain;
@@ -458,6 +521,13 @@ export class DeploymentNetworkingComponent implements OnInit {
 
     modalRef.result.then((result) => {
       if (result) {
+        const targetItem = this.configuredDomainDetailsList[index];
+        if (targetItem && targetItem.isMock) {
+          this.secondaryMockDomain = null;
+          this.toaster.success('Domain deleted successfully');
+          return;
+        }
+
         const updatedDomains = [...this.configuredDomains];
         updatedDomains.splice(index, 1);
         const payloadHost = updatedDomains.join(',');
