@@ -36,6 +36,8 @@ export interface RuntimeEnvConfig {
     clientId: string;
     redirectUri: string;
   };
+  /** Cloudflare Turnstile site key used on the signup/register form. */
+  turnstileSiteKey: string;
 }
 
 export type AppEnvironment = RuntimeEnvConfig & {

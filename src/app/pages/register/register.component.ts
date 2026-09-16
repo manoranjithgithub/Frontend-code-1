@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterOutlet, Router, ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -7,6 +7,17 @@ import { ToastrService } from 'ngx-toastr';
 import { VALIDATION_REGEX } from '../../core/constants/validation-regex.constant';
 import { togglePasswordField } from '../../shared/helpers/password.helper';
 import { NgxMaterialIntlTelInputComponent } from 'ngx-material-intl-tel-input';
+import { environment } from '../../../environments/environment';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, unknown>) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
 
 @Component({
   selector: 'app-register',
@@ -41,6 +52,11 @@ export class RegisterComponent implements OnInit, AfterViewInit {
   };
   @ViewChild(NgxMaterialIntlTelInputComponent)
   phoneInputComponent!: NgxMaterialIntlTelInputComponent;
+  @ViewChild('turnstileContainer')
+  turnstileContainer!: ElementRef<HTMLElement>;
+  turnstileSiteKey = environment.turnstileSiteKey;
+  turnstileToken: string = '';
+  private turnstileWidgetId: string | undefined;
 
 
   constructor(
@@ -125,6 +141,28 @@ export class RegisterComponent implements OnInit, AfterViewInit {
       });
       this.phoneControl.updateValueAndValidity();
     });
+
+    this.renderTurnstile();
+  }
+
+  private renderTurnstile(): void {
+    if (!window.turnstile) {
+      setTimeout(() => this.renderTurnstile(), 100);
+      return;
+    }
+
+    this.turnstileWidgetId = window.turnstile.render(this.turnstileContainer.nativeElement, {
+      sitekey: this.turnstileSiteKey,
+      callback: (token: string) => {
+        this.turnstileToken = token;
+      },
+      'expired-callback': () => {
+        this.turnstileToken = '';
+      },
+      'error-callback': () => {
+        this.turnstileToken = '';
+      },
+    });
   }
 
   onSubmit(): void {
@@ -136,6 +174,12 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     }
 
     if (this.registrationForm.invalid) return;
+
+    if (!this.turnstileToken) {
+      this.toaster.error('Please complete the verification challenge.');
+      return;
+    }
+
     this.loading = true;
     const { terms, ...formPayload } = this.registrationForm.value;
     delete formPayload.phone;
@@ -146,7 +190,8 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     const finalPayload = {
       ...formPayload,
       phoneNumber,
-      country: selectedCountry
+      country: selectedCountry,
+      turnstileToken: this.turnstileToken
     };
     // const apiCall = this.isPasswordReset
     //   ? this.http.forgotPassword(finalPayload)
@@ -175,6 +220,11 @@ We've sent verification details to your registered email address. Please follow 
   private handleError(error: any): void {
     this.loading = false;
     this.isRegistrationSuccess = false;
+
+    if (this.turnstileWidgetId) {
+      window.turnstile?.reset(this.turnstileWidgetId);
+    }
+    this.turnstileToken = '';
 
     const message = error?.error?.error?.message || 'Something went wrong';
     this.toaster.error(message);
