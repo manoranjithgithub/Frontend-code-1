@@ -1,6 +1,6 @@
 {
   "name": "nimbuz",
-  "version": "1.2.1",
+  "version": "1.1.8",
   "copyright": "Copyright 2024 creativeLabs Łukasz Holeczek",
   "license": "MIT",
   "author": "The CoreUI Team (https://github.com/orgs/coreui/people) and contributors",
@@ -20,6 +20,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ui": "playwright test -c ui-automation/playwright.config.ts",
+    "test:ui:cleanup": "playwright test -c ui-automation/playwright.config.ts cleanup.spec.ts",
     "test:ui:list": "node ui-automation/run-list.js",
     "test:ui:headed": "playwright test -c ui-automation/playwright.config.ts --headed",
     "test:ui:runner": "playwright test -c ui-automation/playwright.config.ts --ui",
