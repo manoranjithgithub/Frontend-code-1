@@ -73,7 +73,8 @@ export class RegisterComponent implements OnInit, AfterViewInit {
       username: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.USERNAME)]],
       password: ['', [Validators.required, Validators.pattern(VALIDATION_REGEX.NEW_PASSWORD)]],
       email: ['', [Validators.required, Validators.email]],
-      terms: [false]
+      terms: [false],
+      refNote: ['']
     });
   }
 
@@ -168,6 +169,12 @@ export class RegisterComponent implements OnInit, AfterViewInit {
   onSubmit(): void {
     this.submitted = true;
 
+    // Honeypot filled: likely a bot. Fake success so it gets no signal to adapt.
+    if (this.registrationForm.get('refNote')?.value) {
+      this.handleSuccess();
+      return;
+    }
+
     if (this.registrationForm.get('type')?.value === 'business') {
       this.toaster.error(this.businessLeadFormMessage);
       return;
@@ -181,7 +188,7 @@ export class RegisterComponent implements OnInit, AfterViewInit {
     }
 
     this.loading = true;
-    const { terms, ...formPayload } = this.registrationForm.value;
+    const { terms, refNote, ...formPayload } = this.registrationForm.value;
     delete formPayload.phone;
     const phoneNumber = this.phoneInputComponent.telForm.controls.numberControl.value || '';
     const selectedCountry = phoneNumber

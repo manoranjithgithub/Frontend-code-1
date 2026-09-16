@@ -148,3 +148,15 @@ p {
 ::ng-deep .tel-mat-select-panel {
   max-height: 220px !important;
 }
+
+// Honeypot: moved off-screen rather than display:none, since some bots skip display:none inputs
+.hp-field {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
