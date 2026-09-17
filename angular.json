@@ -46,11 +46,9 @@
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
               "node_modules/ngx-toastr/toastr.css",
               "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
-              "node_modules/litepicker/dist/css/litepicker.css",
               "src/scss/styles.scss"
             ],
             "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
               "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
             ],
             "allowedCommonJsDependencies": []

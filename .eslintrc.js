@@ -80,16 +80,5 @@ module.exports = {
         ecmaVersion: 2020,
       },
     },
-    {
-      files: ['cypress/**/*.js', 'cypress/**/*.ts', '**/*.cy.js', '**/*.cy.ts'],
-      extends: ['plugin:cypress/recommended'],
-      plugins: ['cypress'],
-      env: {
-        'cypress/globals': true,
-      },
-      rules: {
-        'no-unused-expressions': 'off', 
-      },
-    },
   ],
 };
