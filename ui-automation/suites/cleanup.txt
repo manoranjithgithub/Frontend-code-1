@@ -1,0 +1,20 @@
+# A named subset of the suite. One spec file or folder per line, relative to
+# ui-automation/. Blank lines and #-comments are ignored.
+#
+# Select it by filename without the extension:
+#
+#   npm run test:ui:list -- smoke
+#
+# or in GitLab, as the UI_AUTOMATION_TESTS variable on a schedule or a
+# Run pipeline. These lists are the only way to run part of the suite — there
+# is no ad-hoc path option, so a run is always reproducible by name. To run
+# something not covered here, add another .txt file beside this one; its
+# filename becomes the name.
+#
+# This one is the shortest path through the product that still proves the
+# critical journeys work: you can sign in, and you can create, edit and
+# delete the three core objects. It is what to run when you want an answer
+# in minutes rather than the full suite's coverage.
+
+
+cleanup.spec.ts
