@@ -127,6 +127,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
             '/projects/create-environment',
             '/account-settings',
             '/projects/project-preferences',
+            '/support',
             '/login'
           ];
           const publicRoutes = ['/', '/login', '/create-account', '/logout', '/login', '/forgot-password'];
@@ -250,7 +251,7 @@ export class DefaultLayoutComponent implements OnInit, OnDestroy {
   }
 
   isProjectsPage(): boolean {
-    return ['/projects', '/environment', '/projects/create-project', '/create-environment', '/create-account', '/billing', '/users-list'].some(path =>
+    return ['/projects', '/environment', '/projects/create-project', '/create-environment', '/create-account', '/billing', '/users-list', '/support'].some(path =>
       this.currentUrl.includes(path)
     );
     // return this.currentUrl.includes('/project');

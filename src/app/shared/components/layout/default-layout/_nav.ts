@@ -43,6 +43,11 @@ export const navItems: INavData[] = [
     url: '/billing',
     icon: 'bi bi-receipt'
   },
+  {
+    name: 'Support',
+    url: '/support',
+    icon: 'bi bi-life-preserver'
+  },
   // {
   //   name: 'LLM Deployments',
   //   url: '/llm',

@@ -1,0 +1,47 @@
+.create-ticket {
+    max-width: 960px;
+}
+
+.drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 20px;
+    border: 1px dashed var(--cui-border-color);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+
+    &:hover {
+        border-color: #FF6600;
+    }
+
+    .bi {
+        font-size: 1.25rem;
+    }
+}
+
+.attachment-list {
+    margin-top: 10px;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border: 1px solid var(--cui-border-color);
+        border-radius: 6px;
+
+        & + li {
+            margin-top: 6px;
+        }
+    }
+
+    .file-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

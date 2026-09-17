@@ -62,6 +62,15 @@ export const routes: Routes = [
           import('./pages/llm/routes').then((m) => m.routes),
       },
       {
+        path: 'support',
+        canActivate: [AuthGuard],
+        data: {
+          breadcrumb: 'Support',
+        },
+        loadChildren: () =>
+          import('./pages/support/routes').then((m) => m.routes),
+      },
+      {
         path: 'account-settings',
         loadChildren: () =>
           import('./pages/account-settings/routes').then((m) => m.routes),
