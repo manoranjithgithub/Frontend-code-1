@@ -20,5 +20,6 @@ window.__env = {
   bitbucket: {
     clientId: 'elK7ZGt7kdGXpoVYBQY9AXvA6m7pQksR',
     redirectUri: 'https://app.dev.nimbuz.tech/vcs/callback'
-  }
+  },
+  turnstileSiteKey: '0x4AAAAAAE45laOnAJPQSADG'
 };

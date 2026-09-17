@@ -27,6 +27,7 @@ const local: RuntimeEnvConfig = {
     clientId: 'elK7ZGt7kdGXpoVYBQY9AXvA6m7pQksR',
     redirectUri: 'http://localhost:4200/vcs/callback',
   },
+  turnstileSiteKey: '0x4AAAAAAE45laOnAJPQSADG',
 };
 
 export const environment = createEnvironment(local);

@@ -17,6 +17,7 @@ export interface RegistrationData {
     email: string;
     address: string;
     terms: boolean;
+    turnstileToken: string;
 }
 export interface ResetPasswordData {
     password: string;

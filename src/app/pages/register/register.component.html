@@ -37,6 +37,13 @@
         <div class="rounded" style="width: 500px">
           <div class="card-body">
             <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
+              <!-- Honeypot: hidden from humans, assistive tech and autofill; bots that fill it are rejected -->
+              <div class="hp-field" aria-hidden="true">
+                <label for="nz_ref_note">Leave this field empty</label>
+                <input type="text" id="nz_ref_note" name="nz_ref_note" formControlName="refNote"
+                  tabindex="-1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                  data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" />
+              </div>
               <div class="form-group mb-3">
                 <div class="input-group">
                   <span class="input-group-text">
@@ -185,6 +192,9 @@
                   " class="text-danger mt-1">
                   You must agree to the Terms of Use.
                 </div>
+              </div>
+              <div class="form-group mb-3 d-flex justify-content-center">
+                <div #turnstileContainer></div>
               </div>
               <div class="d-grid my-3">
                 <button type="submit" class="btn btn-submit p-2"
