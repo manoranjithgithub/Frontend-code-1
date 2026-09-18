@@ -100,50 +100,50 @@ test.describe('Create Deployment - Basic Details Happy Flow', () => {
     await expect(page.locator('body')).toContainText(appName, { timeout: 30000 });
   }
 
-  async function deleteApplication(api: APIRequestContext, projectContext: ProjectEnvContext, page: Page, appName: string) {
-    try {
-      const actionsButton = page.locator('button.action-dropdown-toggle').first();
-      await actionsButton.waitFor({ state: 'visible', timeout: 10000 }).catch(() => null);
+  // async function deleteApplication(api: APIRequestContext, projectContext: ProjectEnvContext, page: Page, appName: string) {
+  //   try {
+  //     const actionsButton = page.locator('button.action-dropdown-toggle').first();
+  //     await actionsButton.waitFor({ state: 'visible', timeout: 10000 }).catch(() => null);
 
-      if (await actionsButton.isVisible()) {
-        await actionsButton.click();
-        const deleteAction = page.locator('a.dropdown-item.delete-action').first();
-        const isBuildingDisabled = (await deleteAction.getAttribute('class'))?.includes('building-disabled') ||
-                                    (await deleteAction.getAttribute('aria-disabled')) === 'true';
+  //     if (await actionsButton.isVisible()) {
+  //       await actionsButton.click();
+  //       const deleteAction = page.locator('a.dropdown-item.delete-action').first();
+  //       const isBuildingDisabled = (await deleteAction.getAttribute('class'))?.includes('building-disabled') ||
+  //                                   (await deleteAction.getAttribute('aria-disabled')) === 'true';
 
-        if (await deleteAction.isVisible() && !isBuildingDisabled) {
-          await deleteAction.click();
-          const modal = page.locator('app-confirmation-modal');
-          await expect(modal).toBeVisible({ timeout: 15000 });
-          await modal.locator('input').first().fill(appName);
-          const confirmButton = modal.getByTestId('confirmation-confirm-btn');
-          if (await confirmButton.isEnabled()) {
-            await confirmButton.click();
-            await expect(page).toHaveURL(/.*\/applications$/, { timeout: 30000 });
-            return;
-          }
-        }
-      }
-    } catch {
-      // Fallback to API deletion
-    }
+  //       if (await deleteAction.isVisible() && !isBuildingDisabled) {
+  //         await deleteAction.click();
+  //         const modal = page.locator('app-confirmation-modal');
+  //         await expect(modal).toBeVisible({ timeout: 15000 });
+  //         await modal.locator('input').first().fill(appName);
+  //         const confirmButton = modal.getByTestId('confirmation-confirm-btn');
+  //         if (await confirmButton.isEnabled()) {
+  //           await confirmButton.click();
+  //           await expect(page).toHaveURL(/.*\/applications$/, { timeout: 30000 });
+  //           return;
+  //         }
+  //       }
+  //     }
+  //   } catch {
+  //     // Fallback to API deletion
+  //   }
 
-    await deleteDeploymentByName(api, projectContext, appName);
-  }
+  //   //await deleteDeploymentByName(api, projectContext, appName);
+  // }
 
-  async function deleteDeploymentByName(api: APIRequestContext, projectContext: ProjectEnvContext, name: string) {
-    try {
-      const envId = projectContext.environment.id;
-      const projId = projectContext.project.id;
-      const deployments = await listDeployments(api, envId);
-      const match = deployments.find((d: { id: string; name: string }) => d.name === name);
-      if (match?.id) {
-        await deleteDeploymentApi(api, match.id, projId, envId);
-      }
-    } catch (error) {
-      console.warn(`[cleanup] could not delete deployment "${name}":`, error);
-    }
-  }
+  // async function deleteDeploymentByName(api: APIRequestContext, projectContext: ProjectEnvContext, name: string) {
+  //   try {
+  //     const envId = projectContext.environment.id;
+  //     const projId = projectContext.project.id;
+  //     const deployments = await listDeployments(api, envId);
+  //     const match = deployments.find((d: { id: string; name: string }) => d.name === name);
+  //     if (match?.id) {
+  //       await deleteDeploymentApi(api, match.id, projId, envId);
+  //     }
+  //   } catch (error) {
+  //     console.warn(`[cleanup] could not delete deployment "${name}":`, error);
+  //   }
+  // }
 
 
   test.beforeEach(async ({ page, projectContext }) => {
@@ -176,7 +176,7 @@ test.describe('Create Deployment - Basic Details Happy Flow', () => {
    * -> Complete Wizard (Env Vars, Secrets, Config, Review) -> Submit Application ->
    *    View Application -> Verify Details/Status -> Delete Application
    */
-  test('3.1.1, 3.1.2, 3.1.3, 3.1.4 - Full End-to-End Basic Details & Deployment Lifecycle', async ({ page, api, projectContext }) => {
+  test('3.1.1, 3.1.2, 3.1.3, 3.1.4 - Full End-to-End Basic Details & Deployment Lifecy', async ({ page, api, projectContext }) => {
     // 3.1.1 - Default prefilled values verification
     await page.getByTestId('select-type').click();
     await page.getByTestId('option-type-zip').click();
