@@ -22,6 +22,16 @@ export const TEST_ENV: TestEnv =
 export const STORAGE_STATE = resolve(__dirname, '.auth/user.json');
 
 /**
+ * Where project-env.setup.ts records the shared project/environment it found
+ * or created, so specs can reuse the same one instead of creating their own.
+ */
+export const SHARED_PROJECT_STATE = resolve(__dirname, '.auth/shared-project.json');
+
+/** Fixed name the shared project/environment is looked up and created under. */
+export const SHARED_PROJECT_NAME = 'ui-automation-shared-project';
+export const SHARED_ENV_NAME = 'ui-automation-shared-env';
+
+/**
  * The app is built once and configured at container start from
  * src/assets/config/env.<env>.js, so those files are the single source of truth
  * for per-environment values. Read the domain straight out of the profile

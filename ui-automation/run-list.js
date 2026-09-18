@@ -30,8 +30,13 @@ const SUITES_DIR = join(__dirname, 'suites');
  * no storageState and every spec would fail on an unauthenticated page. The
  * chromium project has `testIgnore: /auth\.setup\.ts$/`, so naming it here
  * revives the login without adding a test to the run.
+ *
+ * project-env.setup.ts is appended for the same reason: it provisions the
+ * shared project/environment specs read from SHARED_PROJECT_STATE, and would
+ * otherwise be filtered out along with the login.
  */
 const AUTH_SETUP = 'auth.setup.ts';
+const PROJECT_SETUP = 'project-env.setup.ts';
 
 function listNames() {
   if (!existsSync(SUITES_DIR)) {
@@ -69,7 +74,7 @@ if (name) {
   }
 
   paths = readFileSync(file, 'utf8')
-    .split('\n')
+    .split(/\r?\n/)
     .map((line) => line.replace(/#.*$/, '').trim())
     .filter(Boolean);
 
@@ -107,7 +112,7 @@ const child = spawn(
     '-c',
     'playwright.config.ts',
     ...passthrough,
-    ...(paths.length ? [...paths, AUTH_SETUP] : []),
+    ...(paths.length ? [...paths, AUTH_SETUP, PROJECT_SETUP] : []),
   ],
   { cwd: __dirname, stdio: 'inherit', shell: process.platform === 'win32' }
 );

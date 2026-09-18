@@ -2,7 +2,7 @@
 
 import { APIRequestContext, request } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { apiBaseURL, STORAGE_STATE } from '../env';
+import { apiBaseURL, SHARED_PROJECT_STATE, STORAGE_STATE } from '../env';
 
 /**
  * Test data is created and torn down through the real API rather than by
@@ -61,6 +61,18 @@ export interface CreatedProject {
   environmentId?: string;
 }
 
+/** Reads back the project/environment project-env.setup.ts resolved once for the run. */
+export function readSharedProject(): CreatedProject {
+  try {
+    return JSON.parse(readFileSync(SHARED_PROJECT_STATE, 'utf8'));
+  } catch {
+    throw new Error(
+      `Could not read ${SHARED_PROJECT_STATE}. The "project-setup" project should have created it — ` +
+        `run the suite through playwright.config.ts rather than calling this directly.`
+    );
+  }
+}
+
 async function unwrap(response: { ok(): boolean; status(): number; text(): Promise<string> }, action: string) {
   const body = await response.text();
 
@@ -117,6 +129,19 @@ export async function listProjects(api: APIRequestContext) {
   const body = await unwrap(response, 'Listing projects');
 
   return (body?.data ?? []) as { id: string; name: string }[];
+}
+
+/**
+ * Finds a project by exact name rather than assuming an id, since the UI
+ * never exposes one and names are the only stable handle a caller can supply
+ * ahead of time.
+ */
+export async function findProjectByName(
+  api: APIRequestContext,
+  name: string
+): Promise<{ id: string; name: string } | undefined> {
+  const projects = await listProjects(api);
+  return projects.find((project) => project.name === name);
 }
 
 export async function createEnvironment(

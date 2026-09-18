@@ -71,10 +71,16 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
     {
+      name: 'project-setup',
+      testMatch: /project-env\.setup\.ts$/,
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+    },
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
-      dependencies: ['setup'],
-      testIgnore: /auth\.setup\.ts$/,
+      dependencies: ['setup', 'project-setup'],
+      testIgnore: /auth\.setup\.ts$|project-env\.setup\.ts$/,
     },
   ],
 });
