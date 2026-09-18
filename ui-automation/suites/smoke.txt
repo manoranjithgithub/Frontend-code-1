@@ -18,5 +18,6 @@
 
 specs/project
 specs/environment
-specs/deployment/create/basic-details.spec.ts
+specs/deployment/create/basic-details
 specs/deployment/lifecycle/delete.spec.ts
+

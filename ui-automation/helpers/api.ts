@@ -154,3 +154,98 @@ export async function listEnvironments(api: APIRequestContext, projectId: string
 
   return (body?.data ?? []) as { id: string; name: string }[];
 }
+
+export async function listDeployments(api: APIRequestContext, environmentId: string) {
+  const response = await api.get(`/deployment/v1/deployments?environmentId=${environmentId}`);
+  const body = await unwrap(response, `Listing deployments for environment ${environmentId}`);
+
+  return (body?.data ?? []) as { id: string; name: string }[];
+}
+
+export async function deleteDeploymentApi(
+  api: APIRequestContext,
+  deploymentId: string,
+  projectId: string,
+  environmentId: string
+): Promise<void> {
+  if (!deploymentId) return;
+
+  try {
+    await api.delete(
+      `/deployment/v1/deployments?deploymentId=${deploymentId}&environmentId=${environmentId}&projectId=${projectId}`
+    );
+  } catch (error) {
+    console.warn(`[cleanup] could not delete deployment ${deploymentId}:`, error);
+  }
+}
+
+export interface ProjectEnvContext {
+  project: { id: string; name: string; envName: string; environmentId?: string };
+  environment: { id: string; name: string };
+  isProjectCreatedByTest: boolean;
+  isEnvCreatedByTest: boolean;
+}
+
+/**
+  Reuse existing Project and Environment if available.
+  If Project exists -> Reuse existing Project
+  If Project does not exist -> Create Project
+  If Environment exists -> Reuse existing Environment
+  If Environment does not exist -> Create Environment
+ */
+export async function getOrCreateProjectAndEnvironment(api: APIRequestContext): Promise<ProjectEnvContext> {
+  const projects = await listProjects(api);
+
+  if (projects.length > 0) {
+    const existingProject = projects[0];
+    const environments = await listEnvironments(api, existingProject.id);
+
+    if (environments.length > 0) {
+      const existingEnv = environments[0];
+      return {
+        project: {
+          id: existingProject.id,
+          name: existingProject.name,
+          envName: existingEnv.name,
+          environmentId: existingEnv.id,
+        },
+        environment: existingEnv,
+        isProjectCreatedByTest: false,
+        isEnvCreatedByTest: false,
+      };
+    } else {
+      const newEnv = await createEnvironment(api, { projectId: existingProject.id });
+      return {
+        project: {
+          id: existingProject.id,
+          name: existingProject.name,
+          envName: newEnv.name,
+          environmentId: newEnv.id,
+        },
+        environment: newEnv,
+        isProjectCreatedByTest: false,
+        isEnvCreatedByTest: true,
+      };
+    }
+  }
+
+  const createdProject = await createProject(api);
+  let envId = createdProject.environmentId;
+  let envName = createdProject.envName;
+
+  if (!envId) {
+    const envs = await listEnvironments(api, createdProject.id);
+    if (envs.length > 0) {
+      envId = envs[0].id;
+      envName = envs[0].name;
+    }
+  }
+
+  return {
+    project: createdProject,
+    environment: { id: envId || '', name: envName },
+    isProjectCreatedByTest: true,
+    isEnvCreatedByTest: true,
+  };
+}
+

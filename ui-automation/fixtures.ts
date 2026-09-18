@@ -1,9 +1,12 @@
 import { test as base, APIRequestContext } from '@playwright/test';
 import {
   CreatedProject,
+  ProjectEnvContext,
   createApiContext,
   createProject,
+  deleteEnvironment,
   deleteProject,
+  getOrCreateProjectAndEnvironment,
   listProjects,
 } from './helpers/api';
 
@@ -13,6 +16,9 @@ type Fixtures = {
 
   /** A real project that exists for the duration of one test, then is removed. */
   project: CreatedProject;
+
+  /** Project and Environment context that reuses existing resources when available. */
+  projectContext: ProjectEnvContext;
 
   /**
    * Register the name of a project the test creates through the UI so it is
@@ -33,6 +39,18 @@ export const test = base.extend<Fixtures>({
     const project = await createProject(api);
     await use(project);
     await deleteProject(api, project.id);
+  },
+
+  projectContext: async ({ api }, use) => {
+    const ctx = await getOrCreateProjectAndEnvironment(api);
+    await use(ctx);
+
+    // Teardown rule: delete only if created by current test
+    if (ctx.isProjectCreatedByTest) {
+      await deleteProject(api, ctx.project.id);
+    } else if (ctx.isEnvCreatedByTest && ctx.environment.id) {
+      await deleteEnvironment(api, ctx.environment.id);
+    }
   },
 
   trackProject: async ({ api }, use) => {
@@ -60,3 +78,4 @@ export const test = base.extend<Fixtures>({
 
 export { expect } from '@playwright/test';
 export type { Page, Locator, APIRequestContext } from '@playwright/test';
+
