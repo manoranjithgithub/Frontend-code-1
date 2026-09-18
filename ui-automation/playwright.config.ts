@@ -9,6 +9,8 @@ import { baseURL, STORAGE_STATE } from './env';
  */
 export default defineConfig({
   testDir: '.',
+  // Runs automatically after the selected test or complete suite.
+  globalTeardown: require.resolve('./project-env.teardown'),
 
   // Traces, screenshots and videos from failed runs.
   outputDir: '.artifacts/results',

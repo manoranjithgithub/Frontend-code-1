@@ -16,8 +16,7 @@ import {
  * SHARED_PROJECT_NAME already exists, its id (and environment id) are read
  * back and written to SHARED_PROJECT_STATE; otherwise both are created here.
  *
- * Deliberately never deletes anything — teardown for this shared project is a
- * separate concern to be added later, not something a setup step should do.
+ * Cleanup is handled by project-env.teardown.ts after the complete run.
  */
 setup('ensure shared project and environment', async () => {
   const api = await createApiContext();

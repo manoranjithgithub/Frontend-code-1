@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { test, expect, Page } from '../../../../fixtures';
 import { readSharedProject, CreatedProject } from '../../../../helpers/api';
 
@@ -22,9 +23,8 @@ import { readSharedProject, CreatedProject } from '../../../../helpers/api';
  */
 test.describe('3.1 - Create Application: Basic Details (positive)', () => {
 
-  test.slow();
 
-  const ZIP_FILE_URL = 'https://nimbuz-users-artifacts.s3.ap-southeast-1.amazonaws.com/UI-Automation/vuejs-app-final.zip';
+  const ZIP_FILE_PATH = resolve(__dirname, '../../../../test-data/test.zip');
 
   let sharedProject: CreatedProject;
 
@@ -49,35 +49,28 @@ test.describe('3.1 - Create Application: Basic Details (positive)', () => {
   async function openCreateApplication(page: Page): Promise<void> {
     await selectProjectAndEnvironment(page);
 
-    await page.goto('/applications', { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto('/applications', { waitUntil: 'domcontentloaded' });
 
     const newAppBtn = page.getByTestId('btn-new-application');
-    await expect(newAppBtn).toBeVisible({ timeout: 60000 });
+    await expect(newAppBtn).toBeVisible();
     await newAppBtn.click();
 
-    await page.waitForURL(/.*\/create-application$/, { timeout: 60000 });
-    await expect(page.getByTestId('select-type')).toBeVisible({ timeout: 60000 });
+    await page.waitForURL(/.*\/create-application$/);
+    await expect(page.getByTestId('select-type')).toBeVisible();
   }
 
   async function uploadZipDirect(page: Page): Promise<void> {
     await page.getByTestId('select-type').click();
     await page.getByTestId('option-type-zip').click();
 
-    const response = await page.request.get(ZIP_FILE_URL);
-    const buffer = await response.body();
-
-    await page.getByTestId('input-zip-file').setInputFiles({
-      name: 'vuejs-app-final.zip',
-      mimeType: 'application/zip',
-      buffer,
-    });
+    await page.getByTestId('input-zip-file').setInputFiles(ZIP_FILE_PATH);
 
     const submitFileBtn = page.getByTestId('btn-zip-submit');
-    await expect(submitFileBtn).toBeEnabled({ timeout: 60000 });
+    await expect(submitFileBtn).toBeEnabled();
     await submitFileBtn.click();
 
     const nameInput = page.locator('input[formcontrolname="name"]');
-    await expect(nameInput).toHaveValue('vuejs-app-final', { timeout: 15000 });
+    await expect(nameInput).toHaveValue(/test/i);
   }
 
   test.beforeEach(async ({ page }) => {
@@ -88,7 +81,7 @@ test.describe('3.1 - Create Application: Basic Details (positive)', () => {
     await uploadZipDirect(page);
 
     const nameInput = page.locator('input[formcontrolname="name"]');
-    await expect(nameInput).toHaveValue('vuejs-app-final');
+    await expect(nameInput).toHaveValue(/test/i);
     await expect(page.getByTestId('input-replicas')).toHaveValue('1');
 
     const instanceTypeSelect = page.locator('select[formcontrolname="instanceType"]');
@@ -102,7 +95,7 @@ test.describe('3.1 - Create Application: Basic Details (positive)', () => {
 
     await expect(
       page.locator('.active').filter({ hasText: 'Environment variable' })
-    ).toBeVisible({ timeout: 30000 });
+    ).toBeVisible();
   });
 
   test('3.1.2 - Create Application with Edited Application Name', async ({ page }) => {
@@ -118,7 +111,7 @@ test.describe('3.1 - Create Application: Basic Details (positive)', () => {
 
     await expect(
       page.locator('.active').filter({ hasText: 'Environment variable' })
-    ).toBeVisible({ timeout: 30000 });
+    ).toBeVisible();
   });
 
   test('3.1.3 - Create Application with Multiple Replicas', async ({ page }) => {
@@ -133,7 +126,7 @@ test.describe('3.1 - Create Application: Basic Details (positive)', () => {
 
     await expect(
       page.locator('.active').filter({ hasText: 'Environment variable' })
-    ).toBeVisible({ timeout: 30000 });
+    ).toBeVisible();
   });
 
 });
