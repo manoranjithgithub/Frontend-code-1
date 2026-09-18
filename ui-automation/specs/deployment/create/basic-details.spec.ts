@@ -13,7 +13,6 @@ test.describe('Create Deployment - Basic Details Module', () => {
 
   const ZIP_FILE_PATH = path.resolve(__dirname, '../../../test-data/Sample-app.zip');
 
-
   async function openCreateApplication(page: Page, projectContext: ProjectEnvContext) {
     const { project, environment } = projectContext;
 
@@ -56,6 +55,94 @@ test.describe('Create Deployment - Basic Details Module', () => {
     await expect(nameInput).toHaveValue(/.+/, { timeout: 15000 });
   }
 
+  async function completeWizardAndSubmit(page: Page) {
+    // 1. Basic Details -> Environment Variables
+    await page.getByTestId('btn-next').click();
+    await expect(page.locator('.step.active .label')).toContainText('Environment variable', { timeout: 30000 });
+
+    // 2. Environment Variables -> Secrets
+    await page.getByTestId('btn-next').click();
+    await expect(page.locator('.step.active .label')).toContainText('Secrets', { timeout: 30000 });
+
+    // 3. Secrets -> Config as File
+    await page.getByTestId('btn-next').click();
+    await expect(page.locator('.step.active .label')).toContainText('Config as file', { timeout: 30000 });
+
+    // 4. Config as File -> Review
+    await page.getByTestId('btn-next').click();
+    await expect(page.getByTestId('review-details-title')).toBeVisible({ timeout: 30000 });
+
+    // 5. Review -> Submit Application
+    await expect(page.getByTestId('btn-next')).toBeEnabled({ timeout: 30000 });
+    await page.getByTestId('btn-next').click();
+
+    // Submit Application: verify navigation to /applications
+    await expect(page).toHaveURL(/.*\/applications$/, { timeout: 60000 });
+  }
+
+
+
+
+
+  async function viewAndVerifyApplicationDetails(page: Page, appName: string) {
+    await expect(page.getByTestId('ag-grid-table')).toBeVisible({ timeout: 60000 });
+
+    const appRow = page.locator('.ag-row').filter({ hasText: appName });
+    await expect(appRow).toBeVisible({ timeout: 60000 });
+
+    // View Application: click application name
+    await appRow.locator('.ag-cell[col-id="name"]').click();
+
+    // Verify Application Details / Deployment Status
+    await expect(page).toHaveURL(/.*\/applications\/application-details.*/, { timeout: 60000 });
+    await expect(page.locator('body')).toContainText(appName, { timeout: 30000 });
+  }
+
+  async function deleteApplication(api: APIRequestContext, projectContext: ProjectEnvContext, page: Page, appName: string) {
+    try {
+      const actionsButton = page.locator('button.action-dropdown-toggle').first();
+      await actionsButton.waitFor({ state: 'visible', timeout: 10000 }).catch(() => null);
+
+      if (await actionsButton.isVisible()) {
+        await actionsButton.click();
+        const deleteAction = page.locator('a.dropdown-item.delete-action').first();
+        const isBuildingDisabled = (await deleteAction.getAttribute('class'))?.includes('building-disabled') ||
+                                    (await deleteAction.getAttribute('aria-disabled')) === 'true';
+
+        if (await deleteAction.isVisible() && !isBuildingDisabled) {
+          await deleteAction.click();
+          const modal = page.locator('app-confirmation-modal');
+          await expect(modal).toBeVisible({ timeout: 15000 });
+          await modal.locator('input').first().fill(appName);
+          const confirmButton = modal.getByTestId('confirmation-confirm-btn');
+          if (await confirmButton.isEnabled()) {
+            await confirmButton.click();
+            await expect(page).toHaveURL(/.*\/applications$/, { timeout: 30000 });
+            return;
+          }
+        }
+      }
+    } catch {
+      // Fallback to API deletion
+    }
+
+    await deleteDeploymentByName(api, projectContext, appName);
+  }
+
+  async function deleteDeploymentByName(api: APIRequestContext, projectContext: ProjectEnvContext, name: string) {
+    try {
+      const envId = projectContext.environment.id;
+      const projId = projectContext.project.id;
+      const deployments = await listDeployments(api, envId);
+      const match = deployments.find((d: { id: string; name: string }) => d.name === name);
+      if (match?.id) {
+        await deleteDeploymentApi(api, match.id, projId, envId);
+      }
+    } catch (error) {
+      console.warn(`[cleanup] could not delete deployment "${name}":`, error);
+    }
+  }
+
   test.beforeEach(async ({ page, projectContext }) => {
     await openCreateApplication(page, projectContext);
   });
@@ -78,9 +165,9 @@ test.describe('Create Deployment - Basic Details Module', () => {
 
   test.describe('Happy Flow Scenarios (QB 3.1.1 - 3.1.12)', () => {
     /**
-     * Combined Flow 1: Core Form Field Validation (QB 3.1.1, 3.1.2, 3.1.3, 3.1.4)
+     * Combined Flow 1: Core Form Field Validation & Full End-to-End Submission Lifecycle (QB 3.1.1, 3.1.2, 3.1.3, 3.1.4)
      */
-    test('3.1.1, 3.1.2, 3.1.3, 3.1.4 - Basic Details Form Validation & Next Navigation', async ({ page }) => {
+    test('3.1.1, 3.1.2, 3.1.3, 3.1.4 - Full End-to-End Basic Details & Deployment Lifecycle', async ({ page, api, projectContext }) => {
       await page.getByTestId('select-type').click();
       await page.getByTestId('option-type-zip').click();
 
@@ -96,8 +183,9 @@ test.describe('Create Deployment - Basic Details Module', () => {
       await expect(page.locator('input[formcontrolname="replicas"]')).toHaveValue('1');
       await expect(page.locator('select[formcontrolname="instanceType"]')).toBeVisible();
 
+      const appName = `user-service-${Date.now().toString(36)}`;
       await nameInput.clear();
-      await nameInput.fill('user-service-prod');
+      await nameInput.fill(appName);
 
       const replicasInput = page.locator('input[formcontrolname="replicas"]');
       await replicasInput.clear();
@@ -108,14 +196,16 @@ test.describe('Create Deployment - Basic Details Module', () => {
 
       await page.locator('input[formcontrolname="port"]').fill('3000');
 
-      const nextBtn = page.getByTestId('btn-next');
-      await expect(nextBtn).toBeEnabled();
-      await nextBtn.click();
+      // Complete Wizard Steps -> Submit Application
+      await completeWizardAndSubmit(page);
 
-      await expect(
-        page.getByTestId('step-label-environment-variable')
-      ).toBeVisible({ timeout: 30000 });
+      // View Application & Verify Details / Deployment Status
+      await viewAndVerifyApplicationDetails(page, appName);
+
+      // Delete Application (UI or API fallback if building)
+      await deleteApplication(api, projectContext, page, appName);
     });
+
 
     /**
      * Combined Flow 2: Optional Fields, Monorepo & Custom Dockerfile Configurations (QB 3.1.5, 3.1.8, 3.1.9, 3.1.10, 3.1.11, 3.1.12)

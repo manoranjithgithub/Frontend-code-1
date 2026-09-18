@@ -156,11 +156,18 @@ export async function listEnvironments(api: APIRequestContext, projectId: string
 }
 
 export async function listDeployments(api: APIRequestContext, environmentId: string) {
-  const response = await api.get(`/deployment/v1/deployments?environmentId=${environmentId}`);
-  const body = await unwrap(response, `Listing deployments for environment ${environmentId}`);
-
-  return (body?.data ?? []) as { id: string; name: string }[];
+  try {
+    const response = await api.get(`/deployment/v1/deployments?environmentId=${environmentId}`);
+    if (!response.ok()) {
+      return [];
+    }
+    const body = await response.json();
+    return (body?.data ?? []) as { id: string; name: string }[];
+  } catch {
+    return [];
+  }
 }
+
 
 export async function deleteDeploymentApi(
   api: APIRequestContext,

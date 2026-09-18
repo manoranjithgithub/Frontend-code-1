@@ -4,14 +4,15 @@
         'incomplete': i < currentStep && !isStepCompleted(i),
         'active': i === currentStep,
         'disabled': !canNavigateToStep(i)
-      }" [attr.data-testid]="'step-' + step.label.toLowerCase().replace(' ', '-')" (click)="canNavigateToStep(i) && goToStep(i)">
+      }" [attr.data-testid]="'step-' + step.label.toLowerCase().replaceAll(' ', '-')" (click)="canNavigateToStep(i) && goToStep(i)">
     <div class="circle">
       <span *ngIf="i < currentStep">
         <ng-container *ngIf="isStepCompleted(i)">&#10003;</ng-container>
       </span>
     </div>
-    <div class="label" [attr.data-testid]="'step-label-' + step.label.toLowerCase().replace(' ', '-')"
+    <div class="label" [attr.data-testid]="'step-label-' + step.label.toLowerCase().replaceAll(' ', '-')"
       [innerHTML]="step.label"></div>
+
   </div>
 </div>
 <hr />
