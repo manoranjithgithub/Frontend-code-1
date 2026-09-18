@@ -1,13 +1,13 @@
 <div class="create-ticket">
     <div class="mb-3">
         <label class="title mb-1">Create Support Ticket</label>
-        <p class="text-body-secondary mb-0">Describe the issue and our support team will get back to you.</p>
+        <p class="text-body-secondary page-subtitle mb-0">Describe the issue and our support team will get back to you.</p>
     </div>
 
     <div class="card border">
         <div class="card-body">
             <form [formGroup]="ticketForm" (ngSubmit)="submit()" novalidate>
-                <div class="row g-3">
+                <div class="row g-2">
                     <div class="col-12">
                         <label class="form-label" for="subject">Subject <span class="text-danger">*</span></label>
                         <input id="subject" type="text" class="form-control" formControlName="subject"
@@ -36,7 +36,7 @@
 
                     <div class="col-12">
                         <label class="form-label" for="description">Description <span class="text-danger">*</span></label>
-                        <textarea id="description" class="form-control" rows="7" formControlName="description"
+                        <textarea id="description" class="form-control" rows="5" formControlName="description"
                             placeholder="Steps to reproduce, error messages, affected project/environment..."></textarea>
                         <div class="text-danger my-1"
                             *ngIf="ticketForm.controls.description.touched && ticketForm.controls.description.invalid">
@@ -72,8 +72,8 @@
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end gap-2 mt-4">
-                    <button type="button" class="btn button-format-outline" (click)="cancel()"
+                <div class="d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-light border" (click)="cancel()"
                         [disabled]="submitting">Cancel</button>
                     <button type="submit" class="btn button-format-solid" [disabled]="submitting">
                         <span *ngIf="submitting" class="spinner-border spinner-border-sm me-1"></span>

@@ -90,6 +90,17 @@ export interface SupportAttachmentInput {
     mimeType?: string;
 }
 
+export interface SupportReplyResponse {
+    status: string;
+    message: string;
+    data: {
+        ticket: SupportTicket;
+        article?: SupportThreadArticle;
+        /** True when replying reopened a closed / pending close ticket. */
+        reopened?: boolean;
+    };
+}
+
 export interface SupportCreateTicketRequest {
     subject: string;
     description: string;
@@ -131,6 +142,20 @@ export class SupportService {
     }
 
     /**
+     * Replies use the create endpoint with `ticketId`; group/priority must not be sent.
+     * Replying to a closed ticket reopens it (409 if the ticket was merged).
+     */
+    replyToTicket(ticketId: number, description: string, attachments: SupportAttachmentInput[] = []) {
+        return this.http
+            .post<SupportReplyResponse>(this.ticketsUrl, {
+                ticketId,
+                description,
+                ...(attachments.length ? { attachments } : {}),
+            })
+            .pipe(catchError(this.handleError.bind(this)));
+    }
+
+    /**
      * Attachments need the bearer token, so they are fetched as a blob instead of
      * being linked directly. `inline` is used for image previews.
      */
@@ -150,6 +175,9 @@ export class SupportService {
 
         if (error.status === 413) {
             errorMessage = 'Attachments are too large. Please reduce the file size and try again.';
+        } else if (error.status === 409) {
+            errorMessage = error.error?.error?.details || error.error?.message
+                || 'This ticket was merged and can no longer be replied to.';
         } else if (error.error) {
             if (error.error.error?.details) {
                 errorMessage = error.error.error.details;

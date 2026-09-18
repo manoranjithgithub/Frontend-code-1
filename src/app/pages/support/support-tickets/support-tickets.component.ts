@@ -1,10 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { SHARED_IMPORTS } from '../../../shared/shared-imports';
-import { SupportArticleAttachment, SupportService, SupportThreadArticle, SupportTicket, SupportTicketsAll } from '../support.service';
+import {
+    SUPPORT_ATTACHMENT_LIMITS,
+    SupportArticleAttachment,
+    SupportAttachmentInput,
+    SupportService,
+    SupportThreadArticle,
+    SupportTicket,
+    SupportTicketsAll,
+} from '../support.service';
+import { SUPPORT_ACCEPT_EXTENSIONS, addSupportFiles, formatFileSize, readSupportAttachments } from '../support-attachments';
 
 type TicketTab = 'reopen' | 'close';
 
@@ -28,6 +37,17 @@ export class SupportTicketsComponent implements OnInit, OnDestroy {
     previews: Record<number, SafeUrl> = {};
     downloading = new Set<number>();
     private objectUrls: string[] = [];
+    private textCache = new Map<string, string>();
+
+    @ViewChild('threadScroll') threadScroll?: ElementRef<HTMLElement>;
+
+    readonly limits = SUPPORT_ATTACHMENT_LIMITS;
+    readonly acceptExtensions = SUPPORT_ACCEPT_EXTENSIONS;
+    readonly formatSize = formatFileSize;
+    replyText = '';
+    replyFiles: File[] = [];
+    replyError = '';
+    sendingReply = false;
 
     constructor(
         private supportService: SupportService,
@@ -80,8 +100,12 @@ export class SupportTicketsComponent implements OnInit, OnDestroy {
     }
 
     selectTicket(ticket: SupportTicket | null): void {
+        if (ticket?.id !== this.selectedTicket?.id) {
+            this.resetReply();
+        }
         this.selectedTicket = ticket;
         this.preloadPreviews(ticket);
+        this.scrollThreadToEnd();
         // Sync the URL without a router navigation: AuthInterceptor keeps the global
         // loader visible if a navigation starts while a request is finishing.
         const path = this.router.url.split('?')[0];
@@ -127,16 +151,6 @@ export class SupportTicketsComponent implements OnInit, OnDestroy {
         return (attachment.mimeType || '').startsWith('image/');
     }
 
-    formatSize(bytes: number): string {
-        if (bytes < 1024) {
-            return `${bytes} B`;
-        }
-        if (bytes < 1024 * 1024) {
-            return `${(bytes / 1024).toFixed(1)} KB`;
-        }
-        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    }
-
     private preloadPreviews(ticket: SupportTicket | null): void {
         (ticket?.thread?.articles || []).forEach((article) =>
             this.attachments(article).filter((a) => this.isImage(a)).forEach((a) => this.loadPreview(a))
@@ -180,6 +194,128 @@ export class SupportTicketsComponent implements OnInit, OnDestroy {
         });
     }
 
+    isClosed(ticket: SupportTicket): boolean {
+        const state = (ticket.state || '').toLowerCase();
+        return state === 'closed' || state === 'pending close';
+    }
+
+    canReply(ticket: SupportTicket): boolean {
+        return (ticket.state || '').toLowerCase() !== 'merged';
+    }
+
+    onReplyFilesSelected(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const selected = Array.from(input.files || []);
+        input.value = '';
+        const { files, error } = addSupportFiles(this.replyFiles, selected);
+        this.replyFiles = files;
+        this.replyError = error;
+    }
+
+    removeReplyFile(index: number): void {
+        this.replyFiles.splice(index, 1);
+        this.replyError = '';
+    }
+
+    async sendReply(ticket: SupportTicket): Promise<void> {
+        const message = this.replyText.trim();
+        if (this.sendingReply) {
+            return;
+        }
+        if (!message) {
+            this.replyError = 'Please enter a message.';
+            return;
+        }
+
+        this.sendingReply = true;
+        this.replyError = '';
+        let attachments: SupportAttachmentInput[] = [];
+        try {
+            attachments = await readSupportAttachments(this.replyFiles);
+        } catch {
+            this.sendingReply = false;
+            this.toastr.error('Unable to read the attached files.');
+            return;
+        }
+
+        this.supportService.replyToTicket(ticket.id, message, attachments).subscribe({
+            next: (res) => {
+                this.sendingReply = false;
+                this.resetReply();
+                this.toastr.success(res?.data?.reopened ? 'Reply sent. The ticket has been reopened.' : 'Reply sent.');
+                this.loadTickets(ticket.id);
+            },
+            error: (err: Error) => {
+                this.sendingReply = false;
+                this.replyError = err?.message || 'Unable to send the reply.';
+            },
+        });
+    }
+
+    private resetReply(): void {
+        this.replyText = '';
+        this.replyFiles = [];
+        this.replyError = '';
+    }
+
+    priorityClass(priorityId: number): string {
+        return priorityId === 3 ? 'priority-high' : priorityId === 1 ? 'priority-low' : 'priority-normal';
+    }
+
+    /** Plain-text snippet of the latest message for the ticket list. */
+    lastPreview(ticket: SupportTicket): string {
+        const list = this.articles(ticket);
+        const last = list[list.length - 1];
+        if (!last) {
+            return '';
+        }
+        const text = this.toText(last.body);
+        const prefix = this.isCustomerMessage(last) ? 'You: ' : 'Support: ';
+        return text ? prefix + text : (this.attachments(last).length ? `${prefix}Sent an attachment` : '');
+    }
+
+    /** True when this message starts a new calendar day, to render a date separator. */
+    isNewDay(list: SupportThreadArticle[], index: number): boolean {
+        if (index === 0) {
+            return true;
+        }
+        const day = (a: SupportThreadArticle) => new Date(a.createdAt || 0).toDateString();
+        return day(list[index]) !== day(list[index - 1]);
+    }
+
+    authorName(article: SupportThreadArticle): string {
+        return this.isCustomerMessage(article) ? 'You' : (article.from || 'Nimbuz Support');
+    }
+
+    initials(article: SupportThreadArticle): string {
+        if (this.isCustomerMessage(article)) {
+            return 'You';
+        }
+        const parts = (article.from || 'Nimbuz Support').trim().split(/\s+/);
+        return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase();
+    }
+
+    private toText(html: string): string {
+        const key = html || '';
+        let text = this.textCache.get(key);
+        if (text === undefined) {
+            // DOMParser builds an inert document, so markup in the body is never executed or fetched.
+            const doc = new DOMParser().parseFromString(key, 'text/html');
+            text = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+            this.textCache.set(key, text);
+        }
+        return text;
+    }
+
+    private scrollThreadToEnd(): void {
+        setTimeout(() => {
+            const el = this.threadScroll?.nativeElement;
+            if (el) {
+                el.scrollTop = el.scrollHeight;
+            }
+        });
+    }
+
     isCustomerMessage(article: SupportThreadArticle): boolean {
         return (article.sender || '').toLowerCase() === 'customer';
     }
@@ -196,6 +332,7 @@ export class SupportTicketsComponent implements OnInit, OnDestroy {
             this.activeTab = inOpen ? 'reopen' : 'close';
             this.selectedTicket = (inOpen || inClosed)!;
             this.preloadPreviews(this.selectedTicket);
+            this.scrollThreadToEnd();
             return;
         }
 
