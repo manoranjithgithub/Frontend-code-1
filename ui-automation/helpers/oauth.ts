@@ -1,17 +1,18 @@
 import { Page } from '@playwright/test';
+import { githubCredentials } from '../env';
 
 /**
  * Handles GitHub OAuth authentication and application authorization if redirected to github.com/login.
  * 
- * If the page is redirected to GitHub login within 5 seconds, it fills credentials,
- * submits the form, clicks authorization if requested, and waits for redirect back to application creation.
+ * Credentials are retrieved from environment variables (UI_AUTOMATION_GITHUB_USERNAME / UI_AUTOMATION_GITHUB_PASSWORD)
+ * defined in .env.ui-automation or CI secrets, with zero hardcoded plain-text secrets in source code.
  */
 export async function handleGithubOAuthIfNeeded(
   page: Page,
   options?: { username?: string; password?: string }
 ): Promise<void> {
-  const username = options?.username || process.env.UI_AUTOMATION_GITHUB_USERNAME || 'manoranjithgithub';
-  const password = options?.password || process.env.UI_AUTOMATION_GITHUB_PASSWORD || 'Manoranjith.P@123';
+  const username = options?.username ?? githubCredentials.username;
+  const password = options?.password ?? githubCredentials.password;
 
   try {
     await page.waitForURL(/github\.com\/login/, { timeout: 5000 });

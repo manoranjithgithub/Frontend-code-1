@@ -90,3 +90,12 @@ export const credentials = {
     return required('UI_AUTOMATION_PASSWORD');
   },
 };
+
+export const githubCredentials = {
+  get username(): string {
+    return required('UI_AUTOMATION_GITHUB_USERNAME');
+  },
+  get password(): string {
+    return required('UI_AUTOMATION_GITHUB_PASSWORD');
+  },
+};
